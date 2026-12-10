@@ -107,7 +107,7 @@ const UI_EN = {
   "Guerreiro": "Warrior", "Cavaleiro": "Knight", "Mago": "Mage",
   "Arqueiro": "Ranger", "Manauser": "Soul Weaver", "Assassino": "Thief",
   "Atirador": "Ranger", "Tecelão de Almas": "Soul Weaver", "Ladrão": "Thief",
-  "Novo": "New", "Anunciado": "Announced",
+  "Novo": "New", "Anunciado": "Announced", "Não anunciado": "Unannounced",
   "Fogo": "Fire", "Gelo": "Ice", "Terra": "Earth", "Luz": "Light", "Trevas": "Dark", "Éter": "Aether",
   "Elemento": "Element", "Signo": "Zodiac",
   "Áries": "Aries", "Touro": "Taurus", "Gêmeos": "Gemini", "Câncer": "Cancer",
@@ -337,6 +337,7 @@ function T(txt) {
 // é o servidor, pela data de lançamento, e o selo entra e sai sozinho.
 const ehNovoHeroi = h => Boolean(h && h.novo);
 const ehHeroiAnunciado = h => Boolean(h && h.anunciado);
+const ehHeroiNaoAnunciado = h => Boolean(h && h.nao_anunciado);
 const ehNovoArt = a => Boolean(a && a.novo);
 const ehArtAnunciado = a => Boolean(a && a.anunciado);
 
@@ -1428,7 +1429,7 @@ function desenharLista() {
   // A ordem é a do nome mostrado: em pt, pelo inglês a lista parecia embaralhada.
   // Anunciados vêm antes dos novos, em bloco: com o mesmo peso, a ordem
   // alfabética punha um novo (Mei Lin) no meio de dois anunciados.
-  const peso = h => ehHeroiAnunciado(h) ? 6 : ehNovoHeroi(h) ? 5 : 0;
+  const peso = h => ehHeroiAnunciado(h) ? 6 : ehNovoHeroi(h) ? 5 : ehHeroiNaoAnunciado(h) ? 4 : 0;
   itens.sort((a, b) => {
     const favA = favoritos.has(a.nome) ? 1 : 0;
     const favB = favoritos.has(b.nome) ? 1 : 0;
@@ -1514,12 +1515,17 @@ function cartaoDoCatalogo(h) {
   div.append(btnFav);
   div.btnFav = btnFav;
 
-  if (ehNovoHeroi(h) || ehHeroiAnunciado(h)) {
+  if (ehNovoHeroi(h) || ehHeroiAnunciado(h) || ehHeroiNaoAnunciado(h)) {
     const selo = document.createElement("span");
-    const anunciado = ehHeroiAnunciado(h);
-    selo.className = "selo-novo-heroi" + (anunciado ? " anunciado" : "");
-    selo.textContent = anunciado ? T("Anunciado") : T("Novo");
-    if (anunciado) {
+    const anunciado = ehHeroiAnunciado(h), naoAnunciado = ehHeroiNaoAnunciado(h);
+    selo.className = "selo-novo-heroi" + (anunciado || naoAnunciado ? " anunciado" : "")
+      + (naoAnunciado ? " nao-anunciado" : "");
+    selo.textContent = naoAnunciado ? T("Não anunciado") : anunciado ? T("Anunciado") : T("Novo");
+    if (naoAnunciado) {
+      selo.title = idioma === "en"
+        ? "Found in the game files, not announced yet — placeholder name"
+        : "Veio nos arquivos do jogo, ainda sem anúncio — nome provisório";
+    } else if (anunciado) {
       selo.title = idioma === "en"
         ? "Announced — not released in the game yet"
         : "Anunciado — ainda não lançado no jogo";

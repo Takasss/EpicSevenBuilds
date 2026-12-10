@@ -98,7 +98,12 @@ seguintes. O log fica em `logs\explorador.log`.
    skill e artefato), as datas de lançamento e as imagens.
 5. `scripts.translate_codex auto`: junta as traduções.
 6. `scripts.warm_cache`: baixa as artes que faltam e apara as artes de cartão.
-7. `scripts.download_animations`: baixa os rigs Spine dos heróis novos.
+7. `scripts.download_animations`: baixa os rigs Spine dos heróis novos e
+   soma os rigs tirados do jogo (`static/jogo/spine/`, veja
+   `docs/timeline-oficial.md`). Com o e7codex fora do ar, soma só os do jogo.
+   Depois de publicar um rig do jogo, rode no servidor
+   `py -3 -m scripts.download_animations --so-jogo` (sem rede) para não
+   esperar a rotina: o `publicar.py` não envia o `static/animations.json`.
 8. `scripts.update_builds_media --artes --miniaturas`: monta a galeria das
    fichas.
 9. `scripts.check_languages`.

@@ -31,6 +31,8 @@ class ImagensDoJogo(unittest.TestCase):
 
     def test_toda_imagem_tem_nome_de_cache(self):
         for arq in e7_image.PASTA_IMAGENS_DO_JOGO.iterdir():
+            if arq.is_dir():  # spine/: rigs de animação, testados em test_rigs_do_jogo
+                continue
             self.assertRegex(arq.name, r"^(rosto|arte|portrait|skill|artifact|img)_[a-z0-9_]+\.webp$")
 
 

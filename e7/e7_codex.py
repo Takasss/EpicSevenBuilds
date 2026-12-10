@@ -1313,7 +1313,15 @@ def nomes_pt() -> dict:
     padrao = {"herois": {}, "artefatos": {}, "herois_en": {}, "artefatos_en": {}}
     base = _lido(str(ARQ_NOMES_PT), _mtime(ARQ_NOMES_PT)) or padrao
     stove = _lido(str(ARQ_STOVE_PT), _mtime(ARQ_STOVE_PT)) or {}
-    return {**base, **{key: {**base.get(key, {}), **stove.get(key, {})}
+    # Ficha manual (data/timeline_official.json, tirada do jogo) de quem ainda
+    # não está em fonte nenhuma: o nome em pt vem dela. Fica por baixo, para o
+    # nome oficial da Stove ou o do arquivo de nomes ganhar quando chegarem.
+    manual = timeline_oficial()
+    manuais = {key: {str(f["codigo"]): str(f["nome_pt"])
+                     for f in (manual.get(key) or {}).values()
+                     if isinstance(f, dict) and f.get("codigo") and f.get("nome_pt")}
+               for key in ("herois", "artefatos")}
+    return {**base, **{key: {**manuais[key], **base.get(key, {}), **stove.get(key, {})}
                       for key in ("herois", "artefatos")}}
 
 

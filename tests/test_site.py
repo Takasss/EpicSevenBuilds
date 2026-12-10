@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ.update(EPIC7_ADMIN_USER="audit", EPIC7_ADMIN_SENHA="audit-local-only")
 import admin
 from tests.herodata_minimo import ficha_se_faltar
+from scripts.converter_spine_webp import nomes_de_pagina
 
 
 class SiteTests(unittest.TestCase):
@@ -637,8 +638,17 @@ class SiteTests(unittest.TestCase):
         if not any(admin.SPINE_DIR.glob("*/*.json.gz")):
             self.skipTest("nenhum rig em cache/assets/spine; rode: py -3 scripts/download_animations.py")
         for rig in manifesto["rigs"]:
-            for arquivo in (f"{rig}.json.gz", f"{rig}.atlas", f"{rig}.png"):
-                self.assertTrue((admin.SPINE_DIR / rig / arquivo).is_file(), arquivo)
+            if rig.endswith("_jogo"):
+                # Tirado da instalação do jogo, versionado em static/jogo/spine:
+                # o atlas cita as páginas .webp, sem .png ao lado.
+                pasta = admin.SPINE_JOGO_DIR / rig
+                atlas = (pasta / f"{rig}.atlas").read_bytes()
+                arquivos = [f"{rig}.json.gz"] + [n.partition("?")[0] for n in nomes_de_pagina(atlas)]
+            else:
+                pasta = admin.SPINE_DIR / rig
+                arquivos = [f"{rig}.json.gz", f"{rig}.atlas", f"{rig}.png"]
+            for arquivo in arquivos:
+                self.assertTrue((pasta / arquivo).is_file(), arquivo)
 
     def test_manifesto_registra_a_pele_do_rosto(self):
         """A ficha escolhe a pele `normal` para o personagem não aparecer sem

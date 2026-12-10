@@ -40,6 +40,7 @@ except ImportError:  # rodado como `python scripts/download_animations.py`
 ROOT = Path(__file__).resolve().parent.parent
 DESTINO_RIGS = ROOT / "cache" / "assets" / "spine"
 DESTINO_MANIFESTO = ROOT / "static" / "animations.json"
+RIGS_DO_JOGO = ROOT / "static" / "jogo" / "spine"
 INDICE = "https://e7codex.com/data/units.json"
 CDN = "https://assets.e7codex.com/"
 CABECALHO = {"User-Agent": "EpicSevenBuilds/1.0 (painel pessoal)"}
@@ -73,8 +74,8 @@ def _gravar(destino: Path, conteudo: bytes) -> None:
         temporario.unlink(missing_ok=True)
 
 
-def arquivos_do_rig(rig: str) -> dict:
-    pasta = DESTINO_RIGS / rig
+def arquivos_do_rig(rig: str, pasta_rigs: Path = DESTINO_RIGS) -> dict:
+    pasta = pasta_rigs / rig
     return {"json": pasta / f"{rig}.json.gz", "atlas": pasta / f"{rig}.atlas", "png": pasta / f"{rig}.png"}
 
 
@@ -98,10 +99,10 @@ def baixar_rig(rig: str, caminho_json: str, caminho_atlas: str) -> tuple[str, in
     return rig, len(comprimido) + len(atlas) + len(png)
 
 
-def ler_esqueleto(rig: str) -> dict | None:
+def ler_esqueleto(rig: str, pasta_rigs: Path = DESTINO_RIGS) -> dict | None:
     """Metadados que a aba precisa antes de montar o palco: quais animacoes de
     idle existem e o tamanho do boneco."""
-    caminho = arquivos_do_rig(rig)["json"]
+    caminho = arquivos_do_rig(rig, pasta_rigs)["json"]
     try:
         with gzip.open(caminho, "rt", encoding="utf-8") as arquivo:
             dados = json.load(arquivo)
@@ -259,7 +260,38 @@ def escolher_skins(com_spine: dict, codigos: set[str]) -> dict:
     return por_heroi
 
 
-def montar_manifesto(com_spine: dict, por_heroi: dict, skins: dict) -> dict:
+def rigs_do_jogo(pasta: Path = RIGS_DO_JOGO) -> dict:
+    """{codigo: rig} dos rigs tirados da instalacao do jogo.
+
+    Heroi recem-lancado que o e7codex ainda nao tem e que chega partido em
+    camadas (`c2188`, `_1`, `_2`, `_3`) tem as camadas juntadas num rig so,
+    fora daqui (privado/extrair_jogo), e gravado versionado em
+    static/jogo/spine/<codigo>_jogo/ -- .json.gz, .atlas e as paginas .webp que
+    o atlas cita. O /assets/spine do painel cai nessa pasta quando o rig nao
+    esta no espelho. Rig pela metade fica de fora: o manifesto nunca promete o
+    que a pagina nao carrega.
+    """
+    achados = {}
+    if not pasta.is_dir():
+        return achados
+    for item in sorted(pasta.iterdir()):
+        rig = item.name
+        if not item.is_dir() or not rig.endswith("_jogo"):
+            continue
+        arquivos = arquivos_do_rig(rig, pasta)
+        try:
+            paginas = conversor.nomes_de_pagina(arquivos["atlas"].read_bytes())
+        except (OSError, ValueError):  # atlas ilegivel derruba so este rig
+            continue
+        if not paginas or not arquivos["json"].is_file():
+            continue
+        if all((item / nome.partition("?")[0]).is_file() for nome in paginas):
+            achados[rig.removesuffix("_jogo")] = rig
+    return achados
+
+
+def montar_manifesto(com_spine: dict, por_heroi: dict, skins: dict,
+                     pasta_jogo: Path = RIGS_DO_JOGO) -> dict:
     """Le do disco, nao do indice: o manifesto so promete o que esta baixado."""
     rigs = {}
     for rig in sorted(com_spine):
@@ -275,11 +307,26 @@ def montar_manifesto(com_spine: dict, por_heroi: dict, skins: dict) -> dict:
             except (OSError, ValueError):
                 pass
             rigs[rig] = meta
+    por_heroi = {codigo: rig for codigo, rig in por_heroi.items() if rig in rigs}
+    # O rig do jogo passa na frente do espelho: ele junta todas as camadas do
+    # personagem, e o e7codex publica so uma (no `X`/`X_1` ele fica com o `_1`,
+    # que na Psyche sao so as asas). Quando o espelho tiver o heroi inteiro,
+    # apagar a pasta static/jogo/spine/<codigo>_jogo.
+    for codigo, rig in rigs_do_jogo(pasta_jogo).items():
+        meta = ler_esqueleto(rig, pasta_jogo)
+        if not meta:
+            continue
+        try:
+            meta["v"] = conversor.versao_do_rig(rig, pasta_jogo)
+        except (OSError, ValueError):
+            continue
+        rigs[rig] = meta
+        por_heroi[codigo] = rig
     return {
         "versao": 1,
         "gerado_em": datetime.now(timezone.utc).isoformat(),
         "rigs": rigs,
-        "por_heroi": {codigo: rig for codigo, rig in por_heroi.items() if rig in rigs},
+        "por_heroi": dict(sorted(por_heroi.items())),
         # So entra skin cujo rig esta inteiro em disco: o manifesto nunca promete
         # o que a pagina nao conseguiria carregar.
         "skins": {codigo: [s for s in lista if s["rig"] in rigs]
@@ -288,13 +335,51 @@ def montar_manifesto(com_spine: dict, por_heroi: dict, skins: dict) -> dict:
     }
 
 
+def somar_rigs_do_jogo(caminho: Path | None = None, pasta_jogo: Path | None = None) -> int:
+    """Poe os rigs do jogo no manifesto que ja esta em disco, sem rede.
+
+    O manifesto no ar e regravado so pela rotina do servidor (o publicar.py
+    nao envia o static/animations.json), e a rotina depende do indice do
+    e7codex. Isto roda logo depois de publicar um rig novo e tambem quando o
+    e7codex esta fora, para o rig do jogo nao esperar a proxima rotina boa.
+    Devolve quantos rigs do jogo ficaram no manifesto.
+    """
+    caminho = caminho or DESTINO_MANIFESTO
+    pasta_jogo = pasta_jogo or RIGS_DO_JOGO
+    try:
+        manifesto = json.loads(caminho.read_bytes())
+    except (OSError, ValueError):
+        manifesto = {"versao": 1, "rigs": {}, "por_heroi": {}, "skins": {}}
+    rigs, por_heroi = manifesto.setdefault("rigs", {}), manifesto.setdefault("por_heroi", {})
+    achados = 0
+    for codigo, rig in rigs_do_jogo(pasta_jogo).items():
+        meta = ler_esqueleto(rig, pasta_jogo)
+        if not meta:
+            continue
+        try:
+            meta["v"] = conversor.versao_do_rig(rig, pasta_jogo)
+        except (OSError, ValueError):
+            continue
+        rigs[rig] = meta
+        por_heroi[codigo] = rig
+        achados += 1
+    manifesto["por_heroi"] = dict(sorted(por_heroi.items()))
+    _gravar(caminho, conversor.serializar_manifesto(manifesto))
+    return achados
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--apenas-builds", action="store_true",
                         help="so os personagens que aparecem em static/samuh-builds.json")
     parser.add_argument("--forcar", action="store_true", help="rebaixa o que ja esta em disco")
     parser.add_argument("--trabalhadores", type=int, default=4, help="downloads simultaneos (padrao 4)")
+    parser.add_argument("--so-jogo", action="store_true",
+                        help="so soma ao manifesto os rigs de static/jogo/spine, sem rede")
     args = parser.parse_args()
+    if args.so_jogo:
+        print(f"{somar_rigs_do_jogo()} rig(s) do jogo no manifesto")
+        return 0
 
     from e7 import e7_optimizer as motor
     catalogo = motor.get_herodata()
@@ -315,7 +400,14 @@ def main() -> int:
         print(f"{len(codigos) - antes} heroi(s) fora do herodata somados do compendio")
 
     print("Lendo o indice de rigs...")
-    indice = json.loads(_baixar(INDICE))
+    try:
+        indice = json.loads(_baixar(INDICE))
+    except (RuntimeError, ValueError) as erro:
+        # Sem o indice nao da para remontar o manifesto do e7codex, mas o rig
+        # tirado do jogo nao depende dele.
+        print(f"Indice do e7codex indisponivel ({erro}); so os rigs do jogo entram", file=sys.stderr)
+        print(f"{somar_rigs_do_jogo()} rig(s) do jogo no manifesto")
+        return 1
     com_spine, por_heroi, skins = escolher_rigs(indice, codigos)
     print(f"{len(com_spine)} rigs no indice; {len(por_heroi)} de {len(codigos)} herois do catalogo tem rig")
 

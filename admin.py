@@ -1245,6 +1245,11 @@ def api_static(nome):
     # Manifestos JSON também mudam ao importar novas mídias/rigs. Guardá-los por
     # 30 dias fazia visitantes antigos continuarem com ilustrações ausentes.
     _exigir_nome_exato(STATIC_DIR, nome)
+    if nome.startswith("jogo/spine/"):
+        # Rig do jogo sai só pelo /assets/spine, que entrega o .json.gz com o
+        # Content-Encoding certo para quem aceita e descomprime para quem não.
+        # Por aqui o .gz sairia com gzip para qualquer um, por 30 dias.
+        abort(404)
     max_age = 2592000 if request.args.get("v") or Path(nome).suffix not in (".js", ".css", ".json") else 0
     resp = send_from_directory(str(STATIC_DIR), nome, max_age=max_age)
     # O corpo é um arquivo em disco: o gzip dele pode ser guardado por
@@ -1268,6 +1273,10 @@ def api_asset_icon(nome):
 
 
 SPINE_DIR = e7_image.ASSET_CACHE_DIR / "spine"
+# Rigs tirados da instalacao do jogo para heroi que o e7codex ainda nao tem
+# (camadas juntadas em privado/extrair_jogo). Versionados, ao contrario do
+# espelho em cache/. Ver scripts/download_animations.rigs_do_jogo.
+SPINE_JOGO_DIR = STATIC_DIR / "jogo" / "spine"
 
 
 @app.get("/assets/spine/<path:nome>")
@@ -1279,21 +1288,27 @@ def api_asset_spine(nome):
     # pela pagina como .json -- entregar o proprio arquivo comprimido poupa
     # recomprimir 1,7 MB a cada abertura de personagem, e o navegador desfaz o
     # gzip antes do runtime ver. Quem nao anuncia gzip recebe descomprimido.
-    _exigir_nome_exato(SPINE_DIR, nome + ".gz" if nome.endswith(".json") else nome)
+    alvo = nome + ".gz" if nome.endswith(".json") else nome
+    if _nome_exato(SPINE_DIR, alvo):
+        pasta = SPINE_DIR
+    elif _nome_exato(SPINE_JOGO_DIR, alvo):
+        pasta = SPINE_JOGO_DIR
+    else:
+        abort(404)
     if nome.endswith(".json"):
         if request.accept_encodings["gzip"] > 0:
-            resp = send_from_directory(str(SPINE_DIR), nome + ".gz", max_age=2592000)
+            resp = send_from_directory(str(pasta), alvo, max_age=2592000)
             resp.headers["Content-Encoding"] = "gzip"
             resp.mimetype = "application/json"
             return resp
-        caminho = safe_join(str(SPINE_DIR), nome + ".gz")
+        caminho = safe_join(str(pasta), alvo)
         if not caminho or not Path(caminho).is_file():
             abort(404)
         resp = make_response(gzip.decompress(Path(caminho).read_bytes()))
         resp.mimetype = "application/json"
         resp.cache_control.max_age = 2592000
         return resp
-    return send_from_directory(str(SPINE_DIR), nome, max_age=2592000)
+    return send_from_directory(str(pasta), nome, max_age=2592000)
 
 
 @app.get("/fonts/<path:nome>")
@@ -1378,6 +1393,18 @@ def _estado_de_lancamento() -> tuple:
     return _selos_de_lancamento(e7_codex.lancamentos(), e7_codex.timeline_oficial(), "herois")
 
 
+def _codigos_nao_anunciados() -> set:
+    """Heróis que só existem nos arquivos do jogo, sem anúncio nenhum.
+
+    Vêm da ficha manual (data/timeline_official.json, `nao_anunciado`): o
+    cliente de 10/12/2026 trouxe o rosto e a animação de duas versões novas
+    (Ravi c5019, Sigret c7072) sem nome, elemento, classe nem habilidade. O
+    nome deles no site é provisório, e o selo diz isso.
+    """
+    return {str(f.get("codigo")) for f in e7_codex.timeline_oficial().get("herois", {}).values()
+            if isinstance(f, dict) and f.get("nao_anunciado") and f.get("codigo")}
+
+
 def _estado_de_artefato() -> tuple:
     """Selo Novo e Anunciado dos artefatos, pela mesma regra dos heróis.
 
@@ -1433,6 +1460,7 @@ def api_herois():
 
     pt_herois = e7_codex.nomes_pt().get("herois", {})
     novos, anunciados = _estado_de_lancamento()
+    nao_anunciados = _codigos_nao_anunciados()
     dados = [
         {
             "nome": nome,
@@ -1452,6 +1480,9 @@ def api_herois():
             # anunciado mas ainda não lançado: entra na lista com arte e nome,
             # sem prometer status de quem ainda não existe no jogo
             "anunciado": (indice.herois.get(nome) or {}).get("code", "") in anunciados,
+            # vazou nos arquivos do jogo sem anúncio: nome provisório, só
+            # retrato e animação
+            "nao_anunciado": (indice.herois.get(nome) or {}).get("code", "") in nao_anunciados,
         }
         for nome in sorted(indice.herois)
     ]
@@ -2970,6 +3001,10 @@ def _ficha_do_heroi(nome: str) -> dict:
         "nome_pt": e7_codex.nomes_pt().get("herois", {}).get(codigo, ""),
     }
 
+    if cod.get("nao_anunciado"):
+        # Só rosto e animação: não há status, habilidade nem imprint a montar.
+        ficha["nao_anunciado"] = True
+        return ficha
     if not cod:
         return ficha
 

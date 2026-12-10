@@ -355,6 +355,12 @@
     box-shadow: none;
     pointer-events: auto;
   }
+  /* Vazado, sem anúncio: tracejado, para não se confundir com o anunciado. */
+  .grade-herois .item .selo-novo-heroi.nao-anunciado {
+    border-style: dashed;
+    color: var(--ink-2, #b8bdd0);
+    border-color: currentColor;
+  }
   .grade-herois .item.favoritado .selo-novo-heroi {
     right: 28px;
   }

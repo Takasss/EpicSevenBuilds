@@ -194,6 +194,14 @@
     if (ficha && !el("ficha").classList.contains("oculto")) {
       for (const selo of el("ficha-selos").children) box.appendChild(selo.cloneNode(true));
     }
+    // Vazou nos arquivos do jogo sem anúncio: o nome é nosso, não oficial.
+    if (ficha?.nao_anunciado) {
+      const aviso = criar("span", "selo-ficha selo-nao-anunciado",
+        tr("Não anunciado · nome provisório", "Unannounced · placeholder name"));
+      aviso.title = tr("Veio nos arquivos do jogo sem anúncio oficial: só o rosto e a animação. Nome, elemento, classe e habilidades ainda não saíram.",
+        "Found in the game files with no official announcement: only the portrait and animation. Name, element, class and skills are not out yet.");
+      box.appendChild(aviso);
+    }
     const cor = { fire: "#f69781", ice: "#8ebee7", wind: "#88c9a6", light: "#e4ca85", dark: "#b798e6", aether: "#d3b0ee" }[ficha?.elemento] || "#a998df";
     el("detalhe").style.setProperty("--heroi-cor", cor);
   }

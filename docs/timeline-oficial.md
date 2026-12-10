@@ -41,6 +41,27 @@ https://page.onstove.com/epicseven/global/view/14670002:
   e ícone do artefato, com o mesmo nome do cache) e a carta do artefato em
   `static/artefatos/`. O cache do servidor passa na frente delas assim que o
   espelho baixar as próprias (`e7_image.imagem_do_jogo_url`).
+- A animação da ficha também saiu do jogo. Os dois chegam partidos em camadas
+  de retrato (`c2188` cenário, `_1` asas, `_2` corpo, `_3` brilhos; `c1189`
+  dragão e cenário, `_1` corpo, `_2` efeitos), coisa que nenhum herói tinha
+  antes. As camadas foram juntadas num rig só, sem a de cenário (como o site já
+  faz com a Ruiza), e ficam versionadas em `static/jogo/spine/<código>_jogo/`.
+  O `/assets/spine` cai nessa pasta quando o espelho não tem o arquivo, e o
+  `download_animations` põe esses rigs no manifesto na frente dos do e7codex,
+  que publica uma camada só. Quando o e7codex tiver o personagem inteiro, apagar
+  a pasta.
+- O mesmo cliente trouxe duas versões novas ainda sem anúncio: só rosto e
+  animação, sem nome, elemento, classe, atributo nem habilidade. Pelo código
+  (c1019/c2019 Ravi; c1072/c2072/c5072 Sigret) e pela arte, `c5019` é uma Ravi
+  e `c7072` uma Sigret. Entraram a pedido do Taka com nome provisório
+  ("Ravi (nova versão)", "Sigret (nova versão)") e `nao_anunciado: true` na
+  ficha, que vira o selo "Não anunciado" em Personagens e o aviso de nome
+  provisório no dossiê. Quando o jogo trouxer os dados, trocar o nome e
+  completar a ficha (o nome em inglês é a chave de URL: avisar quem tiver
+  favoritado não dá, o favorito antigo some).
+- O nome em pt de herói e artefato com ficha manual sai da própria ficha
+  (`e7_codex.nomes_pt`), por baixo do nome oficial da Stove. Antes o Sono Sem
+  Sonhos e o Serviço Oculto apareciam sem nome em português.
 - Quando e7codex e CeciliaBot trouxerem os três, as fichas daqui podem sair: o
   catálogo deles passa na frente.
 

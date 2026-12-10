@@ -1182,6 +1182,26 @@
           }
         ]
       }
+    },
+    "ravi-c5019": {
+      "codigo": "c5019",
+      "nome": "Ravi (New Version)",
+      "nome_pt": "Ravi (nova versão)",
+      "raridade": null,
+      "nao_anunciado": true,
+      "ficha": {
+        "nao_anunciado": true
+      }
+    },
+    "sigret-c7072": {
+      "codigo": "c7072",
+      "nome": "Sigret (New Version)",
+      "nome_pt": "Sigret (nova versão)",
+      "raridade": null,
+      "nao_anunciado": true,
+      "ficha": {
+        "nao_anunciado": true
+      }
     }
   },
   "artefatos": {
