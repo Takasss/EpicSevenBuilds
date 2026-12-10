@@ -160,5 +160,8 @@
   "Increases additional damage dealt by 100%.": "Aumenta o dano adicional causado em 100%.",
   "Increases damage dealt by 10% when attacking. This effect can stack.": "Aumenta o dano causado em 10% ao atacar. Este efeito pode acumular.",
   "When attacked, recovers 10% of the attacker's max Health.": "Ao ser atacado, recupera 10% da Vida máxima do atacante.",
-  "Increase Attack, Immunity, Increase Critical Hit Resistance, Barrier proportional to max Health": "Aumenta o Ataque, Imunidade, Aumenta a Resistência a Crítico, Barreira proporcional à Vida máxima"
+  "Increase Attack, Immunity, Increase Critical Hit Resistance, Barrier proportional to max Health": "Aumenta o Ataque, Imunidade, Aumenta a Resistência a Crítico, Barreira proporcional à Vida máxima",
+  "Secret Strategy": "Reforço de Estratégia Secreta",
+  "Greater Secret Strategy": "Reforço de Estratégia Secreta (Superior)",
+  "Increase Speed (Greater)": "Aumenta a Velocidade (Superior)"
 }

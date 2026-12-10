@@ -31,43 +31,54 @@ https://page.onstove.com/epicseven/global/view/14670002:
   07/01 às 02:59 UTC.
 - Pacto: Nil e o artefato Dreamless Sleep (novos), de 17/12 às 03:00 UTC até
   07/01 às 02:59 UTC.
-- Nenhuma fonte de fora (e7codex, CeciliaBot, Fribbels, Epic7DB) tinha os três
-  em 10/12. Os códigos, as fichas e as imagens saíram da instalação do jogo
-  atualizada nesse dia: Psyche é `c2188` (elemento novo, Éter, `aether`), Nil é
-  `c1189` e Dreamless Sleep (Sono Sem Sonhos) é `efh31`. As fichas em
-  `herois`/`artefatos` levam o texto oficial em português do cliente; o texto
-  em inglês fica vazio até o espelho trazer o dele.
+- As fichas dos três entraram à mão em 10/12: Psyche é `c2188` (elemento
+  novo, Éter, `aether`), Nil é `c1189` e Dreamless Sleep (Sono Sem Sonhos) é
+  `efh31`. As fichas da Psyche, do Nil, da Cecília Coelhinha Maid e do Sono
+  Sem Sonhos só têm o texto em português: o inglês (texto e nome da
+  habilidade) fica vazio de propósito até o espelho trazer o dele. Não
+  inventar tradução nem trocar o `nome`.
 - As imagens ficam em `static/jogo/` (rosto, arte, retrato largo, habilidades
   e ícone do artefato, com o mesmo nome do cache) e a carta do artefato em
   `static/artefatos/`. **Desde 10/12/2026 as duas pastas moram só no
   servidor** (estão no `.gitignore`, a pedido do Taka, como a arte dos outros
-  heróis, que fica no cache de lá): a arte nova é extraída no PC,
-  enviada direto para a pasta do servidor e apagada do PC. O `publicar.py`
-  mostra esses arquivos como `só fora` e não os apaga. O cache do servidor passa na frente delas assim que o
+  heróis, que fica no cache de lá). O `publicar.py` mostra esses arquivos como
+  `só fora` e não os apaga. O cache do servidor passa na frente delas assim que o
   espelho baixar as próprias (`e7_image.imagem_do_jogo_url`).
-- A animação da ficha também saiu do jogo. Os dois chegam partidos em camadas
-  de retrato (`c2188` cenário, `_1` asas, `_2` corpo, `_3` brilhos; `c1189`
-  dragão e cenário, `_1` corpo, `_2` efeitos), coisa que nenhum herói tinha
-  antes. As camadas foram juntadas num rig só, sem a de cenário (como o site já
-  faz com a Ruiza), e ficam versionadas em `static/jogo/spine/<código>_jogo/`.
-  O `/assets/spine` cai nessa pasta quando o espelho não tem o arquivo, e o
-  `download_animations` põe esses rigs no manifesto na frente dos do e7codex,
-  que publica uma camada só. Quando o e7codex tiver o personagem inteiro, apagar
-  a pasta (no servidor). Como a pasta não está no git, o manifesto versionado
+- A animação dos dois fica em `static/jogo/spine/<código>_jogo/`, também só
+  no servidor. O `/assets/spine` cai nessa pasta quando o espelho não tem o
+  arquivo, e o `download_animations` põe esses rigs no manifesto na frente dos
+  do e7codex, porque o rig local tem o personagem inteiro e o e7codex pode
+  publicar só uma camada do retrato (na Psyche, o `_1` são só as asas). Só
+  apagar a pasta (no servidor) quando o rig do e7codex mostrar o herói
+  inteiro. Como a pasta não está no git, o manifesto versionado
   não aponta para esses rigs; quem os põe no do servidor é a rotina ou
   `download_animations --so-jogo`.
-- O mesmo cliente trouxe só rosto e animação de `c5019` e `c7072`. São heróis,
-  não visuais: visual de herói vem com sufixo no código do próprio herói
-  (`c1019_s01`), e `c5xxx`/`c7xxx` são versões jogáveis (Swift Flagbearer
-  Sigret `c5072`, Bunny Girl Mafia Yufine `c7016`). Não estavam no cliente de
-  24/11. Nenhuma nota de atualização da Stove fala deles, mas foram revelados
-  no E7WC 2026 e na prévia de dezembro: **Azure Blood Dancer Ravi** (`c5019`,
-  troca o fogo pelo gelo) e **Scythe of Illusion Sigret** (`c7072`; uma
-  matéria do E7WC a chama de "Nightmare Sickle"). Ficha manual com
-  `anunciado: true`: selo "Anunciado" em Personagens e aviso no dossiê. Sem
-  nome oficial em português ainda; quando sair, trocar `nome_pt`. O campo
-  `nao_anunciado: true` (selo "Não anunciado", nome provisório) continua
-  valendo para herói que aparecer no cliente antes de qualquer anúncio.
+- `c5019` e `c7072` são heróis revelados no E7WC 2026 e na prévia de
+  dezembro, ainda sem nota de atualização da Stove: **Azure Blood Dancer
+  Ravi** (`c5019`, troca o fogo pelo gelo) e **Scythe of Illusion Sigret**
+  (`c7072`; uma matéria do E7WC a chama de "Nightmare Sickle"). Ficha manual
+  com `anunciado: true`, só com rosto e animação: selo "Anunciado" em
+  Personagens e aviso no dossiê. Sem nome oficial em português ainda; quando
+  sair, trocar `nome_pt`. O campo `nao_anunciado: true` (selo "Não
+  anunciado", nome provisório) continua valendo para herói ainda sem anúncio
+  nenhum.
+- Efeitos nas habilidades da ficha manual (desde 10/12/2026, versão 1.2.4):
+  as listas `buff`, `debuff` e `efeitos` citam o efeito só pelo nome em
+  inglês, exatamente como o compêndio o chama; `e7_codex.completar_efeitos`
+  põe id, descrição e arte, e é isso que dá ícone e cartão ao termo do texto e
+  descrição ao selo. Efeito próprio do herói que o compêndio não tem leva
+  `"proprio": true` (sem ícone) e o nome em pt em
+  `translations/effects_pt.json`. Estado próprio sem nome em inglês conhecido
+  (o Transcendente da Psyche) fica só colorido, sem ícone e sem selo, como a
+  promoção da Revna; o teste o libera pelo nome. O texto em português segue o
+  jeito da Stove nos heróis antigos: `++buff++` e `--debuff--` sempre;
+  `**negrito**` quase só em Penetra, ferida e turno extra, além do que o texto
+  da Stove já destacava (na Yufine Coelhinha Máfia, determinação e reduz o
+  dano). A Stove quase nunca destaca "todos os inimigos", Prontidão ou Vida
+  máxima, e o valor fica sem negrito. O teste
+  `tests/test_efeitos_ficha_manual.py` acusa nome que não existe no
+  compêndio e buff/debuff marcado sem ícone. Nos artefatos da ficha manual a
+  descrição dos selos vem do compêndio pelo `_id`.
 - O nome em pt de herói e artefato com ficha manual sai da própria ficha
   (`e7_codex.nomes_pt`), por baixo do nome oficial da Stove. Antes o Sono Sem
   Sonhos e o Serviço Oculto apareciam sem nome em português.

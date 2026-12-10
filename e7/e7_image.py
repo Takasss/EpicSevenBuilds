@@ -518,11 +518,10 @@ def local_icon_url(filename: str) -> "str | None":
     return imagem_do_jogo_url(filename)
 
 
-# Imagens tiradas da instalação do jogo para herói ou artefato anunciado que
-# nenhuma fonte de fora tem ainda (rosto, arte, retrato, habilidades, ícone),
-# com o mesmo nome do cache; o cache passa na frente assim que o espelho
+# Imagens de herói ou artefato recém-anunciado (rosto, arte, retrato,
+# habilidades, ícone), com o mesmo nome do cache; o cache passa na frente assim que o espelho
 # baixar a dele. A pasta mora só no servidor (fora do git desde 10/12/2026,
-# veja docs/timeline-oficial.md); sem ela, aqui só não há imagem do jogo.
+# veja docs/timeline-oficial.md); sem ela, aqui só não há imagem.
 PASTA_IMAGENS_DO_JOGO = Path(__file__).resolve().parent.parent / "static" / "jogo"
 _IMAGENS_DO_JOGO = {"nomes": None, "quando": 0.0}
 
@@ -546,8 +545,8 @@ def versao_1x_url(url: "str | None") -> str:
     """Irmã `_1x` (para tela de densidade comum) de uma arte local .webp, se já
     gerada por `warm_cache.gerar_icones_leves`; "" se não houver."""
     if url and url.startswith("/static/artefatos/") and url.endswith(".webp") and not url.endswith("_1x.webp"):
-        # carta versionada no repositório (e7_codex.carta_versionada): a irmã
-        # 1x mora ao lado, na mesma pasta
+        # carta de static/artefatos, só no servidor (e7_codex.carta_versionada):
+        # a irmã 1x mora ao lado, na mesma pasta
         irma = Path(__file__).resolve().parents[1] / url.lstrip("/")
         irma = irma.with_name(irma.stem + "_1x.webp")
         return url[:-len(".webp")] + "_1x.webp" if irma.is_file() else ""

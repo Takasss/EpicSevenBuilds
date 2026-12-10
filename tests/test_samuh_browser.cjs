@@ -107,7 +107,7 @@ const pausa = ms => new Promise(resolve=>setTimeout(resolve,ms));
         assert.deepEqual(await p.locator('.samuh-peca').nth(i).locator('.samuh-substat dd').allTextContents(),pecaDo(slot).substats.map(valorStat),`${slot}: subatributos`);
       assert((await p.locator('.samuh-peca').nth(4).innerText()).includes(`Nv. ${pecaDo('Ring').level}`));
       // Cada conjunto ativo ocupa uma linha; o que não fecha aparece uma vez, como inativo.
-      // Em PT a tela usa o nome oficial do cliente Stove quando ele existe.
+      // Em PT a tela usa o nome oficial da Stove quando ele existe.
       const nomesPT=await p.evaluate(sets=>sets.map(s=>window.nomeConjuntoPT(s.chave,s.nome)),copia.conjuntos);
       assert.deepEqual(await p.locator('.samuh-conjunto strong').allTextContents(),
         copia.conjuntos.flatMap((set,i)=>Array(Math.max(1,set.ativos)).fill(nomesPT[i])));

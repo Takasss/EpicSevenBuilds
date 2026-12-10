@@ -194,12 +194,12 @@
     if (ficha && !el("ficha").classList.contains("oculto")) {
       for (const selo of el("ficha-selos").children) box.appendChild(selo.cloneNode(true));
     }
-    // Vazou nos arquivos do jogo sem anúncio: o nome é nosso, não oficial.
+    // Ainda sem anúncio: o nome é nosso, não oficial.
     if (ficha?.nao_anunciado) {
       const aviso = criar("span", "selo-ficha selo-nao-anunciado",
         tr("Não anunciado · nome provisório", "Unannounced · placeholder name"));
-      aviso.title = tr("Veio nos arquivos do jogo sem anúncio oficial: só o rosto e a animação. Nome, elemento, classe e habilidades ainda não saíram.",
-        "Found in the game files with no official announcement: only the portrait and animation. Name, element, class and skills are not out yet.");
+      aviso.title = tr("Ainda sem anúncio oficial: só o rosto e a animação. Nome, elemento, classe e habilidades ainda não saíram.",
+        "No official announcement yet: only the portrait and animation. Name, element, class and skills are not out yet.");
       box.appendChild(aviso);
     } else if (ficha?.anunciado) {
       const aviso = criar("span", "selo-ficha selo-nao-anunciado",

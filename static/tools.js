@@ -70,8 +70,8 @@ function traduzirStat(st) {
   return (ehIngles() ? STAT_TRANSLATIONS_EN[st] : STAT_TRANSLATIONS[st]) || st;
 }
 
-// Mesmos nomes do resto do site (home.js, public.js, samuh.js): em português
-// Nomes conferidos em hero_ele_* e color_* da instalação Stove.
+// Mesmos nomes do resto do site (home.js, public.js, samuh.js): em português,
+// os do texto oficial do jogo.
 const ELEMENTO_ROTULOS = {
   fire: "Fogo",
   ice: "Gelo",

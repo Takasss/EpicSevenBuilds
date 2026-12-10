@@ -1393,13 +1393,14 @@ const ELEMENTO_COR = {
   fire:  "var(--el-fire)",  ice:   "var(--el-ice)", wind: "var(--el-wind)",
   light: "var(--el-light)", dark:  "var(--el-dark)", aether: "var(--el-aether)",
 };
-/* Ícones de elemento do próprio jogo (cm_icon_pro*.png do E7Assets-Temp),
-   copiados para static/ em vez de puxados do GitHub a cada visita. */
+/* Ícones de elemento, copiados para static/ em vez de puxados de fora a cada
+   visita. Os cinco antigos são os cm_icon_pro*.png do E7Assets-Temp, que não
+   tem o do Éter. */
 const ELEMENTO_ICONE = {
   fire:  "/static/element-fire.png",  ice:  "/static/element-ice.png",
   wind:  "/static/element-wind.png",  light: "/static/element-light.png",
   dark:  "/static/element-dark.png",
-  // Éter (elemento novo da Psyche, 12/2026): ícone tirado do cliente do jogo
+  // Éter (elemento novo da Psyche, 12/2026)
   aether: "/static/element-aether.png",
 };
 
@@ -1523,8 +1524,8 @@ function cartaoDoCatalogo(h) {
     selo.textContent = naoAnunciado ? T("Não anunciado") : anunciado ? T("Anunciado") : T("Novo");
     if (naoAnunciado) {
       selo.title = idioma === "en"
-        ? "Found in the game files, not announced yet — placeholder name"
-        : "Veio nos arquivos do jogo, ainda sem anúncio — nome provisório";
+        ? "Not announced yet — placeholder name"
+        : "Ainda sem anúncio — nome provisório";
     } else if (anunciado) {
       selo.title = idioma === "en"
         ? "Announced — not released in the game yet"
@@ -1809,7 +1810,8 @@ const SET_NOMES_PT = {
   "Fervor Set": "Conjunto de Fervor",
 };
 
-// Nomes do cliente Stove, por código estável; o inglês mantém seu catálogo.
+// Nomes oficiais da Stove em português, por código estável; o inglês mantém
+// seu catálogo.
 const conjuntosOficiaisPT = JSON.parse(document.body.dataset.conjuntosPt || "{}");
 window.nomeConjuntoPT = (chave, reserva) => conjuntosOficiaisPT[chave] || reserva || chave;
 const codigosConjuntosEN = {

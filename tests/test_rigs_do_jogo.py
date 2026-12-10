@@ -1,10 +1,8 @@
-"""Rigs de animação tirados da instalação do jogo (static/jogo/spine).
+"""Rigs de animação locais (static/jogo/spine/<codigo>_jogo/, só no servidor).
 
-Herói recém-lançado que o e7codex ainda não tem chega no jogo partido em
-camadas; as camadas são juntadas num rig só fora do repositório e o resultado
-fica versionado em static/jogo/spine/<codigo>_jogo/. Aqui: o manifesto acha
-esses rigs e dá prioridade a eles, a rota /assets/spine cai na pasta quando o
-espelho não tem o arquivo, e os rigs gravados estão inteiros.
+Aqui: o manifesto acha esses rigs e dá prioridade a eles, a rota
+/assets/spine cai na pasta quando o espelho não tem o arquivo, e os rigs
+gravados estão inteiros.
 """
 import gzip
 import json
@@ -71,8 +69,8 @@ class Manifesto(unittest.TestCase):
 
 
 class SomarSemRede(unittest.TestCase):
-    """O manifesto no ar só é regravado no servidor; `--so-jogo` põe o rig do
-    jogo nele sem depender do índice do e7codex."""
+    """O manifesto no ar só é regravado no servidor; `--so-jogo` põe o rig
+    local nele sem depender do índice do e7codex."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -178,9 +176,9 @@ def _regioes(atlas: str) -> set:
 
 
 class RigsGravados(unittest.TestCase):
-    """Os rigs versionados de verdade: o que a página vai carregar."""
+    """Os rigs locais de verdade (só no servidor): o que a página vai carregar."""
 
-    def test_rigs_versionados_estao_inteiros(self):
+    def test_rigs_locais_estao_inteiros(self):
         if not baixar.RIGS_DO_JOGO.is_dir():
             self.skipTest("static/jogo/spine só existe no servidor")
         rigs = baixar.rigs_do_jogo()

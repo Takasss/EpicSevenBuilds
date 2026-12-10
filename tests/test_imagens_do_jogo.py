@@ -1,5 +1,5 @@
-"""Imagens tiradas do cliente do jogo (static/jogo/) para herói anunciado que
-nenhuma fonte de fora tem ainda: entram só quando o cache não tem a dele.
+"""Imagens de static/jogo/ para herói recém-anunciado: entram só quando o
+cache não tem a dele.
 
 A pasta mora só no servidor (fora do git); aqui ela é montada num temporário."""
 import sys

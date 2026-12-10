@@ -261,15 +261,13 @@ def escolher_skins(com_spine: dict, codigos: set[str]) -> dict:
 
 
 def rigs_do_jogo(pasta: Path = RIGS_DO_JOGO) -> dict:
-    """{codigo: rig} dos rigs tirados da instalacao do jogo.
+    """{codigo: rig} dos rigs locais de static/jogo/spine/.
 
-    Heroi recem-lancado que o e7codex ainda nao tem e que chega partido em
-    camadas (`c2188`, `_1`, `_2`, `_3`) tem as camadas juntadas num rig so,
-    fora daqui (privado/extrair_jogo), e gravado versionado em
-    static/jogo/spine/<codigo>_jogo/ -- .json.gz, .atlas e as paginas .webp que
-    o atlas cita. O /assets/spine do painel cai nessa pasta quando o rig nao
-    esta no espelho. Rig pela metade fica de fora: o manifesto nunca promete o
-    que a pagina nao carrega.
+    Heroi recem-lancado pode ter o rig em static/jogo/spine/<codigo>_jogo/, so
+    no servidor -- .json.gz, .atlas e as paginas .webp que o atlas cita. O
+    /assets/spine do painel cai nessa pasta quando o rig nao esta no espelho.
+    Rig pela metade fica de fora: o manifesto nunca promete o que a pagina nao
+    carrega.
     """
     achados = {}
     if not pasta.is_dir():
@@ -308,10 +306,11 @@ def montar_manifesto(com_spine: dict, por_heroi: dict, skins: dict,
                 pass
             rigs[rig] = meta
     por_heroi = {codigo: rig for codigo, rig in por_heroi.items() if rig in rigs}
-    # O rig do jogo passa na frente do espelho: ele junta todas as camadas do
-    # personagem, e o e7codex publica so uma (no `X`/`X_1` ele fica com o `_1`,
-    # que na Psyche sao so as asas). Quando o espelho tiver o heroi inteiro,
-    # apagar a pasta static/jogo/spine/<codigo>_jogo.
+    # O rig local passa na frente do espelho: ele tem o personagem inteiro, e
+    # o e7codex pode publicar so uma camada do retrato (no `X`/`X_1` ele fica
+    # com o `_1`, que na Psyche sao so as asas). So apagar a pasta
+    # static/jogo/spine/<codigo>_jogo quando o rig do espelho mostrar o heroi
+    # inteiro.
     for codigo, rig in rigs_do_jogo(pasta_jogo).items():
         meta = ler_esqueleto(rig, pasta_jogo)
         if not meta:
@@ -336,13 +335,14 @@ def montar_manifesto(com_spine: dict, por_heroi: dict, skins: dict,
 
 
 def somar_rigs_do_jogo(caminho: Path | None = None, pasta_jogo: Path | None = None) -> int:
-    """Poe os rigs do jogo no manifesto que ja esta em disco, sem rede.
+    """Poe os rigs locais (static/jogo/spine) no manifesto que ja esta em
+    disco, sem rede.
 
     O manifesto no ar e regravado so pela rotina do servidor (o publicar.py
     nao envia o static/animations.json), e a rotina depende do indice do
-    e7codex. Isto roda logo depois de publicar um rig novo e tambem quando o
-    e7codex esta fora, para o rig do jogo nao esperar a proxima rotina boa.
-    Devolve quantos rigs do jogo ficaram no manifesto.
+    e7codex. Isto roda logo depois de por um rig novo na pasta do servidor e
+    tambem quando o e7codex esta fora, para o rig local nao esperar a proxima
+    rotina boa. Devolve quantos rigs locais ficaram no manifesto.
     """
     caminho = caminho or DESTINO_MANIFESTO
     pasta_jogo = pasta_jogo or RIGS_DO_JOGO
@@ -378,7 +378,7 @@ def main() -> int:
                         help="so soma ao manifesto os rigs de static/jogo/spine, sem rede")
     args = parser.parse_args()
     if args.so_jogo:
-        print(f"{somar_rigs_do_jogo()} rig(s) do jogo no manifesto")
+        print(f"{somar_rigs_do_jogo()} rig(s) locais no manifesto")
         return 0
 
     from e7 import e7_optimizer as motor
@@ -404,9 +404,9 @@ def main() -> int:
         indice = json.loads(_baixar(INDICE))
     except (RuntimeError, ValueError) as erro:
         # Sem o indice nao da para remontar o manifesto do e7codex, mas o rig
-        # tirado do jogo nao depende dele.
-        print(f"Indice do e7codex indisponivel ({erro}); so os rigs do jogo entram", file=sys.stderr)
-        print(f"{somar_rigs_do_jogo()} rig(s) do jogo no manifesto")
+        # local nao depende dele.
+        print(f"Indice do e7codex indisponivel ({erro}); so os rigs locais entram", file=sys.stderr)
+        print(f"{somar_rigs_do_jogo()} rig(s) locais no manifesto")
         return 1
     com_spine, por_heroi, skins = escolher_rigs(indice, codigos)
     print(f"{len(com_spine)} rigs no indice; {len(por_heroi)} de {len(codigos)} herois do catalogo tem rig")

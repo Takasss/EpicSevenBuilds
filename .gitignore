@@ -82,9 +82,9 @@ estatisticas.json
 guilds_limpas.json
 data/pve.sqlite3*
 data/pve.last-run
-# Arte tirada da instalação do jogo (rosto, retrato, habilidades, animação e
+# Arte de heróis recém-anunciados (rosto, retrato, habilidades, animação e
 # carta de artefato): mora só no servidor, como a arte dos outros heróis, que
-# fica no cache de lá. Para pôr arte nova lá, veja docs/timeline-oficial.md.
+# fica no cache de lá. Veja docs/timeline-oficial.md.
 static/jogo/
 static/artefatos/
 

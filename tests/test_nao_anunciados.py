@@ -1,10 +1,8 @@
 """Herói da ficha manual que ainda não saiu, e nome pt da ficha manual.
 
-O cliente de 10/12/2026 trouxe só o rosto e a animação de duas versões novas
-(Ravi c5019, Sigret c7072). Primeiro entraram como "Não anunciado", com nome
-provisório; depois se achou a revelação no E7WC 2026, e viraram anunciadas com
-o nome oficial em inglês (`anunciado: true` na ficha). O `nao_anunciado` segue
-para herói que aparecer no cliente antes de qualquer anúncio. A ficha manual
+Ravi c5019 e Sigret c7072 novas, reveladas no E7WC 2026, têm ficha manual com
+`anunciado: true` e o nome oficial em inglês. O `nao_anunciado` (selo "Não
+anunciado", nome provisório) fica para herói sem anúncio nenhum. A ficha manual
 (data/timeline_official.json) também dá o nome em pt de quem ainda não está
 em fonte nenhuma: o Sono Sem Sonhos saía sem nome em português.
 """
@@ -22,8 +20,8 @@ from e7 import e7_codex
 
 OFICIAL = {
     "herois": {
-        "vazado": {"codigo": "c9019", "nome": "X (New Version)", "nome_pt": "X (nova versão)",
-                   "nao_anunciado": True, "ficha": {"nao_anunciado": True}},
+        "sem_anuncio": {"codigo": "c9019", "nome": "X (New Version)", "nome_pt": "X (nova versão)",
+                        "nao_anunciado": True, "ficha": {"nao_anunciado": True}},
         "normal": {"codigo": "c9020", "nome": "Y", "nome_pt": "Ípsilon", "ficha": {"role": "mage"}},
     },
     "artefatos": {"a": {"codigo": "efh99", "nome": "Z", "nome_pt": "Zê"}},

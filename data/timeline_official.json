@@ -317,9 +317,9 @@
         "skills": [
           {
             "nome": "Surprise Search",
-            "texto": "Attacks the enemy with a bag, with a {{variable}} chance to gain Stealth for 1 turn.",
+            "texto": "Attacks the enemy with a bag, with a {{variable}} chance to gain ++Stealth++ for 1 turn.",
             "nome_pt": "Fiscalização Surpresa",
-            "texto_pt": "Ataca o inimigo com a bolsa, com **{{variable}}** de chance de ganhar **furtividade** por 1 turno.",
+            "texto_pt": "Ataca o inimigo com a bolsa, com {{variable}} de chance de ganhar ++furtividade++ por 1 turno.",
             "recarga": 0,
             "alma_ganha": 1,
             "melhorias": [
@@ -363,13 +363,18 @@
               {
                 "nome": "Stealth"
               }
+            ],
+            "efeitos": [
+              {
+                "nome": "Single Target"
+              }
             ]
           },
           {
             "nome": "Great Detective's Move",
-            "texto": "Analyzes the enemy and grants Secret Strategy based on the target’s class, and Immunity, to all allies for 2 turns. Then increases Combat Readiness by {{variable}}.",
+            "texto": "Analyzes the enemy and grants ++Secret Strategy++ based on the target’s class, and ++Immunity++, to all allies for 2 turns. Then **increases Combat Readiness** by {{variable}}.",
             "nome_pt": "Jogada de Mestre da Detetive",
-            "texto_pt": "Analisa o inimigo e, de acordo com a classe do alvo, concede **reforço de estratégia secreta** e **imunidade** por 2 turnos a toda a equipe, antes de aumentar a Prontidão em **{{variable}}**.",
+            "texto_pt": "Analisa o inimigo e, de acordo com a classe do alvo, concede ++reforço de estratégia secreta++ e ++imunidade++ por 2 turnos a toda a equipe, antes de aumentar a Prontidão em {{variable}}.",
             "recarga": 5,
             "alma_ganha": 2,
             "melhorias": [
@@ -411,14 +416,25 @@
             ],
             "alma_queima": true,
             "alma_custo": 20,
-            "alma_texto": "Grants Greater Secret Strategy.",
-            "alma_texto_pt": "Aplica reforço de estratégia secreta (superior).",
+            "alma_texto": "Grants ++Greater Secret Strategy++.",
+            "alma_texto_pt": "Aplica ++reforço de estratégia secreta (superior)++.",
             "buff": [
               {
+                "nome": "Secret Strategy",
+                "proprio": true
+              },
+              {
                 "nome": "Immunity"
+              },
+              {
+                "nome": "Greater Secret Strategy",
+                "proprio": true
               }
             ],
             "efeitos": [
+              {
+                "nome": "Non Attack Skill"
+              },
               {
                 "nome": "Increase Combat Readiness"
               }
@@ -426,9 +442,9 @@
           },
           {
             "nome": "Busted!",
-            "texto": "Attacks the enemy with agile movements, inflicting Restrict, Bind, and Silence for 2 turns. Increases the caster’s Combat Readiness by 50%.",
+            "texto": "Attacks the enemy with agile movements, inflicting --Restrict--, --Bind--, and --Silence-- for 2 turns. **Increases the caster’s Combat Readiness** by 50%.",
             "nome_pt": "Prisão em Flagrante",
-            "texto_pt": "Ataca o inimigo com movimentos rápidos, **contendo**, **confinando** e **silenciando** por 2 turnos. Aumenta a própria Prontidão em 50%.",
+            "texto_pt": "Ataca o inimigo com movimentos rápidos, --contendo--, --confinando-- e --silenciando-- por 2 turnos. Aumenta a própria Prontidão em 50%.",
             "recarga": 5,
             "alma_ganha": 2,
             "melhorias": [
@@ -458,8 +474,8 @@
                 "campo": ""
               }
             ],
-            "texto_desperto": "Attacks the enemy with agile movements, dispelling all buffs and inflicting Restrict, Bind, and Silence for 2 turns. Increases the caster’s Combat Readiness by 50%.",
-            "texto_desperto_pt": "Ataca o inimigo com movimentos rápidos, anulando todos os reforços e **contendo**, **confinando** e **silenciando** por 2 turnos. Aumenta a própria Prontidão em 50%.",
+            "texto_desperto": "Attacks the enemy with agile movements, **dispelling all buffs** and inflicting --Restrict--, --Bind--, and --Silence-- for 2 turns. **Increases the caster’s Combat Readiness** by 50%.",
+            "texto_desperto_pt": "Ataca o inimigo com movimentos rápidos, anulando todos os reforços e --contendo--, --confinando-- e --silenciando-- por 2 turnos. Aumenta a própria Prontidão em 50%.",
             "debuff": [
               {
                 "nome": "Restrict"
@@ -472,6 +488,9 @@
               }
             ],
             "efeitos": [
+              {
+                "nome": "Single Target"
+              },
               {
                 "nome": "Buff Dispel (Strip)"
               },
@@ -520,7 +539,7 @@
         "skills": [
           {
             "nome": "Horseplay",
-            "texto": "Attacks the enemy by firing a gun. Damage dealt increases proportional to the caster’s max Health. Penetrates the target’s Defense and cannot trigger a critical hit or a crushing hit. When used on the caster’s turn while they have Determination, uses Settling the Score.\nSettling the Score: Reveals a hidden weapon and attacks all enemies. Damage dealt increases proportional to the caster’s max Health. Penetrates the target’s Defense and cannot trigger a critical hit or a crushing hit.",
+            "texto": "Attacks the enemy by firing a gun. Damage dealt increases proportional to the **caster’s max Health**. **Penetrates** the target’s Defense and **cannot trigger a critical hit** or a crushing hit. When used on the caster’s turn while they have Determination, uses Settling the Score.\n**Settling the Score**: Reveals a hidden weapon and attacks **all enemies**. Damage dealt increases proportional to the **caster’s max Health**. **Penetrates** the target’s Defense and **cannot trigger a critical hit** or a crushing hit.",
             "nome_pt": "Trote",
             "texto_pt": "Ataca o inimigo disparando a arma. O dano causado aumenta em função da própria Vida máxima. **Penetra** a Defesa do alvo, e não causa acerto crítico e acerto forte. Ao usar esta habilidade no seu turno, se estiver com **determinação**, usa Acerto de Contas novamente.\nAcerto de Contas: Revela uma arma escondida, atacando todos os inimigos. O dano causado aumenta em função da própria Vida máxima. **Penetra** a Defesa do alvo, e não causa acerto crítico e acerto forte.",
             "recarga": 0,
@@ -558,20 +577,34 @@
             ],
             "efeitos": [
               {
-                "nome": "Penetration",
-                "nome_pt": "Penetração"
+                "nome": "Single Target"
+              },
+              {
+                "nome": "AoE"
+              },
+              {
+                "nome": "Caster's Max Health Scaling"
+              },
+              {
+                "nome": "Penetration"
+              },
+              {
+                "nome": "Cannot Trigger A Critical Hit"
               },
               {
                 "nome": "Determination",
-                "nome_pt": "Determinação"
+                "proprio": true
+              },
+              {
+                "nome": "Extra Attack"
               }
             ]
           },
           {
             "nome": "Charisma",
-            "texto": "Starts the first battle with {{variable}} Fighting Spirit. When an ally is attacked and the expected damage is at least 20% of their max Health, consumes 10 Fighting Spirit and reduces damage received by 50%. When an ally dies, gains Determination and increases the caster’s Combat Readiness by 50%.",
+            "texto": "Starts the first battle with {{variable}} **Fighting Spirit**. When an ally is attacked and the expected damage is at least 20% of their max Health, **consumes 10 Fighting Spirit** and **reduces damage received** by 50%. When an ally dies, gains Determination and **increases the caster’s Combat Readiness** by 50%.",
             "nome_pt": "Carisma",
-            "texto_pt": "Começa a primeira batalha com **{{variable}}** Espíritos de Luta.\nSe o dano esperado quando o membro da equipe sofrer ataque for equivalente a 20% ou mais da sua Vida máxima, consome 10 Espíritos de Luta e **reduz o dano** recebido em 50%.\nQuando um membro da equipe morrer, ganha **determinação** e aumenta a própria Prontidão em 50%.",
+            "texto_pt": "Começa a primeira batalha com {{variable}} Espíritos de Luta.\nSe o dano esperado quando o membro da equipe sofrer ataque for equivalente a 20% ou mais da sua Vida máxima, consome 10 Espíritos de Luta e **reduz o dano** recebido em 50%.\nQuando um membro da equipe morrer, ganha **determinação** e aumenta a própria Prontidão em 50%.",
             "recarga": 0,
             "alma_ganha": 0,
             "melhorias": [
@@ -613,28 +646,29 @@
             ],
             "efeitos": [
               {
-                "nome": "Damage Reduction",
-                "nome_pt": "Redução de Dano"
+                "nome": "Fighting Spirit"
+              },
+              {
+                "nome": "Damage Reduction"
               },
               {
                 "nome": "Determination",
-                "nome_pt": "Determinação"
+                "proprio": true
               },
               {
-                "nome": "Increase Combat Readiness",
-                "nome_pt": "Aumenta a Prontidão de Combate"
+                "nome": "Increase Combat Readiness"
               }
             ]
           },
           {
             "nome": "Special Dividend",
-            "texto": "Dispels two debuffs from the caster and an ally, and increases Attack for 2 turns. Increases the ally’s Combat Readiness by {{variable}}.",
+            "texto": "**Dispels two debuffs** from the caster and an ally, and ++increases Attack++ for 2 turns. **Increases the ally’s Combat Readiness** by {{variable}}.",
             "nome_pt": "Dividendo Especial",
-            "texto_pt": "Remove duas penalidades de si e de um aliado e **aumenta o Ataque** por 2 turnos. Aumenta a Prontidão do aliado em **{{variable}}**.",
+            "texto_pt": "Remove duas penalidades de si e de um aliado e ++aumenta o Ataque++ por 2 turnos. Aumenta a Prontidão do aliado em {{variable}}.",
             "recarga": 5,
             "alma_ganha": 3,
-            "texto_desperto_pt": "Remove duas penalidades de si e de um aliado, **aumenta o Ataque** e **aumenta a Defesa** por 2 turnos. Aumenta a Prontidão do aliado em **{{variable}}**.",
-            "texto_desperto": "Dispels two debuffs from the caster and an ally, and increases Attack and Defense for 2 turns. Increases the ally’s Combat Readiness by {{variable}}.",
+            "texto_desperto_pt": "Remove duas penalidades de si e de um aliado, ++aumenta o Ataque++ e ++aumenta a Defesa++ por 2 turnos. Aumenta a Prontidão do aliado em {{variable}}.",
+            "texto_desperto": "**Dispels two debuffs** from the caster and an ally, and ++increases Attack++ and ++Defense++ for 2 turns. **Increases the ally’s Combat Readiness** by {{variable}}.",
             "melhorias": [
               {
                 "nome": "Combat Readiness increase",
@@ -674,22 +708,21 @@
             ],
             "efeitos": [
               {
-                "nome": "Dispel Debuff",
-                "nome_pt": "Remove Penalidades"
+                "nome": "Non Attack Skill"
               },
               {
-                "nome": "Increase Combat Readiness",
-                "nome_pt": "Aumenta a Prontidão de Combate"
+                "nome": "Debuff Dispel (Cleanse)"
+              },
+              {
+                "nome": "Increase Combat Readiness"
               }
             ],
             "buff": [
               {
-                "nome": "Increase Attack",
-                "nome_pt": "Aumenta o Ataque"
+                "nome": "Increase Attack"
               },
               {
-                "nome": "Increase Defense",
-                "nome_pt": "Aumenta a Defesa"
+                "nome": "Increase Defense"
               }
             ]
           }
@@ -754,10 +787,22 @@
             "alma_texto_pt": "Usa Dever da Maid, em vez de Punição.\nDever da Maid: Remove uma penalidade de toda a equipe e recupera Vida em função da própria Vida máxima. Se possuir 50 ou mais de Espírito de Luta, não consome Almas.",
             "efeitos": [
               {
-                "nome": "Debuff Dispel (Cleanse)"
+                "nome": "Single Target"
               },
               {
                 "nome": "Heal"
+              },
+              {
+                "nome": "Caster's Max Health Scaling"
+              },
+              {
+                "nome": "Fighting Spirit"
+              },
+              {
+                "nome": "Debuff Dispel (Cleanse)"
+              },
+              {
+                "nome": "Free Soulburn"
               }
             ]
           },
@@ -765,7 +810,7 @@
             "nome": "Paciência Serena",
             "nome_pt": "Paciência Serena",
             "texto": "",
-            "texto_pt": "Quando a Vida de um membro da equipe é reduzida, obtém Espírito de Luta em função da quantidade reduzida.\nAo fim de qualquer turno, se possuir 50 ou mais de Espírito de Luta, aumenta a própria Prontidão em **{{variable}}** e, se o Espírito de Luta estiver no máximo, remove todas as penalidades de si e zera o tempo de recarga.",
+            "texto_pt": "Quando a Vida de um membro da equipe é reduzida, obtém Espírito de Luta em função da quantidade reduzida.\nAo fim de qualquer turno, se possuir 50 ou mais de Espírito de Luta, aumenta a própria Prontidão em {{variable}} e, se o Espírito de Luta estiver no máximo, remove todas as penalidades de si e zera o tempo de recarga.",
             "passiva": true,
             "recarga": 0,
             "alma_ganha": 0,
@@ -808,10 +853,16 @@
             ],
             "efeitos": [
               {
-                "nome": "Debuff Dispel (Cleanse)"
+                "nome": "Fighting Spirit"
               },
               {
                 "nome": "Increase Combat Readiness"
+              },
+              {
+                "nome": "Debuff Dispel (Cleanse)"
+              },
+              {
+                "nome": "Decrease Skill Cooldown (Self)"
               }
             ]
           },
@@ -854,13 +905,25 @@
             "texto_desperto_pt": "Ataca todos os inimigos, anulando dois reforços antes de reduzir a Prontidão em 20% a 40% e consumir todo o Espírito de Luta. Aumenta a própria Prontidão em 50%. Causa dano adicional em função da própria Vida máxima, ainda que a habilidade erre, e o dano adicional aumenta em função do Espírito de Luta consumido.",
             "efeitos": [
               {
+                "nome": "AoE"
+              },
+              {
                 "nome": "Buff Dispel (Strip)"
               },
               {
                 "nome": "Decrease Combat Readiness"
               },
               {
+                "nome": "Fighting Spirit"
+              },
+              {
                 "nome": "Increase Combat Readiness"
+              },
+              {
+                "nome": "Additional Damage"
+              },
+              {
+                "nome": "Caster's Max Health Scaling"
               }
             ]
           }
@@ -888,7 +951,7 @@
             "nome": "Luz da Destruição",
             "nome_pt": "Luz da Destruição",
             "texto": "",
-            "texto_pt": "(Psyche) Ataca todos os inimigos. Causa dano adicional e até 10% de ferida em todos os inimigos, ainda que a habilidade erre. O dano e o dano adicional causados aumentam em função da própria Defesa.\n(Transcendente) Ataca todos os inimigos, causando até 10% de ferida e aumentando a própria Prontidão em 20%. O dano causado aumenta em função da própria Defesa.",
+            "texto_pt": "(Psyche) Ataca todos os inimigos. Causa dano adicional e até 10% de **ferida** em todos os inimigos, ainda que a habilidade erre. O dano e o dano adicional causados aumentam em função da própria Defesa.\n(Transcendente) Ataca todos os inimigos, causando até 10% de **ferida** e aumentando a própria Prontidão em 20%. O dano causado aumenta em função da própria Defesa.",
             "recarga": 0,
             "alma_ganha": 1,
             "melhorias": [
@@ -936,6 +999,21 @@
             "valores": [],
             "efeitos": [
               {
+                "nome": "AoE"
+              },
+              {
+                "nome": "Additional Damage"
+              },
+              {
+                "nome": "Injury"
+              },
+              {
+                "nome": "Effect Ignores Miss"
+              },
+              {
+                "nome": "Defense Scaling"
+              },
+              {
                 "nome": "Increase Combat Readiness"
               }
             ]
@@ -944,7 +1022,7 @@
             "nome": "Olho Divino",
             "nome_pt": "Olho Divino",
             "texto": "",
-            "texto_pt": "(Psyche) Reduz os aumentos de Prontidão de todos os Heróis em 100%.\nConverte todas as Almas geradas durante a batalha em Mana.\nAo final de qualquer turno, se estiver com o máximo de Mana, remove todas as penalidades de si e ganha um turno extra.\n(Transcendente) Ataca todos os inimigos, absorvendo parte do dano como Vida e ganha aumento de velocidade (superior) por 2 turnos. Penetra a Defesa do alvo em 70%. O dano causado aumenta em função da sua própria Defesa.",
+            "texto_pt": "(Psyche) Reduz os aumentos de Prontidão de todos os Heróis em 100%.\nConverte todas as Almas geradas durante a batalha em Mana.\nAo final de qualquer turno, se estiver com o máximo de Mana, remove todas as penalidades de si e ganha um **turno extra**.\n(Transcendente) Ataca todos os inimigos, absorvendo parte do dano como Vida e ganha ++aumento de velocidade (superior)++ por 2 turnos. **Penetra** a Defesa do alvo em 70%. O dano causado aumenta em função da sua própria Defesa.",
             "recarga": 3,
             "alma_ganha": 0,
             "melhorias": [],
@@ -955,7 +1033,34 @@
             "alma_texto_pt": "Aumenta a Chance de Acerto do ataque em 50%.",
             "efeitos": [
               {
+                "nome": "Reduce Combat Readiness increase effects"
+              },
+              {
                 "nome": "Debuff Dispel (Cleanse)"
+              },
+              {
+                "nome": "Extra Turn"
+              },
+              {
+                "nome": "AoE"
+              },
+              {
+                "nome": "Lifesteal"
+              },
+              {
+                "nome": "Penetration"
+              },
+              {
+                "nome": "Defense Scaling"
+              },
+              {
+                "nome": "Increase Hit Chance"
+              }
+            ],
+            "buff": [
+              {
+                "nome": "Increase Speed (Greater)",
+                "proprio": true
               }
             ]
           },
@@ -963,7 +1068,7 @@
             "nome": "Momento do Fim do Mundo",
             "nome_pt": "Momento do Fim do Mundo",
             "texto": "",
-            "texto_pt": "Anula todos os reforços de todos os inimigos, antes de ter **{{variable}}** de chance de provocar por 1 turno. Ignora a Resistência. Recupera toda a própria Vida e concede Transcendente por 4 turnos.",
+            "texto_pt": "Anula todos os reforços de todos os inimigos, antes de ter {{variable}} de chance de --provocar-- por 1 turno. Ignora a Resistência. Recupera toda a própria Vida e concede ++Transcendente++ por 4 turnos.",
             "recarga": 0,
             "alma_ganha": 5,
             "melhorias": [
@@ -1016,13 +1121,27 @@
               ]
             ],
             "texto_desperto": "",
-            "texto_desperto_pt": "Anula todos os reforços de todos os inimigos, antes de ter **{{variable}}** de chance de diminuir a Chance de Acerto por 2 turnos e provocar por 1 turno. Ignora a Resistência. Recupera toda a própria Vida e concede Transcendente por 4 turnos.",
+            "texto_desperto_pt": "Anula todos os reforços de todos os inimigos, antes de ter {{variable}} de chance de --diminuir a Chance de Acerto-- por 2 turnos e --provocar-- por 1 turno. Ignora a Resistência. Recupera toda a própria Vida e concede ++Transcendente++ por 4 turnos.",
             "efeitos": [
+              {
+                "nome": "Non Attack Skill"
+              },
               {
                 "nome": "Buff Dispel (Strip)"
               },
               {
+                "nome": "Ignore Effect Resistance"
+              },
+              {
                 "nome": "Heal"
+              }
+            ],
+            "debuff": [
+              {
+                "nome": "Provoke"
+              },
+              {
+                "nome": "Decrease Hit Chance"
               }
             ]
           }
@@ -1050,7 +1169,7 @@
             "nome": "Gota de Veneno Mortal",
             "nome_pt": "Gota de Veneno Mortal",
             "texto": "",
-            "texto_pt": "Ataca o inimigo lançando veneno e intoxica o inimigo alvo por 1 turno. Penetra a Defesa e não causa acerto crítico e acerto forte.",
+            "texto_pt": "Ataca o inimigo lançando veneno e --intoxica-- o inimigo alvo por 1 turno. **Penetra** a Defesa e não causa acerto crítico e acerto forte.",
             "recarga": 0,
             "alma_ganha": 1,
             "melhorias": [
@@ -1085,13 +1204,31 @@
             "alma_custo": 10,
             "alma_texto": "",
             "alma_texto_pt": "Ataca todos os inimigos. Este ataque não ativa um Ataque em Dupla.",
-            "efeitos": []
+            "efeitos": [
+              {
+                "nome": "Single Target"
+              },
+              {
+                "nome": "Penetration"
+              },
+              {
+                "nome": "Cannot Trigger A Critical Hit"
+              },
+              {
+                "nome": "AoE"
+              }
+            ],
+            "debuff": [
+              {
+                "nome": "Venom"
+              }
+            ]
           },
           {
             "nome": "Névoa Venenosa da Maldição",
             "nome_pt": "Névoa Venenosa da Maldição",
             "texto": "",
-            "texto_pt": "Todos os Heróis, exceto Nil, ficam em estado contínuo de névoa venenosa durante a batalha.\nSe o Ataque de qualquer Herói for diminuído com o efeito de névoa venenosa, aumenta o próprio Ataque em **{{variable}}**. Pode ser acumulado até 20 vezes.",
+            "texto_pt": "Todos os Heróis, exceto Nil, ficam em estado contínuo de névoa venenosa durante a batalha.\nSe o Ataque de qualquer Herói for diminuído com o efeito de névoa venenosa, aumenta o próprio Ataque em {{variable}}. Pode ser acumulado até 20 vezes.",
             "passiva": true,
             "recarga": 0,
             "alma_ganha": 0,
@@ -1138,7 +1275,7 @@
             "nome": "Onda de Veneno",
             "nome_pt": "Onda de Veneno",
             "texto": "",
-            "texto_pt": "Ganha aumento de Eficácia por 3 turnos, antes de atacar todos os inimigos com Onda de Veneno, anular dois reforços e causar medo por 2 turnos. Penetra a Defesa do alvo e não causa acerto crítico e acerto forte.",
+            "texto_pt": "Ganha ++aumento de Eficácia++ por 3 turnos, antes de atacar todos os inimigos com Onda de Veneno, anular dois reforços e causar --medo-- por 2 turnos. **Penetra** a Defesa do alvo e não causa acerto crítico e acerto forte.",
             "recarga": 5,
             "alma_ganha": 3,
             "melhorias": [
@@ -1170,13 +1307,32 @@
             ],
             "valores": [],
             "texto_desperto": "",
-            "texto_desperto_pt": "Ganha aumento de Eficácia por 3 turnos, antes de atacar todos os inimigos com Onda de Veneno, anular dois reforços e causar medo por 2 turnos. Penetra a Defesa do alvo e não causa acerto crítico e acerto forte. Aumenta a própria Prontidão em 50%.",
+            "texto_desperto_pt": "Ganha ++aumento de Eficácia++ por 3 turnos, antes de atacar todos os inimigos com Onda de Veneno, anular dois reforços e causar --medo-- por 2 turnos. **Penetra** a Defesa do alvo e não causa acerto crítico e acerto forte. Aumenta a própria Prontidão em 50%.",
             "efeitos": [
+              {
+                "nome": "AoE"
+              },
               {
                 "nome": "Buff Dispel (Strip)"
               },
               {
+                "nome": "Penetration"
+              },
+              {
+                "nome": "Cannot Trigger A Critical Hit"
+              },
+              {
                 "nome": "Increase Combat Readiness"
+              }
+            ],
+            "buff": [
+              {
+                "nome": "Increase Effectiveness"
+              }
+            ],
+            "debuff": [
+              {
+                "nome": "Fear"
               }
             ]
           }
@@ -1212,7 +1368,7 @@
       "nome_pt": "Grandiosidade da Chefe",
       "classe": "knight",
       "heroi": "bunny-girl-mafia-yufine",
-      "efeito_en": "Increases Effect Resistance by {{variable}}. After being attacked, if the caster is not debuffed, has a {{variable}} chance to increase Combat Readiness by 15%.",
+      "efeito_en": "**Increases Effect Resistance** by {{variable}}. After being attacked, if the caster is not debuffed, has a {{variable}} chance to **increase Combat Readiness** by 15%.",
       "efeito_pt": "Aumenta a Resistência em {{variable}}. Após sofrer ataque, se não tiver penalidades para si, tem {{variable}} de chance de aumentar a Prontidão em 15%.",
       "valores": [
         [
@@ -1251,7 +1407,7 @@
       "nome_pt": "Serviço Oculto",
       "classe": "manauser",
       "heroi": "bunny-girl-maid-cecilia",
-      "efeito_en": "Increases Health by 10%. Increases Combat Readiness of all allies by {{variable}} when using a Soulburn.",
+      "efeito_en": "Increases Health by 10%. **Increases Combat Readiness** of all allies by {{variable}} when using a Soulburn.",
       "efeito_pt": "Aumenta a Vida em 10%. Aumenta a Prontidão de toda a equipe em {{variable}} ao usar o efeito Queima-Alma.",
       "valores": [
         [
@@ -1282,7 +1438,7 @@
       "classe": "manauser",
       "heroi": "nil",
       "efeito_en": "",
-      "efeito_pt": "Toda vez que causa dano contínuo, tem **{{variable}}** de chance cada de anular uma penalidade de um membro da equipe com penalidade e aumentar a própria Prontidão em 15%.",
+      "efeito_pt": "Toda vez que causa dano contínuo, tem {{variable}} de chance cada de anular uma penalidade de um membro da equipe com penalidade e aumentar a própria Prontidão em 15%.",
       "valores": [
         [
           0.04,
@@ -1296,6 +1452,12 @@
       "historia_pt": "Um veneno mortal que vem sendo comercializado secretamente entre os nobres de Taranor há vários anos. Recebeu o apelido de [Sono Sem Sonhos] devido à aparência serena das vítimas, que morrem como se estivessem profundamente adormecidas. Dizem que alquimistas de toda Ézera tentaram descobrir sua composição, mas todos fracassaram.",
       "historia_en": "",
       "efeitos_comuns": [
+        {
+          "_id": "cmn_cleanse",
+          "name": "Debuff Dispel (Cleanse)",
+          "nome_pt": "Remove debuffs",
+          "src": null
+        },
         {
           "_id": "cmn_ab_up",
           "name": "Increase Combat Readiness",

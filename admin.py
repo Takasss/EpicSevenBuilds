@@ -836,12 +836,12 @@ def _completar_com_o_compendio(catalogo: dict) -> dict:
             somar(codigo, ficha.get("nome"), ficha.get("raridade"),
                   ficha.get("elemento"), ficha.get("classe"))
 
-    # Herói com ficha oficial (data/timeline_official.json, tirada da
-    # instalação do jogo) existe mesmo que nenhuma fonte de fora o traga. Em
-    # 02/12/2026 a Cecília Coelhinha Maid (c5002), com banner de estreia no ar
-    # desde 26/11, sumiu de Personagens: o e7codex tirou o `announced` dela sem
-    # pôr `released`, e o compêndio ainda não a tinha. Sem ela no índice o selo
-    # Novo não tinha onde aparecer e o dono do Serviço Oculto saía em inglês.
+    # Herói com ficha manual (data/timeline_official.json) existe mesmo que
+    # nenhuma fonte de fora o traga. Em 02/12/2026 a Cecília Coelhinha Maid
+    # (c5002), com banner de estreia no ar desde 26/11, sumiu de Personagens:
+    # o e7codex tirou o `announced` dela sem pôr `released`, e o compêndio
+    # ainda não a tinha. Sem ela no índice o selo Novo não tinha onde aparecer
+    # e o dono do Serviço Oculto saía em inglês.
     for ficha in e7_codex.timeline_oficial().get("herois", {}).values():
         dados = ficha.get("ficha") or {}
         if ficha.get("codigo") and dados:
@@ -1246,7 +1246,7 @@ def api_static(nome):
     # 30 dias fazia visitantes antigos continuarem com ilustrações ausentes.
     _exigir_nome_exato(STATIC_DIR, nome)
     if nome.startswith("jogo/spine/"):
-        # Rig do jogo sai só pelo /assets/spine, que entrega o .json.gz com o
+        # Rig local sai só pelo /assets/spine, que entrega o .json.gz com o
         # Content-Encoding certo para quem aceita e descomprime para quem não.
         # Por aqui o .gz sairia com gzip para qualquer um, por 30 dias.
         abort(404)
@@ -1273,9 +1273,9 @@ def api_asset_icon(nome):
 
 
 SPINE_DIR = e7_image.ASSET_CACHE_DIR / "spine"
-# Rigs tirados da instalacao do jogo para heroi que o e7codex ainda nao tem
-# (camadas juntadas em privado/extrair_jogo). Versionados, ao contrario do
-# espelho em cache/. Ver scripts/download_animations.rigs_do_jogo.
+# Rigs de heroi recem-lancado que o e7codex ainda nao tem inteiro. A pasta
+# mora so no servidor, fora do espelho em cache/. Ver
+# scripts/download_animations.rigs_do_jogo.
 SPINE_JOGO_DIR = STATIC_DIR / "jogo" / "spine"
 
 
@@ -1372,8 +1372,8 @@ def _selos_de_lancamento(fichas: dict, oficial: dict, chave: str) -> tuple:
                 por_vir.add(codigo)
             else:
                 estreou[codigo] = min(estreou.get(codigo, evento["inicio"]), evento["inicio"])
-    # ficha manual marcada como anunciada: herói revelado pela Smilegate que o
-    # e7codex ainda não trouxe (Ravi e Sigret novas, reveladas no E7WC 2026)
+    # ficha manual marcada como anunciada: herói revelado pela Smilegate
+    # (Ravi e Sigret novas, reveladas no E7WC 2026)
     manuais = {f.get("codigo") for f in por_id.values()
                if isinstance(f, dict) and f.get("anunciado") and f.get("codigo")}
     anunciados = ({c for c, f in fichas.items() if f.get("anunciado")} | por_vir | manuais) - set(estreou)
@@ -1398,12 +1398,11 @@ def _estado_de_lancamento() -> tuple:
 
 
 def _codigos_nao_anunciados() -> set:
-    """Heróis que só existem nos arquivos do jogo, sem anúncio nenhum.
+    """Heróis da ficha manual que ainda não têm anúncio nenhum.
 
-    Vêm da ficha manual (data/timeline_official.json, `nao_anunciado`): o
-    cliente de 10/12/2026 trouxe o rosto e a animação de duas versões novas
-    (Ravi c5019, Sigret c7072) sem nome, elemento, classe nem habilidade. O
-    nome deles no site é provisório, e o selo diz isso.
+    Vêm da ficha manual (data/timeline_official.json, `nao_anunciado`): sem
+    nome, elemento, classe nem habilidade. O nome deles no site é provisório,
+    e o selo diz isso.
     """
     return {str(f.get("codigo")) for f in e7_codex.timeline_oficial().get("herois", {}).values()
             if isinstance(f, dict) and f.get("nao_anunciado") and f.get("codigo")}
@@ -1484,8 +1483,8 @@ def api_herois():
             # anunciado mas ainda não lançado: entra na lista com arte e nome,
             # sem prometer status de quem ainda não existe no jogo
             "anunciado": (indice.herois.get(nome) or {}).get("code", "") in anunciados,
-            # vazou nos arquivos do jogo sem anúncio: nome provisório, só
-            # retrato e animação
+            # ainda sem anúncio nenhum: nome provisório, só retrato e
+            # animação
             "nao_anunciado": (indice.herois.get(nome) or {}).get("code", "") in nao_anunciados,
         }
         for nome in sorted(indice.herois)
@@ -1664,7 +1663,10 @@ def api_codex_artefatos():
             "icone_alt": "" if principal.startswith("/assets/") else espelho,
             "heroi": _heroi_do_artefato(cod, codigo)["nome"],
             "efeitos": [e["_id"] for e in _efeitos_comuns_artefato(cod, codigo) if e.get("_id")],
-            "com_texto": bool(cod.get("description") or _artefato_oficial(codigo).get("efeito_en")),
+            # Mesma regra da ficha do artefato: a ficha manual pode ter o
+            # texto num idioma só (o Sono Sem Sonhos só tem o português).
+            "com_texto": bool(cod.get("description") or _artefato_oficial(codigo).get(
+                "efeito_en" if _idioma() == "en" else "efeito_pt")),
             "novo": codigo in artefatos_novos,
             "anunciado": codigo in artefatos_anunciados,
         }
@@ -1764,7 +1766,7 @@ def _artefato_so_no_codex(codigo: str) -> dict:
 
 def _artefato_so_no_oficial(codigo: str) -> dict:
     """Ficha no formato do compêndio para o artefato que só os dados oficiais
-    (data/timeline_official.json, tirados da instalação do jogo) trazem.
+    (data/timeline_official.json) trazem.
 
     A Grandiosidade da Chefe (efk26) saiu em 05/11/2026 e em 24/11 nem o
     compêndio nem o e7codex a tinham: a aba Artefatos simplesmente não a
@@ -1801,7 +1803,8 @@ def _artefato_oficial(codigo: str) -> dict:
 
 
 def _efeitos_comuns_artefato(cod: dict, codigo: str) -> list:
-    return cod.get("common") or _artefato_oficial(codigo).get("efeitos_comuns", [])
+    return cod.get("common") or e7_codex.completar_comuns_de_artefato(
+        _artefato_oficial(codigo).get("efeitos_comuns", []))
 
 
 def _heroi_do_artefato(cod: dict, codigo: str) -> dict:
@@ -2988,7 +2991,8 @@ def _ficha_do_heroi(nome: str) -> dict:
         oficial = next((h.get("ficha", {}) for h in e7_codex.timeline_oficial().get("herois", {}).values()
                         if h.get("codigo") == codigo), {})
         if oficial:
-            cod = dict(oficial, id=codigo)
+            cod = dict(oficial, id=codigo,
+                       skills=[e7_codex.completar_efeitos(s) for s in oficial.get("skills") or []])
     exclusivo = (info.get("ex_equip") or [{}])[0].get("stat") or {}
 
     ficha = {

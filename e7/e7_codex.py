@@ -25,8 +25,8 @@ chamadas e para.
 
 Tabelas derivadas
 -----------------
-O imprint usa primeiro o catálogo extraído da instalação Stove
-(`data/stove_imprints.json`), incluindo valores e posições por personagem.
+O imprint usa primeiro a tabela própria (`data/stove_imprints.json`), com
+valores e posições por personagem.
 As tabelas antigas ficam como fallback para personagens ainda não importados.
 Despertar e o fallback de imprint não vêm da API — são fórmulas. As
 tabelas abaixo (classe × signo, custo por raridade, grade de imprint) foram
@@ -1313,7 +1313,7 @@ def nomes_pt() -> dict:
     padrao = {"herois": {}, "artefatos": {}, "herois_en": {}, "artefatos_en": {}}
     base = _lido(str(ARQ_NOMES_PT), _mtime(ARQ_NOMES_PT)) or padrao
     stove = _lido(str(ARQ_STOVE_PT), _mtime(ARQ_STOVE_PT)) or {}
-    # Ficha manual (data/timeline_official.json, tirada do jogo) de quem ainda
+    # Ficha manual (data/timeline_official.json) de quem ainda
     # não está em fonte nenhuma: o nome em pt vem dela. Fica por baixo, para o
     # nome oficial da Stove ou o do arquivo de nomes ganhar quando chegarem.
     manual = timeline_oficial()
@@ -1470,6 +1470,68 @@ def _efeitos_globais(_carimbo: float) -> dict:
     return {k: max(v.values(), key=lambda x: x[0])[1] for k, v in contagem.items()}
 
 
+@functools.lru_cache(maxsize=2)
+def _comuns_globais(_carimbo: float) -> dict:
+    """Chave do nome -> efeito comum (`efeitos` da habilidade) mais citado com
+    esse nome no compêndio. A mesma conta do `_efeitos_globais`."""
+    contagem = {}
+    for h in herois().values():
+        for s in h.get("skills") or []:
+            for b in s.get("efeitos") or []:
+                if not b.get("id"):
+                    continue
+                por_id = contagem.setdefault(_chave_efeito(b.get("nome")), {})
+                item = por_id.setdefault(b["id"], [0, b])
+                item[0] += 1
+    return {k: max(v.values(), key=lambda x: x[0])[1] for k, v in contagem.items()}
+
+
+@functools.lru_cache(maxsize=2)
+def _comuns_de_artefato(_carimbo: float) -> dict:
+    """`_id` -> efeito comum (`common`) de artefato no compêndio."""
+    por_id = {}
+    for a in artefatos().values():
+        for b in a.get("common") or []:
+            if b.get("_id") and b.get("description"):
+                por_id.setdefault(b["_id"], b)
+    return por_id
+
+
+def completar_comuns_de_artefato(lista: list) -> list:
+    """Os efeitos comuns do artefato da ficha manual com a descrição do
+    compêndio. A ficha traz `_id`, nome e arte, mas não a `description`, e é
+    ela que aparece ao passar o mouse no selo embaixo do efeito do artefato.
+    O que a ficha traz fica por cima."""
+    globais = _comuns_de_artefato(_mtime(ARQ_ARTEFATOS))
+    return [dict(globais.get(b.get("_id")) or {}, **b) for b in lista or []]
+
+
+def completar_efeitos(skill: dict) -> dict:
+    """A habilidade da ficha manual com os efeitos no formato do compêndio.
+
+    A ficha manual (data/timeline_official.json) cita o efeito só pelo nome em
+    inglês (`{"nome": "Stealth"}`); o compêndio traz também id, descrição e
+    arte. Sem isso o termo do texto não ganha ícone nem o cartão do efeito, e
+    o selo embaixo da habilidade sai sem descrição. Cada nome vira o efeito do
+    compêndio com o mesmo nome (o que a ficha trouxer a mais fica por cima);
+    efeito que o compêndio ainda não tem fica como veio."""
+    globais = _efeitos_globais(_mtime(ARQ_HEROIS))
+    comuns = _comuns_globais(_mtime(ARQ_HEROIS))
+    saida = dict(skill)
+    for tipo in ("buff", "debuff", "efeitos"):
+        lista = skill.get(tipo)
+        if not lista:
+            continue
+        completa = []
+        for b in lista:
+            chave = _chave_efeito(b.get("nome"))
+            achado = None if b.get("id") else (
+                comuns.get(chave) if tipo == "efeitos" else globais.get((tipo, chave)))
+            completa.append(dict(achado, **{k: v for k, v in b.items() if k != "nome"}) if achado else b)
+        saida[tipo] = completa
+    return saida
+
+
 def _efeito_do_termo(termo: str, lista: list, tipo: str):
     n = _chave_efeito(termo)
     if not n:
@@ -1536,7 +1598,7 @@ _NOMES_DA_STOVE = {
     "poison": ["envenenado"], "venom": ["intoxicado"], "engulf": ["infringência"],
     "offensive mission": ["missão de ataque"], "defensive mission": ["missão de defesa"],
     "blood aura": ["sangue vital"], "war god": ["deusa da guerra", "deus da guerra"],
-    "revive": ["reviver"],
+    "revive": ["reviver"], "injury": ["ferida"],
 }
 
 
@@ -1901,8 +1963,7 @@ def arte_por_codigo(codigo: str, art_id: str = "") -> str:
     return e7_image.local_icon_url(f"arti_db_{codigo}.webp") or carta_versionada(codigo)
 
 
-# Carta tirada da instalação do jogo para artefato anunciado que nenhuma fonte
-# de fora tem ainda, em static/artefatos/. A pasta mora só no servidor (fora
+# Carta de artefato recém-anunciado, em static/artefatos/. A pasta mora só no servidor (fora
 # do git desde 10/12/2026, como static/jogo/); quando o espelho baixar a
 # carta dele, ela passa na frente desta.
 PASTA_CARTAS_VERSIONADAS = Path(__file__).resolve().parents[1] / "static" / "artefatos"

@@ -649,8 +649,8 @@ class SiteTests(unittest.TestCase):
             self.skipTest("nenhum rig em cache/assets/spine; rode: py -3 scripts/download_animations.py")
         for rig in manifesto["rigs"]:
             if rig.endswith("_jogo"):
-                # Tirado da instalação do jogo, versionado em static/jogo/spine:
-                # o atlas cita as páginas .webp, sem .png ao lado.
+                # Rig local de static/jogo/spine (só no servidor): o atlas
+                # cita as páginas .webp, sem .png ao lado.
                 pasta = admin.SPINE_JOGO_DIR / rig
                 atlas = (pasta / f"{rig}.atlas").read_bytes()
                 arquivos = [f"{rig}.json.gz"] + [n.partition("?")[0] for n in nomes_de_pagina(atlas)]
