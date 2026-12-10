@@ -200,8 +200,12 @@ node tests/test_site_browser.cjs
 ```
 
 Rode os testes contra a 18711, nunca contra o site no ar.
-`ERR_ADDRESS_IN_USE` no meio da bateria é falta de porta local, não
-regressão: rode de novo. Em 24/11/2026, o teste do Samuh acusava a página
+O servidor de testes usa o waitress, como a produção, e reaproveita a
+conexão. Até 10/12/2026 ele usava o servidor do Flask, que fecha a conexão a
+cada pedido: uma bateria inteira deixava ~15 mil conexões em TIME_WAIT,
+esgotava as portas locais do Windows e a suíte seguinte caía com
+`ERR_ADDRESS_IN_USE`. Hoje as 20 suítes seguidas não passam de ~700. Se o erro
+voltar, confira se o servidor da 18711 responde com `Server: waitress`. Em 24/11/2026, o teste do Samuh acusava a página
 mais larga que a tela em 1.241 px, mas esse erro já existia antes das
 mudanças daquela semana.
 

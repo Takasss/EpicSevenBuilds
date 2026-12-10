@@ -33,7 +33,9 @@ no código. Parte já foi resolvida depois
 código antes de tratar algo como pendente.
 
 `ERR_ADDRESS_IN_USE` ou falha isolada em `test_tools_browser` no fim da
-bateria é falta de porta local, não regressão: rodar a suíte de novo.
+bateria era falta de porta local, não regressão. Desde 10/12/2026 o servidor
+de testes usa o waitress e reaproveita a conexão, e a bateria inteira cabe
+nas portas (veja `docs/ENTREGA.md`).
 
 **How to apply:** testar contra a 18711; produção com "monitor" no
 User-Agent; subir ?v= só no fim ([versao-de-asset-so-no-fim](versao-de-asset-so-no-fim.md)); publicar

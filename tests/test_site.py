@@ -905,6 +905,18 @@ if __name__ == "__main__":
                  patch.object(admin, "ARQUIVO_MEU_INVENTARIO", root / "inventario.json"):
                 # --porta N: outra cópia em paralelo (duas sessões no mesmo PC)
                 porta = int(sys.argv[sys.argv.index("--porta") + 1]) if "--porta" in sys.argv else 18711
-                admin.app.run(host="127.0.0.1", port=porta, threaded=True, use_reloader=False)
+                # Waitress, como em produção. O servidor do Flask responde tudo
+                # com `Connection: close`: cada pedido abria uma conexão TCP
+                # nova, e uma rodada das suítes de navegador deixava ~15 mil
+                # conexões em TIME_WAIT. Com as portas locais do Windows
+                # (16 384) esgotadas, a suíte seguinte caía com
+                # net::ERR_ADDRESS_IN_USE. O waitress mantém a conexão aberta.
+                try:
+                    from waitress import serve
+                except ImportError:
+                    admin.app.run(host="127.0.0.1", port=porta, threaded=True, use_reloader=False)
+                else:
+                    logging.getLogger("waitress.queue").setLevel(logging.ERROR)
+                    serve(admin.app, host="127.0.0.1", port=porta, threads=16, connection_limit=400)
     else:
         unittest.main()
