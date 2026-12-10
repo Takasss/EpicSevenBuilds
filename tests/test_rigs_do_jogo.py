@@ -181,6 +181,8 @@ class RigsGravados(unittest.TestCase):
     """Os rigs versionados de verdade: o que a página vai carregar."""
 
     def test_rigs_versionados_estao_inteiros(self):
+        if not baixar.RIGS_DO_JOGO.is_dir():
+            self.skipTest("static/jogo/spine só existe no servidor")
         rigs = baixar.rigs_do_jogo()
         pastas = [p for p in baixar.RIGS_DO_JOGO.iterdir() if p.is_dir()] if baixar.RIGS_DO_JOGO.is_dir() else []
         self.assertEqual(len(rigs), len(pastas), "pasta em static/jogo/spine sem rig inteiro")

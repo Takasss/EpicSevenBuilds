@@ -519,10 +519,10 @@ def local_icon_url(filename: str) -> "str | None":
 
 
 # Imagens tiradas da instalação do jogo para herói ou artefato anunciado que
-# nenhuma fonte de fora tem ainda (rosto, arte, retrato, habilidades, ícone).
-# Ficam no repositório com o mesmo nome do cache, porque a pasta cache/assets
-# do servidor não é publicada; o cache passa na frente assim que o espelho
-# baixar a dele. Como static/artefatos/ (e7_codex.carta_versionada).
+# nenhuma fonte de fora tem ainda (rosto, arte, retrato, habilidades, ícone),
+# com o mesmo nome do cache; o cache passa na frente assim que o espelho
+# baixar a dele. A pasta mora só no servidor (fora do git desde 10/12/2026,
+# veja docs/timeline-oficial.md); sem ela, aqui só não há imagem do jogo.
 PASTA_IMAGENS_DO_JOGO = Path(__file__).resolve().parent.parent / "static" / "jogo"
 _IMAGENS_DO_JOGO = {"nomes": None, "quando": 0.0}
 

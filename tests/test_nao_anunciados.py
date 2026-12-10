@@ -1,8 +1,10 @@
-"""Herói vazado nos arquivos do jogo sem anúncio e nome pt da ficha manual.
+"""Herói da ficha manual que ainda não saiu, e nome pt da ficha manual.
 
-O cliente de 10/12/2026 trouxe o rosto e a animação de duas versões novas
-(Ravi c5019, Sigret c7072) sem nome, elemento, classe nem habilidade. Eles
-entram com nome provisório e o selo "Não anunciado". A ficha manual
+O cliente de 10/12/2026 trouxe só o rosto e a animação de duas versões novas
+(Ravi c5019, Sigret c7072). Primeiro entraram como "Não anunciado", com nome
+provisório; depois se achou a revelação no E7WC 2026, e viraram anunciadas com
+o nome oficial em inglês (`anunciado: true` na ficha). O `nao_anunciado` segue
+para herói que aparecer no cliente antes de qualquer anúncio. A ficha manual
 (data/timeline_official.json) também dá o nome em pt de quem ainda não está
 em fonte nenhuma: o Sono Sem Sonhos saía sem nome em português.
 """
@@ -33,14 +35,23 @@ class NaoAnunciados(unittest.TestCase):
         with patch.object(e7_codex, "timeline_oficial", return_value=OFICIAL):
             self.assertEqual(admin._codigos_nao_anunciados(), {"c9019"})
 
-    def test_dados_reais_tem_os_dois_vazados(self):
-        codigos = admin._codigos_nao_anunciados()
-        self.assertLessEqual({"c5019", "c7072"}, codigos)
-        for chave, ficha in e7_codex.timeline_oficial()["herois"].items():
-            if ficha.get("codigo") in codigos:
-                with self.subTest(chave=chave):
-                    self.assertTrue(ficha.get("nome_pt"))
-                    self.assertTrue((admin.STATIC_DIR / "jogo" / f"rosto_{ficha['codigo']}.webp").is_file())
+    def test_ravi_e_sigret_foram_anunciadas(self):
+        # reveladas no E7WC 2026: não são "não anunciadas", e o selo é Anunciado
+        self.assertFalse({"c5019", "c7072"} & admin._codigos_nao_anunciados())
+        _, anunciados = admin._estado_de_lancamento()
+        self.assertLessEqual({"c5019", "c7072"}, anunciados)
+        nomes = {f["codigo"]: f["nome"] for f in e7_codex.timeline_oficial()["herois"].values()}
+        self.assertEqual(nomes["c5019"], "Azure Blood Dancer Ravi")
+        self.assertEqual(nomes["c7072"], "Scythe of Illusion Sigret")
+
+    def test_anunciado_manual_sai_quando_o_banner_abre(self):
+        oficial = {"herois": {"x": {"codigo": "c9019", "anunciado": True}},
+                   "itens": [{"inicio": 0, "herois": [{"id": "x", "novo": True}]}]}
+        _, anunciados = admin._selos_de_lancamento({}, oficial, "herois")
+        self.assertNotIn("c9019", anunciados)
+        oficial["itens"] = []
+        _, anunciados = admin._selos_de_lancamento({}, oficial, "herois")
+        self.assertIn("c9019", anunciados)
 
 
 class NomePtDaFichaManual(unittest.TestCase):

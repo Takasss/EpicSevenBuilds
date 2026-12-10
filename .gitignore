@@ -82,6 +82,9 @@ estatisticas.json
 guilds_limpas.json
 data/pve.sqlite3*
 data/pve.last-run
+# Arte tirada da instalação do jogo (rosto, retrato, habilidades, animação):
+# mora só no servidor. Para pôr arte nova lá, veja docs/timeline-oficial.md.
+static/jogo/
 
 # ==========================================
 # IDEs, Editores e Assistentes de IA

@@ -1372,7 +1372,11 @@ def _selos_de_lancamento(fichas: dict, oficial: dict, chave: str) -> tuple:
                 por_vir.add(codigo)
             else:
                 estreou[codigo] = min(estreou.get(codigo, evento["inicio"]), evento["inicio"])
-    anunciados = ({c for c, f in fichas.items() if f.get("anunciado")} | por_vir) - set(estreou)
+    # ficha manual marcada como anunciada: herói revelado pela Smilegate que o
+    # e7codex ainda não trouxe (Ravi e Sigret novas, reveladas no E7WC 2026)
+    manuais = {f.get("codigo") for f in por_id.values()
+               if isinstance(f, dict) and f.get("anunciado") and f.get("codigo")}
+    anunciados = ({c for c, f in fichas.items() if f.get("anunciado")} | por_vir | manuais) - set(estreou)
     for codigo, inicio in estreou.items():
         lancado[codigo] = min(lancado.get(codigo, inicio), inicio)
     candidatos = {c: ms for c, ms in lancado.items() if c not in anunciados and ms <= agora}
@@ -3001,9 +3005,9 @@ def _ficha_do_heroi(nome: str) -> dict:
         "nome_pt": e7_codex.nomes_pt().get("herois", {}).get(codigo, ""),
     }
 
-    if cod.get("nao_anunciado"):
+    if cod.get("nao_anunciado") or cod.get("anunciado"):
         # Só rosto e animação: não há status, habilidade nem imprint a montar.
-        ficha["nao_anunciado"] = True
+        ficha["nao_anunciado" if cod.get("nao_anunciado") else "anunciado"] = True
         return ficha
     if not cod:
         return ficha

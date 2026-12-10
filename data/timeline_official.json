@@ -1183,24 +1183,24 @@
         ]
       }
     },
-    "ravi-c5019": {
+    "azure-blood-dancer-ravi": {
       "codigo": "c5019",
-      "nome": "Ravi (New Version)",
-      "nome_pt": "Ravi (nova versão)",
+      "nome": "Azure Blood Dancer Ravi",
+      "nome_pt": "Azure Blood Dancer Ravi",
       "raridade": null,
-      "nao_anunciado": true,
+      "anunciado": true,
       "ficha": {
-        "nao_anunciado": true
+        "anunciado": true
       }
     },
-    "sigret-c7072": {
+    "scythe-of-illusion-sigret": {
       "codigo": "c7072",
-      "nome": "Sigret (New Version)",
-      "nome_pt": "Sigret (nova versão)",
+      "nome": "Scythe of Illusion Sigret",
+      "nome_pt": "Scythe of Illusion Sigret",
       "raridade": null,
-      "nao_anunciado": true,
+      "anunciado": true,
       "ficha": {
-        "nao_anunciado": true
+        "anunciado": true
       }
     }
   },

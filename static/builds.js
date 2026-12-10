@@ -201,6 +201,12 @@
       aviso.title = tr("Veio nos arquivos do jogo sem anúncio oficial: só o rosto e a animação. Nome, elemento, classe e habilidades ainda não saíram.",
         "Found in the game files with no official announcement: only the portrait and animation. Name, element, class and skills are not out yet.");
       box.appendChild(aviso);
+    } else if (ficha?.anunciado) {
+      const aviso = criar("span", "selo-ficha selo-nao-anunciado",
+        tr("Anunciado · ainda não saiu no jogo", "Announced · not in the game yet"));
+      aviso.title = tr("Revelado pela Smilegate. Status, habilidades e o nome em português chegam quando ele sair.",
+        "Revealed by Smilegate. Stats and skills arrive when the hero is released.");
+      box.appendChild(aviso);
     }
     const cor = { fire: "#f69781", ice: "#8ebee7", wind: "#88c9a6", light: "#e4ca85", dark: "#b798e6", aether: "#d3b0ee" }[ficha?.elemento] || "#a998df";
     el("detalhe").style.setProperty("--heroi-cor", cor);

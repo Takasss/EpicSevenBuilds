@@ -39,7 +39,10 @@ https://page.onstove.com/epicseven/global/view/14670002:
   em inglês fica vazio até o espelho trazer o dele.
 - As imagens ficam em `static/jogo/` (rosto, arte, retrato largo, habilidades
   e ícone do artefato, com o mesmo nome do cache) e a carta do artefato em
-  `static/artefatos/`. O cache do servidor passa na frente delas assim que o
+  `static/artefatos/`. **Desde 10/12/2026 `static/jogo/` mora só no servidor**
+  (está no `.gitignore`, a pedido do Taka): a arte nova é extraída no PC,
+  enviada direto para a pasta do servidor e apagada do PC. O `publicar.py`
+  mostra esses arquivos como `só fora` e não os apaga. O cache do servidor passa na frente delas assim que o
   espelho baixar as próprias (`e7_image.imagem_do_jogo_url`).
 - A animação da ficha também saiu do jogo. Os dois chegam partidos em camadas
   de retrato (`c2188` cenário, `_1` asas, `_2` corpo, `_3` brilhos; `c1189`
@@ -49,16 +52,21 @@ https://page.onstove.com/epicseven/global/view/14670002:
   O `/assets/spine` cai nessa pasta quando o espelho não tem o arquivo, e o
   `download_animations` põe esses rigs no manifesto na frente dos do e7codex,
   que publica uma camada só. Quando o e7codex tiver o personagem inteiro, apagar
-  a pasta.
-- O mesmo cliente trouxe duas versões novas ainda sem anúncio: só rosto e
-  animação, sem nome, elemento, classe, atributo nem habilidade. Pelo código
-  (c1019/c2019 Ravi; c1072/c2072/c5072 Sigret) e pela arte, `c5019` é uma Ravi
-  e `c7072` uma Sigret. Entraram a pedido do Taka com nome provisório
-  ("Ravi (nova versão)", "Sigret (nova versão)") e `nao_anunciado: true` na
-  ficha, que vira o selo "Não anunciado" em Personagens e o aviso de nome
-  provisório no dossiê. Quando o jogo trouxer os dados, trocar o nome e
-  completar a ficha (o nome em inglês é a chave de URL: avisar quem tiver
-  favoritado não dá, o favorito antigo some).
+  a pasta (no servidor). Como a pasta não está no git, o manifesto versionado
+  não aponta para esses rigs; quem os põe no do servidor é a rotina ou
+  `download_animations --so-jogo`.
+- O mesmo cliente trouxe só rosto e animação de `c5019` e `c7072`. São heróis,
+  não visuais: visual de herói vem com sufixo no código do próprio herói
+  (`c1019_s01`), e `c5xxx`/`c7xxx` são versões jogáveis (Swift Flagbearer
+  Sigret `c5072`, Bunny Girl Mafia Yufine `c7016`). Não estavam no cliente de
+  24/11. Nenhuma nota de atualização da Stove fala deles, mas foram revelados
+  no E7WC 2026 e na prévia de dezembro: **Azure Blood Dancer Ravi** (`c5019`,
+  troca o fogo pelo gelo) e **Scythe of Illusion Sigret** (`c7072`; uma
+  matéria do E7WC a chama de "Nightmare Sickle"). Ficha manual com
+  `anunciado: true`: selo "Anunciado" em Personagens e aviso no dossiê. Sem
+  nome oficial em português ainda; quando sair, trocar `nome_pt`. O campo
+  `nao_anunciado: true` (selo "Não anunciado", nome provisório) continua
+  valendo para herói que aparecer no cliente antes de qualquer anúncio.
 - O nome em pt de herói e artefato com ficha manual sai da própria ficha
   (`e7_codex.nomes_pt`), por baixo do nome oficial da Stove. Antes o Sono Sem
   Sonhos e o Serviço Oculto apareciam sem nome em português.

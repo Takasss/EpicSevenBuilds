@@ -1,6 +1,9 @@
 """Imagens tiradas do cliente do jogo (static/jogo/) para herói anunciado que
-nenhuma fonte de fora tem ainda: entram só quando o cache não tem a dele."""
+nenhuma fonte de fora tem ainda: entram só quando o cache não tem a dele.
+
+A pasta mora só no servidor (fora do git); aqui ela é montada num temporário."""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -13,6 +16,15 @@ from e7 import e7_image
 class ImagensDoJogo(unittest.TestCase):
     def setUp(self):
         e7_image._IMAGENS_DO_JOGO.update(nomes=None, quando=0.0)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        pasta = Path(tmp.name)
+        for nome in ("rosto_c2188.webp", "portrait_c2188_su.webp"):
+            (pasta / nome).write_bytes(b"RIFF")
+        (pasta / "spine").mkdir()
+        trava = patch.object(e7_image, "PASTA_IMAGENS_DO_JOGO", pasta)
+        trava.start()
+        self.addCleanup(trava.stop)
 
     def tearDown(self):
         e7_image._IMAGENS_DO_JOGO.update(nomes=None, quando=0.0)
@@ -29,7 +41,20 @@ class ImagensDoJogo(unittest.TestCase):
         with patch.object(e7_image, "_get_asset_cache_set", return_value={"rosto_c2188.webp"}):
             self.assertEqual(e7_image.local_icon_url("rosto_c2188.webp"), "/assets/icons/rosto_c2188.webp")
 
+    def test_sem_a_pasta_nao_ha_imagem_do_jogo(self):
+        with patch.object(e7_image, "PASTA_IMAGENS_DO_JOGO", Path(self.id()) / "nao-existe"), \
+             patch.object(e7_image, "_get_asset_cache_set", return_value=set()):
+            self.assertIsNone(e7_image.local_icon_url("rosto_c2188.webp"))
+
+    def test_pasta_fora_do_git(self):
+        import subprocess
+        raiz = Path(__file__).resolve().parent.parent
+        r = subprocess.run(["git", "check-ignore", "-q", "--no-index", "static/jogo/rosto_c2188.webp"], cwd=raiz)
+        self.assertEqual(r.returncode, 0, "static/jogo/ tem de ficar só no servidor")
+
     def test_toda_imagem_tem_nome_de_cache(self):
+        if not e7_image.PASTA_IMAGENS_DO_JOGO.is_dir():
+            self.skipTest("static/jogo só existe no servidor")
         for arq in e7_image.PASTA_IMAGENS_DO_JOGO.iterdir():
             if arq.is_dir():  # spine/: rigs de animação, testados em test_rigs_do_jogo
                 continue
