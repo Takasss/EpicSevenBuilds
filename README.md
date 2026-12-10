@@ -233,7 +233,6 @@ As principais variáveis do arquivo `.env` estão abaixo. A lista completa, com 
 | `EPIC7_JOGADOR_NICKNO` / `EPIC7_JOGADOR_WORLD` | Não | — | Número e servidor desse jogador; com os dois, o painel não precisa procurar o apelido. |
 | `EPIC7_SYNC_SEGUNDOS` | Não | `21600` (6 h) | Intervalo de atualização das partidas desse jogador. |
 | `EPIC7_OTIM_THREADS` | Não | núcleos − 1 (máx. 8) | Threads de CPU do otimizador, somando todas as buscas. |
-| `EPIC7_RELATOS_DISCORD_ID` | Não | dono do app do bot | ID do Discord que recebe por mensagem direta os relatos da aba Sobre. |
 | `EPIC7_TRADUTOR` | Não | `google` | Tradutor das notas de atualização (`google`, `deepl`, `anthropic` ou `nenhum`). |
 | `EPIC7_TWITCH_CANAL` | Não | definido no código | Canal da Twitch do cartão "ao vivo" da tela inicial. |
 

@@ -49,13 +49,13 @@ window.urlDaRota = function (rota) {
 <title>EpicSevenBuilds — builds, estatísticas e RTA</title>
 <meta name="description" content="Estatísticas de RTA, builds recomendadas, dados de escolhas, tier maker interativo e explorador de meta para Epic Seven.">
 <meta name="theme-color" content="#15171c">
-<link rel="icon" type="image/x-icon" href="/favicon.ico">
-<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261210">
+<link rel="icon" type="image/png" sizes="96x96" href="/static/marca/icone-epic7.png?v=20261210">
 <meta property="og:title" content="EpicSevenBuilds — builds e RTA">
 <meta property="og:description" content="Estatísticas, builds recomendadas, dados de RTA e explorador de meta para Epic Seven.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="/static/public.css?v=20261209-semlogin1">
+<link rel="stylesheet" href="/static/public.css?v=20261210-sobre5">
 <!-- Estes quatro vestem aba que nasce escondida: medi quantas das regras de
      cada um pegam em algo da tela inicial e deu 3,5% (builds), 2,6% (samuh),
      0,7% (arena) e 0% (optimizer) — mas os 107 KB somados seguravam a primeira
@@ -75,13 +75,10 @@ window.urlDaRota = function (rota) {
 <link rel="stylesheet" href="/static/pve.css?v=20261102-pve9">
 </head>
 <body data-conjuntos-pt='{{ conjuntos_pt|default({})|tojson }}'>
-
 <header id="navtopo">
   <button class="nav-marca" id="ir-inicio" title="Ir para a tela inicial">
-    <span class="sigla" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 2 2.5 7 7 2.5-7 2.5L12 21l-2.5-7L2.5 11.5l7-2.5z"/></svg>
-    </span>
-    <span class="nome">Epic Seven</span>
+    <img class="sigla" src="/static/marca/logo-epic7.png?v=20261210" alt="Epic Seven" width="165" height="59">
+    <span class="nome">Builds</span>
   </button>
 
   <button id="menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav-gaveta">&#9776;</button>
@@ -1678,97 +1675,101 @@ window.urlDaRota = function (rota) {
   </div>
   <!-- ============ Sobre ============ -->
   <div id="painel-sobre" class="oculto">
-    <div class="sobre-topo">
-      <span class="sobre-selo" data-en="Made by fans · for the community">Feito por fãs · para a comunidade</span>
-      <h2><span id="sobre-titulo-inicio" data-en="About">Sobre o</span> <strong>EpicSevenBuilds</strong></h2>
-      <p data-en="A fan project about Epic Seven: builds, stats and tools gathered in one place.">Um projeto de fã sobre Epic Seven: builds, estatísticas e ferramentas reunidas num lugar só.</p>
-    </div>
-
-    <div class="sobre-dupla">
-      <div class="sobre-bloco">
-        <span class="sobre-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.2-7.5 10.2Z"/></svg></span>
-        <h3 data-en="Fan project">Projeto de fã</h3>
-        <p data-en="EpicSevenBuilds is made by the community and for the community. It is not affiliated with, sponsored or endorsed by Smilegate or Super Creative.">O EpicSevenBuilds é feito pela comunidade e para a comunidade. Não é afiliado, patrocinado nem endossado pela Smilegate ou pela Super Creative.</p>
-      </div>
-
-      <div class="sobre-bloco">
-        <span class="sobre-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.3 2.9 7.6 7 9.5 4.1-1.9 7-5.2 7-9.5V6Z"/><path d="m9 12 2 2 4-4"/></svg></span>
-        <h3 data-en="Copyright">Direitos autorais</h3>
-        <p data-en="Epic Seven and all of its names, characters, images, animations and other game materials are the property of Smilegate and Super Creative. All rights belong to their respective owners.">Epic Seven e todos os seus nomes, personagens, imagens, animações e demais materiais do jogo são propriedade da Smilegate e da Super Creative. Todos os direitos pertencem aos seus respectivos titulares.</p>
-        <p data-en="We do not intend to infringe any rights. The content here is for information only.">Não temos a intenção de infringir nenhum direito. O conteúdo aqui é apenas informativo.</p>
-      </div>
-    </div>
-
-    <div class="sobre-bloco">
-      <span class="sobre-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9Z"/></svg></span>
-      <h3 data-en="Credits">Créditos</h3>
-      <p data-en="This site only exists thanks to the official game and to these community projects. Thank you to everyone who keeps them alive.">Este site só existe graças ao jogo oficial e a estes projetos da comunidade. Obrigado a todos que os mantêm vivos.</p>
-      <div class="sobre-creditos">
-        <a class="sobre-credito oficial" href="https://page.onstove.com/epicseven/global" target="_blank" rel="noopener"><span class="sobre-credito-nome">Epic Seven · STOVE</span><span class="sobre-credito-tipo" data-en="Official">Oficial</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-        <a class="sobre-credito oficial" href="https://epic7.onstove.com/en/gg" target="_blank" rel="noopener"><span class="sobre-credito-nome">Epic7 GG</span><span class="sobre-credito-tipo" data-en="Official">Oficial</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-        <a class="sobre-credito" href="https://github.com/fribbels/Fribbels-Epic-7-Optimizer" target="_blank" rel="noopener"><span class="sobre-credito-nome">Fribbels Epic 7 Optimizer</span><span class="sobre-credito-tipo" data-en="Community">Comunidade</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-        <a class="sobre-credito" href="https://e7codex.com" target="_blank" rel="noopener"><span class="sobre-credito-nome">E7 Codex</span><span class="sobre-credito-tipo" data-en="Community">Comunidade</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-        <a class="sobre-credito" href="https://ceciliabot.github.io" target="_blank" rel="noopener"><span class="sobre-credito-nome">CeciliaBot</span><span class="sobre-credito-tipo" data-en="Community">Comunidade</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-        <a class="sobre-credito" href="https://epic7db.com" target="_blank" rel="noopener"><span class="sobre-credito-nome">Epic7DB</span><span class="sobre-credito-tipo" data-en="Community">Comunidade</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-        <a class="sobre-credito" href="https://e7-analyzer-slendymang.vercel.app" target="_blank" rel="noopener"><span class="sobre-credito-nome">E7 Analyzer</span><span class="sobre-credito-tipo" data-en="Community">Comunidade</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-      </div>
-    </div>
+    <section class="sobre-capa" aria-labelledby="sobre-titulo">
+      <img class="sobre-capa-logo" src="/static/marca/logo-epic7.png?v=20261210" alt="Epic Seven" width="165" height="59">
+      <h2 id="sobre-titulo"><span id="sobre-titulo-inicio" data-en="About">Sobre o</span> EpicSevenBuilds</h2>
+      <p data-en="Builds, RTA meta, a hero compendium and tools for Epic Seven, in Portuguese. A fan project, free and non-profit.">Builds, meta de RTA, compêndio de heróis e ferramentas de Epic Seven, em português. Um projeto de fã, grátis e sem fins lucrativos.</p>
+    </section>
 
     {% if repo_url %}
-    <div class="sobre-bloco" id="sobre-codigo">
-      <span class="sobre-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5-3 14"/></svg></span>
-      <h3 data-en="Open source">Código aberto</h3>
-      <p data-en="The site's code is open on GitHub. Anyone can report a problem, suggest an idea or propose an improvement. Everything is reviewed by the site owner before it goes in.">O código do site está aberto no GitHub. Qualquer pessoa pode relatar um problema, sugerir uma ideia ou propor uma melhoria. Tudo passa pela revisão de quem cuida do site antes de entrar.</p>
-      <div class="sobre-creditos">
-        <a class="sobre-credito oficial" href="{{ repo_url }}" target="_blank" rel="noopener"><span class="sobre-credito-nome">GitHub · EpicSevenBuilds</span><span class="sobre-credito-tipo" data-en="See the code">Ver o código</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-        <a class="sobre-credito" href="{{ repo_url }}/issues/new/choose" target="_blank" rel="noopener"><span class="sobre-credito-nome" data-en="Open an issue">Abrir uma issue</span><span class="sobre-credito-tipo" data-en="Problem or idea">Problema ou ideia</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-        <a class="sobre-credito" href="{{ repo_url }}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener"><span class="sobre-credito-nome" data-en="How to contribute">Como contribuir</span><span class="sobre-credito-tipo" data-en="Guide for pull requests">Guia para pull requests</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+    <section class="sobre-aberto" id="sobre-codigo" aria-labelledby="sobre-aberto-titulo">
+      <span class="sobre-aberto-marca"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></span>
+      <div class="sobre-aberto-texto">
+        <h3 id="sobre-aberto-titulo" data-en="The code is open">O código é aberto</h3>
+        <p data-en="Every line of the site is public on GitHub, under the MIT license: anyone can read, learn from it, copy and suggest changes.">Cada linha do site está pública no GitHub, com licença MIT: qualquer um pode ler, aprender, copiar e sugerir mudanças.</p>
       </div>
-    </div>
+      <a class="sobre-aberto-botao" href="{{ repo_url }}" target="_blank" rel="noopener"><span data-en="Open on GitHub">Abrir no GitHub</span> <span class="sobre-aberto-repo">{{ repo_url|replace("https://github.com/", "") }}</span></a>
+    </section>
     {% endif %}
 
-    <div class="sobre-bloco" id="relato-bloco">
-      <span class="sobre-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5"/><path d="M12 16.5v.5"/><path d="M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span>
-      <h3 data-en="Found a problem?">Encontrou um problema?</h3>
-      <p data-en="Tell us what went wrong or what could be better. The message goes straight to the site owner.">Conte o que deu errado ou o que pode melhorar. A mensagem vai direto para quem cuida do site.</p>
-      <form id="relato-form" class="relato-form" novalidate autocomplete="off">
-        <div class="relato-linha">
-          <label class="relato-campo">
-            <span data-en="Type">Tipo</span>
-            <select id="relato-categoria" name="categoria">
-              <option value="erro" data-en="Something is broken">Algo não funciona</option>
-              <option value="dado-errado" data-en="Wrong information">Informação errada</option>
-              <option value="sugestao" data-en="Suggestion">Sugestão</option>
-              <option value="outro" data-en="Other">Outro</option>
-            </select>
-          </label>
-          <label class="relato-campo">
-            <span><span data-en="Contact">Contato</span> <small data-en="optional">opcional</small></span>
-            <input id="relato-contato" name="contato" type="text" maxlength="80" placeholder="Discord ou e-mail, se quiser resposta" data-en="Discord or e-mail, if you want a reply" data-en-alvo="placeholder">
-          </label>
-        </div>
-        <label class="relato-campo">
-          <span data-en="What happened?">O que aconteceu?</span>
-          <textarea id="relato-mensagem" name="mensagem" rows="5" maxlength="1500" required placeholder="Em que aba foi, o que você fez e o que apareceu." data-en="Which tab, what you did and what showed up." data-en-alvo="placeholder"></textarea>
-        </label>
-        <!-- campo isca: escondido de gente, preenchido por robô de spam -->
-        <div class="relato-isca" aria-hidden="true">
-          <label>Site <input id="relato-site" name="site" type="text" tabindex="-1" autocomplete="off"></label>
-        </div>
-        <div class="relato-rodape">
-          <span class="relato-contador" id="relato-contador">0 / 1500</span>
-          <span class="relato-estado" id="relato-estado" role="status" aria-live="polite"></span>
-          <button type="submit" id="relato-enviar" data-en="Send report">Enviar relato</button>
-        </div>
-      </form>
-    </div>
+    <section class="sobre-gratidao" aria-labelledby="sobre-gratidao-titulo">
+      <h3 id="sobre-gratidao-titulo" data-en="Thank you">Agradecimentos</h3>
+      <p class="sobre-gratidao-intro" data-en="This site exists because of these projects. Thank you to everyone who builds and keeps them.">Este site existe graças a estes projetos. Obrigado a todos que os criam e mantêm.</p>
+      <ul class="sobre-creditos">
+        <li><a class="sobre-credito oficial" href="https://page.onstove.com/epicseven/global" target="_blank" rel="noopener">
+          <img src="/static/sobre/stove.webp?v=20261210" alt="" width="48" height="48" loading="lazy">
+          <span class="sobre-credito-corpo">
+            <span class="sobre-credito-nome">Epic Seven · STOVE <small data-en="official">oficial</small></span>
+            <span class="sobre-credito-texto" data-en="The game, its patch notes and the PvE guide.">O jogo, as notas de atualização e o guia de PvE.</span>
+            <span class="sobre-credito-site">page.onstove.com</span>
+          </span>
+        </a></li>
+        <li><a class="sobre-credito oficial" href="https://epic7.onstove.com/en/gg" target="_blank" rel="noopener">
+          <img src="/static/sobre/epic7gg.webp?v=20261210" alt="" width="48" height="48" loading="lazy">
+          <span class="sobre-credito-corpo">
+            <span class="sobre-credito-nome">Epic7 GG <small data-en="official">oficial</small></span>
+            <span class="sobre-credito-texto" data-en="Official RTA matches and stats.">As partidas e estatísticas oficiais do RTA.</span>
+            <span class="sobre-credito-site">epic7.onstove.com/gg</span>
+          </span>
+        </a></li>
+        <li><a class="sobre-credito" href="https://www.youtube.com/samuh" target="_blank" rel="noopener">
+          <img src="/static/sobre/samuh.webp?v=20261210" alt="" width="48" height="48" loading="lazy">
+          <span class="sobre-credito-corpo">
+            <span class="sobre-credito-nome">Samuh <small data-en="partner">parceiro</small></span>
+            <span class="sobre-credito-texto" data-en="The real gear from his account.">Os equipamentos reais da conta dele.</span>
+            <span class="sobre-credito-site">youtube.com/samuh</span>
+          </span>
+        </a></li>
+        <li><a class="sobre-credito" href="https://github.com/fribbels/Fribbels-Epic-7-Optimizer" target="_blank" rel="noopener">
+          <img src="/static/sobre/fribbels.webp?v=20261210" alt="" width="48" height="48" loading="lazy">
+          <span class="sobre-credito-corpo">
+            <span class="sobre-credito-nome">Fribbels Optimizer <small data-en="community">comunidade</small></span>
+            <span class="sobre-credito-texto" data-en="Average builds (Hero Library), heroes, artifacts and the optimizer groundwork.">As builds médias (Hero Library), heróis, artefatos e a base do otimizador.</span>
+            <span class="sobre-credito-site">github.com/fribbels</span>
+          </span>
+        </a></li>
+        <li><a class="sobre-credito" href="https://ceciliabot.github.io" target="_blank" rel="noopener">
+          <img src="/static/sobre/ceciliabot.webp?v=20261210" alt="" width="48" height="48" loading="lazy">
+          <span class="sobre-credito-corpo">
+            <span class="sobre-credito-nome">CeciliaBot <small data-en="community">comunidade</small></span>
+            <span class="sobre-credito-texto" data-en="Skill and artifact texts, icons, art and the banner history.">Textos de habilidades e artefatos, ícones, artes e o histórico de banners.</span>
+            <span class="sobre-credito-site">ceciliabot.github.io</span>
+          </span>
+        </a></li>
+        <li><a class="sobre-credito" href="https://e7codex.com" target="_blank" rel="noopener">
+          <img src="/static/sobre/e7codex.webp?v=20261210" alt="" width="48" height="48" loading="lazy">
+          <span class="sobre-credito-corpo">
+            <span class="sobre-credito-nome">E7 Codex <small data-en="community">comunidade</small></span>
+            <span class="sobre-credito-texto" data-en="Animations, art and release dates.">Animações, artes e datas de lançamento.</span>
+            <span class="sobre-credito-site">e7codex.com</span>
+          </span>
+        </a></li>
+        <li><a class="sobre-credito" href="https://epic7db.com" target="_blank" rel="noopener">
+          <img src="/static/sobre/epic7db.webp?v=20261210" alt="" width="48" height="48" loading="lazy">
+          <span class="sobre-credito-corpo">
+            <span class="sobre-credito-nome">Epic7DB <small data-en="community">comunidade</small></span>
+            <span class="sobre-credito-texto" data-en="Artifact card art, as a fallback.">Artes das cartas de artefatos, como reserva.</span>
+            <span class="sobre-credito-site">epic7db.com</span>
+          </span>
+        </a></li>
+        <li><a class="sobre-credito" href="https://e7-analyzer-slendymang.vercel.app" target="_blank" rel="noopener">
+          <img src="/static/sobre/e7analyzer.webp?v=20261210" alt="" width="48" height="48" loading="lazy">
+          <span class="sobre-credito-corpo">
+            <span class="sobre-credito-nome">E7 Analyzer <small data-en="community">comunidade</small></span>
+            <span class="sobre-credito-texto" data-en="Icons and the inspiration for player analysis.">Ícones e a inspiração da análise de jogador.</span>
+            <span class="sobre-credito-site">e7-analyzer-slendymang.vercel.app</span>
+          </span>
+        </a></li>
+      </ul>
+      <p class="sobre-tecnica" data-en="Animations with Spine Runtimes (Esoteric Software) · Chakra Petch and Russo One fonts (SIL OFL).">Animações com Spine Runtimes (Esoteric Software) · fontes Chakra Petch e Russo One (SIL OFL).</p>
+    </section>
 
-    <div class="sobre-contato">
-      <p><strong data-en="Own any of this content?">É titular de algum conteúdo?</strong> <span data-en="If you want something adjusted or removed, talk to us and we will take care of it.">Se quiser que algo seja ajustado ou removido, fale com a gente e resolvemos.</span></p>
-      <a href="https://discord.gg/Vu4pckZ" target="_blank" rel="noopener"><span data-en="Talk on Discord">Falar no Discord</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
-    </div>
+    <section class="sobre-aviso" aria-label="Aviso legal" data-en="Legal notice" data-en-alvo="aria-label">
+      <p><strong data-en="Fan project.">Projeto de fã.</strong> <span data-en="Not affiliated with, sponsored or endorsed by Smilegate or Super Creative. Epic Seven, its logo, names, characters, images and animations belong to them; the content here is for information only.">Não é afiliado, patrocinado nem endossado pela Smilegate ou pela Super Creative. Epic Seven, sua logo, nomes, personagens, imagens e animações pertencem a elas; o conteúdo daqui é só informativo.</span></p>
+      <p><span data-en="Own any of this content? Talk to us on">É titular de algum conteúdo? Fale com a gente no</span> <a href="https://discord.gg/Vu4pckZ" target="_blank" rel="noopener">Discord</a> <span data-en="and we will adjust or remove it.">e ajustamos ou removemos.</span></p>
+    </section>
 
-    <p class="sobre-versao" id="sobre-versao">{% if versao.data %}<span data-en="Version">Versão</span> {{ versao.data }} · {% if versao.url %}<a href="{{ versao.url }}" target="_blank" rel="noopener">{{ versao.commit }}</a>{% else %}{{ versao.commit }}{% endif %}{% else %}<span data-en="Development version">Versão de desenvolvimento</span>{% endif %}</p>
+    <p class="sobre-versao" id="sobre-versao">{% if versao.numero %}<span class="sobre-versao-numero">v{{ versao.numero }}</span>{% endif %}{% if versao.data %}<span><span data-en="updated on">atualizado em</span> {{ versao.data }}</span>{% if versao.commit %}{% if versao.url %}<a href="{{ versao.url }}" target="_blank" rel="noopener" title="Commit publicado" data-en="Published commit" data-en-alvo="titulo">{{ versao.commit }}</a>{% else %}<span>{{ versao.commit }}</span>{% endif %}{% endif %}{% else %}<span data-en="Development version">Versão de desenvolvimento</span>{% endif %}</p>
   </div>
 </main>
 <div id="app-toast" class="app-toast" aria-live="polite"></div>
@@ -1797,7 +1798,7 @@ window.urlDaRota = function (rota) {
 <script src="/static/samuh-equipment.js?v=20261108-atributos1" defer></script>
 <script src="/static/builds.js?v=20261103-animacoes1" defer></script>
 <script src="/static/arena.js?v=20261123-destaque1" defer></script>
-<script src="/static/public.js?v=20261205-emalta3" defer></script>
+<script src="/static/public.js?v=20261210-sobre1" defer></script>
 <script src="/static/pve.js?v=20261126-fenda1" defer></script>
 <script src="/static/home.js?v=20261124-caminho1" defer></script>
 <!-- Partes do public.js: cada aba pede a sua ao abrir (garantirParte). -->

@@ -969,7 +969,6 @@ let guia = "inicio";
    próprio pulso, sem pedido extra, e alimentam o "abas mais acessadas" do
    painel; o que sobrar quando a página some da tela sai num pulso de saída. */
 let abasAbertasPendentes = {};
-let abaAntesDoSobre = "";
 let aberturaContada = false;
 function contarAberturaDeAba(g) {
   aberturaContada = true;
@@ -3652,8 +3651,6 @@ function trocarGuia(g, semGravar) {
   // saiu da aba Jogador com a busca parada num 202: para de repetir o GET
   // para uma tela que ninguém está vendo (retoma na volta, logo abaixo)
   if (guia === "jogador" && parteCarregada("jogador")) jogPausarEspera();
-  // de que aba a pessoa veio ao abrir o Sobre: vai junto no relato de problema
-  if (g === "sobre") abaAntesDoSobre = guia;
   guia = g;
   contarAberturaDeAba(g);
   const carregandoFerramenta = $("ferramentas-carregando");
@@ -4285,61 +4282,4 @@ window.addEventListener("popstate", () => { if (!location.hash) restaurarEnderec
   setInterval(() => {
     if (guia === "jogador" && !document.hidden && jogNome && parteCarregada("jogador")) carregarJogador(true);
   }, 6 * 3600 * 1000);
-})();
-
-/* ---------------- relato de problema (aba Sobre) ----------------
-   A validação que vale é a do servidor (e7_reports); a daqui só poupa a
-   viagem. O texto vai como JSON e a resposta é escrita com textContent. */
-(() => {
-  const form = $("relato-form");
-  if (!form) return;
-  const campo = $("relato-mensagem"), estado = $("relato-estado"), botao = $("relato-enviar");
-  const MIN = 10, MAX = 1500;
-  const en = () => idioma === "en";
-  const dizer = (texto, tipo = "") => { estado.textContent = texto; estado.className = "relato-estado " + tipo; };
-  const contar = () => { $("relato-contador").textContent = `${campo.value.length} / ${MAX}`; };
-  campo.addEventListener("input", () => { contar(); campo.removeAttribute("aria-invalid"); });
-  contar();
-
-  let enviando = false;
-  form.addEventListener("submit", async e => {
-    e.preventDefault();
-    if (enviando) return;
-    const mensagem = campo.value.trim();
-    if (mensagem.length < MIN) {
-      campo.setAttribute("aria-invalid", "true");
-      campo.focus();
-      dizer(en() ? `Describe the problem with at least ${MIN} characters.` : `Descreva o problema com pelo menos ${MIN} caracteres.`, "erro");
-      return;
-    }
-    enviando = true;
-    botao.disabled = true;
-    dizer(en() ? "Sending…" : "Enviando…");
-    let r = null, d = null;
-    try {
-      r = await fetch("/api/relatos", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          categoria: $("relato-categoria").value,
-          mensagem,
-          contato: $("relato-contato").value.trim(),
-          site: $("relato-site").value,
-          onde: lerEndereco().guia === "sobre" ? (abaAntesDoSobre || "") : "",
-        }),
-      });
-      d = await r.json();
-    } catch { }
-    enviando = false;
-    botao.disabled = false;
-    if (r && r.ok) {
-      form.reset();
-      contar();
-      dizer(en() ? "Report sent. Thank you!" : "Relato enviado. Obrigado!", "ok");
-      return;
-    }
-    // em inglês as mensagens do servidor (em português) viram um aviso genérico
-    const padrao = en() ? "Could not send the report. Try again later." : "Não foi possível enviar o relato. Tente de novo mais tarde.";
-    dizer(!en() && d && typeof d.erro === "string" ? d.erro.charAt(0).toUpperCase() + d.erro.slice(1) + "." : padrao, "erro");
-  });
 })();

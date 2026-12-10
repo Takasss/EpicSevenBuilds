@@ -59,8 +59,6 @@ from e7 import e7_stats
 from e7 import e7_trabalhos
 from e7 import e7_twitch
 from e7 import e7_visits
-from e7 import e7_reports
-from e7 import e7_avisos
 from e7 import e7_optimizer
 from e7.e7_optimizer_jobs import buscas as buscas_otimizador, BuscaOcupada
 from e7 import e7_optimizer_kernel
@@ -1076,7 +1074,7 @@ ABAS_COM_ITEM = frozenset({"personagem", "explorador", "artefato", "jogador", "s
 
 class _RotaDeAba(BaseConverter):
     """Casa só caminho de aba. Um `<path:...>` genérico também pegaria
-    /api/relatos/xyz e trocaria o 404 de quem chama com POST por 405."""
+    /api/gvg/xyz e trocaria o 404 de quem chama com POST por 405."""
     part_isolating = False
     regex = ("(?:" + "|".join(map(re.escape, sorted(ABAS_DO_SITE))) + ")"
              + "|(?:" + "|".join(map(re.escape, sorted(ABAS_COM_ITEM))) + ")/.+"
@@ -1094,32 +1092,47 @@ def pagina_de_aba(rota):
 _VERSAO = {"chave": "", "valor": None}
 
 
-def _versao_do_site(marca=None):
-    """Versão mostrada na aba Sobre: data da publicação e commit no ar.
+def _versao_do_site(marca=None, arquivo_versao=None):
+    """Versão mostrada na aba Sobre: número, data da publicação e commit no ar.
 
-    Vem do `.publicado` que o `scripts/publicar.py` grava no servidor (lá não
-    há git). Relido só quando o arquivo muda: publicar só estáticos não
-    reinicia o painel. Sem o arquivo (PC de desenvolvimento) ou com ele
+    O número (1.0.0, 1.0.1, 1.1.0...) vem do arquivo VERSION do repositório:
+    correção sobe o último dígito, novidade sobe o do meio. A data e o commit
+    vêm do `.publicado` que o `scripts/publicar.py` grava no servidor (lá não
+    há git). Os dois são relidos só quando mudam: publicar só estáticos não
+    reinicia o painel. Sem o `.publicado` (PC de desenvolvimento) ou com ele
     ilegível, a página diz "versão de desenvolvimento"."""
-    marca = Path(marca) if marca else Path(__file__).parent / ".publicado"
-    try:
-        estado = marca.stat()
-        chave = f"{marca}:{estado.st_mtime_ns}:{estado.st_size}"
-    except OSError:
-        chave = f"{marca}:-"
+    raiz = Path(__file__).parent
+    marca = Path(marca) if marca else raiz / ".publicado"
+    arquivo_versao = Path(arquivo_versao) if arquivo_versao else raiz / "VERSION"
+    partes = []
+    for arq in (marca, arquivo_versao):
+        try:
+            estado = arq.stat()
+            partes.append(f"{arq}:{estado.st_mtime_ns}:{estado.st_size}")
+        except OSError:
+            partes.append(f"{arq}:-")
+    chave = "|".join(partes)
     if _VERSAO["chave"] == chave and _VERSAO["valor"] is not None:
         return _VERSAO["valor"]
-    commit = quando = ""
+    commit = quando = numero = ""
     try:
         dados = json.loads(marca.read_text(encoding="utf-8"))
         if isinstance(dados, dict):
             commit, quando = str(dados.get("commit") or ""), str(dados.get("quando") or "")
     except (OSError, ValueError):
         pass
+    try:
+        numero = arquivo_versao.read_text(encoding="utf-8").strip()
+    except (OSError, ValueError):
+        pass
+    if not re.fullmatch(r"\d{1,4}\.\d{1,4}(?:\.\d{1,4})?", numero):
+        numero = ""
     if not re.fullmatch(r"[0-9a-f]{7,40}", commit):
         commit = ""
-    data = quando[:10].replace("-", ".") if re.match(r"\d{4}-\d{2}-\d{2}", quando) else ""
-    valor = {"data": data if commit else "", "commit": commit[:7],
+    data = ""
+    if commit and re.match(r"\d{4}-\d{2}-\d{2}", quando):
+        data = f"{quando[8:10]}/{quando[5:7]}/{quando[:4]}"
+    valor = {"numero": numero, "data": data, "commit": commit[:7],
              "url": f"{REPO_URL}/commit/{commit}" if REPO_URL and commit else ""}
     _VERSAO.update(chave=chave, valor=valor)
     return valor
@@ -3762,66 +3775,6 @@ def api_gvg_submit():
     except e7_gvg.GvgCheio:
         return jsonify({"erro": "a lista de GvG está cheia; avise o dono do site"}), 507
     return jsonify(res)
-
-
-# ---------------- relatos de problema (aba Sobre) ----------------
-# POST aberto, sem login: quem escreve é o visitante. A validação e os tetos
-# moram no e7_reports; aqui ficam as travas que dependem do pedido HTTP.
-RELATO_CORPO_MAX = 8 * 1024
-
-
-@app.post("/api/relatos")
-def api_relato_enviar():
-    """Recebe um relato do formulário "Encontrou um problema?"."""
-    # o formulário manda ~2 KB no pior caso; o teto geral de 16 MB do Flask é
-    # para o inventário, não para isto
-    if (request.content_length or 0) > RELATO_CORPO_MAX:
-        return jsonify({"erro": "relato grande demais"}), 413
-    # Só a própria página envia. O navegador marca de onde o pedido saiu e a
-    # página de outro site não consegue forjar esse header.
-    if request.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none"):
-        return jsonify({"erro": "envio não permitido"}), 403
-    dados = request.get_json(silent=True) or {}
-    # Campo isca, escondido na página: gente não preenche, robô de spam sim.
-    # Responde como se tivesse dado certo para o robô não tentar de outro jeito.
-    if dados.get("site"):
-        return jsonify({"ok": True})
-    try:
-        # a mesma chave do login: IPv6 agrupado pelo /64, senão trocar de
-        # endereço dentro da própria rede zerava o limite por pessoa
-        relato = e7_reports.registrar(dados, _chave_login(), e7_visits.ABAS_DO_SITE)
-        # avisa o dono no Discord; texto repetido não guardou nada e não avisa
-        e7_avisos.relato_novo(relato)
-    except e7_reports.RelatoInvalido as e:
-        return jsonify({"erro": str(e)}), 400
-    except e7_reports.LimiteDeRelatos as e:
-        return jsonify({"erro": str(e)}), 429
-    except OSError:
-        return jsonify({"erro": "não foi possível guardar o relato agora"}), 503
-    return jsonify({"ok": True})
-
-
-@app.get("/api/relatos")
-@_requer_login
-def api_relatos():
-    return jsonify(e7_reports.listar())
-
-
-@app.post("/api/relatos/<ident>")
-@_requer_login
-def api_relato_estado(ident):
-    estado = (request.get_json(silent=True) or {}).get("estado")
-    if not isinstance(estado, str) or not e7_reports.mudar_estado(ident, estado):
-        return jsonify({"erro": "relato ou estado inválido"}), 404
-    return jsonify({"ok": True})
-
-
-@app.delete("/api/relatos/<ident>")
-@_requer_login
-def api_relato_apagar(ident):
-    if not e7_reports.apagar(ident):
-        return jsonify({"erro": "relato não encontrado"}), 404
-    return jsonify({"ok": True})
 
 
 @app.get("/api/garo/stats")

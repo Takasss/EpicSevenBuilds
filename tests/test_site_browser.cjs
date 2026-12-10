@@ -295,39 +295,6 @@ const hero = stats => ({automatico:{avg_atk:1000}, edicao:{stats:{avg_atk:stats}
       await p.waitForTimeout(300);
       assert.equal(pedidos, 1);
     });
-    await test('sobre: formulário de problema valida, envia e limpa',async p=>{
-      await home(p,'#sobre');
-      await p.locator('#relato-form').waitFor();
-      // curto demais: nem sai do navegador
-      let pedidos = 0;
-      p.on('request', r => { if (r.url().endsWith('/api/relatos')) pedidos++; });
-      await p.locator('#relato-mensagem').fill('oi');
-      await p.locator('#relato-enviar').click();
-      assert.equal(pedidos, 0);
-      assert.equal(await p.locator('#relato-mensagem').getAttribute('aria-invalid'), 'true');
-      // o campo isca fica fora da tela e fora da ordem do teclado
-      const isca = await p.evaluate(()=>{ const c=document.querySelector('#relato-site'); return {x: c.getBoundingClientRect().right, tab: c.tabIndex}; });
-      assert(isca.x < 0 && isca.tab === -1);
-      const texto = 'Teste de navegador ' + Date.now() + ': <img src=x onerror="window.__xss=1">';
-      await p.locator('#relato-mensagem').fill(texto);
-      await p.locator('#relato-enviar').click();
-      await p.locator('#relato-estado.ok').waitFor();
-      assert.equal(pedidos, 1);
-      assert.equal(await p.locator('#relato-mensagem').inputValue(), '');
-    });
-    await test('admin: relato aparece como texto, nunca como HTML',async p=>{
-      const ataque = '<img src=x onerror="window.__xss=1"><script>window.__xss=2</scr'+'ipt>\nsegunda linha';
-      await p.route('**/api/relatos',r=>json(r,{novos:1,total:1,teto:500,relatos:[
-        {id:'0123456789abcdef',categoria:'<b>erro</b>',estado:'novo',criado:'2026-11-09T12:00:00Z',onde:'"><svg onload=alert(1)>',mensagem:ataque,contato:'<a href="javascript:alert(1)">eu</a>'}]}));
-      await adminPage(p);
-      await p.locator('.guia[data-g="relatos"]').click();
-      await p.locator('.relato').waitFor();
-      assert.equal(await p.locator('#relatos-selo').textContent(), '1');
-      assert.equal(await p.locator('.relato-texto').textContent(), ataque);
-      assert.equal(await p.locator('.relato-contato').textContent(), 'Contato: <a href="javascript:alert(1)">eu</a>');
-      const dentro = await p.evaluate(()=>({filhos: document.querySelectorAll('.relato img, .relato script, .relato a, .relato svg, .relato b').length, xss: window.__xss}));
-      assert.deepEqual(dentro, {filhos: 0, xss: undefined});
-    });
     await test('admin ignora resposta atrasada de outro herói',async p=>{
       await p.route('**/api/heroi/Ran',async r=>{await new Promise(resolve=>setTimeout(resolve,250));await json(r,hero(111));});
       await p.route('**/api/heroi/Choux',r=>json(r,hero(222)));

@@ -4,14 +4,10 @@ Este repositório é público. Achou uma falha de segurança no site, no painel 
 no bot? Obrigado por avisar, e por favor **não abra uma issue pública**: ela
 fica visível para todo mundo antes da correção.
 
-Avise de forma privada por um destes caminhos:
-
-- pelo **Private vulnerability reporting** do GitHub: na aba *Security* deste
-  repositório, botão **Report a vulnerability**, ou direto em
-  <https://github.com/Takasss/EpicSevenBuilds/security/advisories/new>. Só o
-  dono do projeto vê o relato;
-- pelo formulário "Encontrou um problema?" da aba **Sobre** do site, com a
-  categoria que mais se aproximar. Ele chega só para o dono do projeto.
+Avise de forma privada pelo **Private vulnerability reporting** do GitHub: na
+aba *Security* deste repositório, botão **Report a vulnerability**, ou direto
+em <https://github.com/Takasss/EpicSevenBuilds/security/advisories/new>. Só o
+dono do projeto vê o relato.
 
 Conte o que encontrou, como reproduzir e o que dá para fazer com isso. A
 resposta pode demorar alguns dias: é um projeto de fã, mantido no tempo livre.

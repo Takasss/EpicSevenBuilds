@@ -23,7 +23,7 @@ Projeto de fã de Epic Seven, em português, com três frentes:
 | Parte | Arquivo de entrada | O que faz |
 |---|---|---|
 | Site público | `admin.py` + `templates/public_page.html` | Builds, compêndio, estatísticas de RTA, ferramentas, PvE, notas da Stove traduzidas |
-| Painel de ADM | `admin.py` + `templates/admin_page.html` | Área com login: visitas, abas mais abertas, relatos de problema, ajustes manuais de builds |
+| Painel de ADM | `admin.py` + `templates/admin_page.html` | Área com login: visitas, abas mais abertas, ajustes manuais de builds |
 | Bot do Discord | `bot.py` (rodado por `teste.py`) | `/personagem` gera um card PNG com a build média do herói |
 
 Apesar do nome, `teste.py` é a entrada do bot em produção: o nome fica porque
@@ -47,7 +47,7 @@ túnel da Cloudflare (`cloudflared`). Não há build de front-end: os `.js` e
 | Ferramentas: Otimizador, GvG, Loja do Garo, Linha do Tempo | `tools.js`, `optimizer-config.js` | `e7_optimizer*`, `e7_gvg`, `e7_gvg_rta`, `e7_garo`, `data/timeline_official.json` |
 | PvE `/pve-cacadas`, `/pve-abismo`, `/pve-abismo-desafio`, `/pve-expedicoes`, `/pve-rift` | `pve.js`, `pve.css` | `e7_pve` + `scripts/collect_pve.py`, banco `data/pve.sqlite3` |
 | Notas `/notas`, `/nota-<id>` | `public-notas.js` | `e7_patch_notes` (fórum da Stove + tradução Google) |
-| Sobre `/sobre` | `public.js` | `/api/relatos` → `e7_reports`, aviso por DM via `e7_avisos` |
+| Sobre `/sobre` | `public.js` | `_versao_do_site` e `EPIC7_REPO_URL` no `admin.py` (versão no ar e link do código); problema vai por issue no GitHub |
 
 `public.js` é o núcleo (~180 KB). As abas grandes são partes carregadas sob
 demanda (`public-<aba>.js`): o núcleo só chama função de uma parte depois de
@@ -160,6 +160,13 @@ repositório privado de arquivo, com o dono. Por isso:
   repositório", apague o `.publicado` do servidor: sem ele, o script compara
   todos os arquivos do commit com a cópia de lá e envia só o que for diferente.
 
+**Número da versão do site (`VERSION`).** O arquivo `VERSION` na raiz guarda
+o número que a aba Sobre mostra (`v1.0.0`). A cada publicação, suba o número:
+correção sobe o último (1.0.0 → 1.0.1), novidade sobe o do meio e zera o
+último (1.0.1 → 1.1.0), mudança grande sobe o primeiro. O `publicar.py` mostra
+a versão no ar e a do commit, avisa quando ela não mudou e grava o número no
+`.publicado`. A data e o commit que aparecem ao lado vêm do `.publicado`.
+
 **Versão dos arquivos estáticos (`?v=`).** `/static/*` é servido com cache de
 30 dias. Quem mexe em `public.js`, `public.css`, `pve.js` etc. precisa trocar
 o `?v=` da tag correspondente em `templates/public_page.html`, senão os
@@ -206,7 +213,6 @@ mudanças daquela semana.
 | `EPIC7_TRADUTOR` | `google` (padrão, sem chave), `deepl` ou `anthropic` |
 | `EPIC7_TWITCH_CANAL` | Canal cuja live aparece no site |
 | `EPIC7_COMPANION_TOKEN` | Libera as rotas de inventário do dono para o app desktop |
-| `EPIC7_RELATOS_DISCORD_ID` | Quem recebe a DM de relato novo (padrão: dono do aplicativo) |
 | `EPIC7_OTIM_THREADS` | Threads do otimizador (padrão: núcleos − 1, teto 8) |
 | `EPIC7_REPO_URL` | Endereço do repositório público (`https://github.com/<dono>/<repo>`). Preenchido, a aba Sobre mostra o bloco "Código aberto" e a versão no ar vira link para o commit. Vazio ou fora desse formato, o bloco some |
 
@@ -224,7 +230,7 @@ O `.gitignore` deixa de fora segredos, caches e dados que crescem. O
 | **Acervo de partidas de RTA** | `cache/corpus.db` | ~1,1 GB no PC; no servidor 1 milhão+ de partidas (~1,3 a 1,5 GB) | **Não.** A API só guarda as 100 últimas por jogador |
 | **Histórico do jogador fixo** e de jogadores consultados | `cache/partidas/`, `cache/jogadores/` | ~22 MB | **Não**, pelo mesmo motivo |
 | Estatísticas PvE arquivadas | `data/pve.sqlite3` (+ `-wal`) | ~190 MB | Só a publicação atual; o histórico não |
-| Visitas, relatos, estatísticas | `data/visitas.json`, `data/relatos.json`, `data/estatisticas.json` | pequeno | Não |
+| Visitas, estatísticas | `data/visitas.json`, `data/estatisticas.json` | pequeno | Não |
 | Traduções mescladas do compêndio | `cache/codex/traducoes.json` | ~0,8 MB | Em boa parte sim: os lotes estão em `translations/` |
 | Imagens, animações, notas traduzidas, builds | `cache/assets`, `cache/notas`, `cache/builds`, `cache/explorador` | ~2 GB | Sim, a rotina baixa de novo |
 | `.env`, `.flask_secret`, `.publicar.json` | raiz | — | Recriar à mão |
@@ -365,7 +371,7 @@ um "palpite" derivado do RTA, sempre em faixas separadas e identificadas.
 | set/2026 | Compêndio de heróis e artefatos; Explorador com acervo próprio; Ferramentas (otimizador, GvG, Garo, Linha do Tempo); tradução PT; 1º commit (07/09) |
 | out/2026 | Pastas reorganizadas (01/10); migração para o servidor (13/10); revisões de desempenho e de segurança; otimizador compilado (22/10); ajuste para pico de tráfego (30/10) |
 | nov/2026 | Aba PvE; animações a 60 FPS; painel de ADM refeito; aba Sobre e relatos com aviso no Discord; publicação por script (16/11); reforço de segurança; aba Artefatos com a ficha oficial; endereços sem `#` (24/11); arte dos cartões centrada no rosto; selo Novo corrigido; aviso de Fenda sem temporada (26/11) |
-| dez/2026 | Repositório aberto (09/12), com histórico novo a partir de um commit único |
+| dez/2026 | Repositório aberto (09/12), com histórico novo a partir de um commit único; formulário de problema, seção Relatos e aviso por DM removidos (10/12): problema vai por issue no GitHub |
 
 O `git log` do repositório público começa na abertura (dezembro de 2026); o anterior fica no
 repositório privado de arquivo (veja a seção 3). Cada commit diz o porquê da

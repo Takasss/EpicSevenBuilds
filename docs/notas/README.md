@@ -52,7 +52,7 @@ Antes de ler:
 - [Aba PvE e guia da Stove](aba-pve-guia-stove.md) — API pub-meta; só o topo do ranking ganha times, world_steam é inválido, Expedição sem PT.
 - [Demo de cutscene removida](demo-cutscene-fora-da-producao.md) — descontinuada em 03/11 (914d475); os endereços dela dão 404 para todos.
 - [CPU da animação a 60 FPS](animacao-cpu-piso-60fps.md) — ~60% é custo fixo do navegador; Taka decidiu não trocar qualidade por menos CPU.
-- [Aba Sobre e relatos](aba-sobre-e-relatos.md) — créditos, direitos e formulário de problema que cai na seção Relatos do painel; aviso por DM do bot desde 16/11; publicar só com o ok do Taka.
+- [Aba Sobre e relatos](aba-sobre-e-relatos.md) — créditos e direitos; formulário de problema, seção Relatos e aviso por DM saíram em 10/12 (problema vai por issue no GitHub); publicar só com o ok do Taka.
 - [Publicar por script](publicar-por-script.md) — scripts/publicar.py envia o commit, com backup; arquivo mexido no servidor vira conflito.
 - [public.js em partes](public-js-partes-sob-demanda.md) — cinco abas em public-<aba>.js sob demanda; núcleo só chama parte depois de garantirParte.
 

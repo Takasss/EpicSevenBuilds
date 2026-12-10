@@ -63,6 +63,12 @@ def igual(a, b):
     return a.replace(b"\r\n", b"\n") == b.replace(b"\r\n", b"\n")
 
 
+def versao_do_commit(commit):
+    """Número do arquivo VERSION naquele commit ("" se não houver)."""
+    r = subprocess.run(["git", "show", f"{commit}:VERSION"], cwd=RAIZ, capture_output=True)
+    return r.stdout.decode("utf-8", "replace").strip() if r.returncode == 0 else ""
+
+
 def fora_do_git(caminho):
     """True se o caminho está no .gitignore (arquivo que só existe fora do git)."""
     return subprocess.run(["git", "check-ignore", "-q", "--no-index", caminho], cwd=RAIZ).returncode == 0
@@ -149,10 +155,15 @@ def main():
                                capture_output=True).returncode:
         raise SystemExit(f"o commit publicado ({base[:10]}) não existe neste repositório; faça git fetch")
 
+    versao = versao_do_commit(alvo)
     if base:
         candidatos = {l.split("\t", 1)[1] for l in git("diff", "--no-renames", "--name-status", base, alvo).splitlines() if l}
         candidatos |= set(marca.get("pendentes", []))
         print(f"no ar: {base[:10]}  ->  publicar: {alvo[:10]}")
+        no_ar = marca.get("versao") or versao_do_commit(base)
+        print(f"versão: {no_ar or '?'}  ->  {versao or '?'}")
+        if base != alvo and versao and versao == no_ar:
+            print("  aviso: a versão não mudou; suba o VERSION (correção: 1.0.1, novidade: 1.1.0)")
     else:
         candidatos = set(filter(None, git("ls-tree", "-r", "--name-only", alvo).splitlines()))
         print(f"primeira publicação por este script: comparando os {len(candidatos)} arquivos do commit {alvo[:10]}")
@@ -212,7 +223,7 @@ def main():
         (destino / MARCA).write_text(bruto or "(sem marca)", encoding="utf-8")
         print(f"backup do que estava no ar: {destino}")
 
-        marca_nova = json.dumps({"commit": alvo, "quando": datetime.now().isoformat(timespec="seconds"),
+        marca_nova = json.dumps({"commit": alvo, "versao": versao, "quando": datetime.now().isoformat(timespec="seconds"),
                                  "pendentes": pendentes}, ensure_ascii=False).encode("utf-8")
         # ordem do pacote: primeiro os arquivos que os outros apontam (estáticos,
         # dados), depois o código e por último as páginas, para a página nova

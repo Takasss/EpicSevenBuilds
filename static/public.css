@@ -124,15 +124,13 @@
     font: inherit; cursor: pointer;
   }
   .nav-marca:hover { background: none; border-color: transparent; }
-  .nav-marca .sigla {
-    display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px;
-    border-radius: 10px; background: linear-gradient(150deg, var(--acc), #5468e8);
-    box-shadow: 0 4px 14px rgba(139,92,246,.32);
-  }
-  .nav-marca .sigla svg { width: 19px; height: 19px; color: #fff; }
+  /* logo oficial do jogo + "Builds", o nome do site */
+  .nav-marca .sigla { display: block; width: auto; height: 30px; transition: opacity .15s ease; }
+  .nav-marca:hover .sigla { opacity: .82; }
   .nav-marca .nome {
-    font-family: "Russo One", "Segoe UI", system-ui, sans-serif;
-    font-size: 15px; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
+    padding-left: 11px; border-left: 1px solid var(--borda-forte);
+    font-family: "Russo One", "Segoe UI", system-ui, sans-serif; color: var(--ink-2);
+    font-size: 13px; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap;
   }
 
   /* o miolo da barra: uma linha só no desktop, gaveta que desce no celular */
@@ -2045,104 +2043,84 @@
 
 
   /* ============ aba Sobre ============ */
-  #painel-sobre { padding: 28px 24px 70px; display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 980px; margin: 0 auto; }
-  .sobre-topo {
-    position: relative; overflow: hidden; text-align: center; padding: 44px 24px 40px;
-    border: 1px solid var(--borda); border-radius: 16px;
+  #painel-sobre { padding: 28px 24px 70px; display: flex; flex-direction: column; gap: 30px; width: 100%; max-width: 1000px; margin: 0 auto; }
+  #painel-sobre h2, #painel-sobre h3 { font-family: "Chakra Petch", "Segoe UI", system-ui, sans-serif; margin: 0; }
+  #painel-sobre a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* capa: arte oficial do jogo (catedral), escurecida do lado do texto */
+  .sobre-capa {
+    padding: 44px 40px 36px; border: 1px solid var(--borda); border-radius: var(--r);
     background:
-      radial-gradient(520px 220px at 50% -40px, rgba(139,92,246,.30), transparent 70%),
-      radial-gradient(420px 200px at 88% 120%, rgba(96,165,250,.14), transparent 70%),
-      var(--painel);
+      linear-gradient(90deg, rgba(21,23,28,.96) 0%, rgba(21,23,28,.86) 42%, rgba(21,23,28,.35) 100%),
+      url("/static/sobre/fundo.webp?v=20261210") center 38% / cover no-repeat var(--painel);
   }
-  .sobre-selo {
-    display: inline-block; padding: 5px 13px; border-radius: 99px; font-size: 11px; font-weight: 700;
-    text-transform: uppercase; letter-spacing: .12em; color: var(--ouro);
-    background: rgba(139,92,246,.14); border: 1px solid rgba(167,139,250,.35);
-  }
-  .sobre-topo h2 { margin: 16px 0 10px; font-size: 34px; line-height: 1.15; font-weight: 600; color: var(--ink); }
-  .sobre-topo h2 strong { font-weight: 800; background: linear-gradient(90deg, var(--ouro), var(--acc-alt)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .sobre-topo p { margin: 0 auto; max-width: 520px; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+  .sobre-capa-logo { display: block; width: 150px; height: auto; margin-bottom: 18px; }
+  .sobre-capa h2 { font-size: 30px; font-weight: 700; line-height: 1.15; }
+  .sobre-capa p { max-width: 520px; margin: 10px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
 
-  .sobre-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .sobre-bloco { background: var(--painel); border: 1px solid var(--borda); border-radius: 14px; padding: 22px; }
-  .sobre-icone {
-    display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
-    border-radius: 11px; color: var(--ouro); background: rgba(139,92,246,.14); border: 1px solid rgba(167,139,250,.25);
+  /* código aberto: faixa sóbria, cores do próprio GitHub */
+  .sobre-aberto {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px 22px;
+    padding: 22px 24px; background: #0d1117; border: 1px solid var(--borda-forte); border-radius: var(--r);
   }
-  .sobre-icone svg { width: 21px; height: 21px; }
-  .sobre-bloco h3 { margin: 14px 0 8px; font-size: 18px; color: var(--ink); }
-  .sobre-bloco p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.7; color: var(--ink-2); }
-  .sobre-bloco p:last-child { margin-bottom: 0; }
+  .sobre-aberto-marca svg { display: block; width: 42px; height: 42px; color: #f0f6fc; }
+  .sobre-aberto h3 { font-size: 20px; }
+  .sobre-aberto p { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
+  .sobre-aberto-botao {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+    padding: 10px 18px; border-radius: 6px; background: #f0f6fc; color: #0d1117;
+    font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap;
+    transition: background .15s ease;
+  }
+  .sobre-aberto-botao:hover { background: #fff; text-decoration: none; }
+  .sobre-aberto-repo { font-weight: 500; font-size: 12px; color: #57606a; }
 
-  .sobre-creditos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-top: 16px; }
+  /* agradecimentos: lista com o ícone de cada site */
+  /* a regra global "section" do topo do arquivo põe painel em tudo: aqui não */
+  .sobre-gratidao, .sobre-aviso { background: none; border: 0; border-radius: 0; overflow: visible; }
+  .sobre-gratidao h3 { display: flex; align-items: center; gap: 14px; font-size: 20px; }
+  .sobre-gratidao h3::after { content: ""; flex: 1; height: 1px; background: var(--borda); }
+  .sobre-gratidao-intro { margin: 8px 0 14px; color: var(--ink-2); font-size: 14px; }
+  .sobre-creditos { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; margin: 0; padding: 0; list-style: none; }
+  .sobre-creditos li { border-bottom: 1px solid var(--borda); }
   .sobre-credito {
-    display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 3px; align-items: center;
-    padding: 13px 15px; border-radius: 11px; text-decoration: none;
-    background: var(--painel-2); border: 1px solid var(--borda);
-    transition: border-color .15s, transform .15s, background .15s;
+    display: flex; align-items: flex-start; gap: 14px; padding: 14px 10px; margin: 0 -10px;
+    border-radius: 6px; color: inherit; text-decoration: none; transition: background .15s ease;
   }
-  .sobre-credito:hover, .sobre-credito:focus-visible { border-color: var(--ouro); background: var(--painel-3); transform: translateY(-2px); outline: none; }
-  .sobre-credito-nome { font-size: 14.5px; font-weight: 600; color: var(--ink); }
-  .sobre-credito-tipo { grid-column: 1; font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-3); }
-  .sobre-credito.oficial .sobre-credito-tipo { color: var(--ouro); }
-  .sobre-seta { width: 16px; height: 16px; color: var(--ink-3); transition: color .15s; }
-  .sobre-credito .sobre-seta { grid-column: 2; grid-row: 1 / span 2; }
-  .sobre-credito:hover .sobre-seta { color: var(--ouro); }
+  .sobre-credito:hover { background: var(--painel); text-decoration: none; }
+  .sobre-credito img { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 10px; object-fit: cover; background: var(--painel-2); }
+  .sobre-credito-corpo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .sobre-credito-nome { font-weight: 700; font-size: 15px; color: var(--ink); }
+  .sobre-credito-nome small { margin-left: 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+  .sobre-credito.oficial .sobre-credito-nome small { color: var(--el-light); }
+  .sobre-credito-texto { font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+  .sobre-credito-site { font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sobre-tecnica { margin: 14px 0 0; font-size: 12.5px; color: var(--ink-3); }
 
-  .relato-form { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
-  .relato-linha { display: grid; grid-template-columns: 220px 1fr; gap: 12px; }
-  .relato-campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .relato-campo > span { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
-  .relato-campo small { font-weight: 400; color: var(--ink-3); }
-  .relato-form select, .relato-form input, .relato-form textarea {
-    width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--borda);
-    background: var(--bg); color: var(--ink); font: inherit; font-size: 14.5px;
-  }
-  .relato-form textarea { resize: vertical; min-height: 120px; max-height: 420px; line-height: 1.55; }
-  .relato-form select:focus, .relato-form input:focus, .relato-form textarea:focus {
-    outline: none; border-color: var(--ouro); box-shadow: 0 0 0 3px rgba(139,92,246,.18);
-  }
-  .relato-form [aria-invalid="true"] { border-color: var(--vermelho); }
-  /* fora da tela em vez de display:none: robô simples ignora campo escondido */
-  .relato-isca { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .relato-rodape { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .relato-contador { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-  .relato-estado { flex: 1 1 200px; font-size: 13.5px; color: var(--ink-2); }
-  .relato-estado.ok { color: var(--verde); }
-  .relato-estado.erro { color: var(--vermelho); }
-  .relato-rodape button {
-    margin-left: auto; padding: 10px 18px; border-radius: 10px; border: 0; cursor: pointer;
-    background: var(--acc); color: #fff; font: inherit; font-size: 14px; font-weight: 700;
-  }
-  .relato-rodape button:hover:not(:disabled) { filter: brightness(1.12); }
-  .relato-rodape button:disabled { opacity: .5; cursor: not-allowed; }
-  @media (max-width: 760px) { .relato-linha { grid-template-columns: 1fr; } }
+  /* aviso legal e contato, curto */
+  .sobre-aviso { display: flex; flex-direction: column; gap: 6px; }
+  .sobre-aviso p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+  .sobre-aviso strong { color: var(--ink); }
+  .sobre-aviso a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
 
-  .sobre-contato {
-    display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 18px 22px;
-    border-radius: 14px; border: 1px solid rgba(167,139,250,.30);
-    background: linear-gradient(90deg, rgba(139,92,246,.14), rgba(96,165,250,.06));
-  }
-  .sobre-contato p { flex: 1 1 300px; margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
-  .sobre-contato p strong { color: var(--ink); }
-  .sobre-contato a {
-    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px;
-    background: var(--acc); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap;
-  }
-  .sobre-contato a:hover { filter: brightness(1.12); }
-  .sobre-contato a .sobre-seta { color: #fff; }
-  /* Versão no ar (data da publicação · commit), discreta no fim da aba. */
-  .sobre-versao { margin: 0; text-align: center; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-  .sobre-versao a { color: var(--ink-2); text-decoration: underline dotted; text-underline-offset: 3px; font-family: ui-monospace, Consolas, monospace; }
-  .sobre-versao a:hover { color: var(--ouro); }
+  .sobre-versao { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: -12px 0 0; font-size: 12.5px; color: var(--ink-3); }
+  .sobre-versao a { color: var(--ink-3); font-family: ui-monospace, Consolas, monospace; }
+  .sobre-versao-numero { padding: 1px 7px; border: 1px solid var(--borda-forte); border-radius: 4px; color: var(--ink); font-weight: 600; }
 
   @media (max-width: 760px) {
-    #painel-sobre { padding: 16px 14px 50px; }
-    .sobre-topo { padding: 32px 18px 28px; }
-    .sobre-topo h2 { font-size: 26px; }
-    .sobre-dupla { grid-template-columns: 1fr; }
+    #painel-sobre { padding: 18px 14px 56px; gap: 24px; }
+    .sobre-capa { padding: 28px 20px 24px; background-position: 70% 38%; }
+    .sobre-capa { background-image: linear-gradient(rgba(21,23,28,.86), rgba(21,23,28,.9)), url("/static/sobre/fundo.webp?v=20261210"); }
+    .sobre-capa-logo { width: 120px; margin-bottom: 14px; }
+    .sobre-capa h2 { font-size: 24px; }
+    .sobre-aberto { grid-template-columns: auto 1fr; padding: 18px; }
+    .sobre-aberto-marca svg { width: 34px; height: 34px; }
+    .sobre-aberto-botao { grid-column: 1 / -1; align-items: center; }
+    .sobre-creditos { grid-template-columns: 1fr; }
   }
-  @media (prefers-reduced-motion: reduce) { .sobre-credito { transition: none; } .sobre-credito:hover { transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .sobre-credito, .sobre-aberto-botao, .nav-marca .sigla { transition: none; }
+  }
 
   /* ============ guia Notas de Atualizações ============ */
   #painel-notas { padding: 22px 24px 60px; display: flex; flex-direction: column; gap: 16px; max-width: 1180px; }

@@ -1,6 +1,15 @@
 # Aba Sobre e relatos
 
-> "Aba Sobre (créditos, direitos da Smilegate) e formulário 'Encontrou um problema?' que cai na seção Relatos do painel de ADM; feito em 09/11/2026, publicado e commitado no mesmo dia (9fddd13)."
+> "Aba Sobre (créditos, direitos da Smilegate). O formulário 'Encontrou um problema?', a seção Relatos do painel de ADM e o aviso por DM do bot existiram de 09/11 a 10/12/2026; desde então problema vai por issue no GitHub."
+
+**10/12/2026, relatos removidos:** a pedido do Taka saíram o formulário "Encontrou um problema?" da aba Sobre, a seção **Relatos** do painel de ADM, as rotas `/api/relatos`, o aviso por DM do bot e a variável `EPIC7_RELATOS_DISCORD_ID` (junto foram `e7/e7_reports.py`, `e7/e7_avisos.py` e `tests/test_relatos.py`). Motivo: o código agora é aberto no GitHub, e quem achar problema abre uma issue lá. O arquivo antigo de relatos (`data/relatos.json`) ficou no servidor, sem uso; a linha dele no `.gitignore` continua para ele nunca entrar no git (tem contato de visitante). O que vem abaixo é o histórico de quando o recurso existia.
+
+**10/12/2026, aba Sobre redesenhada** a pedido do Taka (achou a aba feia):
+- capa com a arte oficial da catedral (`static/sobre/fundo.webp`, do site da Stove) e a logo do jogo. A barra do topo também passou a usar a logo oficial (`static/marca/logo-epic7.png`) seguida de "Builds", e o favicon é o ícone do `EpicSeven.exe` (`static/marca/icone-epic7.png`). Primeiro tentei um emblema próprio (cristal com o 7) e o Taka recusou: quer a marca do jogo. O "Builds" ao lado e o aviso legal deixam claro que o site não é oficial;
+- bloco "Código aberto" em destaque, só com o botão "Abrir no GitHub" (o Taka tirou "Abrir uma issue" e "Como contribuir": quem usa o GitHub sabe chegar lá);
+- "Agradecimentos": uma linha por fonte, com o ícone do site (guardado em `static/sobre/`) e uma frase curta do que o site usa dela. Isso **substitui** a decisão de 09/11 de não dizer o que vem de cada site. Se uma fonte deixar de ser usada ou entrar outra, atualize o cartão;
+- aviso legal e contato num bloco só, compacto;
+- versão no formato `v1.0.0`, lida do arquivo `VERSION` (veja `docs/ENTREGA.md`), com a data e o commit publicados ao lado.
 
 Em 09/11/2026 o Taka pediu a aba **Sobre** no site público (`#sobre`): projeto de fã, direitos da Smilegate/Super Creative, créditos só com nome e link dos sites (sem dizer o que vem de cada um) e o formulário "Encontrou um problema?".
 

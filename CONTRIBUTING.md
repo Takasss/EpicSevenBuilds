@@ -7,13 +7,10 @@ lucrativos, feito para a comunidade de Epic Seven em português.
 
 - **Problema no site ou no bot:** abra uma [issue](../../issues) dizendo o que
   aconteceu, em que página, e o que você esperava. Se puder, coloque um print
-  e a versão que aparece no rodapé da aba **Sobre** do site.
+  e a versão que aparece no fim da aba **Sobre** do site (por exemplo, `v1.0.0`).
 - **Ideia de melhoria:** abra uma issue explicando a ideia e por que ela
   ajudaria quem usa o site.
 - **Falha de segurança:** não abra issue pública. Veja o [SECURITY.md](SECURITY.md).
-
-Também dá para relatar direto pelo site, no formulário "Encontrou um problema?"
-da aba Sobre.
 
 ## Quer mandar código (pull request)?
 
@@ -97,7 +94,7 @@ node tests/test_site_browser.cjs
   servidor de testes. Esses testes precisam de internet.
 
 O servidor de testes não liga o bot nem as rotinas agendadas. O que os testes
-gravam (edições, GvG, relatos, inventário) vai para uma pasta temporária, que
+gravam (edições, GvG, inventário) vai para uma pasta temporária, que
 some quando o servidor fecha.
 
 ### Regras do projeto que pegam quem chega

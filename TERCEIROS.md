@@ -13,8 +13,7 @@ regras de cada dono:
 Esta página diz, para cada um, de quem é, sob que regras e onde conferir. Ela
 também lista as fontes de dados que o site consulta enquanto roda.
 
-É dono de algum desses materiais e quer que ele saia daqui? Abra uma issue ou
-use o formulário "Encontrou um problema?" da aba Sobre do site.
+É dono de algum desses materiais e quer que ele saia daqui? Abra uma issue.
 
 ## Resumo
 
@@ -73,6 +72,10 @@ Material do jogo que está neste repositório:
 - **Imagens:** ícones de elemento (`static/element-*.png`), carta de artefato
   (`static/artefatos/`), ícones de peças de equipamento
   (`static/samuh-pecas/`) e os ícones que aparecem em `data/ficha_reforja.png`.
+- **Marca e arte oficiais:** a logo do jogo e o ícone do aplicativo
+  (`static/marca/`, também no `static/favicon.ico`), o ícone do Epic7 GG e a
+  arte de fundo do site oficial (`static/sobre/stove.webp`,
+  `static/sobre/epic7gg.webp`, `static/sobre/fundo.webp`).
 - **Textos:** textos do jogo em inglês (usados como chave das traduções) e
   nomes e textos oficiais em português, em `translations/`.
 - **Dados:** nomes, tabelas e números do jogo em `data/` (por exemplo
@@ -94,6 +97,13 @@ Nada disso entra na licença MIT.
 Esses dados estão aqui **com autorização do Samuh** e **fora da licença MIT**:
 o repositório não dá permissão para reaproveitá-los em outro lugar. Ele pode
 pedir a retirada quando quiser.
+
+## Ícones dos sites nos agradecimentos
+
+`static/sobre/` também guarda, em 96 px, o ícone de cada site agradecido na
+aba Sobre: CeciliaBot, E7 Codex, Epic7DB, E7 Analyzer, o ícone do aplicativo
+do Fribbels Optimizer e a foto do canal do Samuh. Cada ícone é do seu dono,
+está aqui só para identificar o site no crédito e fica fora da licença MIT.
 
 ## Logo da Bebam Água Cup
 
@@ -119,7 +129,7 @@ material como fonte de dados ou de referência, sempre com crédito.
 | [E7 Analyzer](https://e7-analyzer-slendymang.vercel.app) | ícones de reserva de herói, artefato e conjunto | site com [Termos de Uso](https://e7-analyzer-slendymang.vercel.app/terms/) próprios e sem licença publicada para os ícones |
 | Epic Seven oficial ([Epic7 GG](https://epic7.onstove.com/en/gg), [STOVE](https://page.onstove.com/epicseven/global)) | partidas e ranking de RTA, PvE, notas de atualização, avisos e catálogos oficiais | material da Smilegate |
 
-Outros serviços usados enquanto o site roda: Discord (bot e avisos), Twitch e
+Outros serviços usados enquanto o site roda: Discord (bot), Twitch e
 decapi.me (status da live) e um tradutor para as notas de atualização (Google
 por padrão; DeepL ou Anthropic, se configurados).
 

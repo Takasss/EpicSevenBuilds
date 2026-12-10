@@ -247,6 +247,43 @@
       ],
       "artefatos": [],
       "source_url": "https://page.onstove.com/epicseven/global/view/14638143"
+    },
+    {
+      "tipo": "mystic",
+      "inicio": 1796889600000,
+      "fim": 1799290799000,
+      "nome": "",
+      "herois": [
+        {
+          "id": "psyche",
+          "novo": true
+        },
+        {
+          "id": "moon-bunny-dominiel",
+          "novo": false
+        }
+      ],
+      "artefatos": [],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14670002"
+    },
+    {
+      "tipo": "covenant",
+      "inicio": 1797476400000,
+      "fim": 1799290799000,
+      "nome": "",
+      "herois": [
+        {
+          "id": "nil",
+          "novo": true
+        }
+      ],
+      "artefatos": [
+        {
+          "id": "dreamless-sleep",
+          "novo": true
+        }
+      ],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14670002"
     }
   ],
   "herois": {

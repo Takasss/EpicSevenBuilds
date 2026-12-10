@@ -902,9 +902,9 @@ if __name__ == "__main__":
                  patch.object(admin.e7_overrides, "OVERRIDES_PATH", root / "overrides.json"), \
                  patch.object(admin.e7_gvg, "ARQUIVO_GVG", root / "gvg.json"), \
                  patch.object(admin.e7_garo, "ARQUIVO_GARO", root / "garo.json"), \
-                 patch.object(admin.e7_reports, "ARQUIVO_RELATOS", root / "relatos.json"), \
-                 patch.object(admin.e7_avisos, "_despachar"), \
                  patch.object(admin, "ARQUIVO_MEU_INVENTARIO", root / "inventario.json"):
-                admin.app.run(host="127.0.0.1", port=18711, threaded=True, use_reloader=False)
+                # --porta N: outra cópia em paralelo (duas sessões no mesmo PC)
+                porta = int(sys.argv[sys.argv.index("--porta") + 1]) if "--porta" in sys.argv else 18711
+                admin.app.run(host="127.0.0.1", port=porta, threaded=True, use_reloader=False)
     else:
         unittest.main()

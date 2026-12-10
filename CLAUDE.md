@@ -58,6 +58,8 @@ Os testes de navegador rodam contra a 18711, nunca contra o site no ar.
   repositório privado de arquivo e nunca vai para o público.
 - Arquivo que sai do git e entra no `.gitignore` ou no `.git/info/exclude`
   continua no servidor: o `publicar.py` mostra `só fora` e não o apaga.
+- **Versão do site no arquivo `VERSION`** (aparece na aba Sobre). Correção
+  sobe o último número (1.0.1), novidade sobe o do meio (1.1.0).
 - **`?v=` dos estáticos só no fim.** `/static` tem cache de 30 dias. Troque a
   versão em `templates/public_page.html` só quando o arquivo estiver pronto.
 - **Histórico de partidas nunca é podado nem limitado.** A API oficial só guarda
