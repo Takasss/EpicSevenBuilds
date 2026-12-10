@@ -1,5 +1,7 @@
 """Regressões do importador de mídias, sem rede nem gravações."""
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from scripts import update_builds_media as midias
 
@@ -160,7 +162,14 @@ class MidiasTests(unittest.TestCase):
                     "cache/codex/lancamentos.json": {"itens": {"c5002": {"apelido": "bunny-girl-maid-cecilia"}}},
                     "cache/codex/herois.json": {"itens": {}}}
         herois = {}
-        with patch.object(midias, "ler", side_effect=arquivos.__getitem__):
+        # static/artefatos mora só no servidor: monta a carta num temporário
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        raiz = Path(tmp.name)
+        (raiz / "static" / "artefatos").mkdir(parents=True)
+        (raiz / "static" / "artefatos" / "arti_db_efh30.webp").write_bytes(b"RIFF")
+        with patch.object(midias, "ler", side_effect=arquivos.__getitem__), \
+             patch.object(midias, "ROOT", raiz):
             midias.aplicar_artefatos_oficiais(herois)
         art = herois["c5002"]["artefatos"][0]
         self.assertEqual((art["codigo"], art["nome_pt"]), ("efh30", "Serviço Oculto"))

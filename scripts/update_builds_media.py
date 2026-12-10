@@ -96,7 +96,8 @@ def aplicar_artefatos_oficiais(herois):
         if not heroi:
             continue
         codigo = artefato["codigo"]
-        # carta da pasta de imagens; sem ela, a versionada no repositório
+        # carta da pasta de imagens; sem ela, a tirada do jogo (static/artefatos,
+        # só no servidor)
         carta = f"/assets/icons/arti_db_{codigo}.webp"
         if not (ROOT / "cache" / "assets" / f"arti_db_{codigo}.webp").is_file() and \
                 (ROOT / "static" / "artefatos" / f"arti_db_{codigo}.webp").is_file():

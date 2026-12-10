@@ -39,8 +39,9 @@ https://page.onstove.com/epicseven/global/view/14670002:
   em inglês fica vazio até o espelho trazer o dele.
 - As imagens ficam em `static/jogo/` (rosto, arte, retrato largo, habilidades
   e ícone do artefato, com o mesmo nome do cache) e a carta do artefato em
-  `static/artefatos/`. **Desde 10/12/2026 `static/jogo/` mora só no servidor**
-  (está no `.gitignore`, a pedido do Taka): a arte nova é extraída no PC,
+  `static/artefatos/`. **Desde 10/12/2026 as duas pastas moram só no
+  servidor** (estão no `.gitignore`, a pedido do Taka, como a arte dos outros
+  heróis, que fica no cache de lá): a arte nova é extraída no PC,
   enviada direto para a pasta do servidor e apagada do PC. O `publicar.py`
   mostra esses arquivos como `só fora` e não os apaga. O cache do servidor passa na frente delas assim que o
   espelho baixar as próprias (`e7_image.imagem_do_jogo_url`).

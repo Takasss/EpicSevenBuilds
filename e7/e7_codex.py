@@ -1902,9 +1902,9 @@ def arte_por_codigo(codigo: str, art_id: str = "") -> str:
 
 
 # Carta tirada da instalação do jogo para artefato anunciado que nenhuma fonte
-# de fora tem ainda. Fica no repositório (static/artefatos/), porque a pasta de
-# imagens do servidor não é publicada; quando o espelho baixar a dele, ela
-# passa na frente desta.
+# de fora tem ainda, em static/artefatos/. A pasta mora só no servidor (fora
+# do git desde 10/12/2026, como static/jogo/); quando o espelho baixar a
+# carta dele, ela passa na frente desta.
 PASTA_CARTAS_VERSIONADAS = Path(__file__).resolve().parents[1] / "static" / "artefatos"
 
 

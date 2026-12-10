@@ -72,12 +72,13 @@ aprovado por elas.
 
 Material do jogo que está neste repositório:
 
-- **Imagens:** ícones de elemento (`static/element-*.png`), carta de artefato
-  (`static/artefatos/`), retratos, artes e ícones de habilidade de heróis
-  recém-anunciados (`static/jogo/`, com a animação em `static/jogo/spine/`,
-  convertida pelos conversores abertos do E7 Codex; desde 10/12/2026 essa
-  pasta fica só no servidor, fora do repositório), ícones de peças de equipamento
-  (`static/samuh-pecas/`) e os ícones que aparecem em `data/ficha_reforja.png`.
+- **Imagens:** ícones de elemento (`static/element-*.png`), ícones de peças de
+  equipamento (`static/samuh-pecas/`) e os ícones que aparecem em
+  `data/ficha_reforja.png`. A arte de herói e de artefato (rosto, retrato,
+  animação, habilidades, carta) não está no repositório: fica no servidor. Isso
+  inclui a tirada do próprio jogo para heróis recém-anunciados
+  (`static/jogo/`, com a animação convertida pelos conversores abertos do E7
+  Codex, e `static/artefatos/`), fora do repositório desde 10/12/2026.
 - **Marca e arte oficiais:** a logo do jogo e o ícone do aplicativo
   (`static/marca/`, também no `static/favicon.ico`), o ícone do Epic7 GG e a
   arte de fundo do site oficial (`static/sobre/stove.webp`,

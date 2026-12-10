@@ -309,11 +309,21 @@ class SiteTests(unittest.TestCase):
         self.assertEqual((ficha_k["efeito"], ficha_k["heroi"]["nome"]), ("K {{variable}}", "Dona K"))
 
     def test_carta_versionada_so_para_codigo_com_arquivo(self):
-        self.assertEqual(admin.e7_codex.carta_versionada("efh30"), "/static/artefatos/arti_db_efh30.webp")
-        self.assertEqual(admin.e7_image.versao_1x_url("/static/artefatos/arti_db_efh30.webp"),
-                         "/static/artefatos/arti_db_efh30_1x.webp")
-        for codigo in ("efzz9", "../x", ""):
-            self.assertEqual(admin.e7_codex.carta_versionada(codigo), "")
+        # static/artefatos mora só no servidor: a pasta é montada num temporário
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            pasta = raiz / "static" / "artefatos"
+            pasta.mkdir(parents=True)
+            for nome in ("arti_db_efh30.webp", "arti_db_efh30_1x.webp"):
+                (pasta / nome).write_bytes(b"RIFF")
+            with patch.object(admin.e7_codex, "PASTA_CARTAS_VERSIONADAS", pasta), \
+                 patch.object(admin.e7_image, "__file__", str(raiz / "e7" / "e7_image.py")):
+                self.assertEqual(admin.e7_codex.carta_versionada("efh30"), "/static/artefatos/arti_db_efh30.webp")
+                self.assertEqual(admin.e7_image.versao_1x_url("/static/artefatos/arti_db_efh30.webp"),
+                                 "/static/artefatos/arti_db_efh30_1x.webp")
+                for codigo in ("efzz9", "../x", ""):
+                    self.assertEqual(admin.e7_codex.carta_versionada(codigo), "")
 
     def test_espelho_de_lancamentos_guarda_o_dono_do_artefato(self):
         respostas = {
