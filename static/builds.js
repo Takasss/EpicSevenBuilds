@@ -194,7 +194,7 @@
     if (ficha && !el("ficha").classList.contains("oculto")) {
       for (const selo of el("ficha-selos").children) box.appendChild(selo.cloneNode(true));
     }
-    const cor = { fire: "#f69781", ice: "#8ebee7", wind: "#88c9a6", light: "#e4ca85", dark: "#b798e6" }[ficha?.elemento] || "#a998df";
+    const cor = { fire: "#f69781", ice: "#8ebee7", wind: "#88c9a6", light: "#e4ca85", dark: "#b798e6", aether: "#d3b0ee" }[ficha?.elemento] || "#a998df";
     el("detalhe").style.setProperty("--heroi-cor", cor);
   }
   // Marca na moldura que a pose está na tela. Enquanto o rig carrega, é ela que

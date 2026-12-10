@@ -866,6 +866,322 @@
           }
         ]
       }
+    },
+    "psyche": {
+      "codigo": "c2188",
+      "nome": "Psyche",
+      "nome_pt": "Psyche",
+      "raridade": 5,
+      "ficha": {
+        "zodiac": "crab",
+        "role": "knight",
+        "attribute": "aether",
+        "rarity": 5,
+        "stats": {
+          "bra": 71,
+          "int": 113,
+          "fai": 101,
+          "des": 57
+        },
+        "skills": [
+          {
+            "nome": "Luz da Destruição",
+            "nome_pt": "Luz da Destruição",
+            "texto": "",
+            "texto_pt": "(Psyche) Ataca todos os inimigos. Causa dano adicional e até 10% de ferida em todos os inimigos, ainda que a habilidade erre. O dano e o dano adicional causados aumentam em função da própria Defesa.\n(Transcendente) Ataca todos os inimigos, causando até 10% de ferida e aumentando a própria Prontidão em 20%. O dano causado aumenta em função da própria Defesa.",
+            "recarga": 0,
+            "alma_ganha": 1,
+            "melhorias": [
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "Soul Acquired",
+                "valor": 1,
+                "campo": "enh_soul"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.1,
+                "campo": "enh_damage_dealt"
+              }
+            ],
+            "valores": [],
+            "efeitos": [
+              {
+                "nome": "Increase Combat Readiness"
+              }
+            ]
+          },
+          {
+            "nome": "Olho Divino",
+            "nome_pt": "Olho Divino",
+            "texto": "",
+            "texto_pt": "(Psyche) Reduz os aumentos de Prontidão de todos os Heróis em 100%.\nConverte todas as Almas geradas durante a batalha em Mana.\nAo final de qualquer turno, se estiver com o máximo de Mana, remove todas as penalidades de si e ganha um turno extra.\n(Transcendente) Ataca todos os inimigos, absorvendo parte do dano como Vida e ganha aumento de velocidade (superior) por 2 turnos. Penetra a Defesa do alvo em 70%. O dano causado aumenta em função da sua própria Defesa.",
+            "recarga": 3,
+            "alma_ganha": 0,
+            "melhorias": [],
+            "valores": [],
+            "alma_queima": true,
+            "alma_custo": 10,
+            "alma_texto": "",
+            "alma_texto_pt": "Aumenta a Chance de Acerto do ataque em 50%.",
+            "efeitos": [
+              {
+                "nome": "Debuff Dispel (Cleanse)"
+              }
+            ]
+          },
+          {
+            "nome": "Momento do Fim do Mundo",
+            "nome_pt": "Momento do Fim do Mundo",
+            "texto": "",
+            "texto_pt": "Anula todos os reforços de todos os inimigos, antes de ter **{{variable}}** de chance de provocar por 1 turno. Ignora a Resistência. Recupera toda a própria Vida e concede Transcendente por 4 turnos.",
+            "recarga": 0,
+            "alma_ganha": 5,
+            "melhorias": [
+              {
+                "nome": "effect chance",
+                "valor": 0.05,
+                "campo": "enh_eff_rate"
+              },
+              {
+                "nome": "effect chance",
+                "valor": 0.05,
+                "campo": "enh_eff_rate"
+              },
+              {
+                "nome": "effect chance",
+                "valor": 0.05,
+                "campo": "enh_eff_rate"
+              },
+              {
+                "nome": "effect chance",
+                "valor": 0.05,
+                "campo": "enh_eff_rate"
+              },
+              {
+                "nome": "effect chance",
+                "valor": 0.05,
+                "campo": "enh_eff_rate"
+              },
+              {
+                "nome": "effect chance",
+                "valor": 0.05,
+                "campo": "enh_eff_rate"
+              },
+              {
+                "nome": "effect chance",
+                "valor": 0.1,
+                "campo": "enh_eff_rate"
+              }
+            ],
+            "valores": [
+              [
+                0.06,
+                0.005,
+                0.005,
+                0.005,
+                0.005,
+                0.005,
+                0.005,
+                0.01
+              ]
+            ],
+            "texto_desperto": "",
+            "texto_desperto_pt": "Anula todos os reforços de todos os inimigos, antes de ter **{{variable}}** de chance de diminuir a Chance de Acerto por 2 turnos e provocar por 1 turno. Ignora a Resistência. Recupera toda a própria Vida e concede Transcendente por 4 turnos.",
+            "efeitos": [
+              {
+                "nome": "Buff Dispel (Strip)"
+              },
+              {
+                "nome": "Heal"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "nil": {
+      "codigo": "c1189",
+      "nome": "Nil",
+      "nome_pt": "Nil",
+      "raridade": 5,
+      "ficha": {
+        "zodiac": "crab",
+        "role": "manauser",
+        "attribute": "wind",
+        "rarity": 5,
+        "stats": {
+          "bra": 52,
+          "int": 82,
+          "fai": 109,
+          "des": 65
+        },
+        "skills": [
+          {
+            "nome": "Gota de Veneno Mortal",
+            "nome_pt": "Gota de Veneno Mortal",
+            "texto": "",
+            "texto_pt": "Ataca o inimigo lançando veneno e intoxica o inimigo alvo por 1 turno. Penetra a Defesa e não causa acerto crítico e acerto forte.",
+            "recarga": 0,
+            "alma_ganha": 1,
+            "melhorias": [
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.1,
+                "campo": "enh_damage_dealt"
+              }
+            ],
+            "valores": [],
+            "alma_queima": true,
+            "alma_custo": 10,
+            "alma_texto": "",
+            "alma_texto_pt": "Ataca todos os inimigos. Este ataque não ativa um Ataque em Dupla.",
+            "efeitos": []
+          },
+          {
+            "nome": "Névoa Venenosa da Maldição",
+            "nome_pt": "Névoa Venenosa da Maldição",
+            "texto": "",
+            "texto_pt": "Todos os Heróis, exceto Nil, ficam em estado contínuo de névoa venenosa durante a batalha.\nSe o Ataque de qualquer Herói for diminuído com o efeito de névoa venenosa, aumenta o próprio Ataque em **{{variable}}**. Pode ser acumulado até 20 vezes.",
+            "passiva": true,
+            "recarga": 0,
+            "alma_ganha": 0,
+            "melhorias": [
+              {
+                "nome": "Attack",
+                "valor": 10,
+                "campo": "enh_att"
+              },
+              {
+                "nome": "Attack",
+                "valor": 10,
+                "campo": "enh_att"
+              },
+              {
+                "nome": "Attack",
+                "valor": 20,
+                "campo": "enh_att"
+              },
+              {
+                "nome": "Attack",
+                "valor": 20,
+                "campo": "enh_att"
+              },
+              {
+                "nome": "Attack",
+                "valor": 40,
+                "campo": "enh_att"
+              }
+            ],
+            "valores": [
+              [
+                250,
+                10,
+                10,
+                20,
+                20,
+                40
+              ]
+            ],
+            "efeitos": []
+          },
+          {
+            "nome": "Onda de Veneno",
+            "nome_pt": "Onda de Veneno",
+            "texto": "",
+            "texto_pt": "Ganha aumento de Eficácia por 3 turnos, antes de atacar todos os inimigos com Onda de Veneno, anular dois reforços e causar medo por 2 turnos. Penetra a Defesa do alvo e não causa acerto crítico e acerto forte.",
+            "recarga": 5,
+            "alma_ganha": 3,
+            "melhorias": [
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "turn cooldown",
+                "valor": -1,
+                "campo": "enh_sk_cooldown"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.1,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.1,
+                "campo": "enh_damage_dealt"
+              }
+            ],
+            "valores": [],
+            "texto_desperto": "",
+            "texto_desperto_pt": "Ganha aumento de Eficácia por 3 turnos, antes de atacar todos os inimigos com Onda de Veneno, anular dois reforços e causar medo por 2 turnos. Penetra a Defesa do alvo e não causa acerto crítico e acerto forte. Aumenta a própria Prontidão em 50%.",
+            "efeitos": [
+              {
+                "nome": "Buff Dispel (Strip)"
+              },
+              {
+                "nome": "Increase Combat Readiness"
+              }
+            ]
+          }
+        ]
+      }
     }
   },
   "artefatos": {
@@ -928,6 +1244,36 @@
         "max_hp": 76
       },
       "historia_pt": "Limpando cada canto do palácio, Cecília cumpre seu papel de maid com mais dedicação do que qualquer outra. No entanto, às vezes, seu olhar parece buscar rastros que vão além da poeira.",
+      "historia_en": "",
+      "efeitos_comuns": [
+        {
+          "_id": "cmn_ab_up",
+          "name": "Increase Combat Readiness",
+          "nome_pt": "Aumenta a Prontidão de Combate",
+          "src": "custom/cmn_ab_up"
+        }
+      ]
+    },
+    "dreamless-sleep": {
+      "nome": "Dreamless Sleep",
+      "raridade": 5,
+      "codigo": "efh31",
+      "nome_pt": "Sono Sem Sonhos",
+      "classe": "manauser",
+      "heroi": "nil",
+      "efeito_en": "",
+      "efeito_pt": "Toda vez que causa dano contínuo, tem **{{variable}}** de chance cada de anular uma penalidade de um membro da equipe com penalidade e aumentar a própria Prontidão em 15%.",
+      "valores": [
+        [
+          0.04,
+          0.08
+        ]
+      ],
+      "status_base": {
+        "att": 9,
+        "max_hp": 76
+      },
+      "historia_pt": "Um veneno mortal que vem sendo comercializado secretamente entre os nobres de Taranor há vários anos. Recebeu o apelido de [Sono Sem Sonhos] devido à aparência serena das vítimas, que morrem como se estivessem profundamente adormecidas. Dizem que alquimistas de toda Ézera tentaram descobrir sua composição, mas todos fracassaram.",
       "historia_en": "",
       "efeitos_comuns": [
         {

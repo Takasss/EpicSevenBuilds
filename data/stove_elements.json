@@ -5,13 +5,15 @@
     "ice": "Gelo",
     "wind": "Terra",
     "light": "Luz",
-    "dark": "Trevas"
+    "dark": "Trevas",
+    "aether": "Éter"
   },
   "en": {
     "fire": "Fire",
     "ice": "Ice",
     "wind": "Earth",
     "light": "Light",
-    "dark": "Dark"
+    "dark": "Dark",
+    "aether": "Aether"
   }
 }

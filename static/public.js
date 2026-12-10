@@ -108,7 +108,7 @@ const UI_EN = {
   "Arqueiro": "Ranger", "Manauser": "Soul Weaver", "Assassino": "Thief",
   "Atirador": "Ranger", "Tecelão de Almas": "Soul Weaver", "Ladrão": "Thief",
   "Novo": "New", "Anunciado": "Announced",
-  "Fogo": "Fire", "Gelo": "Ice", "Terra": "Earth", "Luz": "Light", "Trevas": "Dark",
+  "Fogo": "Fire", "Gelo": "Ice", "Terra": "Earth", "Luz": "Light", "Trevas": "Dark", "Éter": "Aether",
   "Elemento": "Element", "Signo": "Zodiac",
   "Áries": "Aries", "Touro": "Taurus", "Gêmeos": "Gemini", "Câncer": "Cancer",
   "Leão": "Leo", "Virgem": "Virgo", "Libra": "Libra", "Escorpião": "Scorpio",
@@ -1387,10 +1387,10 @@ function focarBusca() {
 /* ---------------- catálogo de personagens ---------------- */
 /* Etiqueta por elemento no lugar do emoji: o nome escrito é legível por
    leitor de tela e não depende da fonte de emoji do sistema. */
-const ELEMENTO_ROTULO = { fire: "Fogo", ice: "Gelo", wind: "Terra", light: "Luz", dark: "Trevas" };
+const ELEMENTO_ROTULO = { fire: "Fogo", ice: "Gelo", wind: "Terra", light: "Luz", dark: "Trevas", aether: "Éter" };
 const ELEMENTO_COR = {
   fire:  "var(--el-fire)",  ice:   "var(--el-ice)", wind: "var(--el-wind)",
-  light: "var(--el-light)", dark:  "var(--el-dark)",
+  light: "var(--el-light)", dark:  "var(--el-dark)", aether: "var(--el-aether)",
 };
 /* Ícones de elemento do próprio jogo (cm_icon_pro*.png do E7Assets-Temp),
    copiados para static/ em vez de puxados do GitHub a cada visita. */
@@ -1398,6 +1398,8 @@ const ELEMENTO_ICONE = {
   fire:  "/static/element-fire.png",  ice:  "/static/element-ice.png",
   wind:  "/static/element-wind.png",  light: "/static/element-light.png",
   dark:  "/static/element-dark.png",
+  // Éter (elemento novo da Psyche, 12/2026): ícone tirado do cliente do jogo
+  aether: "/static/element-aether.png",
 };
 
 function listaFiltrada() {
@@ -1613,7 +1615,7 @@ $("filtros-extra").addEventListener("click", e => {
    são as chaves em inglês do catálogo; a busca de texto fica fora (muda a
    cada tecla e é compartilhada com a busca do topo). */
 // Funções, não constantes: gravarEndereco pode rodar antes desta linha na carga.
-function elementosDeFiltro() { return ["fire", "ice", "wind", "light", "dark"]; }
+function elementosDeFiltro() { return ["fire", "ice", "wind", "light", "dark", "aether"]; }
 function classesDeFiltro() { return ["warrior", "knight", "assassin", "ranger", "mage", "manauser"]; }
 function filtrosLigados() {
   return filtro !== "todos" || !!filtroClasse || !!filtroEstrelas;
@@ -2278,8 +2280,8 @@ const ZODIACO_EN = {
   lion: "Leo", maiden: "Virgo", scales: "Libra", scorpion: "Scorpio",
   archer: "Sagittarius", goat: "Capricorn", waterbearer: "Aquarius", fish: "Pisces",
 };
-const ELEMENTO_NOME = { fire: "Fogo", ice: "Gelo", wind: "Terra", light: "Luz", dark: "Trevas" };
-const ELEMENTO_EN = { fire: "Fire", ice: "Ice", wind: "Earth", light: "Light", dark: "Dark" };
+const ELEMENTO_NOME = { fire: "Fogo", ice: "Gelo", wind: "Terra", light: "Luz", dark: "Trevas", aether: "Éter" };
+const ELEMENTO_EN = { fire: "Fire", ice: "Ice", wind: "Earth", light: "Light", dark: "Dark", aether: "Aether" };
 const ATRIBUTO_PT = {
   att: "Ataque", att_rate: "Ataque", def: "Defesa", def_rate: "Defesa",
   max_hp: "Vida", max_hp_rate: "Vida", cri: "Chance crítica",

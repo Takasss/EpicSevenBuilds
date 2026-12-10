@@ -19,8 +19,8 @@ window.Samuh = (() => {
     coop:["Chance Atq em Dupla","Dual attack chance"],
   };
   const percentual = new Set(["att_rate","def_rate","max_hp_rate","cri","cri_dmg","acc","res","coop"]);
-  const cores = {fire:"#e2705f",ice:"#69b6ee",wind:"#72bc8d",light:"#e3c967",dark:"#bf9aef"};
-  const elementos = {fire:["Fogo","Fire"],ice:["Gelo","Ice"],wind:["Terra","Earth"],light:["Luz","Light"],dark:["Trevas","Dark"]};
+  const cores = {fire:"#e2705f",ice:"#69b6ee",wind:"#72bc8d",light:"#e3c967",dark:"#bf9aef",aether:"#d3b0ee"};
+  const elementos = {fire:["Fogo","Fire"],ice:["Gelo","Ice"],wind:["Terra","Earth"],light:["Luz","Light"],dark:["Trevas","Dark"],aether:["Éter","Aether"]};
   const classes = {warrior:["Guerreiro","Warrior"],knight:["Cavaleiro","Knight"],assassin:["Ladrão","Thief"],ranger:["Atirador","Ranger"],mage:["Mago","Mage"],manauser:["Tecelão de Almas","Soul Weaver"]};
   const graus = {Epic:["Épico","Epic"],Heroic:["Heroico","Heroic"],Rare:["Raro","Rare"],Good:["Bom","Good"],Normal:["Comum","Normal"]};
   const signos = {ram:["Áries","Aries"],bull:["Touro","Taurus"],twins:["Gêmeos","Gemini"],crab:["Câncer","Cancer"],

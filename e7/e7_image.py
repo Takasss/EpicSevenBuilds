@@ -515,6 +515,30 @@ def local_icon_url(filename: str) -> "str | None":
             return f"/assets/icons/{leve}"
     if filename in cache:
         return f"/assets/icons/{filename}"
+    return imagem_do_jogo_url(filename)
+
+
+# Imagens tiradas da instalação do jogo para herói ou artefato anunciado que
+# nenhuma fonte de fora tem ainda (rosto, arte, retrato, habilidades, ícone).
+# Ficam no repositório com o mesmo nome do cache, porque a pasta cache/assets
+# do servidor não é publicada; o cache passa na frente assim que o espelho
+# baixar a dele. Como static/artefatos/ (e7_codex.carta_versionada).
+PASTA_IMAGENS_DO_JOGO = Path(__file__).resolve().parent.parent / "static" / "jogo"
+_IMAGENS_DO_JOGO = {"nomes": None, "quando": 0.0}
+
+
+def imagem_do_jogo_url(filename: str) -> "str | None":
+    agora = time.time()
+    if _IMAGENS_DO_JOGO["nomes"] is None or agora - _IMAGENS_DO_JOGO["quando"] > 60.0:
+        try:
+            _IMAGENS_DO_JOGO["nomes"] = set(os.listdir(PASTA_IMAGENS_DO_JOGO))
+        except OSError:
+            _IMAGENS_DO_JOGO["nomes"] = set()
+        _IMAGENS_DO_JOGO["quando"] = agora
+    nomes = _IMAGENS_DO_JOGO["nomes"]
+    for nome in ((filename[:-4] + ".webp", filename) if filename.endswith(".png") else (filename,)):
+        if nome in nomes:
+            return f"/static/jogo/{nome}"
     return None
 
 

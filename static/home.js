@@ -9,8 +9,8 @@
   const random = root.querySelector('#home-random-hero');
   const tr = (pt, en) => window.idioma === 'en' ? en : pt;
   const elementNames = () => window.idioma === 'en'
-    ? {light:'Light',dark:'Dark',ice:'Ice',fire:'Fire',wind:'Earth'}
-    : {light:'Luz',dark:'Trevas',ice:'Gelo',fire:'Fogo',wind:'Terra'};
+    ? {light:'Light',dark:'Dark',ice:'Ice',fire:'Fire',wind:'Earth',aether:'Aether'}
+    : {light:'Luz',dark:'Trevas',ice:'Gelo',fire:'Fogo',wind:'Terra',aether:'Éter'};
   let heroes = window.herois || [], state = heroes.length ? 'ready' : 'loading';
   let loading = null, observers = [];
   const el = (tag, cls, text) => {

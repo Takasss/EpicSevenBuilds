@@ -73,7 +73,8 @@ aprovado por elas.
 Material do jogo que está neste repositório:
 
 - **Imagens:** ícones de elemento (`static/element-*.png`), carta de artefato
-  (`static/artefatos/`), ícones de peças de equipamento
+  (`static/artefatos/`), retratos, artes e ícones de habilidade de heróis
+  recém-anunciados (`static/jogo/`), ícones de peças de equipamento
   (`static/samuh-pecas/`) e os ícones que aparecem em `data/ficha_reforja.png`.
 - **Marca e arte oficiais:** a logo do jogo e o ícone do aplicativo
   (`static/marca/`, também no `static/favicon.ico`), o ícone do Epic7 GG e a

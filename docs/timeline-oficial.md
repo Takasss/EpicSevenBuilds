@@ -31,15 +31,18 @@ https://page.onstove.com/epicseven/global/view/14670002:
   07/01 às 02:59 UTC.
 - Pacto: Nil e o artefato Dreamless Sleep (novos), de 17/12 às 03:00 UTC até
   07/01 às 02:59 UTC.
-- Os três ainda não têm código conhecido: o anúncio não traz, e nem o e7codex
-  nem o CeciliaBot os listavam nessa data. Por isso não ganharam ficha em
-  `herois`/`artefatos`, e sem código ficam fora do selo: o Novo continua no
-  último lançamento com código (em 10/12, a Cecília Coelhinha Maid, pela ficha
-  oficial) até o e7codex datar a Psyche, e Nil e Dreamless Sleep não aparecem
-  como Anunciados. A aba mostra o nome deduzido, sem retrato, e o
-  `test_timeline_browser` acusa a Psyche sem imagem desde 10/12 e Nil e
-  Dreamless Sleep desde 17/12. Quando o código sair, acrescente a ficha como
-  foi feito com a Cecília Coelhinha Maid.
+- Nenhuma fonte de fora (e7codex, CeciliaBot, Fribbels, Epic7DB) tinha os três
+  em 10/12. Os códigos, as fichas e as imagens saíram da instalação do jogo
+  atualizada nesse dia: Psyche é `c2188` (elemento novo, Éter, `aether`), Nil é
+  `c1189` e Dreamless Sleep (Sono Sem Sonhos) é `efh31`. As fichas em
+  `herois`/`artefatos` levam o texto oficial em português do cliente; o texto
+  em inglês fica vazio até o espelho trazer o dele.
+- As imagens ficam em `static/jogo/` (rosto, arte, retrato largo, habilidades
+  e ícone do artefato, com o mesmo nome do cache) e a carta do artefato em
+  `static/artefatos/`. O cache do servidor passa na frente delas assim que o
+  espelho baixar as próprias (`e7_image.imagem_do_jogo_url`).
+- Quando e7codex e CeciliaBot trouxerem os três, as fichas daqui podem sair: o
+  catálogo deles passa na frente.
 
 Validação: testes de mesclagem, fronteira atual/futura, preservação da fonte e
 rotas/tradução; inspeção no navegador da seção atual e da linha cronológica.
