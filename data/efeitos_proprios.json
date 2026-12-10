@@ -23,7 +23,7 @@
       "nome": "Promotion",
       "nome_pt": "Promoção",
       "texto": "Granted to the caster when an enemy dies. Can stack up to 6 times. With Promotion, damage dealt by the first and third skills increases proportional to the target's max Health.",
-      "texto_pt": "A heroína ganha quando um inimigo morre. Acumula até 6 vezes. Com promoção, o dano da primeira e da terceira habilidade aumenta proporcionalmente à Vida máxima do alvo."
+      "texto_pt": "Concedida à heroína quando um inimigo morre. Acumula até 6 vezes. Com promoção, o dano da primeira e da terceira habilidade aumenta proporcionalmente à Vida máxima do alvo."
     },
     {
       "herois": ["Rhianna and Luciella"],
@@ -41,7 +41,7 @@
       "nome": "One Butterfly's Afterdream",
       "nome_pt": "Borboletas do Sonho Residual",
       "texto": "Granted by the third skill. Lasts throughout the battle.",
-      "texto_pt": "Concedido pela terceira habilidade. Dura a batalha inteira."
+      "texto_pt": "Concedidas pela terceira habilidade. Duram a batalha inteira."
     },
     {
       "herois": ["Renoa"],
@@ -49,8 +49,8 @@
       "tipo": "buff",
       "nome": "Dirge Bullets",
       "nome_pt": "Projéteis de Cântico",
-      "texto": "Buffs and debuffs applied to the caster become Dirge Bullets. After using a skill on her turn, uses Dirge Bullet on a random enemy. Damage dealt and attack count increase with the number of Dirge Bullets.",
-      "texto_pt": "Buffs e debuffs aplicados à heroína viram Projéteis de Cântico. Depois de usar uma habilidade no próprio turno, usa Projétil de Cântico num inimigo aleatório. O dano e o número de ataques aumentam com a quantidade de projéteis."
+      "texto": "Buffs and debuffs applied to the caster become Dirge Bullets. After using a skill on her turn, if she has a Dirge Bullet, uses Dirge Bullet on a random enemy. Damage dealt and attack count increase with the number of Dirge Bullets.",
+      "texto_pt": "Buffs e debuffs aplicados à heroína viram Projéteis de Cântico. Depois de usar uma habilidade no próprio turno, se tiver um projétil, usa Projétil de Cântico num inimigo aleatório. O dano e o número de ataques aumentam com a quantidade de projéteis."
     },
     {
       "herois": ["Setsuka"],
@@ -59,7 +59,7 @@
       "nome": "Demon Blade Unleashed",
       "nome_pt": "Demon Blade Unleashed",
       "texto": "Granted to the caster for 1 turn when Fighting Spirit is full, right before Blade Art: Bewitching Blossom is activated.",
-      "texto_pt": "Concedido por 1 turno quando o Espírito de Luta enche, logo antes de ativar Blade Art: Bewitching Blossom."
+      "texto_pt": "Concedido à própria heroína por 1 turno quando o Espírito de Luta enche, logo antes de ativar Blade Art: Bewitching Blossom."
     },
     {
       "herois": ["Perfumer Byblis"],
