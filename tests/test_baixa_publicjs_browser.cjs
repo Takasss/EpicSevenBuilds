@@ -6,6 +6,7 @@
 //   node tests/test_baixa_publicjs_browser.cjs
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
+const {passarMouse} = require('./passar_mouse.cjs');
 const base = process.env.SITE_TEST_URL || 'http://127.0.0.1:18711';
 const json = (route, data, status=200) => route.fulfill({status, contentType:'application/json', body:JSON.stringify(data)});
 const esperar = ms => new Promise(r => setTimeout(r, ms));
@@ -361,6 +362,11 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
       for (const idioma of ['pt', 'en']) {
         if (idioma === 'en') await p.evaluate(() => trocarIdioma('en'));
         await p.waitForFunction(i => window.idioma === i && document.querySelectorAll('#habilidades .cx-efeito-ic').length >= 3, idioma);
+        // Os ícones vêm do public.js; a galeria (#builds-colecao, acima das
+        // habilidades) vem depois, do builds.js, e empurra os termos para
+        // baixo. O builds.js numera as habilidades (S1, S2...) logo depois de
+        // montar a galeria: com os números na tela, nada mais entra acima.
+        await p.waitForFunction(() => document.querySelector('#hab-lista .builds-skill-num'));
         const r = await p.evaluate(() => [...document.querySelectorAll('#habilidades .cx-com-icone')].map(s => ({
           termo: s.textContent, classe: s.classList.contains('cx-debuff') ? 'debuff' : 'buff',
           src: s.querySelector('img').getAttribute('src'),
@@ -374,7 +380,7 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
           // o cartão abre no hover, com ícone, nome, tipo e descrição
           const alvo = p.locator('#habilidades .cx-com-icone', {hasText: termo}).first();
           await alvo.scrollIntoViewIfNeeded();
-          await alvo.hover();
+          await passarMouse(alvo);
           await p.waitForSelector('#efeito-previa:not([hidden])');
           const c = await p.evaluate(() => {
             const el = document.getElementById('efeito-previa'), r = el.getBoundingClientRect();
@@ -453,7 +459,7 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
       const alvo = p.locator('#habilidades .cx-comum.cx-com-icone', {hasText: /^penetra$/i}).first();
       assert((await alvo.locator('img').getAttribute('src')).endsWith('/buff/custom/cmn_penetration.png'));
       await alvo.scrollIntoViewIfNeeded();
-      await alvo.hover();
+      await passarMouse(alvo);
       await p.waitForSelector('#efeito-previa.comum:not([hidden])');
       assert.equal(await p.locator('#efeito-previa .efeito-previa-titulos span').textContent(), 'Efeito');
       assert.equal(await p.locator('#efeito-previa b').textContent(), 'Penetração');

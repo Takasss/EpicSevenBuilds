@@ -4,6 +4,8 @@
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+// O slot sobe 2 px no :hover (samuh.css): veja o porquê em passar_mouse.cjs.
+const {passarMouse} = require('./passar_mouse.cjs');
 const snapshot = JSON.parse(fs.readFileSync('static/samuh-builds.json','utf8'));
 const base = process.env.SITE_TEST_URL || 'http://127.0.0.1:18711';
 const json = (r,d,status=200) => r.fulfill({status,contentType:'application/json',body:JSON.stringify(d)});
@@ -324,7 +326,9 @@ const pausa = ms => new Promise(resolve=>setTimeout(resolve,ms));
       const arma=copia.pecas.find(peca=>peca.slot==='Weapon');
       await open(p);await p.locator(selector('Ran')).click();await detail(p,'Ran');
       const slot=p.locator('button.samuh-slot').first();
-      await slot.hover();
+      // O mouse ainda está onde estava o card do herói clicado na grade.
+      await p.mouse.move(2,2);
+      await passarMouse(slot);
       const dica=p.locator('#samuh-dica.visivel .samuh-ficha');
       await dica.waitFor();
       assert.equal(await dica.locator('.samuh-ficha-principal strong').innerText(),valorStat(arma.main_stat));
@@ -338,7 +342,7 @@ const pausa = ms => new Promise(resolve=>setTimeout(resolve,ms));
       assert(d.y>=0&&d.y+d.height<=vp.height,'cartão saiu da tela');
       await p.mouse.move(2,2);
       await p.waitForFunction(()=>!document.querySelector('#samuh-dica.visivel'));
-      await slot.hover();await dica.waitFor();
+      await passarMouse(slot);await dica.waitFor();
       await slot.click();
       await p.locator('#samuh-peca-dialogo .samuh-historico').waitFor();
       assert.equal(await p.locator('#samuh-dica .samuh-ficha').count(),0);
@@ -353,7 +357,8 @@ const pausa = ms => new Promise(resolve=>setTimeout(resolve,ms));
       const pecaMod=comModificado.copias[0].pecas.find(x=>x.slot==='Weapon');
       await p.locator('#samuh-voltar').click();await p.locator('#samuh-grade-view').waitFor();
       await p.locator(selector(comModificado.nome)).click();await detail(p,comModificado.nome);
-      await p.locator('button.samuh-slot').first().hover();await dica.waitFor();
+      await p.mouse.move(2,2);
+      await passarMouse(p.locator('button.samuh-slot').first());await dica.waitFor();
       const pontos=(await dica.locator('.samuh-substat .samuh-ficha-aumentos').allTextContents()).join('').length;
       assert.equal(pontos,Math.floor(pecaMod.enhance/3));
       const linhaMod=dica.locator('.samuh-substat').filter({has:p.locator('.samuh-mod')});
