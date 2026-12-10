@@ -1,0 +1,111 @@
+{
+  "sobre": "Efeitos que aparecem marcados (++buff++/--debuff--) no texto das habilidades, mas que o compêndio não descreve: estados próprios de um herói e o ganho de Alma. Dão a abinha do efeito ao termo, como nos outros. A descrição é resumo do próprio texto oficial da habilidade; não inventar número que o jogo não mostra. Lido por e7_codex.estado_proprio.",
+  "estados": [
+    {
+      "termos": ["^(gains?|acquires?|ganha|adquire|obtém) \\d+ (soul|almas?)$"],
+      "regex": true,
+      "tipo": "buff",
+      "nome": "Gain Soul",
+      "nome_pt": "Ganho de Alma",
+      "texto": "Gains Soul for the team. Soul is spent on Soulburn.",
+      "texto_pt": "Ganha Almas para a equipe. As Almas são gastas na queima de alma.",
+      "arte": "img/cm_icon_stat_soul_gain.png"
+    },
+    {
+      "termos": ["redirected", "redirecionada"],
+      "tipo": "debuff",
+      "efeito": "Redirected Provoke"
+    },
+    {
+      "herois": ["Revna"],
+      "termos": ["promotion", "promoção"],
+      "tipo": "buff",
+      "nome": "Promotion",
+      "nome_pt": "Promoção",
+      "texto": "Granted to the caster when an enemy dies. Can stack up to 6 times. With Promotion, damage dealt by the first and third skills increases proportional to the target's max Health.",
+      "texto_pt": "A heroína ganha quando um inimigo morre. Acumula até 6 vezes. Com promoção, o dano da primeira e da terceira habilidade aumenta proporcionalmente à Vida máxima do alvo."
+    },
+    {
+      "herois": ["Rhianna and Luciella"],
+      "termos": ["erosion", "erosão"],
+      "tipo": "debuff",
+      "nome": "Erosion",
+      "nome_pt": "Erosão",
+      "texto": "Inflicted by Rhianna's first skill for 2 turns. A critical hit from that skill detonates the erosion on the target.",
+      "texto_pt": "Causada pela primeira habilidade de Rhianna por 2 turnos. Um acerto crítico dessa habilidade detona a erosão no alvo."
+    },
+    {
+      "herois": ["Rhianna and Luciella"],
+      "termos": ["one butterfly's afterdream", "borboletas do sonho residual"],
+      "tipo": "buff",
+      "nome": "One Butterfly's Afterdream",
+      "nome_pt": "Borboletas do Sonho Residual",
+      "texto": "Granted by the third skill. Lasts throughout the battle.",
+      "texto_pt": "Concedido pela terceira habilidade. Dura a batalha inteira."
+    },
+    {
+      "herois": ["Renoa"],
+      "termos": ["dirge bullets", "dirge bullet", "projéteis de cântico", "projétil de cântico"],
+      "tipo": "buff",
+      "nome": "Dirge Bullets",
+      "nome_pt": "Projéteis de Cântico",
+      "texto": "Buffs and debuffs applied to the caster become Dirge Bullets. After using a skill on her turn, uses Dirge Bullet on a random enemy. Damage dealt and attack count increase with the number of Dirge Bullets.",
+      "texto_pt": "Buffs e debuffs aplicados à heroína viram Projéteis de Cântico. Depois de usar uma habilidade no próprio turno, usa Projétil de Cântico num inimigo aleatório. O dano e o número de ataques aumentam com a quantidade de projéteis."
+    },
+    {
+      "herois": ["Setsuka"],
+      "termos": ["demon blade unleashed"],
+      "tipo": "buff",
+      "nome": "Demon Blade Unleashed",
+      "nome_pt": "Demon Blade Unleashed",
+      "texto": "Granted to the caster for 1 turn when Fighting Spirit is full, right before Blade Art: Bewitching Blossom is activated.",
+      "texto_pt": "Concedido por 1 turno quando o Espírito de Luta enche, logo antes de ativar Blade Art: Bewitching Blossom."
+    },
+    {
+      "herois": ["Perfumer Byblis"],
+      "termos": ["lingering fragrance", "aroma oculto"],
+      "tipo": "buff",
+      "nome": "Lingering Fragrance",
+      "nome_pt": "Aroma Oculto",
+      "texto": "Granted to all allies for 1 turn at the start of an enemy's turn.",
+      "texto_pt": "Concedido a toda a equipe por 1 turno no início do turno de um inimigo."
+    },
+    {
+      "herois": ["Bunny Girl Great Detective Moro"],
+      "termos": ["secret strategy", "reforço de estratégia secreta"],
+      "tipo": "buff",
+      "nome": "Secret Strategy",
+      "nome_pt": "Reforço de Estratégia Secreta",
+      "texto": "Granted to all allies for 2 turns after analyzing the enemy. The effect depends on the target's class.",
+      "texto_pt": "Concedido a toda a equipe por 2 turnos depois de analisar o inimigo. O efeito depende da classe do alvo."
+    },
+    {
+      "herois": ["Bunny Girl Great Detective Moro"],
+      "termos": ["greater secret strategy", "reforço de estratégia secreta (superior)"],
+      "tipo": "buff",
+      "nome": "Greater Secret Strategy",
+      "nome_pt": "Reforço de Estratégia Secreta (Superior)",
+      "texto": "Stronger version of Secret Strategy, granted with Soulburn.",
+      "texto_pt": "Versão mais forte do reforço de estratégia secreta, concedida com a queima de alma."
+    },
+    {
+      "herois": ["Psyche"],
+      "termos": ["increase speed (greater)", "aumento de velocidade (superior)"],
+      "tipo": "buff",
+      "nome": "Increase Speed (Greater)",
+      "nome_pt": "Aumenta a Velocidade (Superior)",
+      "texto": "Increases Speed. Stronger version of Increase Speed.",
+      "texto_pt": "Aumenta a Velocidade. Versão mais forte do aumento de Velocidade.",
+      "arte": "buff/stic_speed_up2.png"
+    },
+    {
+      "herois": ["Psyche"],
+      "termos": ["transcendente", "transcendent"],
+      "tipo": "buff",
+      "nome": "Transcendent",
+      "nome_pt": "Transcendente",
+      "texto": "Granted by the third skill for 4 turns. While it lasts, the first and second skills change to their Transcendent version.",
+      "texto_pt": "Concedido pela terceira habilidade por 4 turnos. Enquanto dura, a primeira e a segunda habilidade mudam para a versão Transcendente."
+    }
+  ]
+}

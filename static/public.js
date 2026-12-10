@@ -2407,12 +2407,17 @@ function iconesDeEfeito(spans, efeitos) {
   const classe = { buff: "cx-buff", debuff: "cx-debuff", comum: "cx-comum" };
   if (efeitos.some((e, i) => e && spans[i].className !== classe[e.tipo])) return;
   efeitos.forEach((e, i) => {
-    if (!e || !e.icone) return;
+    // buff/debuff sem arte (aleatório, de classe, estado próprio do herói)
+    // também abre o cartão, só que sem o ícone
+    if (!e || !(e.icone || (e.texto && e.tipo !== "comum"))) return;
     const span = spans[i];
-    const im = imagem(e.icone, "", 0, "cx-efeito-ic");
-    im.onerror = () => { im.remove(); span.classList.remove("cx-com-icone"); };
+    const semIcone = () => span.classList.replace("cx-com-icone", "cx-com-previa");
     span.classList.add("cx-com-icone");
-    span.prepend(im);
+    if (e.icone) {
+      const im = imagem(e.icone, "", 0, "cx-efeito-ic");
+      im.onerror = () => { im.remove(); if (e.texto) semIcone(); else span.classList.remove("cx-com-icone"); };
+      span.prepend(im);
+    } else semIcone();
     // Cartão no lugar do `title`, no mesmo molde da prévia de artefato. Mouse
     // abre no hover; teclado e toque abrem pelo foco (o toque foca o termo).
     span.tabIndex = 0;

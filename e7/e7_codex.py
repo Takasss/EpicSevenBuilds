@@ -1497,6 +1497,84 @@ def _comuns_de_artefato(_carimbo: float) -> dict:
     return por_id
 
 
+ARQ_ESTADOS = Path(__file__).resolve().parents[1] / "data/efeitos_proprios.json"
+
+
+def _termo_normal(termo: str) -> str:
+    t = unicodedata.normalize("NFC", (termo or "").replace("’", "'")).lower()
+    return " ".join(t.split())
+
+
+@functools.lru_cache(maxsize=2)
+def _estados(_carimbo: float) -> tuple:
+    """(termo normalizado -> estado, [(regex, estado)]) do data/efeitos_proprios.json."""
+    exatos, padroes = {}, []
+    for e in _lido(str(ARQ_ESTADOS), _carimbo).get("estados") or []:
+        for termo in e.get("termos") or []:
+            if e.get("regex"):
+                padroes.append((re.compile(termo, re.I), e))
+            else:
+                exatos[_termo_normal(termo)] = e
+    return exatos, padroes
+
+
+def estado_proprio(termo: str, tipo: str, en: bool) -> dict | None:
+    """Efeito marcado no texto que o compêndio não descreve (promoção da Revna,
+    Projéteis de Cântico, ganho de Alma...), já no idioma pedido, no formato
+    de `efeitos_texto`: {tipo, nome, texto, icone}. None se não houver."""
+    e = _estado_do_termo(termo)
+    if not e or e.get("tipo") != tipo:
+        return None
+    if e.get("efeito"):
+        # efeito que o compêndio tem, citado no texto por outra palavra
+        b = _efeitos_globais(_mtime(ARQ_HEROIS)).get((tipo, _chave_efeito(e["efeito"])))
+        if not b:
+            return None
+        return {"tipo": tipo, "nome": b.get("nome") if en else pt(b.get("nome")),
+                "texto": (b.get("texto") if en else pt(b.get("texto"))) or "",
+                "icone": icone_efeito(b)}
+    return {"tipo": tipo, "nome": e["nome"] if en else e.get("nome_pt") or e["nome"],
+            "texto": e["texto"] if en else e.get("texto_pt") or e["texto"],
+            "icone": f"{ASSETS}/{e['arte']}" if e.get("arte") else ""}
+
+
+_MARCA_COR = re.compile(r"(\+\+|--)(.+?)\1")
+_NEGRITO = re.compile(r"\*\*(.+?)\*\*")
+
+
+def _estado_do_termo(termo: str):
+    exatos, padroes = _estados(_mtime(ARQ_ESTADOS))
+    chave = _termo_normal(termo)
+    return exatos.get(chave) or next((e for r, e in padroes if r.search(chave)), None)
+
+
+def colorir_estados(texto_en: str, texto_pt: str) -> str:
+    """No texto oficial em português, estado próprio que o inglês marca como
+    buff/debuff e a Stove deixou em **negrito** (o Aroma Oculto da Byblis)
+    volta a ter a cor. Só quantas vezes o inglês marca: o mesmo nome em
+    negrito pode ser outra coisa (o ataque Projétil de Cântico da Renoa)."""
+    if not texto_pt or not texto_en:
+        return texto_pt
+    falta = {}
+    for _, termo in _MARCA_COR.findall(texto_en):
+        e = _estado_do_termo(termo)
+        if e:
+            falta[id(e)] = falta.get(id(e), 0) + 1
+    for _, termo in _MARCA_COR.findall(texto_pt):
+        e = _estado_do_termo(termo)
+        if e and id(e) in falta:
+            falta[id(e)] -= 1
+
+    def trocar(m):
+        e = _estado_do_termo(m.group(1))
+        marca = {"buff": "++", "debuff": "--"}.get((e or {}).get("tipo"))
+        if not marca or falta.get(id(e), 0) <= 0:
+            return m.group(0)
+        falta[id(e)] -= 1
+        return f"{marca}{m.group(1)}{marca}"
+    return _NEGRITO.sub(trocar, texto_pt)
+
+
 def completar_comuns_de_artefato(lista: list) -> list:
     """Os efeitos comuns do artefato da ficha manual com a descrição do
     compêndio. A ficha traz `_id`, nome e arte, mas não a `description`, e é

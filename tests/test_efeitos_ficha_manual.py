@@ -7,7 +7,9 @@ descrição: Psyche, Nil, Moro, Yufine Coelhinha Máfia e Cecília Coelhinha Mai
 ficavam diferentes dos heróis antigos. `e7_codex.completar_efeitos` completa
 pelo nome; aqui também se confere que as fichas manuais de verdade casam.
 """
+import json
 import os
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -87,38 +89,6 @@ class FichasManuaisDeVerdade(unittest.TestCase):
                             faltando.append(f"{chave} S{i + 1} {tipo}: {b.get('nome')}")
         self.assertEqual(faltando, [])
 
-    # Efeito próprio do herói que ainda não tem nome em inglês conhecido: fica
-    # colorido no texto, sem ícone e sem selo (Psyche S3).
-    SEM_FICHA = {"Transcendente"}
-
-    def test_termo_marcado_ganha_o_efeito_na_rota(self):
-        """Todo ++buff++/--debuff-- do texto da ficha manual casa com um
-        efeito: com ícone quando o compêndio o tem, como nos heróis antigos;
-        sem ícone só o efeito próprio do herói (`proprio` na ficha)."""
-        if not e7_codex.herois():
-            self.skipTest("sem o espelho do compêndio em cache/codex")
-        errados = []
-        for url in ("/api/heroi/x", "/api/heroi/x?idioma=en"):
-            with admin.app.test_request_context(url):
-                for chave, ficha in e7_codex.timeline_oficial().get("herois", {}).items():
-                    for i, skill in enumerate((ficha.get("ficha") or {}).get("skills") or []):
-                        completa = e7_codex.completar_efeitos(skill)
-                        pronta = admin._traduzir_skill(completa)
-                        originais = (("texto", completa.get("texto_desperto") or completa.get("texto"), "efeitos_texto"),
-                                     ("alma_texto", completa.get("alma_texto"), "efeitos_alma"))
-                        for campo, original, lista in originais:
-                            marcas = e7_codex.marcas_de_efeito(pronta[campo], comum=True)
-                            achados = e7_codex.efeitos_no_texto(
-                                original, pronta[campo], completa.get("buff"), completa.get("debuff"),
-                                completa.get("efeitos") or [])
-                            self.assertEqual(len(pronta[lista]), len(marcas), f"{chave} S{i + 1} {campo}")
-                            for (tipo, termo), b in zip(marcas, achados):
-                                if tipo == "comum" or termo in self.SEM_FICHA:
-                                    continue
-                                if not (b and (b.get("proprio") or e7_codex.icone_efeito(b))):
-                                    errados.append(f"{url} {chave} S{i + 1} {campo}: {termo}")
-        self.assertEqual(errados, [])
-
     def test_valor_sem_negrito_como_nos_antigos(self):
         """O texto dos antigos mostra o valor sem negrito; e um **{{variable}}**
         conta como marca e podia herdar o ícone do efeito do texto em inglês."""
@@ -127,6 +97,84 @@ class FichasManuaisDeVerdade(unittest.TestCase):
                 for campo, texto in skill.items():
                     if isinstance(texto, str):
                         self.assertNotIn("**{{variable}}**", texto, f"{chave} {campo}")
+
+
+# "(Rhianna)" e "(Luciella)" vêm coloridos no texto, mas são o nome de quem
+# age, não efeito: ficam sem cartão.
+ROTULO_DE_NOME = re.compile(r"^\(.+\)$")
+
+
+class TodoBuffEDebuffAbreOCartao(unittest.TestCase):
+    """Em todos os heróis, antigos e da ficha manual, nos dois idiomas, todo
+    ++buff++/--debuff-- do texto da habilidade abre o cartão do efeito (com
+    ícone quando há arte). O que o compêndio não descreve vem de
+    data/efeitos_proprios.json."""
+
+    def test_todos_os_herois(self):
+        if not e7_codex.herois():
+            self.skipTest("sem o espelho do compêndio em cache/codex")
+        fontes = [(h.get("name"), h.get("skills") or []) for h in e7_codex.herois().values()]
+        fontes += [(f["nome"], [e7_codex.completar_efeitos(s) for s in (f.get("ficha") or {}).get("skills") or []])
+                   for f in e7_codex.timeline_oficial().get("herois", {}).values()
+                   if (f.get("ficha") or {}).get("skills")]
+        sem_cartao = []
+        for url in ("/api/heroi/x", "/api/heroi/x?idioma=en"):
+            with admin.app.test_request_context(url):
+                for nome, skills in fontes:
+                    for i, skill in enumerate(skills):
+                        pronta = admin._traduzir_skill(skill)
+                        for campo, lista in (("texto", "efeitos_texto"), ("alma_texto", "efeitos_alma")):
+                            marcas = e7_codex.marcas_de_efeito(pronta.get(campo) or "", comum=True)
+                            self.assertEqual(len(pronta[lista]), len(marcas), f"{nome} S{i + 1} {campo}")
+                            for (tipo, termo), e in zip(marcas, pronta[lista]):
+                                if tipo == "comum" or ROTULO_DE_NOME.match(termo):
+                                    continue
+                                if not (e and (e.get("icone") or e.get("texto"))):
+                                    sem_cartao.append(f"{url} {nome} S{i + 1} {campo}: {termo}")
+        self.assertEqual(sem_cartao, [])
+
+
+class EstadosProprios(unittest.TestCase):
+    def test_estado_vem_no_idioma_pedido(self):
+        pt = e7_codex.estado_proprio("promoção", "buff", en=False)
+        en = e7_codex.estado_proprio("promotion", "buff", en=True)
+        self.assertEqual((pt["nome"], en["nome"]), ("Promoção", "Promotion"))
+        self.assertTrue(pt["texto"] and en["texto"])
+
+    def test_tipo_errado_nao_casa(self):
+        self.assertIsNone(e7_codex.estado_proprio("promotion", "debuff", en=True))
+
+    def test_ganho_de_alma_casa_pelo_padrao(self):
+        for termo in ("gains 10 Soul", "Acquire 1 Soul", "Ganha 2 Almas", "obtém 1 Alma"):
+            e = e7_codex.estado_proprio(termo, "buff", en=False)
+            self.assertIsNotNone(e, termo)
+            self.assertTrue(e["icone"].endswith("cm_icon_stat_soul_gain.png"))
+
+    def test_efeito_do_compendio_citado_por_outra_palavra(self):
+        if not e7_codex.herois():
+            self.skipTest("sem o espelho do compêndio em cache/codex")
+        e = e7_codex.estado_proprio("redirected", "debuff", en=True)
+        self.assertEqual(e["nome"], "Redirected Provoke")
+        self.assertTrue(e["icone"].endswith("stic_provoke_hp.png"))
+
+    def test_negrito_so_vira_cor_quantas_vezes_o_ingles_marca(self):
+        en = "Grants ++lingering fragrance++ to all allies."
+        self.assertEqual(e7_codex.colorir_estados(en, "Concede **Aroma Oculto** a toda a equipe."),
+                         "Concede ++Aroma Oculto++ a toda a equipe.")
+        # Renoa: o nome do ataque "Projétil de Cântico" fica em negrito; o
+        # inglês já tem os três projéteis marcados no texto em português
+        en = "become ++Dirge Bullets++ ... ++Dirge Bullet++ ... **uses Dirge Bullet**"
+        pt = "viram ++Projéteis de Cântico++ ... ++Projétil de Cântico++ ... **Projétil de Cântico**"
+        self.assertEqual(e7_codex.colorir_estados(en, pt), pt)
+
+    def test_arquivo_bem_formado(self):
+        dados = json.loads(e7_codex.ARQ_ESTADOS.read_text(encoding="utf-8"))
+        for e in dados["estados"]:
+            self.assertIn(e["tipo"], ("buff", "debuff"))
+            self.assertTrue(e["termos"])
+            if not e.get("efeito"):
+                for campo in ("nome", "nome_pt", "texto", "texto_pt"):
+                    self.assertTrue(e.get(campo), (e["termos"][0], campo))
 
 
 class ArtefatoDaFichaManual(unittest.TestCase):

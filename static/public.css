@@ -1212,8 +1212,13 @@
   .cx-debuff { color: var(--vermelho); font-weight: 600; }
   /* ícone do efeito colado no termo: nowrap para não ficar sozinho no fim da linha */
   .cx-com-icone { white-space: nowrap; cursor: help; border-radius: 3px; }
-  .cx-com-icone:focus { outline: none; }
-  .cx-com-icone:focus-visible { outline: 2px solid var(--acc-alt); outline-offset: 2px; }
+  /* efeito sem arte: o sublinhado pontilhado avisa que há cartão */
+  .cx-com-previa {
+    cursor: help; border-radius: 3px;
+    text-decoration: underline dotted; text-underline-offset: 3px;
+  }
+  .cx-com-icone:focus, .cx-com-previa:focus { outline: none; }
+  .cx-com-icone:focus-visible, .cx-com-previa:focus-visible { outline: 2px solid var(--acc-alt); outline-offset: 2px; }
   /* cartão do efeito: o mesmo molde da prévia de artefato (builds.css), com a
      borda na cor do tipo — verde buff, vermelho debuff */
   .efeito-previa {

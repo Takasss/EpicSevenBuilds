@@ -3057,9 +3057,28 @@ def _ficha_do_heroi(nome: str) -> dict:
     return ficha
 
 
-def _traduzir_selos(lista):
-    return [dict(b, nome=_tr(b.get("nome")), texto=_tr(b.get("texto")))
-            for b in lista or []]
+# Buff/debuff aleatório: o compêndio descreve só com a lista do que pode sair
+_SORTEIO = {"Random Buff", "Random Debuff"}
+
+
+def _descricao_efeito(b: dict) -> str:
+    texto = _tr(b.get("texto"))
+    if texto and b.get("nome") in _SORTEIO:
+        return ("One of these, at random: " if _idioma() == "en" else "Um destes, ao acaso: ") + texto
+    return texto
+
+
+def _traduzir_selos(lista, tipo=None):
+    saida = []
+    for b in lista or []:
+        selo = dict(b, nome=_tr(b.get("nome")), texto=_descricao_efeito(b))
+        # efeito próprio do herói: nome e descrição de data/efeitos_proprios.json
+        estado = None if selo["texto"] or not tipo else e7_codex.estado_proprio(
+            b.get("nome") or "", tipo, _idioma() == "en")
+        if estado:
+            selo.update(nome=estado["nome"], texto=estado["texto"])
+        saida.append(selo)
+    return saida
 
 
 def _traduzir_skill(h: dict) -> dict:
@@ -3074,16 +3093,24 @@ def _traduzir_skill(h: dict) -> dict:
         # efeito sai em branco e sem ícone em quase 400 habilidades
         texto_saida = e7_codex.recolorir(texto, texto_saida, h.get("buff"), h.get("debuff"))
         alma_saida = e7_codex.recolorir(h.get("alma_texto"), alma_saida, h.get("buff"), h.get("debuff"))
+        texto_saida = e7_codex.colorir_estados(texto, texto_saida)
+        alma_saida = e7_codex.colorir_estados(h.get("alma_texto"), alma_saida)
 
     def no_texto(original, mostrado):
         # um item por marca do texto mostrado (**comum**, ++buff++, --debuff--),
         # na ordem da página; None onde o termo não casou com efeito nenhum
-        return [{"tipo": tipo, "nome": _tr(b.get("nome")), "texto": _tr(b.get("texto")),
-                 "icone": e7_codex.icone_efeito(b)} if b else None
-                for (tipo, _), b in zip(e7_codex.marcas_de_efeito(mostrado, comum=True),
-                                        e7_codex.efeitos_no_texto(original, mostrado,
-                                                                  h.get("buff"), h.get("debuff"),
-                                                                  h.get("efeitos") or []))]
+        saida = []
+        for (tipo, termo), b in zip(e7_codex.marcas_de_efeito(mostrado, comum=True),
+                                    e7_codex.efeitos_no_texto(original, mostrado,
+                                                              h.get("buff"), h.get("debuff"),
+                                                              h.get("efeitos") or [])):
+            item = {"tipo": tipo, "nome": _tr(b.get("nome")), "texto": _descricao_efeito(b),
+                    "icone": e7_codex.icone_efeito(b)} if b else None
+            if tipo != "comum" and not (item and (item["icone"] or item["texto"])):
+                # estado próprio do herói (data/efeitos_proprios.json)
+                item = e7_codex.estado_proprio(termo, tipo, not pt) or item
+            saida.append(item)
+        return saida
 
     return dict(
         h,
@@ -3092,8 +3119,8 @@ def _traduzir_skill(h: dict) -> dict:
         alma_texto=alma_saida,
         efeitos_texto=no_texto(texto, texto_saida),
         efeitos_alma=no_texto(h.get("alma_texto"), alma_saida),
-        buff=_traduzir_selos(h.get("buff")),
-        debuff=_traduzir_selos(h.get("debuff")),
+        buff=_traduzir_selos(h.get("buff"), "buff"),
+        debuff=_traduzir_selos(h.get("debuff"), "debuff"),
         efeitos=_traduzir_selos(h.get("efeitos")),
         melhorias=[dict(m, nome=_tr(m.get("nome")))
                    for m in h.get("melhorias") or []],

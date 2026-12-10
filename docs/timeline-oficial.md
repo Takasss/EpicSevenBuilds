@@ -67,17 +67,20 @@ https://page.onstove.com/epicseven/global/view/14670002:
   inglês, exatamente como o compêndio o chama; `e7_codex.completar_efeitos`
   põe id, descrição e arte, e é isso que dá ícone e cartão ao termo do texto e
   descrição ao selo. Efeito próprio do herói que o compêndio não tem leva
-  `"proprio": true` (sem ícone) e o nome em pt em
-  `translations/effects_pt.json`. Estado próprio sem nome em inglês conhecido
-  (o Transcendente da Psyche) fica só colorido, sem ícone e sem selo, como a
-  promoção da Revna; o teste o libera pelo nome. O texto em português segue o
+  `"proprio": true` e o nome em pt em `translations/effects_pt.json`; a
+  descrição dele (e de todo estado próprio que o compêndio não descreve, de
+  qualquer herói: promoção da Revna, Projéteis de Cântico, Transcendente da
+  Psyche, ganho de Alma...) vai em `data/efeitos_proprios.json`, resumida do
+  próprio texto da habilidade, sem número que o jogo não mostra. Assim todo
+  buff/debuff do texto abre o cartão; sem arte, o termo ganha um sublinhado
+  pontilhado no lugar do ícone. O texto em português segue o
   jeito da Stove nos heróis antigos: `++buff++` e `--debuff--` sempre;
   `**negrito**` quase só em Penetra, ferida e turno extra, além do que o texto
   da Stove já destacava (na Yufine Coelhinha Máfia, determinação e reduz o
   dano). A Stove quase nunca destaca "todos os inimigos", Prontidão ou Vida
   máxima, e o valor fica sem negrito. O teste
   `tests/test_efeitos_ficha_manual.py` acusa nome que não existe no
-  compêndio e buff/debuff marcado sem ícone. Nos artefatos da ficha manual a
+  compêndio e buff/debuff, de qualquer herói, que não abre o cartão. Nos artefatos da ficha manual a
   descrição dos selos vem do compêndio pelo `_id`.
 - O nome em pt de herói e artefato com ficha manual sai da própria ficha
   (`e7_codex.nomes_pt`), por baixo do nome oficial da Stove. Antes o Sono Sem
