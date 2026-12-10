@@ -1358,6 +1358,16 @@
       "ficha": {
         "anunciado": true
       }
+    },
+    "acolyte-of-the-end-kayron": {
+      "codigo": "c6023",
+      "nome": "Acolyte of the End Kayron",
+      "nome_pt": "Acólito do Fim Kayron",
+      "raridade": 5,
+      "anunciado": true,
+      "ficha": {
+        "anunciado": true
+      }
     }
   },
   "artefatos": {
