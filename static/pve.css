@@ -1,0 +1,158 @@
+/* PvE compartilha as cores e fontes do site, sem interferir nas outras abas. */
+#painel-pve { color:var(--ink); min-width:0; color-scheme:dark; scrollbar-color:var(--borda-forte) var(--bg); }
+#painel-pve.oculto, #painel-pve [hidden] { display:none!important; }
+#pve-conteudo { min-height:420px; }
+#pve-conteudo.carregando .pve-resultados { opacity:.5; }
+#painel-pve button, #painel-pve select, #painel-pve input { font:inherit; }
+#painel-pve button { color:inherit; cursor:pointer; }
+#painel-pve button:disabled { cursor:default; opacity:.35; }
+#painel-pve button:focus-visible, #painel-pve a:focus-visible, #painel-pve summary:focus-visible, #painel-pve select:focus-visible, #painel-pve input:focus-visible { outline:2px solid var(--ouro); outline-offset:3px; }
+#painel-pve svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+#painel-pve .pve-pagina { padding:8px 0 24px; }
+#painel-pve .pve-topo { display:flex; justify-content:space-between; align-items:center; gap:24px; margin:0 0 20px; }
+#painel-pve .pve-eyebrow { color:var(--ouro); letter-spacing:.16em; font-size:11px; font-weight:700; }
+#painel-pve h1 { font-family:'Russo One','Chakra Petch',sans-serif; font-weight:400; font-size:38px; line-height:1.2; margin:8px 0 10px; letter-spacing:-.02em; }
+#painel-pve .pve-sub { color:var(--ink-2); font-size:14px; line-height:1.6; margin:0; }
+#painel-pve .pve-topo-lado { display:flex; flex-direction:column; align-items:flex-end; gap:10px; flex:none; }
+#painel-pve .pve-fonte { font-size:12px; color:var(--ink-2); display:flex; align-items:center; gap:8px; }
+#painel-pve .pve-fonte::before { content:''; width:6px; height:6px; background:var(--verde); border-radius:50%; }
+#painel-pve .pve-link { color:var(--ouro); font-size:12px; text-decoration:none; }
+#painel-pve .pve-link:hover { text-decoration:underline; }
+#painel-pve .pve-tab { background:transparent; border:0; border-radius:0; box-shadow:none; color:var(--ink-2); transition:background .15s,color .15s; }
+#painel-pve .pve-tab:hover { background:var(--painel-2); color:var(--ink); }
+#painel-pve .pve-caixa { background:var(--painel); border:1px solid var(--borda); border-radius:12px; overflow:hidden; }
+#painel-pve .pve-filtros { border-bottom:1px solid var(--borda); }
+#painel-pve .pve-chefes { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); background:var(--bg); padding:6px; gap:4px; }
+#painel-pve .pve-chefes .pve-tab { display:flex; justify-content:center; align-items:center; gap:8px; padding:14px 10px; font-size:13px; border-radius:7px; line-height:1.4; }
+#painel-pve .pve-chefes .ativo { color:var(--ink); background:var(--painel-3); box-shadow:inset 0 0 0 1px var(--borda-forte); }
+#painel-pve .pve-elemento { width:22px; height:22px; object-fit:contain; flex:none; }
+#painel-pve .pve-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px; padding:18px 24px; }
+#painel-pve .pve-selecao, #painel-pve .pve-servidor { display:flex; align-items:center; gap:14px; min-width:0; }
+#painel-pve .pve-label { font-size:10px; font-weight:700; letter-spacing:.1em; color:var(--ink-2); }
+#painel-pve .pve-niveis, #painel-pve .pve-controle { display:flex; gap:4px; padding:4px; background:var(--bg); border:1px solid var(--borda); border-radius:8px; }
+#painel-pve .pve-niveis .pve-tab, #painel-pve .pve-controle .pve-tab { border-radius:5px; padding:8px 15px; font-size:13px; white-space:nowrap; }
+#painel-pve .pve-niveis .ativo, #painel-pve .pve-controle .ativo { color:var(--ouro); background:rgba(167,139,250,.13); }
+#painel-pve select { background:var(--bg); color:var(--ink); border:1px solid var(--borda-forte); border-radius:7px; padding:10px 30px 10px 12px; font-size:13px; max-width:100%; color-scheme:dark; cursor:pointer; }
+#painel-pve .pve-abismo-modos { display:flex; gap:6px; padding:8px; background:var(--bg); }
+#painel-pve .pve-abismo-modos .pve-tab { flex:1; padding:14px; font-size:14px; border-radius:6px; }
+#painel-pve .pve-abismo-modos .ativo { color:var(--ouro); background:var(--painel-2); box-shadow:inset 0 0 0 1px var(--borda-forte); }
+#painel-pve .pve-seta { width:36px; height:36px; padding:0; border:1px solid var(--borda-forte); border-radius:6px; background:var(--bg); font-size:22px; }
+#painel-pve .pve-seta:hover:not(:disabled) { color:var(--ouro); border-color:var(--ouro); }
+#painel-pve .pve-limite { font-size:12px; color:var(--ink-2); white-space:nowrap; }
+#painel-pve .pve-resultados { transition:opacity .15s; }
+#painel-pve .pve-info { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:18px 24px; background:linear-gradient(100deg,rgba(167,139,250,.06),transparent 65%); border-bottom:1px solid var(--borda); }
+#painel-pve .pve-info h2 { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:8px 0 0; font-size:23px; font-weight:600; }
+#painel-pve .pve-dificuldade { font-size:11px; color:var(--ouro); padding:4px 9px; border:1px solid rgba(167,139,250,.25); border-radius:5px; font-weight:500; }
+#painel-pve .pve-info-meta { display:flex; flex-direction:column; align-items:flex-end; gap:6px; font-size:12px; color:var(--ink); flex:none; }
+#painel-pve .pve-info-meta small { color:var(--ink-2); font-size:11px; }
+#painel-pve .pve-lista { padding:24px; min-width:0; }
+#painel-pve .pve-lista-topo { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:24px; }
+#painel-pve h3 { font-size:17px; font-weight:600; margin:0; }
+#painel-pve .pve-lista-topo p, #painel-pve .pve-times-cab p { color:var(--ink-2); font-size:12px; margin:6px 0 0; line-height:1.5; }
+#painel-pve .pve-busca-wrap { position:relative; width:250px; max-width:100%; flex:none; }
+#painel-pve .pve-busca-wrap svg { position:absolute; left:12px; top:12px; width:17px; height:17px; color:var(--ink-2); pointer-events:none; }
+#painel-pve .pve-busca { width:100%; padding:12px 12px 12px 38px; border:1px solid var(--borda-forte); border-radius:7px; background:var(--bg); color:var(--ink); font-size:12px; }
+#painel-pve .pve-busca::placeholder { color:var(--ink-2); }
+#painel-pve .pve-colunas, #painel-pve .pve-linha { display:grid; grid-template-columns:36px 58px minmax(0,1fr) minmax(120px,220px) 120px; align-items:center; gap:16px; }
+#painel-pve .pve-colunas { padding:0 12px 12px; font-size:10px; letter-spacing:.08em; color:var(--ink-2); border-bottom:1px solid var(--borda); }
+#painel-pve .pve-colunas span:nth-child(2) { grid-column:2 / 4; }
+#painel-pve .pve-colunas span:last-child { text-align:right; }
+#painel-pve .pve-linha { width:100%; text-align:left; background:transparent; border:0; border-bottom:1px solid var(--borda); border-radius:0; padding:15px 12px; box-shadow:none; }
+#painel-pve .pve-linha:last-child { border-bottom:0; }
+#painel-pve .pve-linha:hover { background:var(--painel-2); }
+#painel-pve .pve-rank { font-size:14px; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+#painel-pve .pve-rank-top { color:var(--ouro); font-weight:700; }
+#painel-pve .pve-retrato { display:inline-flex; flex-direction:column; align-items:center; gap:5px; }
+#painel-pve .pve-face { position:relative; display:block; width:46px; height:46px; border-radius:50%; background:var(--bg); border:1px solid var(--borda-forte); }
+#painel-pve .pve-face>img:first-child { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+#painel-pve .pve-face .pve-face-el { position:absolute; right:-5px; bottom:-2px; width:17px; height:17px; filter:drop-shadow(0 1px 2px #000); }
+#painel-pve .pve-stars { font-size:8px; color:#dfbb6d; letter-spacing:0; line-height:1; }
+#painel-pve .pve-quem { min-width:0; display:flex; flex-direction:column; gap:6px; }
+#painel-pve .pve-quem strong { font-size:14px; font-weight:600; }
+#painel-pve .pve-quem small { font-size:11px; color:var(--ink-2); }
+#painel-pve .pve-medida { display:flex; align-items:center; gap:16px; min-width:0; }
+#painel-pve .pve-medida strong { min-width:58px; text-align:right; font-size:14px; font-variant-numeric:tabular-nums; font-weight:600; }
+#painel-pve .pve-barra { height:5px; border-radius:10px; background:var(--painel-3); flex:1; overflow:hidden; }
+#painel-pve .pve-barra span { display:block; height:100%; border-radius:inherit; background:var(--ouro); }
+#painel-pve .pve-acao { justify-self:end; color:var(--ink-2); font-size:12px; border:1px solid var(--borda-forte); padding:9px 12px; border-radius:6px; white-space:nowrap; }
+#painel-pve .pve-linha:hover .pve-acao { color:var(--ouro); border-color:var(--ouro); }
+#painel-pve .pve-times-cab { display:flex; flex-direction:column; align-items:flex-start; gap:18px; margin-bottom:22px; }
+#painel-pve .pve-voltar { background:var(--bg); border:1px solid var(--borda-forte); border-radius:6px; padding:9px 12px; font-size:12px; }
+#painel-pve .pve-voltar:hover { border-color:var(--ouro); color:var(--ouro); }
+#painel-pve .pve-times-grid { display:flex; flex-direction:column; gap:14px; }
+#painel-pve .pve-time { background:var(--bg); border:1px solid var(--borda); border-radius:9px; padding:18px; }
+#painel-pve .pve-time-topo { display:flex; justify-content:space-between; gap:20px; align-items:center; margin-bottom:22px; }
+#painel-pve .pve-time-titulo { display:flex; align-items:center; gap:12px; font-size:12px; color:var(--ink-2); }
+#painel-pve .pve-time-medida { display:flex; align-items:center; gap:12px; }
+#painel-pve .pve-time-medida small { font-size:11px; color:var(--ink-2); }
+#painel-pve .pve-time-medida .pve-barra { display:none; }
+#painel-pve .pve-membros { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+#painel-pve .pve-membro { min-width:0; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; }
+#painel-pve .pve-retrato-g .pve-face { width:58px; height:58px; }
+#painel-pve .pve-membro-nome { font-size:12px; line-height:1.4; color:var(--ink-2); overflow-wrap:anywhere; }
+#painel-pve .pve-membro.foco .pve-face { border-color:var(--ouro); box-shadow:0 0 0 2px rgba(167,139,250,.2); }
+#painel-pve .pve-membro.foco .pve-membro-nome { color:var(--ouro); }
+#painel-pve .pve-controle { overflow-x:auto; margin-bottom:18px; }
+#painel-pve .pve-vazio { padding:60px 24px; text-align:center; color:var(--ink-2); }
+#painel-pve .pve-vazio svg { width:32px; height:32px; color:var(--ouro); margin-bottom:16px; }
+#painel-pve .pve-vazio h3 { color:var(--ink); }
+#painel-pve .pve-vazio p { max-width:480px; margin:12px auto 18px; font-size:13px; line-height:1.7; }
+#painel-pve .pve-sem-resultados, #painel-pve .pve-carregando { padding:30px; text-align:center; color:var(--ink-2); font-size:13px; }
+#painel-pve .pve-rodape { padding:18px 2px 0; }
+#painel-pve .pve-paginacao { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:20px; font-size:12px; color:var(--ink-2); }
+#painel-pve .pve-nota, #painel-pve .pve-metodologia { color:var(--ink-2); font-size:12px; line-height:1.7; }
+#painel-pve .pve-nota { margin:0 0 12px; }
+#painel-pve .pve-metodologia summary { cursor:pointer; width:fit-content; }
+#painel-pve .pve-metodologia p { max-width:860px; margin:10px 0 0; }
+@media(max-width:1000px){
+ #painel-pve .pve-colunas, #painel-pve .pve-linha { grid-template-columns:28px 52px minmax(0,1fr) 130px 105px; gap:10px; }
+ #painel-pve .pve-chefes .pve-tab { font-size:12px; padding:12px 6px; }
+ #painel-pve .pve-chefes .pve-elemento { width:19px; height:19px; }
+}
+@media(max-width:700px){
+ #painel-pve .pve-topo { align-items:flex-start; gap:16px; margin-bottom:20px; }
+ #painel-pve h1 { font-size:30px; }
+ #painel-pve .pve-sub { font-size:12px; }
+ #painel-pve .pve-eyebrow { font-size:9px; letter-spacing:.1em; }
+ #painel-pve .pve-topo-lado { padding-top:2px; gap:8px; }
+ #painel-pve .pve-fonte { font-size:0; }
+ #painel-pve .pve-fonte::before { display:none; }
+ #painel-pve .pve-link { font-size:10px; white-space:nowrap; }
+ #painel-pve .pve-chefes { display:flex; overflow-x:auto; scrollbar-width:thin; }
+ #painel-pve .pve-chefes .pve-tab { flex:none; padding:12px; white-space:nowrap; }
+ #painel-pve .pve-toolbar { padding:14px; gap:14px; }
+ #painel-pve .pve-selecao { flex-wrap:wrap; gap:8px; }
+ #painel-pve .pve-selecao>.pve-label { width:auto; }
+ #painel-pve .pve-servidor { width:100%; justify-content:space-between; }
+ #painel-pve .pve-servidor select { flex:1; max-width:210px; }
+ #painel-pve .pve-niveis .pve-tab { padding:8px 14px; }
+ #painel-pve .pve-info { padding:14px; align-items:flex-start; flex-direction:column; gap:10px; }
+ #painel-pve .pve-info h2 { font-size:20px; }
+ #painel-pve .pve-info-meta { flex-direction:row; flex-wrap:wrap; align-items:center; font-size:10px; gap:8px; }
+ #painel-pve .pve-info-meta>.pve-label { font-size:9px; }
+ #painel-pve .pve-lista { padding:18px 12px; }
+ #painel-pve .pve-lista-topo { align-items:stretch; flex-direction:column; gap:16px; margin-bottom:18px; }
+ #painel-pve .pve-busca-wrap { width:100%; }
+ #painel-pve h3 { font-size:16px; }
+ #painel-pve .pve-colunas { display:none; }
+ #painel-pve .pve-linha { grid-template-columns:22px 46px minmax(0,1fr) 58px; padding:14px 0; gap:8px; }
+ #painel-pve .pve-quem strong { font-size:12px; }
+ #painel-pve .pve-quem small { font-size:10px; line-height:1.4; }
+ #painel-pve .pve-linha .pve-acao, #painel-pve .pve-linha .pve-barra { display:none; }
+ #painel-pve .pve-medida strong { font-size:12px; min-width:0; width:100%; }
+ #painel-pve .pve-face { width:38px; height:38px; }
+ #painel-pve .pve-rank { font-size:12px; }
+ #painel-pve .pve-time { padding:14px 10px; }
+ #painel-pve .pve-time-topo { gap:8px; margin-bottom:18px; }
+ #painel-pve .pve-time-titulo { font-size:11px; gap:8px; }
+ #painel-pve .pve-time-medida { gap:7px; }
+ #painel-pve .pve-time-medida small { font-size:9px; }
+ #painel-pve .pve-membros { gap:8px; }
+ #painel-pve .pve-retrato-g .pve-face { width:44px; height:44px; }
+ #painel-pve .pve-membro-nome { font-size:10px; }
+ #painel-pve .pve-abismo-modos .pve-tab { padding:12px 5px; font-size:12px; }
+ #painel-pve .pve-vazio { padding:40px 14px; }
+}
+@media(prefers-reduced-motion:reduce){#painel-pve *,#pve-conteudo { transition:none!important; }}
+
+#painel-pve .pve-heroi-selecionado { display:flex; align-items:center; gap:14px; }

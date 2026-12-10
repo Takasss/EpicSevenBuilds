@@ -1,0 +1,401 @@
+"""
+EpicSevenBuilds - Bot do Discord
+
+Consulta e exibe builds médias, estatísticas, artefatos recomendados e conjuntos
+de equipamentos para heróis do jogo Epic Seven diretamente no Discord.
+Suporta comandos Slash (/personagem, /politica) e busca por prefixo (!).
+"""
+
+import asyncio
+import json
+import os
+import socket
+import sys
+import urllib.request
+from pathlib import Path
+
+import aiohttp
+import discord
+from discord import app_commands
+from discord.ext import commands, tasks
+
+from e7 import e7_api
+from e7 import e7_image
+from e7 import e7_index
+from e7 import e7_overrides
+from e7 import e7_stats
+
+# No Windows, o console às vezes não usa UTF-8 por padrão, o que quebra os
+# prints com emoji (ex: "✅ Bot logado..."). Força UTF-8 para evitar isso.
+if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+PREFIXO = "!"
+
+# Duas cópias do bot logadas ao mesmo tempo respondem duas vezes cada comando.
+# Segurar uma porta local funciona como trava entre processos: a segunda cópia
+# não consegue abrir e encerra sozinha.
+_trava = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+try:
+    _trava.bind(("127.0.0.1", 8712))
+except OSError:
+    sys.exit("O bot já está rodando neste computador (encerrando esta cópia).")
+
+
+def _valor_env(bruto):
+    """Valor de uma linha do .env. Entre aspas vale tudo até a aspa que fecha
+    (um '#' ali é parte da senha); sem aspas, comentário inline só começa em
+    ' #' (espaço/tab antes), então 'abc#123' continua inteiro."""
+    v = bruto.strip()
+    if v[:1] in ("'", '"'):
+        fim = v.find(v[0], 1)
+        if fim > 0:
+            return v[1:fim]
+        return v.strip("'\"")
+    for i, ch in enumerate(bruto):
+        if ch == "#" and i > 0 and bruto[i - 1] in " 	":
+            return bruto[:i].strip()
+    return v
+
+
+def _carregar_env():
+    env_path = Path(__file__).parent / ".env"
+    if env_path.is_file():
+        try:
+            with open(env_path, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line or line.startswith("#") or "=" not in line:
+                        continue
+                    k, v = line.split("=", 1)
+                    k = k.strip()
+                    v = _valor_env(v)
+                    if k not in os.environ and v:
+                        os.environ[k] = v
+        except Exception:
+            pass
+
+
+_carregar_env()
+
+DISCORD_TOKEN = os.environ.get("DISCORD_BOT_TOKEN")
+if not DISCORD_TOKEN:
+    sys.exit("Defina a variável de ambiente DISCORD_BOT_TOKEN antes de rodar o bot.")
+
+
+def message_content_liberado(token: str) -> bool:
+    """O intent de conteúdo de mensagem depende de aprovação do Discord. Se
+    ligarmos sem ele estar liberado, o bot nem consegue logar — então antes de
+    subir perguntamos à API se já foi aprovado.
+
+    Assim que o Discord aprovar, basta reiniciar o bot: o '!' passa a funcionar
+    sozinho, sem mudar nada no código.
+    """
+    GATEWAY_MESSAGE_CONTENT = 1 << 18
+    GATEWAY_MESSAGE_CONTENT_LIMITED = 1 << 19
+    try:
+        req = urllib.request.Request(
+            "https://discord.com/api/v10/applications/@me",
+            headers={
+                "Authorization": f"Bot {token}",
+                # A API do Discord responde 403 ao User-Agent padrão do Python.
+                "User-Agent": "DiscordBot (https://github.com/EpicSevenBuilds, 1.0)",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            flags = json.load(resp).get("flags", 0)
+        return bool(flags & (GATEWAY_MESSAGE_CONTENT | GATEWAY_MESSAGE_CONTENT_LIMITED))
+    except Exception as e:
+        print(f"⚠️  Não consegui verificar o intent de mensagens ({e}); seguindo sem o prefixo.")
+        return False
+
+
+PREFIXO_ATIVO = message_content_liberado(DISCORD_TOKEN)
+
+intents = discord.Intents.default()
+intents.message_content = PREFIXO_ATIVO
+# O bot nunca precisa pingar ninguém. Sem isto, um texto do usuário repetido
+# na resposta ("@everyone", <@&cargo>) virava menção de verdade se o bot
+# tivesse a permissão de mencionar todos.
+bot = commands.Bot(command_prefix=PREFIXO, intents=intents,
+                   allowed_mentions=discord.AllowedMentions.none())
+
+ESTILO_BOTAO = {
+    "fire":  discord.ButtonStyle.red,
+    "ice":   discord.ButtonStyle.blurple,
+    "wind":  discord.ButtonStyle.green,
+    "light": discord.ButtonStyle.grey,
+    "dark":  discord.ButtonStyle.grey,
+}
+
+indice = e7_index.HeroIndex()
+
+_http_session: aiohttp.ClientSession = None
+
+
+async def get_http_session() -> aiohttp.ClientSession:
+    global _http_session
+    if _http_session is None:
+        _http_session = aiohttp.ClientSession()
+    return _http_session
+
+
+def registrar_consulta(personagem: str, guild) -> None:
+    """Contabiliza a consulta. Nunca deve derrubar o comando, então engole
+    qualquer erro de gravação."""
+    try:
+        e7_stats.registrar(
+            personagem,
+            servidor_id=guild.id if guild else None,
+            servidor_nome=guild.name if guild else None,
+        )
+    except Exception:
+        pass
+
+
+# ========== MONTAGEM DA RESPOSTA ==========
+async def montar_resposta(nome: str):
+    """Retorna (embed, file) com o card de build do herói."""
+    emoji, cor = indice.elemento(nome)
+    embed = discord.Embed(title=f"{nome} {emoji}", color=cor)
+
+    session = await get_http_session()
+    falhou = False
+    try:
+        resumo = await e7_api.get_build_summary(session, nome)
+    except e7_api.FalhaAoBuscar:
+        resumo, falhou = None, True
+    except Exception:
+        resumo, falhou = None, True
+
+    # edições feitas no painel entram por cima do resultado automático
+    resumo = e7_overrides.aplicar(nome, resumo)
+
+    if not resumo:
+        # falha de rede e "personagem sem builds" são coisas diferentes; dizer
+        # "não há builds" quando a fonte caiu confunde quem está usando.
+        embed.description = (
+            "Não consegui buscar os dados agora. Tente de novo em alguns instantes."
+            if falhou else
+            "Ainda não há builds suficientes registradas para este personagem."
+        )
+        embed.set_footer(text="Créditos ao site: https://fribbels.github.io/e7/hero-library.html")
+        return embed, None
+
+    try:
+        portrait = await e7_api.get_hero_portrait_url(session, nome)
+        buf = await e7_image.render_build_card(session, portrait, resumo)
+    except Exception:
+        embed.description = "Não consegui montar a imagem agora, tente novamente em instantes."
+        return embed, None
+
+    embed.set_image(url="attachment://build.png")
+    return embed, discord.File(buf, filename="build.png")
+
+
+class VariacoesView(discord.ui.View):
+    """Botões para alternar entre as versões do mesmo personagem."""
+
+    def __init__(self, nome_atual: str):
+        super().__init__(timeout=None)
+        for nome in indice.irmaos(nome_atual)[:25]:
+            attr = indice.herois.get(nome, {}).get("attribute")
+            estilo = ESTILO_BOTAO.get(attr, discord.ButtonStyle.primary)
+            rotulo = indice.rotulo(nome)
+            if len(rotulo) > 80:
+                rotulo = rotulo[:77] + "..."
+            botao = discord.ui.Button(
+                label=rotulo,
+                style=estilo,
+                disabled=(nome == nome_atual),
+            )
+
+            async def callback(interaction: discord.Interaction, alvo=nome):
+                await interaction.response.defer()
+                registrar_consulta(alvo, interaction.guild)
+                embed, file = await montar_resposta(alvo)
+                anexos = [file] if file else []
+                await interaction.edit_original_response(
+                    embed=embed, attachments=anexos, view=VariacoesView(alvo)
+                )
+
+            botao.callback = callback
+            self.add_item(botao)
+
+
+# ========== COMANDOS SLASH ==========
+@bot.tree.command(name="personagem", description="Mostra a build média dos jogadores para um personagem")
+@app_commands.describe(nome="Nome do personagem (aceita apelidos, ex: voadeira, arby, motokrau)")
+async def personagem(interaction: discord.Interaction, nome: app_commands.Range[str, 1, 60]):
+    await interaction.response.defer()
+
+    if not indice.pronto:
+        await interaction.edit_original_response(
+            content="Ainda estou carregando a lista de personagens, tente de novo em instantes."
+        )
+        return
+
+    alvo = indice.resolver(nome)
+    if alvo is None:
+        await interaction.edit_original_response(
+            # o texto volta escapado: sem markdown nem link mascarado em nome do bot
+            content="Não encontrei nenhum personagem parecido com **"
+                    f"{discord.utils.escape_markdown(discord.utils.escape_mentions(nome))}**."
+        )
+        return
+
+    registrar_consulta(alvo, interaction.guild)
+    embed, file = await montar_resposta(alvo)
+    anexos = [file] if file else []
+    await interaction.edit_original_response(
+        embed=embed, attachments=anexos, view=VariacoesView(alvo)
+    )
+
+
+@personagem.autocomplete("nome")
+async def personagem_autocomplete(interaction: discord.Interaction, current: str):
+    if not indice.pronto:
+        return []
+    return [
+        app_commands.Choice(name=indice.rotulo(nome)[:100], value=nome[:100])
+        for nome in indice.buscar(current)
+    ]
+
+
+POLITICA_URL = "https://claude.ai/code/artifact/8311de46-f6e3-4a21-94f1-67bff72a24f8"
+
+
+@bot.tree.command(name="politica", description="Política de privacidade: quais dados o bot usa")
+async def politica(interaction: discord.Interaction):
+    embed = discord.Embed(
+        title="Política de Privacidade",
+        description=(
+            "O **EpicSevenBuilds** mostra a build média dos jogadores de Epic Seven.\n\n"
+            "**O bot não guarda nada seu.** O texto do comando é lido, comparado com a "
+            "lista de personagens e descartado na mesma hora.\n\n"
+            "• Não armazena o conteúdo de mensagens\n"
+            "• Não guarda identificadores de usuários nem cria perfis\n"
+            "• Não lê mensagens diretas (DMs)\n"
+            "• Não compartilha dados com terceiros\n"
+            "• Não usa dados para publicidade ou treino de IA\n\n"
+            f"Política completa: {POLITICA_URL}"
+        ),
+        color=45823,
+    )
+    embed.set_footer(text="Dados de build: fribbels.github.io/e7/hero-library.html")
+    await interaction.response.send_message(embed=embed)
+
+
+# ========== PREFIXO "!" ==========
+@bot.event
+async def on_message(message: discord.Message):
+    if message.author.bot or not message.content.startswith(PREFIXO):
+        return
+
+    consulta = message.content[len(PREFIXO):].strip()
+    if not consulta or len(consulta) > 60 or "\n" in consulta:
+        return
+
+    # Aqui a correspondência é exata de propósito: com busca aproximada o bot
+    # responderia a mensagens comuns que só por acaso começam com "!".
+    alvo = indice.resolver_estrito(consulta) if indice.pronto else None
+    if alvo is None:
+        return
+
+    registrar_consulta(alvo, message.guild)
+    async with message.channel.typing():
+        embed, file = await montar_resposta(alvo)
+
+    kwargs = {"embed": embed, "view": VariacoesView(alvo)}
+    if file:
+        kwargs["file"] = file
+    await message.channel.send(**kwargs)
+
+
+# ========== BOT LIFECYCLE & SYNC ==========
+INTERVALO_ATUALIZACAO_INDICE_HORAS = 3
+
+
+@tasks.loop(hours=INTERVALO_ATUALIZACAO_INDICE_HORAS)
+async def atualizar_indice():
+    """Sem isso, um personagem novo lançado no site só apareceria depois de
+    reiniciar o bot: o índice de busca era montado uma única vez, no início.
+
+    get_hero_catalog já tem cache de 24h por conta própria, então rodar isso
+    a cada poucas horas é barato — na prática só busca de verdade no site uma
+    vez por dia, e nos demais ciclos só relê o que já está em cache."""
+    session = await get_http_session()
+    catalogo = await e7_api.get_hero_catalog(session)
+    antes = len(indice.herois)
+    indice.construir(catalogo)
+    depois = len(indice.herois)
+    if depois != antes:
+        print(f"📚 Índice atualizado: {antes} -> {depois} personagens (site mudou)")
+
+
+@bot.event
+async def setup_hook():
+    atualizar_indice.start()
+    while not indice.pronto:
+        await asyncio.sleep(0.2)
+    print(f"📚 Índice pronto: {len(indice.herois)} personagens, {len(indice.termos)} termos de busca")
+
+
+LIMPOS_PATH = str(Path(__file__).resolve().parent / "data" / "guilds_limpas.json")
+
+
+def _guilds_limpas() -> set:
+    try:
+        with open(LIMPOS_PATH, "r", encoding="utf-8") as f:
+            return set(json.load(f))
+    except (OSError, json.JSONDecodeError):
+        return set()
+
+
+def _salvar_guilds_limpas(ids: set):
+    try:
+        with open(LIMPOS_PATH, "w", encoding="utf-8") as f:
+            json.dump(sorted(ids), f)
+    except OSError:
+        pass
+
+
+@bot.event
+async def on_ready():
+    print(f"✅ Bot logado como {bot.user}")
+    if PREFIXO_ATIVO:
+        print(f'💬 Prefixo "{PREFIXO}" ativo (ex: {PREFIXO}abigail)')
+    else:
+        print(
+            f'💤 Prefixo "{PREFIXO}" inativo: o Discord ainda não liberou o '
+            "Message Content Intent. Depois de aprovado, é só reiniciar o bot."
+        )
+
+    await bot.tree.sync()
+    print("🔁 Comando global /personagem sincronizado.")
+
+    # Remove os comandos antigos (um por personagem) que ficaram registrados por
+    # servidor — hoje tudo é coberto pelo /personagem. Guarda quais já foram
+    # limpos para não repetir ~100 chamadas de API a cada reinício.
+    limpas = _guilds_limpas()
+    pendentes = [g for g in bot.guilds if g.id not in limpas]
+    if not pendentes:
+        print(f"🧹 Nada a limpar ({len(limpas)} servidores já limpos).")
+    for guild in pendentes:
+        try:
+            bot.tree.clear_commands(guild=guild)
+            await bot.tree.sync(guild=guild)
+            limpas.add(guild.id)
+            print(f"🧹 Comandos antigos limpos em: {guild.name} ({guild.id})")
+        except Exception as e:
+            print(f"⚠️  Não consegui limpar em {guild.name}: {e}")
+    _salvar_guilds_limpas(limpas)
+
+
+def main():
+    bot.run(DISCORD_TOKEN)
+
+
+if __name__ == "__main__":
+    main()

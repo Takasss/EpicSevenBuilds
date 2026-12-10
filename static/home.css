@@ -1,0 +1,2042 @@
+/* Approved home layout. All rules are scoped to the home tab. */
+#boas-vindas.home { --bg:#0e1017; --surface:#161922; --border:#292b39; --ink:#f3f1fb; --muted:#a6a6ba; --dim:#9390a5; --violet:#b398fb; --accent:#9d78f3; --font:'Chakra Petch','Segoe UI',sans-serif; color:var(--ink); font:14px/1.6 'Segoe UI',system-ui,sans-serif; }
+#boas-vindas.home * {
+  box-sizing: border-box;
+}
+
+#boas-vindas.home a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#boas-vindas.home button,
+#boas-vindas.home input {
+  font: inherit;
+}
+
+#boas-vindas.home button,
+#boas-vindas.home a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+#boas-vindas.home button {
+  cursor: pointer;
+}
+
+#boas-vindas.home button {
+  color: inherit;
+}
+
+#boas-vindas.home svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+
+#boas-vindas.home button:focus-visible,
+#boas-vindas.home a:focus-visible,
+#boas-vindas.home input:focus-visible {
+  outline: rgb(196, 178, 255) solid 2px;
+  outline-offset: 5px;
+}
+
+#boas-vindas.home button {
+  border: 0px;
+}
+
+#boas-vindas.home h1,
+#boas-vindas.home h2,
+#boas-vindas.home h3,
+#boas-vindas.home p {
+  margin: 0px;
+}
+
+#boas-vindas.home h1,
+#boas-vindas.home h2,
+#boas-vindas.home h3 {
+  font-family: var(--font);
+}
+
+#boas-vindas.home [hidden] {
+  display: none !important;
+}
+
+#boas-vindas.home .svg-library {
+  position: absolute;
+  width: 0px;
+  height: 0px;
+  overflow: hidden;
+}
+
+#boas-vindas.home {
+  max-width: 1280px;
+  padding: 32px 24px 0px;
+  margin: auto;
+}
+
+#boas-vindas.home .eyebrow {
+  font: 600 10px/1.5 var(--font);
+  letter-spacing: 0.16em;
+  color: rgb(170, 160, 193);
+}
+
+#boas-vindas.home .tiny-star {
+  color: rgb(187, 157, 255);
+  font-size: 18px;
+  margin-right: 7px;
+  vertical-align: -2px;
+}
+
+#boas-vindas.home .hero {
+  isolation: isolate;
+  position: relative;
+  height: 452px;
+  overflow: hidden;
+  border: 1px solid rgb(59, 48, 79);
+  border-radius: 18px;
+  background: radial-gradient(at 76% 22%, rgba(84, 55, 115, 0.467), transparent 51%), linear-gradient(110deg, rgb(27, 23, 40) 15%, rgb(32, 26, 48) 53%, rgb(53, 35, 65));
+  box-shadow: rgba(208, 167, 255, 0.043) 0px 1px inset, rgba(0, 0, 0, 0.133) 0px 20px 60px;
+}
+
+#boas-vindas.home .hero::after {
+  content: "";
+  position: absolute;
+  inset: 0px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(27, 23, 40) 0%, rgba(27, 23, 40, 0.933) 35%, transparent 64%), linear-gradient(0deg, rgba(23, 21, 31, 0.95), transparent 33%);
+}
+
+#boas-vindas.home .hero-lines {
+  position: absolute;
+  inset: 0px;
+  background-image: linear-gradient(90deg, rgba(207, 169, 255, 0.024) 1px, transparent 1px), linear-gradient(0deg, rgba(207, 169, 255, 0.024) 1px, transparent 1px);
+  background-size: 54px 54px;
+  mask-image: linear-gradient(90deg, transparent, rgb(0, 0, 0));
+}
+
+#boas-vindas.home .hero-content {
+  position: relative;
+  z-index: 3;
+  padding: 39px 46px;
+  width: 64%;
+  pointer-events: none;
+}
+
+#boas-vindas.home .hero-content a {
+  pointer-events: auto;
+}
+
+#boas-vindas.home .hero-content h1 {
+  font-size: 48px;
+  line-height: 1.13;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  margin: 14px 0px 18px;
+}
+
+#boas-vindas.home .hero-content h1 span {
+  color: rgb(193, 162, 255);
+}
+
+#boas-vindas.home .hero-content > p {
+  font-size: 13px;
+  line-height: 1.75;
+  color: rgb(179, 170, 190);
+}
+
+#boas-vindas.home .hero-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+#boas-vindas.home .button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  transition: transform 0.16s, background 0.16s, box-shadow 0.16s;
+}
+
+#boas-vindas.home .button:hover {
+  transform: translateY(-2px);
+}
+
+#boas-vindas.home .button svg {
+  width: 17px;
+  height: 17px;
+}
+
+#boas-vindas.home .primary {
+  background: rgb(179, 150, 241);
+  color: rgb(30, 18, 50);
+  box-shadow: rgba(153, 114, 239, 0.125) 0px 4px 25px;
+  border-color: rgb(201, 170, 255);
+}
+
+#boas-vindas.home .primary:hover {
+  background: rgb(199, 175, 249);
+  box-shadow: rgba(153, 114, 239, 0.25) 0px 5px 30px;
+}
+
+#boas-vindas.home .secondary {
+  background: rgba(25, 23, 34, 0.48);
+  border-color: rgb(74, 58, 91);
+  color: rgb(222, 209, 239);
+}
+
+#boas-vindas.home .secondary:hover {
+  background: rgb(43, 34, 57);
+}
+
+#boas-vindas.home .hero-foot {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 10px;
+  color: rgb(143, 132, 158);
+  margin-top: 26px;
+}
+
+#boas-vindas.home .hero-foot strong {
+  font-weight: 400;
+  color: rgb(181, 167, 198);
+}
+
+#boas-vindas.home .avatar-stack {
+  display: flex;
+  padding-left: 7px;
+}
+
+#boas-vindas.home .avatar-stack img {
+  width: 23px;
+  height: 23px;
+  border: 2px solid rgb(35, 29, 48);
+  border-radius: 50%;
+  margin-left: -7px;
+  background: rgb(38, 32, 48);
+}
+
+#boas-vindas.home .hero-art {
+  position: absolute;
+  z-index: 0;
+  right: 1%;
+  top: 0px;
+  width: 57%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#boas-vindas.home .hero-art img {
+  position: absolute;
+  width: 535px;
+  max-width: none;
+  right: 6px;
+  top: -22px;
+  filter: drop-shadow(rgba(7, 2, 17, 0.44) 0px 8px 32px);
+  transform: scaleX(-1);
+}
+
+#boas-vindas.home .hero-orbit {
+  position: absolute;
+  width: 480px;
+  height: 480px;
+  top: 14px;
+  right: 10px;
+  border: 1px solid rgba(195, 153, 255, 0.208);
+  border-radius: 50%;
+  box-shadow: rgba(174, 116, 212, 0.027) 0px 0px 0px 35px, rgba(174, 116, 212, 0.063) 0px 0px 0px 36px, rgba(187, 117, 237, 0.125) 0px 0px 100px, rgba(173, 118, 237, 0.063) 0px 0px 65px inset;
+}
+
+#boas-vindas.home .hero-orbit::before,
+#boas-vindas.home .hero-orbit::after {
+  content: "";
+  position: absolute;
+  border: 1px solid rgba(160, 132, 195, 0.11);
+  border-radius: 50%;
+  inset: 26px;
+}
+
+#boas-vindas.home .hero-orbit::after {
+  inset: -60px;
+  border-style: dashed;
+  opacity: 0.5;
+}
+
+#boas-vindas.home .hero-caption {
+  position: absolute;
+  bottom: 27px;
+  right: 35px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+#boas-vindas.home .hero-caption small {
+  display: block;
+  color: rgb(174, 146, 191);
+  letter-spacing: 0.17em;
+  font-size: 8px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+#boas-vindas.home .hero-caption strong {
+  font: 500 18px var(--font);
+  text-shadow: rgb(0, 0, 0) 0px 2px 10px;
+}
+
+#boas-vindas.home .circle-arrow {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(162, 140, 176, 0.36);
+  border-radius: 50%;
+  width: 33px;
+  height: 33px;
+  background: rgba(76, 49, 87, 0.3);
+  transition: background 0.2s;
+}
+
+#boas-vindas.home .hero-caption:hover .circle-arrow {
+  background: rgba(151, 98, 186, 0.36);
+}
+
+#boas-vindas.home .circle-arrow svg {
+  width: 16px;
+}
+
+#boas-vindas.home .hero-index {
+  position: absolute;
+  right: 15px;
+  top: 25px;
+  z-index: 4;
+  font: 500 8px var(--font);
+  letter-spacing: 0.2em;
+  color: rgba(163, 146, 177, 0.54);
+  writing-mode: vertical-rl;
+}
+
+#boas-vindas.home .discovery {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  padding: 27px 0px 28px;
+  border-bottom: 1px solid rgb(38, 38, 50);
+  margin-bottom: 25px;
+}
+
+#boas-vindas.home .discovery-heading {
+  flex: 0 0 auto;
+}
+
+#boas-vindas.home .discovery h2 {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+#boas-vindas.home .discovery p {
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 2px;
+}
+
+#boas-vindas.home .search-area {
+  flex: 1 1 0%;
+  position: relative;
+  margin-left: 35px;
+  z-index: 8;
+}
+
+#boas-vindas.home .search-field {
+  border: 1px solid rgb(52, 48, 63);
+  background: rgb(25, 25, 34);
+  border-radius: 9px;
+  padding: 0px 14px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 47px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#boas-vindas.home .search-field:focus-within {
+  border-color: rgb(148, 119, 187);
+  box-shadow: rgba(170, 129, 223, 0.047) 0px 0px 0px 3px;
+}
+
+#boas-vindas.home .search-field > svg {
+  color: rgb(157, 141, 182);
+  width: 18px;
+}
+
+#boas-vindas.home .search-field input {
+  background: none;
+  border: 0px;
+  color: var(--ink);
+  min-width: 0px;
+  flex: 1 1 0%;
+  font-size: 12px;
+  height: 100%;
+  padding: 0px;
+  outline: none !important;
+}
+
+#boas-vindas.home .search-field input::placeholder {
+  color: rgb(135, 128, 146);
+}
+
+#boas-vindas.home .search-field kbd {
+  font: 9px "Segoe UI", sans-serif;
+  color: rgb(136, 128, 148);
+  white-space: nowrap;
+  border: 1px solid rgb(55, 49, 63);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+#boas-vindas.home .text-link {
+  background: none;
+  padding: 0px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: rgb(182, 161, 213);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#boas-vindas.home .text-link:hover {
+  color: rgb(223, 202, 250);
+}
+
+#boas-vindas.home .text-link svg {
+  width: 15px;
+  height: 15px;
+}
+
+#boas-vindas.home .search-results {
+  position: absolute;
+  left: 0px;
+  right: 0px;
+  top: 55px;
+  padding: 7px;
+  background: rgb(33, 29, 43);
+  border: 1px solid rgb(101, 80, 116);
+  border-radius: 10px;
+  box-shadow: rgba(0, 0, 0, 0.533) 0px 16px 40px;
+  max-height: 390px;
+  overflow: auto;
+}
+
+#boas-vindas.home .search-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+#boas-vindas.home .search-result:hover,
+#boas-vindas.home .search-result:focus-visible {
+  background: rgb(66, 48, 80);
+}
+
+#boas-vindas.home .search-result img {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+#boas-vindas.home .search-result span {
+  font-size: 12px;
+}
+
+#boas-vindas.home .search-result small {
+  color: rgb(166, 151, 184);
+  font-size: 10px;
+  display: block;
+}
+
+#boas-vindas.home .search-result svg {
+  margin-left: auto;
+  width: 16px;
+  color: rgb(166, 140, 190);
+}
+
+#boas-vindas.home .search-empty {
+  padding: 15px;
+  color: rgb(187, 176, 199);
+  font-size: 12px;
+}
+
+#boas-vindas.home .search-count {
+  font-size: 10px;
+  color: rgb(166, 154, 182);
+  padding: 5px 8px 8px;
+}
+
+#boas-vindas.home .pathways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0px, 1fr));
+  gap: 16px;
+}
+
+#boas-vindas.home .path-card {
+  position: relative;
+  isolation: isolate;
+  padding: 22px 23px;
+  border: 1px solid rgb(48, 45, 61);
+  border-radius: 12px;
+  min-height: 180px;
+  overflow: hidden;
+  background: linear-gradient(120deg, rgb(29, 25, 40), rgb(24, 23, 31));
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+#boas-vindas.home .path-card:hover {
+  transform: translateY(-3px);
+  border-color: rgb(128, 99, 148);
+}
+
+#boas-vindas.home .path-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+#boas-vindas.home .path-icon {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 9px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(188, 147, 255, 0.157);
+  background: rgba(168, 128, 238, 0.05);
+  color: rgb(189, 160, 235);
+}
+
+#boas-vindas.home .path-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+#boas-vindas.home .path-category {
+  font: 500 8px/1.4 var(--font);
+  letter-spacing: 0.1em;
+  color: rgb(156, 143, 171);
+}
+
+#boas-vindas.home .card-arrow {
+  margin-left: auto;
+  color: rgb(114, 100, 127);
+  width: 18px;
+  height: 18px;
+}
+
+#boas-vindas.home .path-card h2 {
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  margin-top: 14px;
+}
+
+#boas-vindas.home .path-card p {
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: rgb(155, 144, 168);
+}
+
+#boas-vindas.home .path-avatars {
+  position: absolute;
+  right: 23px;
+  bottom: 25px;
+  display: flex;
+  transform: rotate(-7deg);
+}
+
+#boas-vindas.home .path-avatars img {
+  width: 33px;
+  height: 39px;
+  border: 2px solid rgb(37, 32, 52);
+  border-radius: 7px;
+  background: rgb(49, 37, 57);
+  margin-left: -8px;
+  box-shadow: rgba(0, 0, 0, 0.333) 0px 3px 8px;
+}
+
+#boas-vindas.home .rta-card {
+  background: linear-gradient(120deg, rgb(24, 29, 42), rgb(23, 25, 31));
+  border-color: rgb(43, 50, 66);
+}
+
+#boas-vindas.home .rta-card:hover {
+  border-color: rgb(80, 120, 155);
+}
+
+#boas-vindas.home .rta-card .path-category {
+  color: rgb(140, 154, 174);
+}
+
+#boas-vindas.home .rta-card p {
+  color: rgb(148, 158, 175);
+}
+
+#boas-vindas.home .blue {
+  color: rgb(143, 174, 222);
+  border-color: rgba(100, 156, 228, 0.17);
+  background: rgba(120, 165, 236, 0.055);
+}
+
+#boas-vindas.home .chart-motif {
+  display: flex;
+  align-items: end;
+  gap: 5px;
+  height: 58px;
+  position: absolute;
+  right: 22px;
+  bottom: 24px;
+  opacity: 0.38;
+  mask-image: linear-gradient(0deg, transparent, rgb(0, 0, 0) 38%);
+}
+
+#boas-vindas.home .chart-motif i {
+  width: 9px;
+  background: linear-gradient(rgb(136, 166, 220), rgb(58, 72, 99));
+  border-radius: 2px 2px 0px 0px;
+  height: 20px;
+}
+
+#boas-vindas.home .chart-motif i:nth-child(2) {
+  height: 33px;
+}
+
+#boas-vindas.home .chart-motif i:nth-child(3) {
+  height: 27px;
+}
+
+#boas-vindas.home .chart-motif i:nth-child(4) {
+  height: 40px;
+}
+
+#boas-vindas.home .chart-motif i:nth-child(5) {
+  height: 34px;
+}
+
+#boas-vindas.home .chart-motif i:nth-child(6) {
+  height: 49px;
+}
+
+#boas-vindas.home .chart-motif i:nth-child(7) {
+  height: 58px;
+}
+
+#boas-vindas.home .explorer-card {
+  background: linear-gradient(120deg, rgb(24, 34, 33), rgb(21, 28, 32));
+  border-color: rgb(40, 59, 56);
+}
+
+#boas-vindas.home .explorer-card:hover {
+  border-color: rgb(83, 126, 113);
+}
+
+#boas-vindas.home .explorer-card .path-category {
+  color: rgb(142, 171, 163);
+}
+
+#boas-vindas.home .explorer-card p {
+  color: rgb(143, 167, 161);
+}
+
+#boas-vindas.home .mint {
+  color: rgb(142, 196, 178);
+  border-color: rgba(146, 212, 185, 0.15);
+  background: rgba(131, 189, 172, 0.055);
+}
+
+#boas-vindas.home .compass-motif {
+  position: absolute;
+  right: 21px;
+  bottom: 21px;
+  opacity: 0.18;
+  color: rgb(145, 192, 170);
+  transform: rotate(14deg);
+}
+
+#boas-vindas.home .compass-motif svg {
+  width: 78px;
+  height: 78px;
+  stroke-width: 0.8;
+}
+
+#boas-vindas.home .section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+  margin-bottom: 19px;
+}
+
+#boas-vindas.home .section-heading .eyebrow {
+  font-size: 8px;
+  color: rgb(118, 116, 140);
+  letter-spacing: 0.17em;
+}
+
+#boas-vindas.home .section-heading h2 {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-top: 3px;
+}
+
+#boas-vindas.home .hero-selection {
+  margin-top: 35px;
+}
+
+#boas-vindas.home .hero-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0px, 1fr));
+  gap: 15px;
+}
+
+#boas-vindas.home .hero-tile {
+  height: 170px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 11px;
+  border: 1px solid rgb(56, 50, 68);
+  background: radial-gradient(ellipse at 74% 5%,var(--tile-glow),transparent 80%),#17171e;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+#boas-vindas.home .hero-tile:hover {
+  transform: translateY(-3px);
+  border-color: rgb(146, 128, 159);
+}
+
+#boas-vindas.home .hero-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0px;
+  z-index: 1;
+  background: linear-gradient(0deg, rgb(17, 17, 23) 0%, rgba(19, 19, 27, 0.5) 35%, transparent 80%);
+}
+
+#boas-vindas.home .tile-portrait {
+  position: absolute;
+  width: 100%;
+  height: 160%;
+  top: -5%;
+  object-fit: cover;
+  object-position: 50% 0px;
+  transform: scaleX(-1);
+  opacity: 0.95;
+  transition: transform 0.35s;
+}
+
+#boas-vindas.home .hero-tile:hover .tile-portrait {
+  transform: scaleX(-1) scale(1.04);
+}
+
+#boas-vindas.home .tile-element {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 26px;
+  height: 26px;
+  background: rgba(17, 20, 27, 0.675);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+
+#boas-vindas.home .tile-element img {
+  width: 17px;
+  height: 17px;
+}
+
+#boas-vindas.home .tile-text {
+  position: absolute;
+  bottom: 15px;
+  left: 17px;
+  right: 15px;
+  z-index: 2;
+}
+
+#boas-vindas.home .tile-stars {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: rgb(216, 182, 109);
+}
+
+#boas-vindas.home .tile-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font: 600 17px/1.35 var(--font);
+  margin-top: 3px;
+}
+
+#boas-vindas.home .tile-name svg {
+  width: 16px;
+  height: 16px;
+  color: rgb(187, 176, 201);
+}
+
+#boas-vindas.home .tile-type {
+  font-size: 9px;
+  color: rgb(141, 136, 152);
+  margin-top: 2px;
+}
+
+#boas-vindas.home .community {
+  margin-top: 35px;
+}
+
+#boas-vindas.home .community-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 19px;
+}
+
+#boas-vindas.home .tournament {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: 210px;
+  border-radius: 12px;
+  border: 1px solid rgb(75, 60, 41);
+  background: radial-gradient(at 90% 40%, rgba(101, 81, 35, 0.3), transparent 70%), linear-gradient(125deg, rgb(36, 31, 28), rgb(27, 26, 28));
+  padding: 25px 27px;
+  transition: border-color 0.2s;
+}
+
+#boas-vindas.home .tournament:hover {
+  border-color: rgb(175, 146, 92);
+}
+
+#boas-vindas.home .tournament-copy {
+  position: relative;
+  z-index: 2;
+  width: 75%;
+}
+
+#boas-vindas.home .event-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 8px var(--font);
+  letter-spacing: 0.12em;
+  color: rgb(192, 161, 110);
+}
+
+#boas-vindas.home .event-label svg {
+  width: 14px;
+  height: 14px;
+}
+
+#boas-vindas.home .tournament h3 {
+  font-weight: 600;
+  font-size: 28px;
+  letter-spacing: -0.035em;
+  color: rgb(243, 233, 211);
+  margin-top: 11px;
+}
+
+#boas-vindas.home .tournament p {
+  font-size: 11px;
+  color: rgb(166, 155, 140);
+  line-height: 1.7;
+  margin-top: 6px;
+}
+
+#boas-vindas.home .event-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 10px;
+  color: rgb(214, 184, 130);
+  margin-top: 18px;
+  font-weight: 600;
+}
+
+#boas-vindas.home .event-cta svg {
+  width: 14px;
+  height: 14px;
+}
+
+#boas-vindas.home .tournament-art {
+  position: absolute;
+  right: 19px;
+  top: 0px;
+  height: 100%;
+  width: 30%;
+  display: grid;
+  place-items: center;
+  z-index: 0;
+}
+
+#boas-vindas.home .tournament-art img {
+  width: 160px;
+  max-width: 100%;
+  filter: drop-shadow(rgba(0, 0, 0, 0.467) 0px 8px 20px);
+  position: relative;
+}
+
+#boas-vindas.home .tournament-ring {
+  position: absolute;
+  border: 1px solid rgba(165, 139, 72, 0.15);
+  border-radius: 50%;
+  width: 215px;
+  height: 215px;
+  box-shadow: rgba(152, 120, 66, 0.027) 0px 0px 0px 24px, rgba(152, 120, 66, 0.07) 0px 0px 0px 25px;
+  transform: rotate(-20deg);
+}
+
+#boas-vindas.home .community-links {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgb(45, 43, 58);
+  border-radius: 12px;
+  background: rgb(23, 23, 33);
+  overflow: hidden;
+}
+
+#boas-vindas.home .community-links a {
+  flex: 1 1 0%;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  transition: background 0.2s;
+}
+
+#boas-vindas.home .community-links a:hover {
+  background: rgb(33, 28, 46);
+}
+
+#boas-vindas.home .community-links a + a {
+  border-top: 1px solid rgb(45, 43, 58);
+}
+
+#boas-vindas.home .community-links strong {
+  font: 500 15px var(--font);
+  display: block;
+}
+
+#boas-vindas.home .community-links small {
+  color: rgb(148, 144, 165);
+  font-size: 10px;
+  display: block;
+  margin-top: 4px;
+}
+
+#boas-vindas.home .pink {
+  color: rgb(195, 148, 199);
+  border-color: rgba(198, 143, 211, 0.17);
+  background: rgba(192, 131, 208, 0.055);
+}
+
+#boas-vindas.home .resources {
+  margin-top: 35px;
+}
+
+#boas-vindas.home .resource-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0px, 1fr));
+  border: 1px solid rgb(45, 43, 54);
+  background: rgb(21, 21, 29);
+  border-radius: 10px;
+}
+
+#boas-vindas.home .resource-grid a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 21px 18px;
+  transition: background 0.2s;
+  min-width: 0px;
+}
+
+#boas-vindas.home .resource-grid a + a {
+  border-left: 1px solid rgb(43, 40, 53);
+}
+
+#boas-vindas.home .resource-grid a:hover {
+  background: rgb(32, 28, 42);
+}
+
+#boas-vindas.home .resource-grid a > svg:first-child {
+  color: rgb(156, 143, 174);
+  width: 19px;
+  height: 19px;
+}
+
+#boas-vindas.home .resource-grid a > svg:last-child {
+  margin-left: auto;
+  color: rgb(103, 97, 116);
+  width: 14px;
+  height: 14px;
+}
+
+#boas-vindas.home .resource-grid strong {
+  font-size: 11px;
+  font-weight: 600;
+  display: block;
+}
+
+#boas-vindas.home .resource-grid small {
+  font-size: 9px;
+  color: rgb(133, 128, 144);
+  display: block;
+  margin-top: 3px;
+}
+
+#boas-vindas.home .site-footer {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 38px;
+  padding: 23px 0px 28px;
+  border-top: 1px solid rgb(39, 36, 47);
+  color: rgb(119, 114, 132);
+  font-size: 10px;
+}
+
+#boas-vindas.home .footer-brand {
+  font-size: 17px;
+  color: rgb(177, 151, 208);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+#boas-vindas.home .footer-brand strong {
+  font: 600 10px var(--font);
+  letter-spacing: 0.06em;
+  color: rgb(163, 154, 169);
+}
+
+#boas-vindas.home .site-footer > span {
+  font-size: 10px;
+}
+
+#boas-vindas.home .site-footer > div {
+  display: flex;
+  gap: 22px;
+  margin-left: auto;
+}
+
+#boas-vindas.home .site-footer a:hover {
+  color: rgb(211, 185, 237);
+}
+
+@media (min-width: 1600px) {
+#boas-vindas.home {
+  max-width: 1360px;
+}
+
+#boas-vindas.home .hero {
+  height: 480px;
+}
+
+#boas-vindas.home .hero-content {
+  padding: 42px 50px;
+}
+
+#boas-vindas.home .hero-content h1 {
+  font-size: 52px;
+}
+
+#boas-vindas.home .hero-art img {
+  width: 580px;
+  right: 15px;
+}
+
+#boas-vindas.home .hero-foot {
+  margin-top: 30px;
+}
+}
+
+@media (max-width: 1150px) {
+#boas-vindas.home .hero-content {
+  padding: 35px;
+  width: 66%;
+}
+
+#boas-vindas.home .hero-content h1 {
+  font-size: 43px;
+}
+
+#boas-vindas.home .hero-art {
+  right: -4%;
+}
+
+#boas-vindas.home .hero-art img {
+  width: 490px;
+  right: -18px;
+}
+
+#boas-vindas.home .hero-caption {
+  right: 25px;
+}
+
+#boas-vindas.home .hero {
+  height: 435px;
+}
+
+#boas-vindas.home .path-card {
+  padding: 19px;
+}
+
+#boas-vindas.home .path-category {
+  font-size: 7px;
+}
+
+#boas-vindas.home .path-avatars {
+  right: 18px;
+  opacity: 0.7;
+}
+
+#boas-vindas.home .path-avatars img {
+  width: 29px;
+  height: 34px;
+}
+
+#boas-vindas.home .chart-motif {
+  opacity: 0.22;
+  right: 13px;
+}
+
+#boas-vindas.home .compass-motif {
+  right: 12px;
+  opacity: 0.13;
+}
+
+#boas-vindas.home .search-area {
+  margin-left: 5px;
+}
+
+#boas-vindas.home .resource-grid a {
+  padding: 19px 12px;
+  gap: 8px;
+}
+
+#boas-vindas.home .resource-grid a > svg:last-child {
+  display: none;
+}
+
+#boas-vindas.home .tournament-copy {
+  width: 77%;
+}
+
+#boas-vindas.home .tournament-art {
+  right: 9px;
+  opacity: 0.7;
+}
+
+#boas-vindas.home .tournament h3 {
+  font-size: 26px;
+}
+
+#boas-vindas.home .community-links a {
+  padding: 16px;
+  gap: 10px;
+}
+
+#boas-vindas.home .community-links strong {
+  font-size: 13px;
+}
+
+#boas-vindas.home .community-links .card-arrow {
+  display: none;
+}
+
+#boas-vindas.home .tile-name {
+  font-size: 15px;
+}
+}
+
+@media (max-width: 960px) {
+#boas-vindas.home .hero-art {
+  right: -12%;
+}
+
+#boas-vindas.home .hero-art img {
+  opacity: 0.8;
+}
+
+#boas-vindas.home .hero-content {
+  width: 78%;
+  padding: 34px;
+}
+
+#boas-vindas.home .hero-content h1 {
+  font-size: 40px;
+}
+
+#boas-vindas.home .hero::after {
+  background: linear-gradient(90deg, rgb(27, 23, 40) 0%, rgba(27, 23, 40, 0.93) 31%, rgba(27, 23, 40, 0.44) 62%, transparent), linear-gradient(0deg, rgba(23, 21, 31, 0.95), transparent 35%);
+}
+
+#boas-vindas.home .hero-caption strong {
+  font-size: 14px;
+}
+
+#boas-vindas.home .hero-caption {
+  right: 20px;
+  gap: 12px;
+}
+
+#boas-vindas.home .hero-foot {
+  font-size: 9px;
+  gap: 8px;
+}
+
+#boas-vindas.home .discovery {
+  flex-wrap: wrap;
+  gap: 17px;
+  padding: 24px 0px;
+}
+
+#boas-vindas.home .discovery-heading {
+  flex: 1 1 0%;
+}
+
+#boas-vindas.home .search-area {
+  flex: 1 1 auto;
+  width: 100%;
+  order: 2;
+  margin: 0px;
+}
+
+#boas-vindas.home .catalog-link {
+  margin-left: auto;
+}
+
+#boas-vindas.home .pathways {
+  gap: 10px;
+}
+
+#boas-vindas.home .path-card {
+  padding: 18px 15px;
+  min-height: 179px;
+}
+
+#boas-vindas.home .path-category {
+  font-size: 7px;
+}
+
+#boas-vindas.home .path-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+#boas-vindas.home .path-top {
+  gap: 8px;
+}
+
+#boas-vindas.home .path-top > .card-arrow {
+  display: none;
+}
+
+#boas-vindas.home .path-card h2 {
+  font-size: 18px;
+}
+
+#boas-vindas.home .path-card p {
+  font-size: 10px;
+}
+
+#boas-vindas.home .path-avatars,
+#boas-vindas.home .chart-motif,
+#boas-vindas.home .compass-motif {
+  display: none;
+}
+
+#boas-vindas.home .hero-grid {
+  gap: 10px;
+}
+
+#boas-vindas.home .tile-name {
+  font-size: 14px;
+}
+
+#boas-vindas.home .tile-text {
+  left: 12px;
+  right: 10px;
+}
+
+#boas-vindas.home .tile-portrait {
+  width: 130%;
+  left: -20%;
+  height: 150%;
+}
+
+#boas-vindas.home .community-grid {
+  grid-template-columns: 1.3fr 1fr;
+  gap: 12px;
+}
+
+#boas-vindas.home .tournament {
+  padding: 23px;
+  min-height: 226px;
+}
+
+#boas-vindas.home .tournament-copy {
+  width: 100%;
+}
+
+#boas-vindas.home .tournament-art {
+  opacity: 0.23;
+  width: 55%;
+  right: -30px;
+}
+
+#boas-vindas.home .community-links a {
+  padding: 14px 12px;
+}
+
+#boas-vindas.home .community-links .path-icon {
+  display: none;
+}
+
+#boas-vindas.home .resource-grid {
+  grid-template-columns: repeat(2, minmax(0px, 1fr));
+}
+
+#boas-vindas.home .resource-grid a {
+  padding: 18px;
+}
+
+#boas-vindas.home .resource-grid a:nth-child(3) {
+  border-left: 0px;
+}
+
+#boas-vindas.home .resource-grid a:nth-child(n+3) {
+  border-top: 1px solid rgb(43, 40, 53);
+}
+
+#boas-vindas.home .resource-grid a > svg:last-child {
+  display: block;
+}
+
+#boas-vindas.home .site-footer {
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+#boas-vindas.home .site-footer > div {
+  margin-left: auto;
+  gap: 14px;
+}
+}
+
+@media (max-width: 600px) {
+#boas-vindas.home {
+  padding: 18px 16px 0px;
+}
+
+#boas-vindas.home .hero {
+  height: 535px;
+  border-radius: 13px;
+}
+
+#boas-vindas.home .hero-content {
+  padding: 25px 23px;
+  width: 100%;
+}
+
+#boas-vindas.home .hero-content .eyebrow {
+  font-size: 7px;
+  letter-spacing: 0.08em;
+}
+
+#boas-vindas.home .tiny-star {
+  font-size: 14px;
+  margin-right: 3px;
+}
+
+#boas-vindas.home .hero-content h1 {
+  font-size: 35px;
+  line-height: 1.13;
+  margin: 13px 0px 15px;
+  letter-spacing: -0.04em;
+}
+
+#boas-vindas.home .hero-content > p {
+  font-size: 11px;
+  max-width: 225px;
+  line-height: 1.7;
+}
+
+#boas-vindas.home .hero-actions {
+  margin-top: 19px;
+  flex-direction: column;
+  gap: 8px;
+  align-items: start;
+}
+
+#boas-vindas.home .button {
+  font-size: 10px;
+  min-height: 37px;
+  padding: 9px 12px;
+  gap: 14px;
+}
+
+#boas-vindas.home .button svg {
+  width: 14px;
+  height: 14px;
+}
+
+#boas-vindas.home .secondary {
+  background: rgba(23, 20, 31, 0.74);
+}
+
+#boas-vindas.home .hero-art {
+  top: 160px;
+  right: -81px;
+  width: 340px;
+  height: 395px;
+}
+
+#boas-vindas.home .hero-art img {
+  width: 317px;
+  right: 0px;
+  top: 0px;
+  opacity: 0.95;
+}
+
+#boas-vindas.home .hero-orbit {
+  width: 320px;
+  height: 320px;
+  right: 10px;
+  top: 18px;
+}
+
+#boas-vindas.home .hero::after {
+  background: linear-gradient(rgba(27, 23, 40, 0) 25%, rgba(27, 23, 40, 0.19) 50%, rgb(24, 21, 31) 100%), linear-gradient(90deg, rgb(27, 23, 40) 0%, rgba(27, 23, 40, 0.875) 14%, rgba(27, 23, 40, 0) 68%);
+}
+
+#boas-vindas.home .hero-foot {
+  margin-top: 38px;
+  flex-direction: column;
+  align-items: start;
+  font-size: 8px;
+  line-height: 1.6;
+  gap: 6px;
+  width: 118px;
+}
+
+#boas-vindas.home .hero-foot strong {
+  display: block;
+}
+
+#boas-vindas.home .hero-foot img {
+  width: 21px;
+  height: 21px;
+}
+
+#boas-vindas.home .hero-caption {
+  bottom: 18px;
+  right: 17px;
+  gap: 10px;
+}
+
+#boas-vindas.home .hero-caption small {
+  font-size: 6px;
+}
+
+#boas-vindas.home .hero-caption strong {
+  font-size: 13px;
+}
+
+#boas-vindas.home .circle-arrow {
+  width: 26px;
+  height: 26px;
+}
+
+#boas-vindas.home .hero-index {
+  font-size: 6px;
+  right: 8px;
+  top: 22px;
+}
+
+#boas-vindas.home .discovery {
+  gap: 17px;
+  margin-bottom: 19px;
+  padding: 23px 0px;
+}
+
+#boas-vindas.home .discovery h2 {
+  font-size: 17px;
+}
+
+#boas-vindas.home .discovery p {
+  font-size: 9px;
+  margin-top: 3px;
+}
+
+#boas-vindas.home .catalog-link {
+  font-size: 9px;
+  gap: 4px;
+}
+
+#boas-vindas.home .catalog-link svg {
+  width: 12px;
+}
+
+#boas-vindas.home .search-field {
+  height: 45px;
+}
+
+#boas-vindas.home .search-field input {
+  font-size: 11px;
+}
+
+#boas-vindas.home .search-field kbd {
+  display: none;
+}
+
+#boas-vindas.home .pathways {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+#boas-vindas.home .path-card {
+  min-height: 125px;
+  padding: 18px 19px;
+}
+
+#boas-vindas.home .path-top {
+  gap: 10px;
+}
+
+#boas-vindas.home .path-icon {
+  width: 30px;
+  height: 30px;
+}
+
+#boas-vindas.home .path-category {
+  font-size: 7px;
+}
+
+#boas-vindas.home .path-card h2 {
+  font-size: 20px;
+  margin-top: 9px;
+}
+
+#boas-vindas.home .path-card p {
+  font-size: 10px;
+  max-width: 230px;
+}
+
+#boas-vindas.home .path-card p br {
+  display: none;
+}
+
+#boas-vindas.home .path-top > .card-arrow {
+  display: block;
+}
+
+#boas-vindas.home .path-avatars {
+  display: flex;
+  right: 18px;
+  bottom: 22px;
+  opacity: 0.85;
+}
+
+#boas-vindas.home .chart-motif {
+  display: flex;
+  opacity: 0.25;
+  right: 22px;
+  bottom: 16px;
+  height: 45px;
+}
+
+#boas-vindas.home .compass-motif {
+  display: block;
+  right: 20px;
+  bottom: 15px;
+}
+
+#boas-vindas.home .compass-motif svg {
+  width: 61px;
+  height: 61px;
+}
+
+#boas-vindas.home .section-heading {
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 15px;
+}
+
+#boas-vindas.home .section-heading .eyebrow {
+  font-size: 6.5px;
+  letter-spacing: 0.1em;
+}
+
+#boas-vindas.home .section-heading h2 {
+  font-size: 20px;
+  line-height: 1.25;
+  margin-top: 5px;
+}
+
+#boas-vindas.home .section-heading > .text-link {
+  font-size: 8px;
+  gap: 5px;
+}
+
+#boas-vindas.home .section-heading > .text-link svg {
+  width: 12px;
+}
+
+#boas-vindas.home .hero-selection,
+#boas-vindas.home .community,
+#boas-vindas.home .resources {
+  margin-top: 29px;
+}
+
+#boas-vindas.home .hero-grid {
+  grid-template-columns: repeat(2, minmax(0px, 1fr));
+  gap: 10px;
+}
+
+#boas-vindas.home .hero-tile {
+  height: 162px;
+}
+
+#boas-vindas.home .tile-name {
+  font-size: 14px;
+}
+
+#boas-vindas.home .tile-type {
+  font-size: 8px;
+}
+
+#boas-vindas.home .tile-stars {
+  font-size: 8px;
+}
+
+#boas-vindas.home .tile-portrait {
+  height: 165%;
+  width: 145%;
+  left: -25%;
+  top: 0px;
+}
+
+#boas-vindas.home .community-grid {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+#boas-vindas.home .tournament {
+  min-height: 210px;
+  padding: 22px;
+}
+
+#boas-vindas.home .tournament-art {
+  right: 4px;
+  width: 44%;
+  opacity: 0.33;
+}
+
+#boas-vindas.home .tournament p {
+  font-size: 10px;
+  max-width: 215px;
+}
+
+#boas-vindas.home .tournament p br {
+  display: none;
+}
+
+#boas-vindas.home .tournament h3 {
+  font-size: 27px;
+}
+
+#boas-vindas.home .community-links a {
+  padding: 20px 16px;
+}
+
+#boas-vindas.home .community-links .path-icon {
+  display: grid;
+}
+
+#boas-vindas.home .community-links .card-arrow {
+  display: block;
+}
+
+#boas-vindas.home .community-links strong {
+  font-size: 14px;
+}
+
+#boas-vindas.home .resources .section-heading > .text-link {
+  white-space: normal;
+  max-width: 85px;
+  line-height: 1.4;
+  text-align: right;
+}
+
+#boas-vindas.home .resource-grid a {
+  padding: 17px 12px;
+  gap: 8px;
+}
+
+#boas-vindas.home .resource-grid strong {
+  font-size: 10px;
+}
+
+#boas-vindas.home .resource-grid small {
+  font-size: 8px;
+}
+
+#boas-vindas.home .resource-grid a > svg:last-child {
+  display: none;
+}
+
+#boas-vindas.home .resource-grid a > svg:first-child {
+  width: 16px;
+}
+
+#boas-vindas.home .site-footer {
+  margin-top: 28px;
+  gap: 8px;
+  padding: 21px 0px;
+}
+
+#boas-vindas.home .footer-brand strong {
+  font-size: 9px;
+}
+
+#boas-vindas.home .site-footer > span {
+  font-size: 9px;
+}
+
+#boas-vindas.home .site-footer > div {
+  width: 100%;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+#boas-vindas.home .site-footer > div a {
+  font-size: 9px;
+}
+}
+
+@media (max-width: 360px) {
+#boas-vindas.home .hero-content {
+  padding: 24px 18px;
+}
+
+#boas-vindas.home .hero-content h1 {
+  font-size: 30px;
+}
+
+#boas-vindas.home .hero-content .eyebrow {
+  font-size: 6px;
+}
+
+#boas-vindas.home .hero-content > p {
+  font-size: 10px;
+}
+
+#boas-vindas.home .hero-art {
+  right: -100px;
+}
+
+#boas-vindas.home .tile-name {
+  font-size: 12px;
+}
+
+#boas-vindas.home .path-card p {
+  max-width: 170px;
+}
+
+#boas-vindas.home .community-links strong {
+  font-size: 12px;
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+#boas-vindas.home *,
+#boas-vindas.home ::before,
+#boas-vindas.home ::after {
+  transition: none !important;
+  animation: auto ease 0s 1 normal none running none !important;
+}
+}
+
+@media (max-width: 600px) {
+#boas-vindas.home .hero-art {
+  top: 224px;
+  right: -72px;
+}
+
+#boas-vindas.home .hero-art img {
+  width: 300px;
+}
+
+#boas-vindas.home .hero-foot {
+  margin-top: 36px;
+}
+
+#boas-vindas.home .tournament-art {
+  opacity: 0.19;
+}
+}
+
+#boas-vindas.home .path-card p,
+#boas-vindas.home .tournament p {
+  font-size: 12px;
+}
+
+#boas-vindas.home .path-category,
+#boas-vindas.home .section-heading .eyebrow {
+  font-size: 9px;
+}
+
+#boas-vindas.home .discovery p,
+#boas-vindas.home .resource-grid strong {
+  font-size: 12px;
+}
+
+#boas-vindas.home .resource-grid small,
+#boas-vindas.home .community-links small {
+  font-size: 11px;
+}
+
+#boas-vindas.home .hero-foot,
+#boas-vindas.home .event-cta,
+#boas-vindas.home .text-link {
+  font-size: 11px;
+}
+
+@media (max-width: 960px) {
+#boas-vindas.home .path-category {
+  font-size: 8px;
+}
+
+#boas-vindas.home .path-card p {
+  font-size: 11px;
+}
+
+#boas-vindas.home .tournament p {
+  font-size: 11px;
+}
+
+#boas-vindas.home .resource-grid strong {
+  font-size: 11px;
+}
+
+#boas-vindas.home .resource-grid small {
+  font-size: 10px;
+}
+}
+
+@media (max-width: 600px) {
+#boas-vindas.home .hero-content .eyebrow {
+  font-size: 8px;
+}
+
+#boas-vindas.home .hero-content > p {
+  font-size: 12px;
+}
+
+#boas-vindas.home .hero-foot {
+  font-size: 9px;
+}
+
+#boas-vindas.home .path-card p {
+  max-width: 215px;
+  font-size: 11px;
+}
+
+#boas-vindas.home .path-avatars img {
+  width: 26px;
+  height: 31px;
+}
+
+#boas-vindas.home .discovery p {
+  font-size: 10px;
+}
+
+#boas-vindas.home .catalog-link {
+  font-size: 10px;
+}
+
+#boas-vindas.home .section-heading .eyebrow {
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+#boas-vindas.home .section-heading > .text-link {
+  font-size: 10px;
+}
+
+#boas-vindas.home .section-heading {
+  align-items: start;
+}
+
+#boas-vindas.home .section-heading > .text-link {
+  margin-top: 18px;
+}
+
+#boas-vindas.home .resource-grid small {
+  font-size: 9px;
+}
+
+#boas-vindas.home .community-links small {
+  font-size: 11px;
+}
+
+#boas-vindas.home .tournament p {
+  max-width: 245px;
+}
+}
+
+@media (max-width: 360px) {
+#boas-vindas.home .hero-content .eyebrow {
+  font-size: 7px;
+}
+
+#boas-vindas.home .hero-content > p {
+  font-size: 11px;
+}
+
+#boas-vindas.home .path-card p {
+  max-width: 165px;
+}
+
+#boas-vindas.home .section-heading h2 {
+  font-size: 18px;
+}
+
+#boas-vindas.home .section-heading > .text-link {
+  font-size: 9px;
+}
+}
+/* The tournament is part of the first screen, even on a narrow phone. */
+main:has(> #boas-vindas.home:not(.oculto)) { background:#0e1017; }
+#boas-vindas.home { max-width:1400px; padding-top:28px; }
+#boas-vindas.home h1, #boas-vindas.home h2, #boas-vindas.home h3 { line-height:1.2; }
+#boas-vindas.home .home-launch { display:grid; grid-template-columns:minmax(0,1fr) 310px; gap:20px; }
+#boas-vindas.home .home-launch .hero { grid-column:1; grid-row:1; height:444px; }
+#boas-vindas.home .home-launch .hero-content { padding:36px; width:78%; }
+#boas-vindas.home .home-launch .hero-content h1 { font-size:43px; line-height:1.13; }
+#boas-vindas.home .hero-content h1 span { color:inherit; }
+#boas-vindas.home .hero-content h1 > span:last-child { color:#c1a2ff; }
+#boas-vindas.home .home-launch .hero-art { right:-9%; }
+#boas-vindas.home .home-launch .hero-art img { width:435px; top:0; }
+#boas-vindas.home .home-launch .hero-caption { right:24px; bottom:24px; }
+#boas-vindas.home .home-launch .hero-caption strong { font-size:16px; }
+#boas-vindas.home .home-launch .hero-caption small { font-size:8px; }
+#boas-vindas.home .home-cup { grid-column:2; grid-row:1; display:flex; flex-direction:column; justify-content:flex-end; text-align:center; padding:26px 23px; border-color:#897044; background:radial-gradient(ellipse at 50% 15%,#5c45286b,transparent 70%),linear-gradient(150deg,#29221b,#201d1e); box-shadow:inset 0 1px #e6bd6726,0 12px 35px #0002; }
+#boas-vindas.home .home-cup:before { content:''; position:absolute; top:0; height:2px; left:14%; right:14%; background:linear-gradient(90deg,transparent,#f0cc88,transparent); }
+#boas-vindas.home .home-cup:hover { border-color:#e2bd77; background-color:#32281e; }
+#boas-vindas.home .home-cup .tournament-art { position:relative; order:-1; width:100%; height:140px; right:auto; top:auto; margin-bottom:19px; opacity:1; }
+#boas-vindas.home .home-cup .tournament-art img { width:190px; height:auto; max-width:90%; }
+#boas-vindas.home .home-cup .tournament-ring { width:150px; height:150px; }
+#boas-vindas.home .home-cup .tournament-copy { width:100%; }
+#boas-vindas.home .home-cup .event-label { justify-content:center; font-size:8px; letter-spacing:.08em; color:#d8b982; }
+#boas-vindas.home .home-cup h3 { font-size:31px; line-height:1.15; margin:12px 0; letter-spacing:-.03em; }
+#boas-vindas.home .home-cup p { font-size:12px; max-width:none; color:#bbae97; line-height:1.65; }
+#boas-vindas.home .home-cup p br { display:none; }
+#boas-vindas.home .home-cup .event-cta { display:flex; justify-content:center; gap:10px; background:#dab777; color:#241c10; border:1px solid #e8cc93; border-radius:7px; padding:11px 6px; margin-top:21px; font-size:11px; }
+#boas-vindas.home .community-links { display:grid; grid-template-columns:1fr 1fr; }
+#boas-vindas.home .community-links a+a { border-top:0; border-left:1px solid #2d2b3a; }
+#boas-vindas.home .home-live { margin-top:15px; }
+#boas-vindas.home #status { white-space:nowrap; margin-left:0; display:inline-flex; align-items:center; gap:6px; font-size:10px; }
+#boas-vindas.home #status .luz { width:6px; height:6px; border-radius:50%; background:#9992a1; }
+#boas-vindas.home #status.on .luz { background:#6ac89c; }
+#boas-vindas.home .site-footer { flex-wrap:wrap; }
+#boas-vindas.home .site-footer>div { margin-left:auto; }
+#boas-vindas.home .hero-tile img { height:auto; }
+#boas-vindas.home .home-catalog-error { color:var(--muted); grid-column:1/-1; }
+#boas-vindas.home .home-catalog-error button { margin-left:10px; background:#30263e; border:1px solid #594071; border-radius:6px; padding:6px 10px; }
+#boas-vindas.home .home-catalog-loading { min-height:170px; display:flex; align-items:center; color:var(--muted); }
+#boas-vindas.home .text-link:disabled { opacity:.5; cursor:wait; }
+@media(min-width:1600px) {
+  #boas-vindas.home .home-launch { grid-template-columns:minmax(0,1fr) 325px; }
+  #boas-vindas.home .home-launch .hero-content h1 { font-size:46px; }
+  #boas-vindas.home .home-launch .hero-art { right:-5%; }
+}
+@media(max-width:1150px) {
+  #boas-vindas.home .home-launch { grid-template-columns:minmax(0,1fr) 270px; gap:15px; }
+  #boas-vindas.home .home-launch .hero-content { padding:32px 26px; width:95%; }
+  #boas-vindas.home .home-launch .hero-content h1 { font-size:37px; }
+  #boas-vindas.home .home-launch .hero-art { right:-28%; opacity:.75; }
+  #boas-vindas.home .home-launch .hero-caption { right:18px; }
+  #boas-vindas.home .home-launch .hero-foot { font-size:9px; }
+  #boas-vindas.home .home-cup { padding:24px 18px; }
+  #boas-vindas.home .home-cup h3 { font-size:27px; }
+}
+@media(max-width:850px) {
+  #boas-vindas.home { padding-top:18px; }
+  #boas-vindas.home .home-launch { display:flex; flex-direction:column; gap:15px; }
+  #boas-vindas.home .home-cup { flex-direction:row; align-items:center; justify-content:start; padding:18px 22px; text-align:left; min-height:132px; }
+  #boas-vindas.home .home-cup .tournament-art { flex:none; width:140px; height:100px; margin:0 26px 0 0; }
+  #boas-vindas.home .home-cup .tournament-art img { width:140px; }
+  #boas-vindas.home .home-cup .tournament-ring { width:110px; height:110px; }
+  #boas-vindas.home .home-cup .event-label { justify-content:start; font-size:8px; }
+  #boas-vindas.home .home-cup h3 { font-size:27px; margin:6px 0; }
+  #boas-vindas.home .home-cup p { display:none; }
+  #boas-vindas.home .home-cup .event-cta { display:inline-flex; margin-top:6px; padding:7px 12px; font-size:11px; }
+  #boas-vindas.home .home-launch .hero-art { right:-4%; opacity:1; }
+  #boas-vindas.home .home-launch .hero-content { width:82%; }
+  #boas-vindas.home .home-launch .hero-content h1 { font-size:40px; }
+  #boas-vindas.home .home-launch .hero { height:430px; }
+}
+@media(max-width:600px) {
+  #boas-vindas.home .home-cup { padding:15px 13px; min-height:130px; border-radius:11px; }
+  #boas-vindas.home .home-cup .tournament-art { width:79px; height:88px; margin-right:15px; }
+  #boas-vindas.home .home-cup .tournament-art img { width:85px; max-width:110%; }
+  #boas-vindas.home .home-cup .tournament-ring { width:87px; height:87px; }
+  #boas-vindas.home .home-cup .event-label { font-size:6px; letter-spacing:.035em; gap:5px; }
+  #boas-vindas.home .home-cup .event-label svg { width:12px; height:12px; }
+  #boas-vindas.home .home-cup h3 { font-size:23px; white-space:nowrap; }
+  #boas-vindas.home .home-cup .event-cta { font-size:10px; padding:7px 9px; gap:7px; }
+  #boas-vindas.home .home-launch .hero { height:535px; }
+  #boas-vindas.home .home-launch .hero-content { padding:25px 23px; width:100%; }
+  #boas-vindas.home .home-launch .hero-content h1 { font-size:34px; }
+  #boas-vindas.home .home-launch .hero-content>p { max-width:235px; }
+  #boas-vindas.home .home-launch .desktop-break { display:none; }
+  #boas-vindas.home .home-launch .hero-art { top:242px; right:-72px; }
+  #boas-vindas.home .home-launch .hero-art img { width:300px; }
+  #boas-vindas.home .home-launch .hero-caption strong { font-size:13px; }
+  #boas-vindas.home .home-launch .hero-caption small { font-size:6px; }
+  #boas-vindas.home .community-links { display:flex; flex-direction:column; }
+  #boas-vindas.home .community-links a+a { border-left:0; border-top:1px solid #2d2b3a; }
+}
+@media(max-width:360px) {
+  #boas-vindas.home .home-cup .tournament-art { width:60px; margin-right:12px; }
+  #boas-vindas.home .home-cup .tournament-art img { width:65px; }
+  #boas-vindas.home .home-cup h3 { font-size:21px; }
+  #boas-vindas.home .home-launch .hero-content { padding:24px 18px; }
+  #boas-vindas.home .home-launch .hero-content h1 { font-size:30px; }
+}
+/* o retrato entra com um esmaecer curto quando já está no recorte final */
+#boas-vindas.home .tile-portrait { transition: transform 0.35s, opacity 0.25s; }

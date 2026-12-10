@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Link direto (ou F5) numa aba que não é a inicial: a tela inicial nasce
+     escondida e a arte dela, que é lazy, nem desce. Antes, quem chegava por
+     #personagem/... via a home por ~1 s e baixava de 150 a 350 KB à toa. A
+     classe sai na primeira troca de aba (trocarGuia). Na tela inicial a arte é
+     pré-carregada aqui, porque com loading=lazy o navegador só a pediria
+     depois do layout. -->
+<style>html.rota-direta #boas-vindas{display:none}</style>
+<script>
+/* Endereço da aba: /personagens, /personagem/Belian. Até 11/2026 era o hash
+   (#personagens); link antigo vira o caminho novo antes de qualquer script ler.
+   Os scripts do painel continuam falando em "#rota" internamente: estas duas
+   funções fazem a ponte com a barra de endereço. */
+window.ROTA_DO_SITE = /^#(inicio|jogador|notas|nota-\d+|personagens|personagem|explorador|artefatos|artefato|tiermaker|ferramentas|otimizador|gvg|garo|timeline|pve-[a-z-]+|sobre|samuh)(\/|$)/;
+window.rotaDoEndereco = function () {
+  var p = location.pathname.replace(/^\/+/, "");
+  return p ? "#" + p : "";
+};
+window.urlDaRota = function (rota) {
+  var x = String(rota || "").replace(/^#/, "");
+  return !x || x === "inicio" ? "/" : "/" + x;
+};
+(function () {
+  if (ROTA_DO_SITE.test(location.hash)) history.replaceState(null, "", urlDaRota(location.hash) + location.search);
+  var aba = "";
+  try { aba = decodeURIComponent(rotaDoEndereco().replace(/^#/, "").split("/")[0] || ""); } catch (e) {}
+  if (aba && aba !== "inicio" && aba !== "garo") {
+    document.documentElement.classList.add("rota-direta");
+    return;
+  }
+  var l = document.createElement("link");
+  l.rel = "preload";
+  l.as = "image";
+  l.setAttribute("imagesrcset", "/assets/icons/builds_pose_c2016_1x.webp 700w, /assets/icons/builds_pose_c2016.webp 1130w");
+  l.setAttribute("imagesizes", "(max-width:600px) 300px, 435px");
+  l.setAttribute("fetchpriority", "high");
+  document.head.appendChild(l);
+})();
+</script>
+<!-- O catálogo de heróis decide qual aba mostrar e os nomes em PT, mas só era
+     pedido depois de o public.js baixar e rodar: uma ida e volta inteira pelo
+     túnel (~250 ms) no caminho de toda primeira carga. O fetch de
+     carregarCatalogoHerois (mesma URL, modo cors) reaproveita este. -->
+<link rel="preload" href="/api/herois" as="fetch" crossorigin>
+<title>EpicSevenBuilds — builds, estatísticas e RTA</title>
+<meta name="description" content="Estatísticas de RTA, builds recomendadas, dados de escolhas, tier maker interativo e explorador de meta para Epic Seven.">
+<meta name="theme-color" content="#15171c">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<meta property="og:title" content="EpicSevenBuilds — builds e RTA">
+<meta property="og:description" content="Estatísticas, builds recomendadas, dados de RTA e explorador de meta para Epic Seven.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/static/public.css?v=20261209-semlogin1">
+<!-- Estes quatro vestem aba que nasce escondida: medi quantas das regras de
+     cada um pegam em algo da tela inicial e deu 3,5% (builds), 2,6% (samuh),
+     0,7% (arena) e 0% (optimizer) — mas os 107 KB somados seguravam a primeira
+     pintura como se fossem essenciais. Com media="print" o navegador baixa
+     fora do caminho crítico e o script do fim da página (data-css-adiado)
+     devolve para "all" assim que chega, o
+     que acontece muito antes de alguém conseguir clicar numa aba. Continuam
+     sendo baixados em toda visita; o que muda é não bloquearem mais o
+     desenho. Se um dia algum deles precisar valer já na primeira pintura,
+     é só tirar o media e o data-css-adiado da linha dele. -->
+<link rel="stylesheet" href="/static/builds.css?v=20261108-previa2" media="print" data-css-adiado>
+<link rel="stylesheet" href="/static/samuh.css?v=20261207-dica3" media="print" data-css-adiado>
+<link rel="stylesheet" href="/static/samuh-equipment.css?v=20261108-atributos1" media="print" data-css-adiado>
+<link rel="stylesheet" href="/static/optimizer.css?v=20261129-mains2" media="print" data-css-adiado>
+<link rel="stylesheet" href="/static/arena.css?v=20261022-arte1" media="print" data-css-adiado>
+<link rel="stylesheet" href="/static/home.css?v=20261022-arte1">
+<link rel="stylesheet" href="/static/pve.css?v=20261102-pve9">
+</head>
+<body data-conjuntos-pt='{{ conjuntos_pt|default({})|tojson }}'>
+
+<header id="navtopo">
+  <button class="nav-marca" id="ir-inicio" title="Ir para a tela inicial">
+    <span class="sigla" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 2 2.5 7 7 2.5-7 2.5L12 21l-2.5-7L2.5 11.5l7-2.5z"/></svg>
+    </span>
+    <span class="nome">Epic Seven</span>
+  </button>
+
+  <button id="menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav-gaveta">&#9776;</button>
+
+  <div id="nav-gaveta">
+    <nav id="nav-links" aria-label="Seções do painel">
+      <button class="guia" data-g="inicio" aria-pressed="true">Início</button>
+      <button class="guia" data-g="personagens" aria-pressed="false" data-en="Heroes">Personagens</button>
+      <button class="guia" data-g="artefatos" aria-pressed="false" title="Catálogo de artefatos">Artefatos</button>
+      <div class="nav-dropdown" id="dropdown-pve">
+        <button type="button" class="guia nav-dropdown-btn" data-g="pve-menu" aria-pressed="false" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-pve-painel"><span>PvE</span><svg class="dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+        <div class="nav-dropdown-painel" id="menu-pve-painel" role="menu" aria-label="PvE">
+          {% for key,pt,en,icon in [('cacadas','Caçadas','Hunts','🐉'),('abismo','Abismo','Abyss','🕳'),('expedicoes','Expedições','Expeditions','⚔'),('rift','Fenda','Rift','🌀')] %}
+          <button type="button" class="nav-dropdown-item guia" data-g="pve-{{ key }}" role="menuitem" aria-pressed="false"><span class="nav-drop-icone" aria-hidden="true">{{ icon }}</span><span class="nav-drop-info"><strong class="nav-drop-titulo" data-en="{{ en }}">{{ pt }}</strong><span class="nav-drop-desc" data-en="Official teams and history">Times oficiais e histórico</span></span></button>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="nav-dropdown" id="dropdown-pvp">
+        <button type="button" class="guia nav-dropdown-btn" data-g="pvp-menu" id="btn-pvp-menu" aria-pressed="false" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-pvp-painel"><span>PvP</span><svg class="dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+        <div class="nav-dropdown-painel" id="menu-pvp-painel" role="menu" aria-labelledby="btn-pvp-menu">
+          <button type="button" class="nav-dropdown-item guia" data-g="jogador" role="menuitem" aria-pressed="false">
+            <span class="nav-drop-icone" aria-hidden="true">⚔</span><span class="nav-drop-info"><strong class="nav-drop-titulo" data-en="RTA history">Histórico de RTA</strong><span class="nav-drop-desc" data-en="Player matches and drafts">Partidas e drafts dos jogadores</span></span>
+          </button>
+          <button type="button" class="nav-dropdown-item guia" data-g="explorador" role="menuitem" aria-pressed="false">
+            <span class="nav-drop-icone" aria-hidden="true">📊</span><span class="nav-drop-info"><strong class="nav-drop-titulo" data-en="Meta explorer">Explorador de meta</strong><span class="nav-drop-desc" data-en="Heroes, synergies and matchups">Heróis, sinergias e confrontos</span></span>
+          </button>
+        </div>
+      </div>
+      <div class="nav-dropdown" id="dropdown-samuh">
+        <button type="button" class="guia nav-dropdown-btn" data-g="samuh-menu" id="btn-samuh-menu" aria-pressed="false" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-samuh-painel">
+          <span>{{ builds_owner }}</span>
+          <svg class="dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="nav-dropdown-painel" id="menu-samuh-painel" role="menu" aria-labelledby="btn-samuh-menu">
+          <button type="button" class="nav-dropdown-item guia" data-g="samuh" aria-pressed="false" role="menuitem">
+            <span class="nav-drop-icone" aria-hidden="true">👤</span>
+            <span class="nav-drop-info">
+              <span class="nav-drop-titulo-linha"><strong class="nav-drop-titulo" data-en="Builds">Builds</strong></span>
+              <span class="nav-drop-desc" data-en="View heroes and equipment">Veja personagens e equipamentos</span>
+            </span>
+          </button>
+          <button type="button" class="nav-dropdown-item guia" data-g="samuh-equipamentos" aria-pressed="false" role="menuitem">
+            <span class="nav-drop-icone" aria-hidden="true">🎒</span>
+            <span class="nav-drop-info">
+              <span class="nav-drop-titulo-linha"><strong class="nav-drop-titulo" data-en="Equipment">Equipamentos</strong></span>
+              <span class="nav-drop-desc" data-en="Explore the gear inventory">Explore o inventário de equipamentos</span>
+            </span>
+          </button>
+        </div>
+      </div>
+      <div class="nav-dropdown" id="dropdown-ferramentas">
+        <button type="button" class="guia nav-dropdown-btn" data-g="ferramentas" id="btn-ferramentas-menu" aria-haspopup="true" aria-expanded="false" title="Central de Ferramentas" data-en="Tools Hub" data-en-alvo="titulo">
+          <span data-en="Tools">Ferramentas</span>
+          <svg class="dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="nav-dropdown-painel" id="menu-ferramentas-painel" role="menu" aria-labelledby="btn-ferramentas-menu">
+          <button type="button" class="nav-dropdown-item guia" data-g="tiermaker" role="menuitem">
+            <span class="nav-drop-icone">📊</span>
+            <div class="nav-drop-info">
+              <div class="nav-drop-titulo-linha">
+                <strong class="nav-drop-titulo" data-en="Tier Maker">Tier Maker</strong>
+              </div>
+              <span class="nav-drop-desc" data-en="Create, customize and export tier lists" data-en-alvo="html">Crie, personalize e exporte tier lists</span>
+            </div>
+          </button>
+          <button type="button" class="nav-dropdown-item guia" data-g="otimizador" role="menuitem">
+            <span class="nav-drop-icone">🎒</span>
+            <div class="nav-drop-info">
+              <div class="nav-drop-titulo-linha">
+                <strong class="nav-drop-titulo" data-en="Build Optimizer">Otimizador de Builds</strong>
+                <span class="nav-tag-beta mini">BETA</span>
+              </div>
+              <span class="nav-drop-desc" data-en="Target stats &amp; modification gems" data-en-alvo="html">Metas e gemas de modificação</span>
+            </div>
+          </button>
+          <button type="button" class="nav-dropdown-item guia" data-g="gvg" role="menuitem">
+            <span class="nav-drop-icone">🛡️</span>
+            <div class="nav-drop-info">
+              <div class="nav-drop-titulo-linha">
+                <strong class="nav-drop-titulo"><span data-en="GvG Meta &amp;">GvG — Estratégias e</span> <span class="nav-drop-titulo-final"><span data-en="Counters">Confrontos</span><span class="nav-tag-beta mini">BETA</span></span></strong>
+              </div>
+              <span class="nav-drop-desc" data-en="Offense trios &amp; skill priority" data-en-alvo="html">Trios de ataque e ordem das skills</span>
+            </div>
+          </button>
+          <button type="button" class="nav-dropdown-item guia" data-g="timeline" role="menuitem">
+            <span class="nav-drop-icone">🗓️</span>
+            <div class="nav-drop-info">
+              <div class="nav-drop-titulo-linha">
+                <strong class="nav-drop-titulo" data-en="Timeline">Linha do Tempo</strong>
+                <span class="nav-tag-beta mini">BETA</span>
+              </div>
+              <span class="nav-drop-desc" data-en="Banners, shop rotations &amp; history" data-en-alvo="html">Banners, rotação de loja e histórico</span>
+            </div>
+          </button>
+          <button type="button" class="nav-dropdown-item guia" data-g="garo" role="menuitem" disabled aria-disabled="true" style="opacity:.5;cursor:not-allowed">
+            <span class="nav-drop-icone">🛒</span>
+            <div class="nav-drop-info">
+              <div class="nav-drop-titulo-linha">
+                <strong class="nav-drop-titulo" data-en="Garo's Secret Shop">Loja do Garo</strong>
+                <span class="nav-tag-beta mini">BETA</span>
+              </div>
+              <span class="nav-drop-desc" data-en="Temporarily unavailable">Temporariamente indisponível</span>
+            </div>
+          </button>
+        </div>
+      </div>
+      <button class="guia" data-g="notas" aria-pressed="false" title="Notas de Atualizações">Notas</button>
+      <button class="guia" data-g="sobre" aria-pressed="false" data-en="About">Sobre</button>
+      <a class="externo" href="https://discord.gg/Vu4pckZ" target="_blank" rel="noopener">Discord</a>
+    </nav>
+
+    <div id="troca-idioma" class="troca-idioma" role="group" aria-label="Idioma / Language"></div>
+  </div>
+</header>
+<div id="backdrop"></div>
+
+
+<main>
+  <div id="boas-vindas" class="home">
+<svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="home-i-star" viewBox="0 0 24 24"><path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8Z"></path></symbol>
+    <symbol id="home-i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"></path></symbol>
+    <symbol id="home-i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"></path></symbol>
+    <symbol id="home-i-search" viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></symbol>
+    <symbol id="home-i-sword" viewBox="0 0 24 24"><path d="m14 4 6-1-1 6-9 9-4-4Z M4 13l7 7M3 21l4-4"></path></symbol>
+    <symbol id="home-i-chart" viewBox="0 0 24 24"><path d="M4 4v16h17M8 15l4-5 4 2 5-7"></path></symbol>
+    <symbol id="home-i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"></path></symbol>
+    <symbol id="home-i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></symbol>
+    <symbol id="home-i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4M12 14v6m-4 1h8"></path></symbol>
+    <symbol id="home-i-community" viewBox="0 0 24 24"><path d="M9 17H6l-3 3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-4l-2 3-2-3Z"></path><path d="M8 10h.01M12 10h.01M16 10h.01"></path></symbol>
+    <symbol id="home-i-calculator" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"></rect><path d="M8 6h8M8 11h1m6 0h1m-8 4h1m6 0h1m-8 4h1m6 0h1"></path></symbol>
+    <symbol id="home-i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h14v17H6a2 2 0 0 1-2-2Zm0 12a2 2 0 0 1 2-2h14M8 7h8M8 10h5"></path></symbol>
+    <symbol id="home-i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"></path></symbol>
+    <symbol id="home-i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></symbol>
+  </defs></svg>
+      <div class="home-launch"><a class="tournament home-cup" href="https://bba.samuhgamer.com.br/" target="_blank" rel="noopener" id="home-cup">
+            <div class="tournament-copy"><span class="event-label"><svg><use href="#home-i-trophy"></use></svg><span data-en="COMMUNITY TOURNAMENT"> CAMPEONATO DA COMUNIDADE</span></span><h3>Bebam Água Cup</h3><p><span data-en="Great drafts. Rivalries. Stories to tell.">Grandes drafts. Rivalidades. História para contar.</span><br> <span data-en="Follow the brackets and be part of the next edition.">Acompanhe as chaves e faça parte da próxima edição.</span></p><span class="event-cta"><span data-en="Explore the tournament">Conhecer o campeonato </span><svg><use href="#home-i-external"></use></svg></span></div>
+            <div class="tournament-art"><div class="tournament-ring"></div><img src="/static/bba-cup.webp" alt="Bebam Água Cup" loading="lazy" width="168" height="97"></div>
+          </a><section class="hero" aria-labelledby="home-hero-title">
+        <div class="hero-lines" aria-hidden="true"></div>
+        <div class="hero-art" aria-hidden="true"><div class="hero-orbit"></div><img src="/assets/icons/builds_pose_c2016_1x.webp" srcset="/assets/icons/builds_pose_c2016_1x.webp 700w, /assets/icons/builds_pose_c2016.webp 1130w" sizes="(max-width:600px) 300px, 435px" alt="" fetchpriority="high" loading="lazy"></div>
+        <div class="hero-content">
+          <div class="eyebrow"><span class="tiny-star">✦</span><span data-en="BY THE COMMUNITY. FOR YOUR TEAM."> FEITO PELA COMUNIDADE. PARA O SEU TIME.</span></div>
+          <h1 id="home-hero-title"><span data-en="Every great victory">Toda grande vitória</span><br><span data-en="starts with a">começa com uma</span><br><span><span data-en="good strategy.">boa estratégia.</span></span></h1>
+          <p><span data-en="Find your next build, understand the draft">Encontre sua próxima build, entenda o draft</span><br class="desktop-break"> <span data-en="and take your team further in Epic Seven."> e leve seu time mais longe em Epic Seven.</span></p>
+          <div class="hero-actions"><a class="button primary" data-home-destination="personagens" href="/personagens"><span data-en="Explore builds">Explorar builds </span><svg><use href="#home-i-arrow"></use></svg></a><a class="button secondary" data-home-destination="jogador" href="/jogador"><span data-en="Analyze my RTA">Analisar meu RTA </span><svg><use href="#home-i-chart"></use></svg></a></div>
+          <div class="hero-foot"><span class="avatar-stack"><img src="/assets/icons/rosto_c1118.webp" alt="" loading="lazy"><img src="/assets/icons/rosto_c2089.webp" alt="" loading="lazy"><img src="/assets/icons/rosto_c1117.webp" alt="" loading="lazy"></span><span><span data-en="Your game. Your style.">Seu jogo. Seu estilo. </span><strong><span data-en="Your community.">Sua comunidade.</span></strong></span></div>
+        </div>
+        <a class="hero-caption" data-home-destination="personagem/Abyssal Yufine" href="/personagem/Abyssal%20Yufine"><span><small><span data-en="EXPLORE THE BUILD">CONHEÇA A BUILD</span></small><strong>Abyssal Yufine</strong></span><span class="circle-arrow"><svg><use href="#home-i-arrow"></use></svg></span></a>
+        <span class="hero-index" aria-hidden="true" data-en="EPIC SEVEN / HERO ARCHIVE">EPIC SEVEN / ARQUIVO DE HERÓIS</span>
+      </section></div>
+
+      <section class="discovery" aria-labelledby="home-discovery-title">
+        <div class="discovery-heading"><h2 id="home-discovery-title"><span data-en="Who's joining your team?">Quem vai para o seu time?</span></h2><p><span data-en="Find builds, equipment and strategies.">Encontre builds, equipamentos e estratégias.</span></p></div>
+        <div class="search-area">
+          <div class="search-field"><svg><use href="#home-i-search"></use></svg><input id="home-hero-search" type="search" placeholder="Buscar um personagem…" autocomplete="off" aria-label="Buscar personagem" aria-controls="home-search-results" aria-expanded="false" data-en="Search a hero…" data-en-alvo="placeholder"><kbd>Ctrl K</kbd></div>
+          <div id="home-search-results" class="search-results" hidden="" aria-live="polite"></div>
+        </div>
+        <a class="text-link catalog-link" data-home-destination="personagens" href="/personagens"><span data-en="View catalog">Ver catálogo </span><svg><use href="#home-i-arrow"></use></svg></a>
+      </section>
+
+      <section class="pathways" aria-label="Explore o painel">
+        <a class="path-card samuh-card" data-home-destination="samuh" href="/samuh">
+          <div class="path-top"><span class="path-icon violet"><svg><use href="#home-i-sword"></use></svg></span><span class="path-category"><span data-en="ACTUAL EQUIPMENT">EQUIPAMENTOS REAIS</span></span><svg class="card-arrow"><use href="#home-i-external"></use></svg></div>
+          <h2>{{ builds_owner }}</h2><p><span data-en="Explore every piece">Veja de perto cada peça</span><br> <span data-en="and every choice on the account.">e cada escolha da conta.</span></p>
+          <div class="path-avatars" aria-hidden="true"><img src="/assets/icons/rosto_c1117.webp" alt="" loading="lazy"><img src="/assets/icons/rosto_c1118.webp" alt="" loading="lazy"><img src="/assets/icons/rosto_c2089.webp" alt="" loading="lazy"></div>
+        </a>
+        <a class="path-card rta-card" data-home-destination="jogador" href="/jogador">
+          <div class="path-top"><span class="path-icon blue"><svg><use href="#home-i-chart"></use></svg></span><span class="path-category"><span data-en="YOUR ARENA JOURNEY">SUA JORNADA NA ARENA</span></span><svg class="card-arrow"><use href="#home-i-external"></use></svg></div>
+          <h2><span data-en="Your RTA history">Seu histórico de RTA</span></h2><p><span data-en="Review your results.">Enxergue seus resultados.</span><br> <span data-en="Understand your picks and bans.">Entenda seus picks e bans.</span></p>
+          <div class="chart-motif" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </a>
+        <a class="path-card explorer-card" data-home-destination="explorador" href="/explorador">
+          <div class="path-top"><span class="path-icon mint"><svg><use href="#home-i-compass"></use></svg></span><span class="path-category"><span data-en="KNOW THE MATCHUPS">CONHEÇA OS CONFRONTOS</span></span><svg class="card-arrow"><use href="#home-i-external"></use></svg></div>
+          <h2><span data-en="Meta explorer">Explorador de meta</span></h2><p><span data-en="Compare picks, synergies">Compare escolhas, sinergias</span><br> <span data-en="and opponents in the draft.">e adversários no draft.</span></p>
+          <div class="compass-motif" aria-hidden="true"><svg><use href="#home-i-compass"></use></svg></div>
+        </a>
+      </section>
+
+      <section class="hero-selection" aria-labelledby="home-selection-title">
+        <div class="section-heading"><div><span class="eyebrow"><span data-en="YOUR NEXT STARTING POINT">SEU PRÓXIMO PONTO DE PARTIDA</span></span><h2 id="home-selection-title"><span data-en="Explore new possibilities">Explore novas possibilidades</span></h2></div><button type="button" class="text-link" id="home-random-hero" data-atalho="aleatorio"><span data-en="Surprise me">Me surpreenda </span><svg><use href="#home-i-star"></use></svg></button></div>
+        <div id="home-hero-grid" class="hero-grid"></div>
+      </section>
+
+      <section class="community" aria-labelledby="home-community-title">
+        <div class="section-heading"><div><span class="eyebrow"><span data-en="THE GAME GOES BEYOND THE ARENA">O JOGO CONTINUA FORA DA ARENA</span></span><h2 id="home-community-title"><span data-en="Play with the community">Jogue junto com a comunidade</span></h2></div></div>
+        <div class="community-links">
+            <a href="https://discord.gg/Vu4pckZ" target="_blank" rel="noopener"><span class="path-icon violet"><svg><use href="#home-i-community"></use></svg></span><span><strong><span data-en="Your next team is here.">O seu próximo time está aqui.</span></strong><small><span data-en="Share ideas on our community Discord.">Troque ideias no Discord da comunidade.</span></small></span><svg class="card-arrow"><use href="#home-i-external"></use></svg></a>
+            <a href="https://www.twitch.tv/samuhgamer" target="_blank" rel="noopener"><span class="path-icon pink"><svg><use href="#home-i-play"></use></svg></span><span><strong><span data-en="Epic Seven with Samuh">Epic Seven com o Samuh</span></strong><small><span data-en="Follow the channel on Twitch.">Acompanhe o canal na Twitch.</span></small></span><svg class="card-arrow"><use href="#home-i-external"></use></svg></a>
+          </div><a class="bv-live oculto home-live" id="bv-live" href="https://www.twitch.tv/samuhgamer" target="_blank" rel="noopener">
+          <span class="bv-pilula selo"><i class="ponto" aria-hidden="true"></i><span id="bv-live-estado">ao vivo agora</span></span>
+          <span class="miolo">
+            <img class="ava" id="bv-live-ava" alt="" hidden="">
+            <span class="corpo">
+              <b class="nome" id="bv-live-titulo">—</b>
+              <span class="desc" id="bv-live-desc">
+                <span id="bv-live-jogo"></span>
+                <span id="bv-live-espec" class="vivo"></span>
+                <span id="bv-live-tempo" class="vivo"></span>
+              </span>
+            </span>
+            <span class="cta">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v10l-4 4h-3l-3 3H8v-3H4z"></path><path d="M11 8v4M15 8v4"></path></svg>
+              <span id="bv-live-cta">Assistir</span>
+              <span class="bv-seta" aria-hidden="true">→</span>
+            </span>
+          </span>
+        </a>
+      </section>
+
+      <section class="resources" aria-labelledby="home-resources-title">
+        <div class="section-heading"><div><span class="eyebrow"><span data-en="KEEP THESE CLOSE">TENHA SEMPRE POR PERTO</span></span><h2 id="home-resources-title"><span data-en="Tools to take you further">Recursos para ir além</span></h2></div><a class="text-link" data-home-destination="ferramentas" href="/ferramentas"><span data-en="All tools">Todas as ferramentas </span><svg><use href="#home-i-arrow"></use></svg></a></div>
+        <div class="resource-grid">
+          <a data-home-destination="tiermaker" href="/tiermaker"><svg><use href="#home-i-grid"></use></svg><span><strong>Tier Maker</strong><small><span data-en="Your take on the meta">A sua leitura do meta</span></small></span><svg><use href="#home-i-arrow"></use></svg></a>
+          <a href="https://e7calc.xyz/br/" target="_blank" rel="noopener"><svg><use href="#home-i-calculator"></use></svg><span><strong>E7Calc</strong><small><span data-en="Damage calculator">Calculadora de dano</span></small></span><svg><use href="#home-i-external"></use></svg></a>
+          <a href="https://fribbels.github.io/e7/hero-library.html" target="_blank" rel="noopener"><svg><use href="#home-i-book"></use></svg><span><strong>Fribbels Library</strong><small><span data-en="Build references">Referências de builds</span></small></span><svg><use href="#home-i-external"></use></svg></a>
+          <a data-home-destination="notas" href="/notas"><svg><use href="#home-i-book"></use></svg><span><strong><span data-en="Update notes">Notas de atualização</span></strong><small><span data-en="Keep up with the game">Fique por dentro do jogo</span></small></span><svg><use href="#home-i-arrow"></use></svg></a>
+        </div>
+      </section>
+      <footer class="site-footer"><a class="footer-brand" href="/" data-home-destination="inicio">✦ <strong>EPIC SEVEN BUILDS</strong></a><span><span data-en="By the community, for the community.">Da comunidade, para a comunidade.</span></span><div><a href="https://epic7.onstove.com/en/gg" target="_blank" rel="noopener">Epic7 GG</a><a href="https://page.onstove.com/epicseven/global" target="_blank" rel="noopener">Stove</a><a href="https://www.youtube.com/samuh" target="_blank" rel="noopener">YouTube</a>{% if repo_url %}<a href="{{ repo_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %}<a href="#sobre"><span data-en="About">Sobre</span></a></div><span class="status" id="status" title="Estado do bot no Discord">
+        <span class="luz"></span>
+        <span class="txt" id="status-txt">verificando…</span>
+      </span></footer>
+
+</div>
+
+  <!-- ============ guia Personagens ============
+       O catálogo que morava na barra lateral: a busca ficou no topo e os
+       filtros de elemento subiram para o cabeçalho da aba. -->
+  <div id="painel-personagens" class="oculto">
+    <div class="pg-topo">
+      <div>
+        <h2 data-en="Heroes">Personagens</h2>
+        <span class="n" id="contador" data-en="loading…">carregando…</span>
+      </div>
+      <div class="busca-wrap">
+        <svg class="lupa" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="busca" placeholder="Buscar personagem..." autocomplete="off" spellcheck="false"
+               aria-label="Buscar personagem" data-en="Search hero..." data-en-alvo="placeholder">
+        <span class="nav-kbd" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+        <button id="limpar-busca" title="Limpar busca">&#10005;</button>
+      </div>
+  <div class="filtros" id="filtros">
+    <span class="chip" data-f="todos"    aria-pressed="true"  role="button" tabindex="0">Todos</span>
+    <span class="chip" data-f="fire"     aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-el" src="/static/element-fire.png" alt="" width="16" height="16" draggable="false">Fogo</span>
+    <span class="chip" data-f="ice"      aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-el" src="/static/element-ice.png" alt="" width="16" height="16" draggable="false">Gelo</span>
+    <span class="chip" data-f="wind"     aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-el" src="/static/element-wind.png" alt="" width="16" height="16" draggable="false">Terra</span>
+    <span class="chip" data-f="light"    aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-el" src="/static/element-light.png" alt="" width="16" height="16" draggable="false">Luz</span>
+    <span class="chip" data-f="dark"     aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-el" src="/static/element-dark.png" alt="" width="16" height="16" draggable="false">Trevas</span>
+  </div>
+    </div>
+    <!-- Classe e estrelas: somam com o elemento e a busca. Clicar de novo no
+         chip ligado desliga; os ícones de classe são os do fribbels, como no
+         Explorador e no Jogador. -->
+    <div class="filtros-extra" id="filtros-extra">
+      <div class="filtros-grupo" id="filtros-classe" role="group" aria-label="Classe" data-en="Class" data-en-alvo="aria-label">
+        <span class="chip" data-classe="warrior"  aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-classe" src="https://fribbels.github.io/e7/assets/classwarrior.png" alt="" width="16" height="16" loading="lazy" draggable="false"><span class="chip-nome" data-en="Warrior">Guerreiro</span></span>
+        <span class="chip" data-classe="knight"   aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-classe" src="https://fribbels.github.io/e7/assets/classknight.png" alt="" width="16" height="16" loading="lazy" draggable="false"><span class="chip-nome" data-en="Knight">Cavaleiro</span></span>
+        <span class="chip" data-classe="assassin" aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-classe" src="https://fribbels.github.io/e7/assets/classassassin.png" alt="" width="16" height="16" loading="lazy" draggable="false"><span class="chip-nome" data-en="Thief">Ladrão</span></span>
+        <span class="chip" data-classe="ranger"   aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-classe" src="https://fribbels.github.io/e7/assets/classranger.png" alt="" width="16" height="16" loading="lazy" draggable="false"><span class="chip-nome" data-en="Ranger">Atirador</span></span>
+        <span class="chip" data-classe="mage"     aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-classe" src="https://fribbels.github.io/e7/assets/classmage.png" alt="" width="16" height="16" loading="lazy" draggable="false"><span class="chip-nome" data-en="Mage">Mago</span></span>
+        <span class="chip" data-classe="manauser" aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-classe" src="https://fribbels.github.io/e7/assets/classmanauser.png" alt="" width="16" height="16" loading="lazy" draggable="false"><span class="chip-nome" data-en="Soul Weaver">Tecelão de Almas</span></span>
+      </div>
+      <div class="filtros-grupo" id="filtros-estrelas" role="group" aria-label="Estrelas" data-en="Stars" data-en-alvo="aria-label">
+        <span class="chip" data-estrelas="5" aria-pressed="false" role="button" tabindex="0" aria-label="5 estrelas" data-en="5 stars" data-en-alvo="aria-label">5<span class="chip-estrela" aria-hidden="true">&#9733;</span></span>
+        <span class="chip" data-estrelas="4" aria-pressed="false" role="button" tabindex="0" aria-label="4 estrelas" data-en="4 stars" data-en-alvo="aria-label">4<span class="chip-estrela" aria-hidden="true">&#9733;</span></span>
+        <span class="chip" data-estrelas="3" aria-pressed="false" role="button" tabindex="0" aria-label="3 estrelas" data-en="3 stars" data-en-alvo="aria-label">3<span class="chip-estrela" aria-hidden="true">&#9733;</span></span>
+      </div>
+      <span class="chip chip-limpar" id="limpar-filtros" role="button" tabindex="0" hidden><span aria-hidden="true">&#10005;</span><span data-en="Clear">Limpar</span></span>
+    </div>
+    <!-- Atalho acima da lista: os mais procurados da semana (do servidor). -->
+    <div id="atalhos-herois" class="atalhos-herois" hidden>
+      <div class="atalhos-linha">
+        <span class="atalhos-rotulo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2.5c.4 3-1 4.6-2.4 6.1C9.7 10.1 8.5 11.4 8.9 14c-1.3-.6-2-1.9-2.1-3.3C5.3 12.1 4.5 14 4.5 16a7.5 7.5 0 0 0 15 0c0-3.2-1.6-5.4-3.2-7.4-1.1-1.4-2.3-2.9-2.8-6.1Zm-1.3 18a3.3 3.3 0 0 1-3.3-3.3c0-1.6 1.1-2.6 2-3.5.6 1 1.6 1.4 2.5 1.2.1 1 .1 1.6.6 2.3.5.7 1.5 1.1 1.5 2.1a3.3 3.3 0 0 1-3.3 1.2Z"/></svg><span data-en="Trending this week">Em alta esta semana</span></span>
+        <div class="atalhos-lista" id="atalhos-alta-lista"></div>
+      </div>
+    </div>
+    <div id="lista" class="grade-herois"></div>
+  </div>
+
+  <!-- ============ Builds do Samuh ============ -->
+  <div id="painel-samuh-equipamentos" class="oculto" role="region" aria-labelledby="inventario-titulo">
+    <header class="inventario-topo"><div><span class="samuh-eyebrow" data-en="{{ builds_owner|upper }}'S INVENTORY">INVENTÁRIO DO {{ builds_owner|upper }}</span><h2 id="inventario-titulo" data-en="Equipment">Equipamentos</h2><p data-en="Find a piece. Inspect every stat.">Encontre uma peça. Confira cada atributo.</p></div><span class="inventario-consulta" data-en="View only">Somente consulta</span></header>
+    <p id="inventario-estado" role="status" hidden></p>
+    <div id="inventario-conteudo" hidden>
+      <div class="inventario-barra"><div id="inventario-tipos" class="inventario-tipos" role="group" aria-label="Tipo de equipamento" data-en="Equipment type" data-en-alvo="aria-label"></div><label class="inventario-ordenacao"><span data-en="Sort">Ordenar</span><select id="inventario-ordem" aria-describedby="inventario-criterio"><option value="level" data-en="Level">Nível</option></select></label><span id="inventario-contagem" role="status"></span></div>
+      <p id="inventario-criterio" class="inventario-criterio" hidden></p>
+      <div class="inventario-filtros">
+        <label><span data-en="Search">Buscar</span><input id="inventario-busca" type="search" autocomplete="off" placeholder="Personagem, conjunto ou atributo…" data-en="Hero, set or stat…" data-en-alvo="placeholder"></label>
+        <div class="inventario-filtro-conjunto"><span id="inventario-conjunto-rotulo" data-en="Set">Conjunto</span>
+          <select id="inventario-conjunto" hidden aria-hidden="true" tabindex="-1"></select>
+          <div id="inventario-conjunto-picker" class="inventario-conjunto-picker">
+            <button id="inventario-conjunto-botao" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="inventario-conjunto-lista" aria-labelledby="inventario-conjunto-rotulo inventario-conjunto-valor"><span id="inventario-conjunto-valor"></span><span aria-hidden="true">▾</span></button>
+            <div id="inventario-conjunto-lista" class="inventario-conjunto-lista" role="listbox" aria-labelledby="inventario-conjunto-rotulo" hidden></div>
+          </div>
+        </div>
+        <label><span data-en="Rarity">Raridade</span><select id="inventario-grau"></select></label><label><span data-en="Location">Localização</span><select id="inventario-local"><option value="" data-en="All">Todos</option><option value="equipped" data-en="Equipped">Equipados</option><option value="free" data-en="Unequipped">Não equipados</option></select></label><label id="inventario-recentes-campo" hidden><span data-en="Recent">Recentes</span><select id="inventario-recentes" aria-describedby="inventario-criterio"><option value="" data-en="All dates">Todas as datas</option><option value="7" data-en="Last 7 days">Últimos 7 dias</option><option value="30" data-en="Last 30 days">Últimos 30 dias</option><option value="90" data-en="Last 90 days">Últimos 90 dias</option></select></label><button id="inventario-limpar" type="button" data-en="Clear filters">Limpar filtros</button>
+      </div>
+      <div class="inventario-filtros inventario-filtros-atributos" role="group" aria-label="Filtrar por atributos" data-en="Filter by stats" data-en-alvo="aria-label"><label><span data-en="Main stat">Atributo principal</span><select id="inventario-atributo-principal"></select></label><label><span data-en="Substat 1">Subatributo 1</span><select id="inventario-subatributo-1"></select></label><label><span data-en="Substat 2">Subatributo 2</span><select id="inventario-subatributo-2"></select></label><label><span data-en="Substat 3">Subatributo 3</span><select id="inventario-subatributo-3"></select></label><label><span data-en="Substat 4">Subatributo 4</span><select id="inventario-subatributo-4"></select></label></div>
+      <div class="inventario-corpo"><div class="inventario-lista"><div id="inventario-grade" class="inventario-grade" role="group" aria-label="Equipamentos" data-en="Equipment" data-en-alvo="aria-label"></div><button id="inventario-mais" type="button" data-en="Load more">Carregar mais</button></div><aside id="inventario-detalhe" class="inventario-detalhe" aria-label="Detalhes da peça selecionada" data-en="Selected item details" data-en-alvo="aria-label"></aside></div>
+      <p id="inventario-cobertura" class="inventario-cobertura"></p>
+    </div>
+  </div>
+  <div id="painel-samuh" class="oculto" role="region" aria-labelledby="samuh-titulo" data-owner="{{ builds_owner }}" data-snapshot-url="{{ builds_snapshot_url }}">
+    <header class="samuh-topo">
+      <div>
+        <span class="samuh-eyebrow" data-en="FROM {{ builds_owner|upper }}'S ACCOUNT">DIRETO DA CONTA DO {{ builds_owner|upper }}</span>
+        <h2 id="samuh-titulo">{{ builds_owner }}</h2>
+        <p data-en="Choose a hero to see the gear equipped in {{ builds_owner }}'s imported file.">Escolha um personagem para ver os equipamentos que ele usa no arquivo do {{ builds_owner }}.</p>
+      </div>
+      <span id="samuh-data" class="samuh-data"></span>
+    </header>
+    <!-- Contadores e o botão de pausar na mesma linha: sozinho, o botão
+         ocupava uma faixa vazia entre os números e a busca. -->
+    <div class="samuh-linha-resumo">
+      <div id="samuh-resumo" class="samuh-resumo"></div>
+      <div class="animacoes-barra">
+        <button id="samuh-voltar" class="samuh-botao" type="button" hidden data-en="← All heroes">← Todos os personagens</button>
+        <a id="samuh-ir-builds" class="ponte-ficha" href="/personagens" hidden data-en="Community builds →">Builds da comunidade →</a>
+        <button class="animacoes-controle" type="button" data-pausar-animacoes aria-pressed="false">Pausar animações</button>
+      </div>
+    </div>
+    <p id="samuh-estado" class="samuh-estado" role="status" aria-live="polite" hidden></p>
+    <div id="samuh-grade-view">
+      <div class="samuh-filtros">
+        <div class="samuh-campo samuh-campo-busca">
+          <label for="samuh-busca" data-en="Search hero">Buscar personagem</label>
+          <input id="samuh-busca" type="search" autocomplete="off" placeholder="Nome ou apelido…" data-en="Name or nickname…" data-en-alvo="placeholder">
+        </div>
+        <div class="samuh-campo">
+          <label for="samuh-elemento" data-en="Element">Elemento</label>
+          <select id="samuh-elemento">
+            <option value="" data-en="All elements">Todos os elementos</option>
+            <option value="fire" data-en="Fire">Fogo</option><option value="ice" data-en="Ice">Gelo</option>
+            <option value="wind" data-en="Earth">Terra</option><option value="light" data-en="Light">Luz</option><option value="dark" data-en="Dark">Trevas</option>
+          </select>
+        </div>
+        <div class="samuh-campo">
+          <label for="samuh-disponibilidade" data-en="Build availability">Disponibilidade</label>
+          <select id="samuh-disponibilidade">
+            <option value="" data-en="All heroes">Todos os personagens</option>
+            <option value="com" data-en="With equipped gear">Com build equipada</option>
+            <option value="completa" data-en="With a complete build">Com build completa</option>
+            <option value="sem" data-en="No build in file">Sem build no arquivo</option>
+          </select>
+        </div>
+        <div class="samuh-campo">
+          <label for="samuh-ordem" data-en="Sort by">Ordenar por</label>
+          <select id="samuh-ordem">
+            <option value="" data-en="Builds first">Builds primeiro</option>
+            <option value="spd" data-en="Speed">Velocidade</option>
+            <option value="atk" data-en="Attack">Ataque</option>
+            <option value="hp" data-en="Health">Vida</option>
+            <option value="def" data-en="Defense">Defesa</option>
+            <option value="chc" data-en="Critical Hit Chance">Chance crítica</option>
+            <option value="chd" data-en="Critical Hit Damage">Dano crítico</option>
+            <option value="eff" data-en="Effectiveness">Eficácia</option>
+            <option value="efr" data-en="Effect Resistance">Resistência</option>
+          </select>
+        </div>
+      </div>
+      <p id="samuh-contador" class="samuh-contador" role="status" aria-live="polite"></p>
+      <div id="samuh-grade" class="samuh-grade"></div>
+    </div>
+    <div id="samuh-detalhe" hidden></div>
+    <!-- Ficha da peça: abre ao clicar num slot. É <dialog> para herdar de graça
+         o fechamento com Esc, o foco preso dentro e o fundo inerte. -->
+    <dialog id="samuh-peca-dialogo" class="samuh-peca-dialogo" aria-label="Detalhes da peça" data-en="Item details" data-en-alvo="aria-label"></dialog>
+  </div>
+
+  <!-- ============ guia Jogador ============ -->
+  <div id="painel-jogador" class="oculto arena-page">
+    <section class="rta-busca">
+      <div class="arena-rta-art" aria-hidden="true"><span class="arena-orbit"></span><span class="arena-art-label" data-en="WORLD ARENA">ARENA MUNDIAL</span></div>
+      <div class="arena-kicker"><span class="arena-mark">✦</span> RTA <span class="arena-kicker-line"></span><span data-en="PLAYER INTELLIGENCE">ANÁLISE DE JOGADORES</span></div>
+      <h2 data-en="Every draft tells a story.">Cada draft conta uma história.</h2>
+      <p class="arena-lead" data-en="Understand your playstyle. Refine your picks. Find your next advantage.">Entenda seu estilo. Refine suas escolhas. Encontre sua próxima vantagem.</p>
+      <form id="rta-busca-form">
+        <div><label for="rta-busca-nome" data-en="Player name">Nome do jogador</label>
+          <input id="rta-busca-nome" type="search" minlength="2" maxlength="64" required autocomplete="off" placeholder="Digite seu nickname…" data-en="Enter your nickname…" data-en-alvo="placeholder"></div>
+        <div><label for="rta-busca-servidor" data-en="Server">Servidor</label>
+          <select id="rta-busca-servidor"><option value="" data-en="All servers">Todos os servidores</option><option value="world_global">Global</option><option value="world_asia" data-en="Asia">Ásia</option><option value="world_eu" data-en="Europe">Europa</option><option value="world_kor" data-en="Korea">Coreia</option><option value="world_jpn" data-en="Japan">Japão</option></select></div>
+        <button type="submit"><span data-en="Analyze player">Analisar jogador</span><span aria-hidden="true">↗</span></button>
+      </form>
+      <p id="rta-busca-status" role="status" aria-live="polite"></p>
+      <div id="rta-busca-resultados"></div>
+      <section id="rta-favoritos" aria-labelledby="rta-favoritos-titulo">
+        <h3 id="rta-favoritos-titulo" data-en="Favorite profiles">Perfis favoritos</h3>
+        <p id="rta-favoritos-dica" data-en="Star a profile to access it here. Saved in this browser.">Marque a estrela de um perfil para acessá-lo aqui. Salvos neste navegador.</p>
+        <div id="rta-favoritos-lista"></div>
+        <p id="rta-favoritos-status" role="status" aria-live="polite"></p>
+      </section>
+    </section>
+    <div id="arena-rta-welcome" class="arena-welcome">
+      <div class="arena-section-title"><div><span class="arena-kicker" data-en="YOUR NEXT STEP">SEU PRÓXIMO PASSO</span><h3 data-en="Turn matches into insight">Transforme partidas em estratégia</h3></div><a href="#explorador" data-en="Explore the global meta ↗">Explorar o meta global ↗</a></div>
+      <div class="arena-features">
+        <article><span class="arena-feature-number">01</span><h3 data-en="Know your strengths">Conheça seus pontos fortes</h3><p data-en="Win rate, pick position and streaks bring your performance into focus.">Taxa de vitória, posição no draft e sequências revelam seu desempenho.</p></article>
+        <article><span class="arena-feature-number">02</span><h3 data-en="Build a smarter draft">Planeje suas escolhas</h3><p data-en="Explore your hero pool, matchups and the bans that shape your games.">Explore seu pool, confrontos e os banimentos que definem suas partidas.</p></article>
+        <article><span class="arena-feature-number">03</span><h3 data-en="Read every match">Leia cada partida</h3><p data-en="Revisit teams, gear and damage to understand the result.">Reveja times, equipamentos e dano para entender cada resultado.</p></article>
+      </div>
+    </div>
+    <div class="jog-perfil">
+      <img id="jog-retrato" class="retrato" alt="" hidden>
+      <div class="quem">
+        <span class="mundo" id="jog-mundo"></span>
+        <h2 id="jog-titulo">—</h2>
+        <span class="sub" id="jog-sub"></span>
+      </div>
+      <button id="rta-perfil-favorito" class="rta-favorito-toggle" type="button" hidden></button>
+      <span class="divisor"></span>
+      <div class="liga">
+        <span class="temporada" id="jog-temporada-nome"></span>
+        <span class="rank-selo oculto" id="jog-selo-rank"></span>
+        <span class="pontos" id="jog-pontos"></span>
+        <span class="fonte">registro oficial do jogo ·
+          <a id="jog-link-oficial" href="https://epic7.onstove.com/en/gg" target="_blank" rel="noopener">e7.gg</a>
+        </span>
+      </div>
+    </div>
+    <p id="jog-periodo" style="display:none"></p>
+
+  <div id="lateral-jogador" class="barra-controles oculto">
+    <div class="campo-lat">
+      <label for="jog-rank">Rank do adversário</label>
+      <select id="jog-rank">
+        <option value="">Todos os ranks</option>
+        <option value="legend" data-en="Legend">Lenda</option>
+        <option value="emperor" data-en="Emperor">Imperador</option>
+        <option value="warlord" data-en="Warlord">Senhor da Guerra</option>
+        <option value="champion" data-en="Champion">Campeão</option>
+      </select>
+    </div>
+
+    <div class="campo-lat">
+      <label for="jog-temporada">Temporada</label>
+      <select id="jog-temporada"><option value="">Temporada atual</option></select>
+    </div>
+
+    <div class="campo-lat largo">
+      <label>Período</label>
+      <div class="par">
+        <input id="jog-de" type="date" title="Data inicial">
+        <input id="jog-ate" type="date" title="Data final">
+      </div>
+    </div>
+
+  </div>
+
+    <div id="jog-carregando" class="jog-vazio oculto"><span class="spin"></span> Carregando…</div>
+    <div id="jog-erro" class="jog-vazio oculto"></div>
+
+    <div id="jog-conteudo" class="oculto" style="display:flex;flex-direction:column;gap:16px">
+      <div class="tiles" id="jog-tiles"></div>
+
+      <section>
+        <header>
+          <h3>Pool de heróis</h3>
+          <span class="sub" id="jog-pool-sub"></span>
+        </header>
+        <div class="corpo">
+          <div class="ferramentas">
+            <span class="rot">Ordenar por</span>
+            <span class="chip" data-ord="jogos" aria-pressed="true" role="button" tabindex="0">Partidas</span>
+            <span class="chip" data-ord="wr" aria-pressed="false" role="button" tabindex="0" data-en="Win rate">Taxa de vitória</span>
+            <input id="jog-pool-busca" class="busca-inline" placeholder="Procurar herói…" autocomplete="off">
+            <span class="rot" style="margin-left:auto">Mínimo de partidas</span>
+            <input id="jog-min" type="number" min="1" value="1" style="width:62px">
+          </div>
+          <div class="pool" id="jog-pool"></div>
+          <div class="mais-partidas" id="jog-pool-mais"></div>
+        </div>
+      </section>
+
+      <div id="jog-deep" class="oculto"></div>
+
+      <section>
+        <header>
+          <h3 data-en="Win rate against each hero">Taxa de vitória contra cada herói</h3>
+          <span class="sub" id="jog-wra-sub"></span>
+        </header>
+        <div class="corpo">
+          <div class="ferramentas">
+            <span class="rot">Ordenar por</span>
+            <span class="chip" data-wra="freq" aria-pressed="true" role="button" tabindex="0">Frequência</span>
+            <span class="chip" data-wra="wr" aria-pressed="false" role="button" tabindex="0" data-en="Win rate">Taxa de vitória</span>
+            <span class="chip" data-wra="dif" aria-pressed="false" role="button" tabindex="0" data-en="Difference">Diferença</span>
+            <input id="jog-wra-busca" class="busca-inline" placeholder="Procurar herói…" autocomplete="off">
+            <span class="rot" style="margin-left:auto">Mínimo de partidas</span>
+            <input id="jog-wra-min" type="number" min="1" value="1" style="width:62px">
+          </div>
+          <div class="wra-grade" id="jog-wra"></div>
+          <div class="mais-partidas" id="jog-wra-mais"></div>
+        </div>
+      </section>
+
+      <div class="duas">
+        <section>
+          <header><h3>Prebans que ele faz</h3><span class="sub">antes do draft</span></header>
+          <div class="corpo"><div class="bans" id="jog-preban-meu"></div></div>
+        </section>
+        <section>
+          <header><h3>Prebans contra ele</h3><span class="sub">o que tiram dele</span></header>
+          <div class="corpo"><div class="bans" id="jog-preban-inimigo"></div></div>
+        </section>
+      </div>
+
+      <div class="duas">
+        <section>
+          <header><h3>Banimentos que ele faz</h3><span class="sub">depois do draft</span></header>
+          <div class="corpo"><div class="bans" id="jog-ban-meu"></div></div>
+        </section>
+        <section>
+          <header><h3>Banimentos que ele sofre</h3><span class="sub">depois do draft</span></header>
+          <div class="corpo"><div class="bans" id="jog-ban-inimigo"></div></div>
+        </section>
+      </div>
+
+      <div class="duas">
+        <section>
+          <header><h3>Adversários por rank</h3></header>
+          <div class="corpo"><div id="jog-ranks"></div></div>
+        </section>
+        <section>
+          <header><h3>Adversários por servidor</h3></header>
+          <div class="corpo"><div id="jog-servidores"></div></div>
+        </section>
+      </div>
+
+      <div class="duas">
+        <section>
+          <header><h3 data-en="Win rate by time of day">Taxa de vitória por horário</h3><span class="sub">horário de São Paulo (UTC-3)</span></header>
+          <div class="corpo"><div id="jog-horarios"></div></div>
+        </section>
+        <section>
+          <header><h3>Adversários recorrentes</h3><span class="sub">quem ele reencontra</span></header>
+          <div class="corpo"><div id="jog-adversarios"></div></div>
+        </section>
+      </div>
+
+      <section class="secao-historico">
+        <header>
+          <h3>Histórico de partidas</h3>
+          <span class="sub" id="jog-hist-sub">clique numa partida para ver equipamento, dano e CR</span>
+        </header>
+        <div class="corpo">
+          <div class="hist-topo">
+            <div class="hist-filtros">
+              <div class="hist-busca-box">
+                <svg class="lupa-hist" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="jog-hist-busca" class="busca-inline" placeholder="Procurar herói ou adversário…" autocomplete="off" data-en="Search hero or opponent..." data-en-alvo="placeholder">
+              </div>
+              <div class="hist-chips-grupo">
+                <span class="chip" data-hf="fp" role="button" tabindex="0" aria-pressed="false" data-en="1st pick">1º pick</span>
+                <span class="chip" data-hf="sp" role="button" tabindex="0" aria-pressed="false" data-en="2nd pick">2º pick</span>
+                <span class="chip" data-hf="win" role="button" tabindex="0" aria-pressed="false" data-en="Victories">Vitórias</span>
+                <span class="chip" data-hf="loss" role="button" tabindex="0" aria-pressed="false" data-en="Defeats">Derrotas</span>
+                <span class="chip chip-limpar" id="jog-hist-limpar" role="button" tabindex="0" data-en="✕ clear">✕ limpar</span>
+              </div>
+            </div>
+            <div class="hist-resumo" id="jog-hist-resumo"></div>
+          </div>
+          <div class="hist-nav" id="jog-hist-nav-topo"></div>
+          <div class="partidas" id="jog-partidas"></div>
+          <div class="hist-nav" id="jog-hist-nav-baixo"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ guia Notas de Atualizações ============ -->
+  <div id="painel-notas" class="oculto">
+    <div class="topo-notas">
+      <h2>Notas de Atualizações</h2>
+      <span class="fonte">do fórum oficial ·
+        <a href="https://page.onstove.com/epicseven/global/list/986" target="_blank" rel="noopener">STOVE</a>
+        e das <a href="https://page.onstove.com/epicseven/global/list/987" target="_blank" rel="noopener" data-en="developer notes">notas do dev</a>
+      </span>
+    </div>
+
+  <div id="lateral-notas" class="barra-controles oculto">
+    <div class="campo-lat">
+      <label for="notas-filtro">Tipo de publicação</label>
+      <select id="notas-filtro">
+        <option value="">Tudo</option>
+        <option value="Update">Atualização</option>
+        <option value="Maintenance">Manutenção</option>
+        <option value="Notice">Aviso</option>
+        <option value="Event">Evento</option>
+        <option value="GM Note">Nota do GM</option>
+        <option value="Balance Adjustment">Ajuste de Balanceamento</option>
+        <option value="Developer Note">Nota do Dev</option>
+      </select>
+    </div>
+
+    <div class="campo-lat">
+      <label for="notas-busca">Buscar</label>
+      <input id="notas-busca" placeholder="Título ou trecho…" autocomplete="off">
+    </div>
+
+    <p class="aviso curto" id="notas-aviso">—</p>
+    <p class="aviso" data-en="The weekly note comes out on <b>Wednesday</b>, between 5:00 and 7:30 AM Brasília time (17:00–19:30 in Korea); patch maintenance occurs on Thursday. The dashboard checks the forum on its own twice a day, at 8 AM and 8 PM, and the <b>Balance Adjustment</b> previews from the developer notes board come in on this same list." data-en-alvo="html">A nota da semana sai na <b>quarta-feira</b>, entre 5h e 7h30 da
+      manhã em Brasília (17h–19h30 na Coreia); a manutenção que aplica o patch é que
+      acontece na quinta. O painel confere o fórum sozinho 2x por dia, às 8h e às 20h, e
+      as prévias de <b>Ajuste de Balanceamento</b> do quadro de notas do dev entram
+      nesta mesma lista.</p>
+  </div>
+
+    <div id="notas-carregando" class="jog-vazio oculto"><span class="spin"></span> Carregando…</div>
+    <div id="notas-erro" class="jog-vazio oculto"></div>
+
+    <div class="notas-grade" id="notas-lista"></div>
+    <div class="mais-partidas" id="notas-mais"></div>
+    <article id="notas-artigo" class="oculto"></article>
+  </div>
+
+  <!-- ============ detalhe do herói ============ -->
+
+  <div id="painel-explorador" class="oculto arena-page">
+    <div class="arena-exp-intro">
+      <div><div class="arena-kicker"><span class="arena-mark">✦</span> <span data-en="WORLD ARENA">ARENA MUNDIAL</span> <span class="arena-kicker-line"></span><span data-en="META EXPLORER">EXPLORADOR DE META</span></div><h2 data-en="Read the meta. Shape your draft.">Leia o meta. Defina seu draft.</h2><p class="arena-lead" data-en="Discover the heroes, synergies and matchups behind every strategy.">Descubra os heróis, sinergias e confrontos por trás de cada estratégia.</p></div>
+      <div id="arena-exp-metrics" class="arena-dataset" aria-live="polite"></div>
+    </div>
+    <div id="lateral-explorador" class="barra-controles exp-barra">
+      <div class="exp-filtros-grid">
+        <div class="campo-lat">
+          <label for="exp-liga" data-en="League">Liga</label>
+          <div class="select-wrap">
+            <select id="exp-liga">
+              <option value="todas" data-en="All ranks">Todas as ligas</option>
+              <option value="champion+" data-en="Champion+">Campeão+</option>
+              <option value="warlord+" data-en="Warlord+">Senhor da Guerra+</option>
+              <option value="emperor+" data-en="Emperor+">Imperador+</option>
+              <option value="legend" data-en="Legend">Lenda</option>
+            </select>
+          </div>
+        </div>
+        <div class="campo-lat">
+          <label for="exp-temporada" data-en="Season">Temporada</label>
+          <div class="select-wrap">
+            <select id="exp-temporada"></select>
+          </div>
+        </div>
+        <div class="campo-lat">
+          <label for="exp-periodo" data-en="Period">Período</label>
+          <div class="select-wrap">
+            <select id="exp-periodo">
+              <option value="temporada" data-en="Entire season">Toda a temporada</option>
+              <option value="14dias" data-en="Last 14 days">Últimos 14 dias</option>
+              <option value="7dias" data-en="Last 7 days">Últimos 7 dias</option>
+            </select>
+          </div>
+        </div>
+        <div class="campo-lat">
+          <label for="exp-ordem" data-en="Sort by">Ordenar por</label>
+          <div class="select-wrap">
+            <select id="exp-ordem">
+              <option value="nome" data-en="Name (A–Z)">Nome (A–Z)</option>
+              <option value="drafts" data-en="Most chosen">Mais escolhido</option>
+              <option value="wr" data-en="Highest win rate">Maior taxa de vitória</option>
+              <option value="pick" data-en="Highest pick rate">Maior taxa de escolha</option>
+            </select>
+          </div>
+        </div>
+        <div class="campo-lat exp-busca-col">
+          <label for="exp-busca" data-en="Search hero">Buscar herói</label>
+          <div class="exp-busca">
+            <svg class="lupa" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="exp-busca" placeholder="Digite o nome do personagem..." autocomplete="off" spellcheck="false" data-en="Search hero name..." data-en-alvo="placeholder">
+            <button id="exp-limpar" title="Limpar busca" hidden>&#10005;</button>
+          </div>
+        </div>
+      </div>
+      <div class="exp-barra-rodape">
+        <div class="exp-status-chip">
+          <span class="status-dot"></span>
+          <span id="exp-fonte"></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="exp-grade">
+      <div id="arena-exp-spotlight"></div>
+      <div class="arena-section-title arena-catalog-title"><div><span class="arena-kicker" data-en="HERO INTELLIGENCE">ANÁLISE POR HERÓI</span><h3 data-en="Explore every possibility">Explore cada possibilidade</h3></div><span id="arena-exp-count" role="status"></span></div>
+      <div id="exp-lista" class="grade-herois"></div>
+      <p id="exp-vazio"></p>
+    </div>
+
+    <div id="exp-detalhe" class="oculto">
+      <button class="exp-voltar" id="exp-voltar">&#8592; Todos os heróis</button>
+      <div id="exp-conteudo"></div>
+    </div>
+  </div>
+
+  <div id="painel-artefatos" class="oculto">
+    <div id="lateral-artefatos" class="barra-controles">
+      <div class="campo-lat">
+        <label for="art-raridade">Raridade</label>
+        <select id="art-raridade">
+          <option value="">Todas</option>
+          <option value="5">5&#9733;</option>
+          <option value="4">4&#9733;</option>
+          <option value="3">3&#9733;</option>
+        </select>
+      </div>
+      <div class="campo-lat">
+        <label for="art-classe">Classe</label>
+        <select id="art-classe">
+          <option value="">Todas as classes</option>
+          <option value="warrior">Guerreiro</option>
+          <option value="knight">Cavaleiro</option>
+          <option value="mage">Mago</option>
+          <option value="ranger">Arqueiro</option>
+          <option value="manauser">Manauser</option>
+          <option value="assassin">Assassino</option>
+          <option value="_geral">Sem classe (qualquer herói)</option>
+        </select>
+      </div>
+      <div class="campo-lat">
+        <label for="art-ordem">Ordenar por</label>
+        <select id="art-ordem">
+          <option value="nome">Nome (A&ndash;Z)</option>
+          <option value="raridade">Raridade</option>
+        </select>
+      </div>
+      <div class="campo-lat largo">
+        <label for="art-busca">Buscar artefato</label>
+        <div class="exp-busca">
+          <svg class="lupa" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="art-busca" placeholder="Nome do artefato ou do herói..." autocomplete="off" spellcheck="false">
+          <button id="art-limpar" title="Limpar busca" hidden>&#10005;</button>
+        </div>
+      </div>
+      <p class="aviso curto" id="art-fonte"></p>
+    </div>
+
+    <div id="art-grade">
+      <div id="art-lista" class="grade-artefatos"></div>
+      <p id="art-vazio"></p>
+    </div>
+
+    <div id="art-detalhe" class="oculto">
+      <button class="exp-voltar" id="art-voltar">&#8592; Todos os artefatos</button>
+      <div id="art-conteudo"></div>
+    </div>
+  </div>
+
+  <!-- ============ painel Tier Maker ============ -->
+  <div id="painel-tiermaker" class="oculto">
+    <!-- Barra de Ferramentas do Topo -->
+    <div class="tm-barra-topo">
+      <div class="tm-titulo-wrap">
+        <button type="button" class="tm-icone-marca" id="tm-btn-toggle-bandeja" title="Ocultar / Mostrar catálogo lateral (Tela cheia)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/><line x1="8" y1="3" x2="8" y2="21"/></svg>
+        </button>
+        <div class="tm-titulo-box">
+          <input type="text" id="tm-titulo-input" class="tm-titulo-input" value="Epic Seven — Tier List" spellcheck="false" placeholder="Nome da Tier List...">
+          <span class="tm-subtitulo" id="tm-subtitulo">Modo Tiers em Linha</span>
+        </div>
+      </div>
+
+      <div class="tm-acoes-topo">
+        <!-- Alternador de Modo -->
+        <div class="tm-grupo-botoes">
+          <button type="button" class="tm-btn tm-btn-modo ativo" id="tm-btn-modo-linhas" title="Modo Tiers em Linha">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            <span>Linhas</span>
+          </button>
+          <button type="button" class="tm-btn tm-btn-modo" id="tm-btn-modo-xy" title="Modo Gráfico XY (Alinhamento)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+            <span>Gráfico XY</span>
+          </button>
+        </div>
+
+        <div class="tm-separador-vert"></div>
+
+        <!-- Dropdown Modelos -->
+        <div class="tm-dropdown-wrap">
+          <button type="button" class="tm-btn" id="tm-btn-modelos" title="Modelos de Tier List">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Modelos ▾</span>
+          </button>
+          <div class="tm-dropdown-menu oculto" id="tm-menu-modelos">
+            <button type="button" class="tm-dropdown-item" data-modelo="padrao">Padrão (S, A, B, C, D)</button>
+            <button type="button" class="tm-dropdown-item" data-modelo="rta">PvP / RTA Meta</button>
+            <button type="button" class="tm-dropdown-item" data-modelo="pve">PvE / Caçadas</button>
+            <button type="button" class="tm-dropdown-item" data-modelo="simples">Simples (Top / Bom / Ruim)</button>
+          </div>
+        </div>
+
+        <!-- Salvar & Gerenciar -->
+        <button type="button" class="tm-btn" id="tm-btn-exportar-img" title="Exportar como Imagem (PNG)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Exportar PNG</span>
+        </button>
+
+        <button type="button" class="tm-btn" id="tm-btn-salvar" title="Salvar lista no navegador">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>Salvar</span>
+        </button>
+
+        <button type="button" class="tm-btn" id="tm-btn-gerenciar-salvas" title="Gerenciar listas salvas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Minhas Listas</span>
+        </button>
+
+        <div class="tm-separador-vert"></div>
+
+        <!-- Configurações -->
+        <button type="button" class="tm-btn" id="tm-btn-config" title="Configurações da Tier List">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+
+        <!-- Limpar -->
+        <button type="button" class="tm-btn tm-btn-perigo" id="tm-btn-limpar" title="Limpar todos os heróis colocados">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Limpar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Corpo: Área dos Tiers + Bandeja do Catálogo -->
+    <div class="tm-corpo">
+      <!-- Área do Quadro / Tiers -->
+      <div class="tm-quadro-area" id="tm-quadro-area">
+        <!-- Modo 1: Linhas -->
+        <div class="tm-modo-linhas" id="tm-modo-linhas">
+          <div class="tm-tabela-tiers" id="tm-tabela-tiers">
+            <!-- Tiers injetados via JS -->
+          </div>
+          <button type="button" class="tm-btn-add-tier" id="tm-btn-add-tier">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            <span>Adicionar Novo Tier</span>
+          </button>
+        </div>
+
+        <!-- Modo 2: Gráfico XY -->
+        <div class="tm-modo-xy oculto" id="tm-modo-xy">
+          <div class="tm-xy-rotulos-bar">
+            <div class="tm-xy-rotulo-grupo">
+              <b>Eixo X (Horizontal):</b>
+              <input type="text" id="tm-xy-label-esq" class="tm-xy-input-eixo" value="Lento" placeholder="Lento">
+              <span>↔</span>
+              <input type="text" id="tm-xy-label-dir" class="tm-xy-input-eixo" value="Rápido" placeholder="Rápido">
+            </div>
+            <div class="tm-xy-rotulo-grupo">
+              <b>Eixo Y (Vertical):</b>
+              <input type="text" id="tm-xy-label-topo" class="tm-xy-input-eixo" value="Bom" placeholder="Bom">
+              <span>↔</span>
+              <input type="text" id="tm-xy-label-fundo" class="tm-xy-input-eixo" value="Ruim" placeholder="Ruim">
+            </div>
+          </div>
+          <div class="tm-xy-board" id="tm-xy-board">
+            <div class="tm-xy-linha-centro-v"></div>
+            <div class="tm-xy-linha-centro-h"></div>
+            <div class="tm-xy-tag-eixo tm-xy-tag-topo" id="tm-tag-topo">Bom</div>
+            <div class="tm-xy-tag-eixo tm-xy-tag-fundo" id="tm-tag-fundo">Ruim</div>
+            <div class="tm-xy-tag-eixo tm-xy-tag-esq" id="tm-tag-esq">Lento</div>
+            <div class="tm-xy-tag-eixo tm-xy-tag-dir" id="tm-tag-dir">Rápido</div>
+            <!-- Heróis no gráfico XY injetados via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Bandeja Lateral do Catálogo de Heróis -->
+      <aside class="tm-bandeja" id="tm-bandeja">
+        <div class="tm-bandeja-topo">
+          <div class="tm-busca-wrap">
+            <svg class="lupa" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="text" id="tm-busca" placeholder="Buscar personagem..." autocomplete="off" spellcheck="false">
+            <button type="button" id="tm-limpar-busca" title="Limpar busca" class="tm-limpar-busca">&#10005;</button>
+          </div>
+          <div class="tm-bandeja-status">
+            <span class="tm-contador-herois" id="tm-contador-herois">0 heróis</span>
+            <span class="tm-sub" style="font-size: 11px; color: var(--ink-3)">Arraste ou clique</span>
+          </div>
+        </div>
+
+        <!-- Filtros Avançados -->
+        <div class="tm-filtros-container">
+          <!-- Elemento -->
+          <div class="tm-filtros-linha" id="tm-filtros-elemento">
+            <span class="tm-chip ativo" data-f-el="todos">Todos</span>
+            <span class="tm-chip" data-f-el="fire"><img class="chip-icone-el" src="/static/element-fire.png" alt="" width="15" height="15" draggable="false">Fogo</span>
+            <span class="tm-chip" data-f-el="ice"><img class="chip-icone-el" src="/static/element-ice.png" alt="" width="15" height="15" draggable="false">Gelo</span>
+            <span class="tm-chip" data-f-el="wind"><img class="chip-icone-el" src="/static/element-wind.png" alt="" width="15" height="15" draggable="false">Terra</span>
+            <span class="tm-chip" data-f-el="light"><img class="chip-icone-el" src="/static/element-light.png" alt="" width="15" height="15" draggable="false">Luz</span>
+            <span class="tm-chip" data-f-el="dark"><img class="chip-icone-el" src="/static/element-dark.png" alt="" width="15" height="15" draggable="false">Trevas</span>
+          </div>
+
+          <!-- Raridade -->
+          <div class="tm-filtros-extras">
+            <div class="tm-filtros-estrelas" id="tm-filtros-raridade">
+              <span class="tm-chip-mini ativo" data-f-rar="todos">Todas</span>
+              <span class="tm-chip-mini" data-f-rar="5">5★</span>
+              <span class="tm-chip-mini" data-f-rar="4">4★</span>
+              <span class="tm-chip-mini" data-f-rar="3">3★</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grade de Heróis Disponíveis -->
+        <div class="tm-grade-pool" id="tm-grade-pool">
+          <!-- Heróis injetados via JS -->
+        </div>
+      </aside>
+    </div>
+
+    <!-- Modais do Tier Maker -->
+    <!-- Modal de Edição de Linha de Tier -->
+    <div class="tm-modal-fundo oculto" id="tm-modal-linha">
+      <div class="tm-modal-caixa">
+        <div class="tm-modal-topo">
+          <h3>Editar Linha de Tier</h3>
+          <button type="button" class="tm-modal-fechar" id="tm-linha-fechar">&times;</button>
+        </div>
+        <div class="tm-modal-corpo">
+          <div>
+            <label style="font-size: 13px; font-weight: 600; color: var(--ink-2); display: block; margin-bottom: 6px;">Rótulo do Tier:</label>
+            <input type="text" id="tm-input-nome-linha" style="width: 100%; padding: 8px 12px; background: var(--painel-2); border: 1px solid var(--borda); border-radius: 6px; color: #fff; font-size: 15px; font-weight: 700;">
+          </div>
+          <div>
+            <label style="font-size: 13px; font-weight: 600; color: var(--ink-2); display: block; margin-bottom: 8px;">Cor de Fundo do Rótulo:</label>
+            <div class="tm-paleta-cores" id="tm-paleta-cores">
+              <!-- Swatches de cores inseridas dinamicamente -->
+              <input type="color" id="tm-input-cor-custom" class="tm-input-cor-custom" title="Cor personalizada">
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;">
+            <button type="button" class="tm-btn" id="tm-btn-subir-linha" title="Mover este tier para cima">▲ Subir Linha</button>
+            <button type="button" class="tm-btn" id="tm-btn-descer-linha" title="Mover este tier para baixo">▼ Descer Linha</button>
+            <button type="button" class="tm-btn" id="tm-btn-add-acima">+ Novo Acima</button>
+            <button type="button" class="tm-btn" id="tm-btn-add-abaixo">+ Novo Abaixo</button>
+            <button type="button" class="tm-btn tm-btn-perigo" id="tm-btn-limpar-linha">Limpar Heróis</button>
+            <button type="button" class="tm-btn tm-btn-perigo" id="tm-btn-excluir-linha">Excluir Tier</button>
+          </div>
+        </div>
+        <div class="tm-modal-rodape">
+          <button type="button" class="tm-btn tm-btn-destaque" id="tm-linha-salvar">Salvar Alterações</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Anotação/Opções do Herói -->
+    <div class="tm-modal-fundo oculto" id="tm-modal-heroi">
+      <div class="tm-modal-caixa">
+        <div class="tm-modal-topo">
+          <h3 id="tm-modal-heroi-nome">Opções do Herói</h3>
+          <button type="button" class="tm-modal-fechar" id="tm-heroi-fechar">&times;</button>
+        </div>
+        <div class="tm-modal-corpo">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <img id="tm-modal-heroi-img" style="width: 64px; height: 64px; border-radius: 8px; border: 2px solid var(--borda); object-fit: cover;">
+            <div>
+              <b id="tm-modal-heroi-titulo" style="font-size: 16px; color: #fff; display: block;"></b>
+              <span id="tm-modal-heroi-sub" style="font-size: 12px; color: var(--ink-3);"></span>
+            </div>
+          </div>
+          <div>
+            <label style="font-size: 13px; font-weight: 600; color: var(--ink-2); display: block; margin-bottom: 6px;">Anotação / Comentário (aparece como distintivo no card):</label>
+            <input type="text" id="tm-input-heroi-nota" placeholder="Ex: Build Speed 300+, Counter de Lua, etc." style="width: 100%; padding: 8px 12px; background: var(--painel-2); border: 1px solid var(--borda); border-radius: 6px; color: #fff; font-size: 13px;">
+          </div>
+          <div id="tm-box-mover-tier">
+            <label style="font-size: 13px; font-weight: 600; color: var(--ink-2); display: block; margin-bottom: 6px;">Mover para outro Tier:</label>
+            <select id="tm-select-mover-tier" style="width: 100%; padding: 8px 12px; background: var(--painel-2); border: 1px solid var(--borda); border-radius: 6px; color: #fff; font-size: 13px;">
+              <!-- Opções de tiers inseridas via JS -->
+            </select>
+          </div>
+        </div>
+        <div class="tm-modal-rodape" style="justify-content: space-between;">
+          <button type="button" class="tm-btn tm-btn-perigo" id="tm-btn-remover-heroi">Remover da Lista</button>
+          <button type="button" class="tm-btn tm-btn-destaque" id="tm-heroi-salvar">Salvar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Configurações Visuais -->
+    <div class="tm-modal-fundo oculto" id="tm-modal-config">
+      <div class="tm-modal-caixa">
+        <div class="tm-modal-topo">
+          <h3>Configurações Visuais</h3>
+          <button type="button" class="tm-modal-fechar" id="tm-config-fechar">&times;</button>
+        </div>
+        <div class="tm-modal-corpo">
+          <div>
+            <label style="font-size: 13px; font-weight: 600; color: var(--ink-2); display: block; margin-bottom: 6px;">Tamanho dos Ícones:</label>
+            <div class="tm-grupo-botoes" style="width: 100%; display: flex;">
+              <button type="button" class="tm-btn tm-btn-modo" id="tm-tam-pequeno" style="flex:1; text-align:center;">Pequeno (48px)</button>
+              <button type="button" class="tm-btn tm-btn-modo ativo" id="tm-tam-medio" style="flex:1; text-align:center;">Médio (60px)</button>
+              <button type="button" class="tm-btn tm-btn-modo" id="tm-tam-grande" style="flex:1; text-align:center;">Grande (76px)</button>
+            </div>
+          </div>
+          <div>
+            <label style="font-size: 13px; font-weight: 600; color: var(--ink-2); display: block; margin-bottom: 6px;">Largura do Rótulo das Linhas:</label>
+            <div class="tm-grupo-botoes" style="width: 100%; display: flex;">
+              <button type="button" class="tm-btn tm-btn-modo" id="tm-w-compacta" style="flex:1; text-align:center;">Compacta (85px)</button>
+              <button type="button" class="tm-btn tm-btn-modo ativo" id="tm-w-normal" style="flex:1; text-align:center;">Normal (110px)</button>
+              <button type="button" class="tm-btn tm-btn-modo" id="tm-w-larga" style="flex:1; text-align:center;">Larga (140px)</button>
+            </div>
+          </div>
+          <div>
+            <label class="tm-check-label" style="font-size: 13px; color: var(--ink);">
+              <input type="checkbox" id="tm-check-mostrar-nomes">
+              <span>Exibir nome do herói abaixo do avatar nos cards</span>
+            </label>
+          </div>
+          <div>
+            <label class="tm-check-label" style="font-size: 13px; color: var(--ink);">
+              <input type="checkbox" id="tm-check-mostrar-badges" checked>
+              <span>Exibir indicador de elemento e raridade nos cards</span>
+            </label>
+          </div>
+        </div>
+        <div class="tm-modal-rodape">
+          <button type="button" class="tm-btn tm-btn-destaque" id="tm-config-salvar">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Gerenciar Listas Salvas -->
+    <div class="tm-modal-fundo oculto" id="tm-modal-salvas">
+      <div class="tm-modal-caixa" style="max-width: 520px;">
+        <div class="tm-modal-topo">
+          <h3>Minhas Tier Lists Salvas</h3>
+          <button type="button" class="tm-modal-fechar" id="tm-salvas-fechar">&times;</button>
+        </div>
+        <div class="tm-modal-corpo">
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="tm-input-salvar-nome" placeholder="Nome para salvar a lista atual..." style="flex: 1; padding: 8px 12px; background: var(--painel-2); border: 1px solid var(--borda); border-radius: 6px; color: #fff; font-size: 13px;">
+            <button type="button" class="tm-btn tm-btn-destaque" id="tm-btn-salvar-nova">Salvar Nova</button>
+          </div>
+          <div style="border-top: 1px solid var(--borda); margin: 4px 0;"></div>
+          <div id="tm-lista-salvas-container" style="display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto;">
+            <!-- Itens salvos inseridos via JS -->
+          </div>
+        </div>
+        <div class="tm-modal-rodape">
+          <button type="button" class="tm-btn" id="tm-salvas-concluir">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popup Rápido de Inserção ao Clicar no Herói -->
+    <div class="tm-popup-rapido oculto" id="tm-popup-rapido">
+      <div class="tm-popup-titulo" id="tm-popup-rapido-titulo">Adicionar ao Tier:</div>
+      <div id="tm-popup-rapido-botoes" style="display: flex; flex-direction: column; gap: 4px;">
+        <!-- Botões de tiers rápidos injetados via JS -->
+      </div>
+    </div>
+  </div>
+
+  <div id="detalhe" class="oculto" style="display:contents">
+    <div class="topo">
+      <button id="voltar" class="builds-voltar" data-en="← All heroes">← Todos os personagens</button>
+      <span class="builds-trilha" data-en="BUILDS / HERO GUIDE">BUILDS / GUIA DO PERSONAGEM</span>
+      <span id="selo-curadoria" class="selo edit oculto" data-en="admin curation">curadoria do admin</span>
+      <span class="espaco"></span>
+      <a id="ir-samuh" class="ponte-ficha" href="/samuh" hidden data-en="See {{ builds_owner }}'s build →">Ver a build do {{ builds_owner }} →</a>
+      <button class="animacoes-controle" type="button" data-pausar-animacoes aria-pressed="false">Pausar animações</button>
+      <button id="limpar-filtro-topo" class="oculto" style="padding:5px 11px;font-size:12.5px" data-en="✕ clear filter">✕ limpar filtro</button>
+      <span id="amostra" class="sub" style="font-size:12.5px;color:var(--ink-3)"></span>
+    </div>
+
+    <div class="conteudo builds-conteudo">
+      <div class="card-heroi">
+        <div class="card-arte">
+          <div class="builds-arte-ornamento" aria-hidden="true"></div>
+          <span class="builds-arte-vazia" id="builds-arte-estado" role="status"></span>
+          <img id="card-portrait" alt="" decoding="async" fetchpriority="high" style="display:none">
+          <button type="button" id="builds-ampliar" class="builds-ampliar" hidden data-en="⤢ View artwork">⤢ Ver arte completa</button>
+          <div class="card-destaque">
+            <span class="builds-eyebrow" data-en="BUILD HIGHLIGHTS">DESTAQUES DA BUILD</span>
+            <img id="card-dest-artefato" class="dest-artefato" alt="" style="display:none">
+            <div class="dest-sets" id="card-dest-sets"></div>
+          </div>
+        </div>
+        <div class="builds-resumo">
+          <span class="builds-eyebrow" data-en="HERO DOSSIER">DOSSIÊ DO PERSONAGEM</span>
+          <h2 id="titulo"></h2>
+          <div id="builds-identidade" class="builds-identidade"></div>
+          <div class="card-linhas" id="card-linhas"></div>
+        </div>
+      </div>
+      <div class="card-nota">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5v.5"/></svg>
+        <div>
+          <p data-en="&lt;b&gt;This is an average, not a finished build.&lt;/b&gt; Each number above is the average value from real players of this hero — it serves as a reference of what most people build, not as an exact copy." data-en-alvo="html"><b>Isto é uma média, não uma build pronta.</b> Cada número acima é o valor médio das builds de jogadores reais deste personagem — serve como referência do que a maioria monta, não como cópia exata.</p>
+          <p id="card-legenda">Clique num conjunto ou artefato à direita pra ver a média só de quem usa aquele item — dá pra combinar os dois.</p>
+        </div>
+      </div>
+
+      <div class="builds-colecao" id="builds-colecao" hidden>
+        <section id="builds-artefatos-associados" hidden></section>
+        <section id="builds-galeria" hidden>
+          <header><div><span class="builds-eyebrow" data-en="ART & MOTION">ARTE E MOVIMENTO</span><h3 data-en="Hero gallery">Galeria do personagem</h3></div><span class="sub" data-en="Select to explore">Selecione para explorar</span></header>
+          <div id="builds-midias" class="builds-midias"></div>
+          <a class="builds-fonte" href="https://e7codex.com/" target="_blank" rel="noopener noreferrer" data-en="Media · E7 Codex ↗">Mídias · E7 Codex ↗</a>
+        </section>
+      </div>
+      <nav class="builds-atalhos" aria-label="Seções do personagem" id="builds-atalhos" hidden></nav>
+
+      <section id="ficha" class="oculto">
+        <header>
+          <h3 data-en="Stats and imprint">Status e imprint</h3>
+          <span class="sub" data-en="pure hero, unequipped — toggles recalculate">herói puro, sem equipamento — os interruptores refazem a conta</span>
+        </header>
+        <div class="corpo">
+          <div class="ficha-selos" id="ficha-selos"></div>
+          <div class="cx-painel">
+            <div class="cx-bloco">
+              <div class="rot" data-en="Stats">Status</div>
+              <div class="cx-stats" id="ficha-status"></div>
+            </div>
+            <div class="cx-bloco">
+              <div class="rot" data-en="Active modifiers">O que está contando</div>
+              <div class="cx-estrelas" id="ficha-estrelas"></div>
+              <div class="cx-nivel" id="ficha-nivel" hidden></div>
+              <div class="cx-chaves" id="ficha-chaves"></div>
+            </div>
+            <div class="cx-bloco" id="ficha-caixa-imprints">
+              <div class="rot" data-en="Imprint">Imprint</div>
+              <div class="cx-imprints" id="ficha-imprints"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="habilidades" class="oculto">
+        <header>
+          <h3 data-en="Skills">Habilidades</h3>
+          <span class="sub" id="hab-sub"></span>
+        </header>
+        <div class="corpo">
+          <div class="cx-skills" id="hab-lista"></div>
+        </div>
+      </section>
+
+      <section id="exclusivo" class="oculto">
+        <header>
+          <h3 data-en="Exclusive equipment">Equipamento exclusivo</h3>
+          <span class="sub" data-en="effect is random: each copy rolls one of three">o efeito é sorteado: cada cópia sai com um dos três</span>
+        </header>
+        <div class="corpo">
+          <div class="cx-ee" id="exc-corpo"></div>
+        </div>
+      </section>
+
+      <section id="despertar" class="oculto">
+        <header>
+          <h3 data-en="Awakening">Despertar</h3>
+          <span class="sub" id="desp-sub"></span>
+        </header>
+        <div class="corpo">
+          <div class="cx-desp" id="desp-lista"></div>
+          <div class="cx-total" id="desp-total"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <dialog id="builds-visualizador" class="builds-visualizador" aria-labelledby="builds-midia-titulo">
+    <header><div><span class="builds-eyebrow" id="builds-midia-heroi"></span><h3 id="builds-midia-titulo"></h3></div><div class="animacoes-barra"><button class="animacoes-controle" type="button" data-pausar-animacoes aria-pressed="false">Pausar animações</button><button type="button" id="builds-midia-fechar" data-en="Close ✕">Fechar ✕</button></div></header>
+    <div id="builds-midia-palco" class="builds-midia-palco" aria-busy="false"></div>
+    <footer><span id="builds-midia-estado" role="status"></span><button type="button" id="builds-midia-repetir" hidden data-en="Try again">Tentar novamente</button><span data-en="ESC to close">ESC para fechar</span></footer>
+  </dialog>
+
+  <!-- ================================================================ -->
+  <!-- 1. PAINEL DEDICADO: OTIMIZADOR DE BUILDS                         -->
+  <!-- ================================================================ -->
+  <div id="painel-otimizador" class="oculto painel-ferramenta-pagina">
+    <div class="ferramenta-pagina-topo">
+      <div class="ferramenta-pagina-cabecalho">
+        <span class="otim-eyebrow" data-en="YOUR GEAR. NEW POSSIBILITIES.">SEUS EQUIPAMENTOS. NOVAS POSSIBILIDADES.</span>
+        <h2 class="ferramenta-pagina-titulo">
+          <span data-en="Build Optimizer">Otimizador de builds</span>
+          <span class="nav-tag-beta">BETA</span>
+        </h2>
+        <p class="ferramenta-pagina-desc" data-en="Find new combinations, reach your goals and bring out the best in every hero.">
+          Encontre novas combinações, alcance suas metas e extraia o melhor de cada personagem.
+        </p>
+      </div>
+      <div class="otim-cab-marca" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 4 40 13v22L24 44 8 35V13Z"/><path d="m28 12-13 15h10l-5 10 14-17H23Z"/></svg></div>
+    </div>
+
+    <div class="otim-preparacao">
+        <!-- Seletor de Herói com Busca por Digitação -->
+        <div class="otim-bloco-heroi">
+          <div class="otim-etapa-cab"><span class="otim-etapa-num" aria-hidden="true">01</span><label class="otim-label" for="otim-heroi-busca" data-en="Choose your hero">Escolha seu personagem</label></div>
+          <div class="otim-heroi-search-wrap" id="otim-heroi-search-wrap">
+            <div class="otim-heroi-box">
+              <div class="otim-avatar-wrapper" id="otim-avatar-btn" role="button" tabindex="0" title="Clique para escolher um personagem da lista" data-en="Click to choose a hero from the list" data-en-alvo="titulo">
+                <img id="otim-heroi-portrait" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E" alt="Nenhum personagem selecionado" data-en="No hero selected" data-en-alvo="titulo" class="otim-avatar">
+              </div>
+              <div class="otim-heroi-info">
+                <div class="otim-busca-input-wrap">
+                  <input type="text" id="otim-heroi-busca" class="otim-busca-input" placeholder="Digite aqui o personagem..." data-en="Type hero name here..." data-en-alvo="placeholder" autocomplete="off" value="">
+                  <button type="button" id="otim-heroi-limpar" class="otim-busca-clear" title="Limpar personagem selecionado" data-en="Clear selected hero" data-en-alvo="titulo">&#10005;</button>
+                </div>
+                <div class="otim-heroi-meta-linha">
+                  <span id="otim-heroi-elemento" class="otim-subelemento otim-sem-heroi" data-en="Select a hero">Selecione um personagem</span>
+                </div>
+              </div>
+            </div>
+            <!-- Lista suspensa com os 388 heróis. -->
+            <div id="otim-heroi-dropdown" class="otim-dropdown-lista oculto" role="listbox"></div>
+          </div>
+          <label class="otim-copia-campo" hidden><span data-en="Imported copy">Cópia importada</span><select id="otim-copia" class="otim-select"></select></label>
+          <p class="otim-preparacao-dica" data-en="A build tailored to your hero and your inventory.">Uma build pensada para o seu herói e o seu inventário.</p>
+        </div>
+
+        <!-- Bloco de Importação de Equipamentos (Drag & Drop .JSON ou .TXT) -->
+        <div class="otim-bloco-importacao">
+          <div class="otim-etapa-cab"><span class="otim-etapa-num" aria-hidden="true">02</span><label class="otim-label" id="otim-label-equipamentos" for="otim-input-arquivo" data-en="Add your gear">Adicione seus equipamentos</label><span class="otim-formato">JSON / TXT</span></div>
+          <input type="file" id="otim-input-arquivo" accept=".json,.txt,application/json,text/plain" style="display: none;">
+          <div class="otim-dropzone-wrap">
+            <div class="otim-dropzone" id="otim-dropzone" tabindex="0" role="button" title="Clique aqui para abrir seu arquivo ou arraste para cá" data-en="Click here to open your file or drag it here" data-en-alvo="titulo">
+              <div class="dropzone-conteudo">
+                <span class="dropzone-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-4 4 4-4 4 4M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg></span>
+                <div class="dropzone-textos">
+                  <strong class="dropzone-titulo" id="otim-drop-titulo" data-en="Drag your .json or .txt here">Arraste seu .json ou .txt aqui</strong>
+                  <span class="dropzone-sub" id="otim-drop-sub" data-en="or click anywhere in this box to open">ou clique em qualquer parte desta caixa para abrir</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="otim-inv-status" class="otim-inv-status-card">
+            <div class="inv-status-info">
+              <span id="otim-inv-badge" class="inv-badge"><span class="inv-vazio" data-en="No gear imported yet">Nenhum equipamento importado ainda</span></span>
+              <span class="inv-privado-tag" data-en="Saved in this browser">Salvo neste navegador</span>
+            </div>
+            <button type="button" id="otim-btn-limpar-inv" class="btn-limpar-inv oculto" title="Remover seus itens deste navegador" data-en="🗑️ Clear" data-en-alvo="texto">🗑️ Limpar</button>
+          </div>
+          <p class="otim-dica" data-en="Saved in this browser. Searches temporarily process your gear on the server without publishing or saving your inventory there.">Salvo neste navegador. As buscas processam suas peças temporariamente no servidor, sem publicar ou salvar seu inventário nele.</p>
+        </div>
+    </div>
+
+    <div class="otim-grid-layout">
+      <aside class="otim-sidebar" aria-label="Configuração da busca">
+        <div class="otim-sidebar-cab"><span class="otim-etapa-num" aria-hidden="true">03</span><h3 data-en="Refine your build">Refine sua build</h3></div>
+        <div class="otim-sidebar-scroll">
+        <div class="otim-bloco-metas">
+          <div class="otim-secao-cab">
+            <h4 class="otim-secao-titulo" data-en="Stat Filters">Filtros de Atributo</h4>
+            <button type="button" id="otim-limpar-filtros" class="otim-mini-botao" data-en="clear">limpar</button>
+          </div>
+          <p class="otim-dica" data-en="Set your goals. Leave unused limits blank.">Defina suas metas. Deixe em branco os limites que não quiser usar.</p>
+          <div class="otim-filtros-grid" id="otim-filtros-grid"></div>
+        </div>
+
+        <details class="otim-bloco-metas otim-bloco-avancado">
+          <summary class="otim-secao-titulo" data-en="Combined Metric Filters">Filtros de Métrica Combinada</summary>
+          <p class="otim-dica" data-en="Request “at least 3,000 Damage / Speed” directly, without converting by hand to Attack and Crit.">Pedir “no mínimo 3.000 de Dano por Velocidade” direto, sem traduzir isso à mão para Ataque e Crítico.</p>
+          <div class="otim-filtros-grid" id="otim-metricas-grid"></div>
+        </details>
+
+        <div class="otim-bloco-metas">
+          <div class="otim-secao-cab">
+            <h4 class="otim-secao-titulo" data-en="Required Sets">Conjuntos Exigidos</h4>
+            <button type="button" id="otim-limpar-conjuntos" class="otim-mini-botao" data-en="clear">limpar</button>
+          </div>
+          <div class="otim-conjuntos-linha">
+            <select id="otim-conjunto-1" class="otim-select" aria-label="Primeiro conjunto exigido"></select>
+            <select id="otim-conjunto-2" class="otim-select" aria-label="Segundo conjunto exigido"></select>
+            <select id="otim-conjunto-3" class="otim-select" aria-label="Terceiro conjunto exigido"></select>
+          </div>
+          <p class="otim-dica" id="otim-conjuntos-dica" data-en="The requested set must &lt;b&gt;be completed&lt;/b&gt; in the build. Gear pieces add up: Speed (4) + Crit (2) completes the six; three 2-piece sets as well." data-en-alvo="html">O conjunto pedido tem que <b>se formar</b> na build. As peças somam: Velocidade (4) + Crítico (2) fecha as seis; três conjuntos de 2 também.</p>
+        </div>
+
+        <div class="otim-bloco-metas">
+          <div class="otim-secao-cab">
+            <h4 class="otim-secao-titulo" data-en="Accessories Main Stat">Atributo Principal dos Acessórios</h4>
+            <button type="button" id="otim-limpar-mains" class="otim-mini-botao" data-en="clear">limpar</button>
+          </div>
+          <div class="otim-mains-grid">
+            <div class="meta-field">
+              <span class="otim-multi-rotulo" id="otim-main-necklace-rotulo" data-en="Necklace">Colar</span>
+              <select id="otim-main-necklace" class="otim-select" multiple hidden aria-hidden="true" tabindex="-1"></select>
+              <div class="otim-multi" data-para="otim-main-necklace">
+                <button type="button" class="otim-select otim-multi-botao" aria-haspopup="true" aria-expanded="false" aria-labelledby="otim-main-necklace-rotulo otim-main-necklace-resumo"><span class="otim-multi-resumo" id="otim-main-necklace-resumo"></span></button>
+                <div class="otim-multi-lista" role="group" aria-labelledby="otim-main-necklace-rotulo" hidden></div>
+              </div>
+            </div>
+            <div class="meta-field">
+              <span class="otim-multi-rotulo" id="otim-main-ring-rotulo" data-en="Ring">Anel</span>
+              <select id="otim-main-ring" class="otim-select" multiple hidden aria-hidden="true" tabindex="-1"></select>
+              <div class="otim-multi" data-para="otim-main-ring">
+                <button type="button" class="otim-select otim-multi-botao" aria-haspopup="true" aria-expanded="false" aria-labelledby="otim-main-ring-rotulo otim-main-ring-resumo"><span class="otim-multi-resumo" id="otim-main-ring-resumo"></span></button>
+                <div class="otim-multi-lista" role="group" aria-labelledby="otim-main-ring-rotulo" hidden></div>
+              </div>
+            </div>
+            <div class="meta-field">
+              <span class="otim-multi-rotulo" id="otim-main-boot-rotulo" data-en="Boots">Botas</span>
+              <select id="otim-main-boot" class="otim-select" multiple hidden aria-hidden="true" tabindex="-1"></select>
+              <div class="otim-multi" data-para="otim-main-boot">
+                <button type="button" class="otim-select otim-multi-botao" aria-haspopup="true" aria-expanded="false" aria-labelledby="otim-main-boot-rotulo otim-main-boot-resumo"><span class="otim-multi-resumo" id="otim-main-boot-resumo"></span></button>
+                <div class="otim-multi-lista" role="group" aria-labelledby="otim-main-boot-rotulo" hidden></div>
+              </div>
+            </div>
+          </div>
+          <p class="otim-dica" data-en="This filter eliminates the most candidates. You can pick more than one per piece.">É o filtro que mais corta candidatos. Dá para marcar mais de um por peça.</p>
+        </div>
+
+        <div class="otim-bloco-opcoes">
+          <label class="otim-checkbox-label">
+            <input type="checkbox" id="otim-check-maximo" checked>
+            <span data-en="Max level gear only (lv. 85+ and +15)">Só peças no nível máximo (nv. 85+ e +15)</span>
+          </label>
+          <label class="otim-checkbox-label">
+            <input type="checkbox" id="otim-check-travados">
+            <span data-en="Include locked gear">Incluir peças travadas no jogo</span>
+          </label>
+          <label class="otim-checkbox-label"><input type="checkbox" id="otim-check-equipados" checked><span data-en="Use gear equipped on other heroes">Usar peças equipadas em outros heróis</span></label>
+          <label class="otim-checkbox-label"><input type="checkbox" id="otim-check-manter"><span data-en="Keep this hero's equipped gear">Manter as peças atuais deste herói</span></label>
+        </div>
+
+        <details class="otim-bloco-metas">
+          <summary class="otim-secao-titulo" data-en="Hero bonuses">Bônus do herói</summary>
+          <p class="otim-dica" data-en="Check artifact, imprint, EE and passive bonuses. Percentages apply to base stats; final multipliers apply after gear and sets. Missing values start at zero.">Confira os bônus de artefato, imprint, exclusivo e passivas. Percentuais incidem sobre a base; multiplicadores finais entram após equipamentos e conjuntos. Valores ausentes começam em zero.</p>
+          <div id="otim-bonus-grid" class="otim-bonus-grid"></div>
+          <p class="otim-dica" data-en="Settings are saved per hero and imported copy.">As configurações são salvas por herói e cópia importada.</p>
+        </details>
+        <details class="otim-bloco-metas">
+          <summary class="otim-secao-titulo" data-en="Protect other heroes' gear">Proteger peças de outros heróis</summary>
+          <label for="otim-proteger-herois" class="otim-dica" data-en="Select heroes whose gear must not be used (Ctrl / Cmd for multiple).">Selecione os heróis cujas peças não podem ser usadas (Ctrl / Cmd para vários).</label>
+          <select id="otim-proteger-herois" class="otim-select" multiple size="4"></select>
+        </details>
+
+        </div>
+      </aside>
+
+      <!-- Coluna de Resultados das Melhores Builds -->
+      <section class="otim-conteudo-principal">
+        <div class="otim-res-topo">
+          <div><span class="otim-eyebrow" data-en="COMPARE & CHOOSE">COMPARE E ESCOLHA</span><h3 class="otim-res-titulo" data-en="Your best combinations">Suas melhores combinações</h3></div>
+          <label class="otim-ordenacao" for="otim-ordenar"><span data-en="Prioritize">Priorizar</span><select id="otim-ordenar" class="otim-select"></select></label>
+        </div>
+        <div class="otim-rodape-acao">
+          <div id="otim-estimativa" class="otim-estimativa neutro" data-en="Import your gear to see the search size.">Importe seus equipamentos para ver o tamanho da busca.</div>
+          <div class="otim-acao-botoes"><div class="otim-modo" role="radiogroup" aria-label="Tipo de busca" data-en="Search type" data-en-alvo="aria-label"><label class="otim-modo-opcao" title="Até 12 segundos. Mostra o melhor que achar nesse tempo." data-en="Up to 12 seconds. Shows the best it finds in that time." data-en-alvo="titulo"><input type="radio" name="otim-modo" id="otim-modo-rapida" value="rapida" checked><span data-en="Quick">Rápida</span></label><label class="otim-modo-opcao" title="Até 10 minutos: vai até provar que achou as melhores. Para sozinha se você fechar a página. Filtros e conjuntos deixam bem mais rápido." data-en="Up to 10 minutes: runs until it proves it found the best ones. It stops by itself if you close the page. Filters and sets make it much faster." data-en-alvo="titulo"><input type="radio" name="otim-modo" id="otim-modo-completa" value="completa"><span data-en="Complete">Completa</span></label></div><button type="button" id="otim-btn-calcular" class="otim-btn-cta" data-en="⚡ Calculate Best Builds">⚡ Calcular Melhores Builds</button><button type="button" id="otim-btn-cancelar" class="otim-mini-botao" data-en="Cancel search" hidden>Cancelar busca</button></div>
+        </div>
+        <div id="otim-resultados" class="otim-resultados-lista">
+          <div class="otim-estado-inicial">
+            <div class="otim-constelacao" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 5 39 11v12c0 10-15 19-15 19S9 33 9 23V11Z"/><path d="m27 13-10 13h8l-4 10 12-16h-9Z"/></svg></div>
+            <span class="otim-eyebrow" data-en="SIX PIECES. ONE GREAT BUILD.">SEIS PEÇAS. UMA GRANDE BUILD.</span>
+            <h4 data-en="Your next build starts here">Sua próxima build começa aqui</h4>
+            <p data-en="Choose a hero, import your gear and set your goals. We'll find the combinations for you to compare.">Escolha um personagem, importe seus equipamentos e defina suas metas. Encontramos as combinações para você comparar.</p>
+            <div class="otim-estado-passo"><span aria-hidden="true">↖</span><span data-en="Ready? Click Calculate Best Builds.">Tudo pronto? Clique em Calcular Melhores Builds.</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- 2. PAINEL DEDICADO: GVG META & COUNTERS                          -->
+  <!-- ================================================================ -->
+  <div id="painel-gvg" class="oculto painel-ferramenta-pagina">
+    <div class="ferramenta-pagina-topo">
+      <div class="ferramenta-pagina-cabecalho">
+        <h2 class="ferramenta-pagina-titulo">
+          <span class="ferramenta-icone-destaque">🛡️</span>
+          <span data-en="Guild War — GvG Meta &amp; Counters" data-en-alvo="html">Guerra de Guildas — Estratégias e Confrontos</span>
+          <span class="nav-tag-beta">[BETA]</span>
+        </h2>
+        <p class="ferramenta-pagina-desc" data-en="Select the 3 heroes in the enemy tower to see community reports and offense suggestions. Suggestions derived from RTA are identified separately and do not represent confirmed GvG results.">
+          Selecione os 3 personagens da torre inimiga para consultar relatos da comunidade e sugestões de ataque. Sugestões derivadas de RTA são identificadas separadamente e não representam resultados confirmados de GvG.
+        </p>
+      </div>
+    </div>
+
+    <div class="gvg-seletor-container">
+      <h3 class="gvg-titulo-secao" data-en="Enemy Defense You Will Face:">Defesa Inimiga que Você Vai Enfrentar:</h3>
+      <div class="gvg-slots-torre">
+        <div class="gvg-slot-card" id="gvg-slot-0" role="button" tabindex="0" title="Clique para escolher o Herói 1" data-en="Click to choose Hero 1" data-en-alvo="titulo"></div>
+        <div class="gvg-slot-card" id="gvg-slot-1" role="button" tabindex="0" title="Clique para escolher o Herói 2" data-en="Click to choose Hero 2" data-en-alvo="titulo"></div>
+        <div class="gvg-slot-card" id="gvg-slot-2" role="button" tabindex="0" title="Clique para escolher o Herói 3" data-en="Click to choose Hero 3" data-en-alvo="titulo"></div>
+      </div>
+
+      <div class="gvg-populares-bloco">
+        <div class="gvg-populares-topo">
+          <span class="rot-populares" data-en="Towers already reported">Torres já relatadas</span>
+          <span id="gvg-populares-resumo" class="gvg-populares-resumo"></span>
+        </div>
+        <p class="gvg-populares-dica" data-en="Tap a tower to see how players attacked it. The most reported come first.">Toque numa torre para ver como os jogadores atacaram. As mais relatadas vêm primeiro.</p>
+        <div id="gvg-defesas-populares" class="gvg-defesas-populares"></div>
+      </div>
+    </div>
+
+    <div class="gvg-counters-secao">
+      <h3 class="gvg-titulo-secao" data-en="⚔️ Best Offense Trios &amp; Skill Order:" data-en-alvo="html">⚔️ Melhores Trios de Ataque e Ordem das Habilidades:</h3>
+      <div id="gvg-lista-counters" class="gvg-lista-counters">
+        <div class="aviso-vazio-card">
+          <div class="vazio-icon">🛡️</div>
+          <h4 data-en="Select a Defense">Selecione uma Defesa</h4>
+          <p data-en="Choose the 3 heroes in the tower above to load statistics and counter-attack strategies.">Escolha os 3 heróis da torre acima para carregar as estatísticas e as estratégias de contra-ataque.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- 3. PAINEL DEDICADO: LINHA DO TEMPO                               -->
+  <!-- ================================================================ -->
+  <div id="painel-timeline" class="oculto painel-ferramenta-pagina">
+    <div class="ferramenta-pagina-topo">
+      <div class="ferramenta-pagina-cabecalho">
+        <h2 class="ferramenta-pagina-titulo">
+          <span class="ferramenta-icone-destaque">🗓️</span>
+          <span data-en="Timeline — Banners &amp; Shops">Linha do Tempo — Banners e Lojas</span>
+          <span class="nav-tag-beta">[BETA]</span>
+        </h2>
+        <p class="ferramenta-pagina-desc" data-en="What is live right now, what is coming and every rate-up since 2018. Dates shown in your own time zone. Announced banners appear here before the hero reaches the catalog.">
+          O que está no ar agora, o que vem a seguir e todo rate-up desde 2018. As datas aparecem no seu fuso. Banner anunciado entra aqui antes mesmo de o herói chegar ao catálogo.
+        </p>
+      </div>
+    </div>
+
+    <div id="tl-carregando" class="tl-carregando" data-en="Loading timeline…">Carregando a linha do tempo…</div>
+
+    <section id="tl-agora" class="tl-agora oculto"></section>
+
+    <section id="tl-linha-secao" class="tl-linha-secao oculto">
+      <div class="tl-controles">
+        <div class="tl-janela-btns" role="group" aria-label="Período mostrado">
+          <button type="button" class="tl-janela-btn ativo" data-dias="45" data-en="3 months">3 meses</button>
+          <button type="button" class="tl-janela-btn" data-dias="180" data-en="1 year">1 ano</button>
+          <button type="button" class="tl-janela-btn" data-dias="0" data-en="Everything">Tudo</button>
+        </div>
+        <div id="tl-filtros-tipo" class="tl-filtros-tipo" role="group" aria-label="Tipos mostrados"></div>
+        <button type="button" id="tl-btn-hoje" class="tl-btn-hoje" data-en="↺ Back to today">↺ Voltar para hoje</button>
+      </div>
+      <div id="tl-grade" class="tl-grade" tabindex="0"></div>
+    </section>
+
+    <section id="tl-historico" class="tl-historico oculto">
+      <h3 class="tl-titulo-secao" data-en="🔎 Hero history">🔎 Histórico por herói</h3>
+      <p class="tl-sub" data-en="Type a name to see every banner and shop rotation that hero appeared in.">Digite um nome para ver todo banner e rotação de loja em que ele apareceu.</p>
+      <input type="search" id="tl-busca" class="tl-busca" autocomplete="off"
+             placeholder="Ex.: Destina, Lisette, Politis…"
+             data-en="Ex.: Destina, Lisette, Politis…" data-en-alvo="placeholder">
+      <div id="tl-busca-saida" class="tl-busca-saida"></div>
+    </section>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- 4. PAINEL DEDICADO: LOJA DO GARO ANALYTICS                       -->
+  <!-- ================================================================ -->
+  <div id="painel-pve" class="oculto painel-ferramenta-pagina" role="region" aria-label="PvE">
+    <div id="pve-conteudo"></div>
+  </div>
+  <div id="painel-garo" class="oculto painel-ferramenta-pagina">
+    <div class="ferramenta-pagina-topo">
+      <div class="ferramenta-pagina-cabecalho">
+        <h2 class="ferramenta-pagina-titulo">
+          <span class="ferramenta-icone-destaque">🛒</span>
+          <span data-en="Garo's Shop — Secret Shop Analytics">Loja do Garo — Secret Shop Analytics</span>
+        </h2>
+        <p class="ferramenta-pagina-desc" data-en="Secret Shop refresh stats and analysis. Track your Skystone spend, summons obtained and actual savings compared to direct in-game purchase.">
+          Estatísticas e análise de rolagens da Loja Secreta. Acompanhe seus gastos de Skystones, tiros obtidos e a economia real contra a compra direta no jogo.
+        </p>
+      </div>
+    </div>
+
+    <!-- Barra de Filtros e Ações -->
+    <div class="garo-controles-barra">
+      <div class="garo-filtros-periodo" role="group" aria-label="Filtro de período">
+        <button type="button" class="garo-periodo-btn ativo" data-p="7d" data-en="Last 7 Days">Últimos 7 Dias</button>
+        <button type="button" class="garo-periodo-btn" data-p="30d" data-en="Last 30 Days">Último 1 Mês</button>
+        <button type="button" class="garo-periodo-btn" data-p="total" data-en="All Time">Histórico Total</button>
+      </div>
+      <button type="button" id="btn-abrir-garo-manual" class="garo-btn-registro" data-en="&lt;span&gt;✍️&lt;/span&gt; Log Manual Refresh" data-en-alvo="html">
+        <span>✍️</span> Registrar Rolagem Manual
+      </button>
+    </div>
+
+    <!-- Cards de Métricas Principais (KPIs) -->
+    <div class="garo-kpis-grid">
+      <div class="kpi-card kpi-ss">
+        <div class="kpi-icone">💎</div>
+        <div class="kpi-info">
+          <span class="kpi-rotulo" data-en="Skystones Spent">Skystones Gastas</span>
+          <span class="kpi-valor" id="garo-kpi-ss">0</span>
+        </div>
+      </div>
+      <div class="kpi-card kpi-cov">
+        <div class="kpi-icone">📜</div>
+        <div class="kpi-info">
+          <span class="kpi-rotulo" data-en="Bookmarks (Summons)">Marcadores (Tiros)</span>
+          <span class="kpi-valor" id="garo-kpi-cov">0</span>
+        </div>
+      </div>
+      <div class="kpi-card kpi-mys">
+        <div class="kpi-icone">🔮</div>
+        <div class="kpi-info">
+          <span class="kpi-rotulo" data-en="Mystic Medals">Medalhas Místicas</span>
+          <span class="kpi-valor" id="garo-kpi-mys">0</span>
+        </div>
+      </div>
+      <div class="kpi-card kpi-ouro">
+        <div class="kpi-icone">💰</div>
+        <div class="kpi-info">
+          <span class="kpi-rotulo" data-en="Gold Invested">Ouro Investido</span>
+          <span class="kpi-valor" id="garo-kpi-ouro">0M</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner Comparativo de Eficiência -->
+    <div class="garo-eficiencia-banner">
+      <div class="efi-bloco">
+        <span class="efi-titulo" data-en="Average per Normal Summon:">Média p/ Tiro Normal:</span>
+        <b class="efi-valor" id="garo-ss-cov">0 SS</b>
+        <small data-en="(Normal shop = 95 SS)">(Loja comum = 95 SS)</small>
+      </div>
+      <div class="efi-divisor"></div>
+      <div class="efi-bloco">
+        <span class="efi-titulo" data-en="Average per Mystic Summon:">Média p/ Tiro Místico:</span>
+        <b class="efi-valor" id="garo-ss-mys">0 SS</b>
+        <small data-en="(Secret shop rare item)">(Item raro da loja secreta)</small>
+      </div>
+      <div class="efi-divisor"></div>
+      <div class="efi-destaque" id="garo-vantagem" data-en="Calculating advantage over regular shop...">
+        Calculando vantagem sobre a loja comum...
+      </div>
+    </div>
+
+    <!-- Gráfico SVG de Gastos Diários -->
+    <div class="garo-grafico-secao">
+      <h4 class="garo-subtitulo" data-en="Daily Skystone Spend">Consumo Diário de Skystones</h4>
+      <div id="garo-grafico-svg" class="garo-grafico-container"></div>
+    </div>
+
+    <!-- Tabela de Histórico de Sessões -->
+    <div class="garo-tabela-secao">
+      <h4 class="garo-subtitulo" data-en="Detailed Session History">Histórico Detalhado de Sessões</h4>
+      <div class="garo-tabela-wrap">
+        <table class="garo-tabela">
+          <thead>
+            <tr>
+              <th data-en="Date">Data</th>
+              <th data-en="Skystones">Skystones</th>
+              <th data-en="Bookmarks">Marcadores</th>
+              <th data-en="Mystics">Místicos</th>
+              <th data-en="Gold">Ouro</th>
+              <th data-en="Notes">Observações</th>
+            </tr>
+          </thead>
+          <tbody id="garo-tabela-corpo">
+            <tr><td colspan="6" class="vazio-td" data-en="Loading sessions...">Carregando sessões...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Registrar Sessão Manual da Loja do Garo -->
+  <div id="garo-modal-manual" class="modal-backdrop oculto">
+    <div class="modal-caixa modal-caixa-sm">
+      <div class="modal-cab">
+        <h4 data-en="Log Garo Shop Session">Registrar Sessão na Loja do Garo</h4>
+        <button type="button" id="btn-fechar-garo-manual" class="modal-fechar">&#10005;</button>
+      </div>
+      <div class="modal-corpo-form">
+        <div class="form-campo">
+          <label for="garo-in-ss" data-en="💎 Skystones Spent:">💎 Skystones Gastas:</label>
+          <input type="number" id="garo-in-ss" placeholder="Ex: 450" data-en="E.g. 450" data-en-alvo="placeholder" step="3" min="3">
+        </div>
+        <div class="form-campo">
+          <label for="garo-in-cov" data-en="📜 Covenant Bookmark Packs (5x each):">📜 Pacotes de Marcadores da Aliança (5x cada):</label>
+          <input type="number" id="garo-in-cov" placeholder="Ex: 6 pacotes (30 tiros)" data-en="E.g. 6 packs (30 summons)" data-en-alvo="placeholder" min="0">
+        </div>
+        <div class="form-campo">
+          <label for="garo-in-mys" data-en="🔮 Mystic Medal Packs (50x each):">🔮 Pacotes de Medalhas Místicas (50x cada):</label>
+          <input type="number" id="garo-in-mys" placeholder="Ex: 2 pacotes (100 medalhas)" data-en="E.g. 2 packs (100 medals)" data-en-alvo="placeholder" min="0">
+        </div>
+        <button type="button" id="btn-salvar-garo-manual" class="otim-btn-cta" style="margin-top: 14px;" data-en="💾 Save Stats">
+          💾 Salvar Estatísticas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Seletor de Herói para GvG -->
+  <div id="gvg-modal-seletor" class="modal-backdrop oculto">
+    <div class="modal-caixa" role="dialog" aria-modal="true" aria-label="Escolha o Herói da Torre">
+      <div class="modal-cab">
+        <h4 data-en="Choose Tower Hero">Escolha o Herói da Torre</h4>
+        <button type="button" id="gvg-seletor-fechar" class="modal-fechar" aria-label="Fechar" title="Fechar">&#10005;</button>
+      </div>
+      <div class="modal-busca-wrap">
+        <input type="text" id="gvg-seletor-busca" placeholder="Buscar herói pelo nome ou apelido..." data-en="Search hero by name or nickname..." data-en-alvo="placeholder" autocomplete="off">
+      </div>
+      <div id="gvg-seletor-grade" class="gvg-seletor-grade"></div>
+    </div>
+  </div>
+  <!-- ============ Sobre ============ -->
+  <div id="painel-sobre" class="oculto">
+    <div class="sobre-topo">
+      <span class="sobre-selo" data-en="Made by fans · for the community">Feito por fãs · para a comunidade</span>
+      <h2><span id="sobre-titulo-inicio" data-en="About">Sobre o</span> <strong>EpicSevenBuilds</strong></h2>
+      <p data-en="A fan project about Epic Seven: builds, stats and tools gathered in one place.">Um projeto de fã sobre Epic Seven: builds, estatísticas e ferramentas reunidas num lugar só.</p>
+    </div>
+
+    <div class="sobre-dupla">
+      <div class="sobre-bloco">
+        <span class="sobre-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.2-7.5 10.2Z"/></svg></span>
+        <h3 data-en="Fan project">Projeto de fã</h3>
+        <p data-en="EpicSevenBuilds is made by the community and for the community. It is not affiliated with, sponsored or endorsed by Smilegate or Super Creative.">O EpicSevenBuilds é feito pela comunidade e para a comunidade. Não é afiliado, patrocinado nem endossado pela Smilegate ou pela Super Creative.</p>
+      </div>
+
+      <div class="sobre-bloco">
+        <span class="sobre-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.3 2.9 7.6 7 9.5 4.1-1.9 7-5.2 7-9.5V6Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <h3 data-en="Copyright">Direitos autorais</h3>
+        <p data-en="Epic Seven and all of its names, characters, images, animations and other game materials are the property of Smilegate and Super Creative. All rights belong to their respective owners.">Epic Seven e todos os seus nomes, personagens, imagens, animações e demais materiais do jogo são propriedade da Smilegate e da Super Creative. Todos os direitos pertencem aos seus respectivos titulares.</p>
+        <p data-en="We do not intend to infringe any rights. The content here is for information only.">Não temos a intenção de infringir nenhum direito. O conteúdo aqui é apenas informativo.</p>
+      </div>
+    </div>
+
+    <div class="sobre-bloco">
+      <span class="sobre-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9Z"/></svg></span>
+      <h3 data-en="Credits">Créditos</h3>
+      <p data-en="This site only exists thanks to the official game and to these community projects. Thank you to everyone who keeps them alive.">Este site só existe graças ao jogo oficial e a estes projetos da comunidade. Obrigado a todos que os mantêm vivos.</p>
+      <div class="sobre-creditos">
+        <a class="sobre-credito oficial" href="https://page.onstove.com/epicseven/global" target="_blank" rel="noopener"><span class="sobre-credito-nome">Epic Seven · STOVE</span><span class="sobre-credito-tipo" data-en="Official">Oficial</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+        <a class="sobre-credito oficial" href="https://epic7.onstove.com/en/gg" target="_blank" rel="noopener"><span class="sobre-credito-nome">Epic7 GG</span><span class="sobre-credito-tipo" data-en="Official">Oficial</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+        <a class="sobre-credito" href="https://github.com/fribbels/Fribbels-Epic-7-Optimizer" target="_blank" rel="noopener"><span class="sobre-credito-nome">Fribbels Epic 7 Optimizer</span><span class="sobre-credito-tipo" data-en="Community">Comunidade</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+        <a class="sobre-credito" href="https://e7codex.com" target="_blank" rel="noopener"><span class="sobre-credito-nome">E7 Codex</span><span class="sobre-credito-tipo" data-en="Community">Comunidade</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+        <a class="sobre-credito" href="https://ceciliabot.github.io" target="_blank" rel="noopener"><span class="sobre-credito-nome">CeciliaBot</span><span class="sobre-credito-tipo" data-en="Community">Comunidade</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+        <a class="sobre-credito" href="https://epic7db.com" target="_blank" rel="noopener"><span class="sobre-credito-nome">Epic7DB</span><span class="sobre-credito-tipo" data-en="Community">Comunidade</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+        <a class="sobre-credito" href="https://e7-analyzer-slendymang.vercel.app" target="_blank" rel="noopener"><span class="sobre-credito-nome">E7 Analyzer</span><span class="sobre-credito-tipo" data-en="Community">Comunidade</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+      </div>
+    </div>
+
+    {% if repo_url %}
+    <div class="sobre-bloco" id="sobre-codigo">
+      <span class="sobre-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5-3 14"/></svg></span>
+      <h3 data-en="Open source">Código aberto</h3>
+      <p data-en="The site's code is open on GitHub. Anyone can report a problem, suggest an idea or propose an improvement. Everything is reviewed by the site owner before it goes in.">O código do site está aberto no GitHub. Qualquer pessoa pode relatar um problema, sugerir uma ideia ou propor uma melhoria. Tudo passa pela revisão de quem cuida do site antes de entrar.</p>
+      <div class="sobre-creditos">
+        <a class="sobre-credito oficial" href="{{ repo_url }}" target="_blank" rel="noopener"><span class="sobre-credito-nome">GitHub · EpicSevenBuilds</span><span class="sobre-credito-tipo" data-en="See the code">Ver o código</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+        <a class="sobre-credito" href="{{ repo_url }}/issues/new/choose" target="_blank" rel="noopener"><span class="sobre-credito-nome" data-en="Open an issue">Abrir uma issue</span><span class="sobre-credito-tipo" data-en="Problem or idea">Problema ou ideia</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+        <a class="sobre-credito" href="{{ repo_url }}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener"><span class="sobre-credito-nome" data-en="How to contribute">Como contribuir</span><span class="sobre-credito-tipo" data-en="Guide for pull requests">Guia para pull requests</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="sobre-bloco" id="relato-bloco">
+      <span class="sobre-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5"/><path d="M12 16.5v.5"/><path d="M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span>
+      <h3 data-en="Found a problem?">Encontrou um problema?</h3>
+      <p data-en="Tell us what went wrong or what could be better. The message goes straight to the site owner.">Conte o que deu errado ou o que pode melhorar. A mensagem vai direto para quem cuida do site.</p>
+      <form id="relato-form" class="relato-form" novalidate autocomplete="off">
+        <div class="relato-linha">
+          <label class="relato-campo">
+            <span data-en="Type">Tipo</span>
+            <select id="relato-categoria" name="categoria">
+              <option value="erro" data-en="Something is broken">Algo não funciona</option>
+              <option value="dado-errado" data-en="Wrong information">Informação errada</option>
+              <option value="sugestao" data-en="Suggestion">Sugestão</option>
+              <option value="outro" data-en="Other">Outro</option>
+            </select>
+          </label>
+          <label class="relato-campo">
+            <span><span data-en="Contact">Contato</span> <small data-en="optional">opcional</small></span>
+            <input id="relato-contato" name="contato" type="text" maxlength="80" placeholder="Discord ou e-mail, se quiser resposta" data-en="Discord or e-mail, if you want a reply" data-en-alvo="placeholder">
+          </label>
+        </div>
+        <label class="relato-campo">
+          <span data-en="What happened?">O que aconteceu?</span>
+          <textarea id="relato-mensagem" name="mensagem" rows="5" maxlength="1500" required placeholder="Em que aba foi, o que você fez e o que apareceu." data-en="Which tab, what you did and what showed up." data-en-alvo="placeholder"></textarea>
+        </label>
+        <!-- campo isca: escondido de gente, preenchido por robô de spam -->
+        <div class="relato-isca" aria-hidden="true">
+          <label>Site <input id="relato-site" name="site" type="text" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <div class="relato-rodape">
+          <span class="relato-contador" id="relato-contador">0 / 1500</span>
+          <span class="relato-estado" id="relato-estado" role="status" aria-live="polite"></span>
+          <button type="submit" id="relato-enviar" data-en="Send report">Enviar relato</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="sobre-contato">
+      <p><strong data-en="Own any of this content?">É titular de algum conteúdo?</strong> <span data-en="If you want something adjusted or removed, talk to us and we will take care of it.">Se quiser que algo seja ajustado ou removido, fale com a gente e resolvemos.</span></p>
+      <a href="https://discord.gg/Vu4pckZ" target="_blank" rel="noopener"><span data-en="Talk on Discord">Falar no Discord</span><svg class="sobre-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+    </div>
+
+    <p class="sobre-versao" id="sobre-versao">{% if versao.data %}<span data-en="Version">Versão</span> {{ versao.data }} · {% if versao.url %}<a href="{{ versao.url }}" target="_blank" rel="noopener">{{ versao.commit }}</a>{% else %}{{ versao.commit }}{% endif %}{% else %}<span data-en="Development version">Versão de desenvolvimento</span>{% endif %}</p>
+  </div>
+</main>
+<div id="app-toast" class="app-toast" aria-live="polite"></div>
+<noscript><p data-en="Enable JavaScript to browse characters, statistics and tools.">Ative o JavaScript para consultar personagens, estatísticas e ferramentas.</p></noscript>
+<!-- Endereços dos manifestos com ?v= da data do arquivo (admin._url_de_dado):
+     o navegador e a borda guardam até a rotina regravar o arquivo. -->
+<script type="application/json" id="dados-url">{{ (dados_url or {})|tojson }}</script>
+<script>
+/* Sem script escrito no HTML com dado dinâmico: a CSP libera cada <script>
+   daqui pelo hash, e o hash muda se o texto muda. O dado vem no bloco JSON
+   acima, que o navegador não executa. */
+(function () {
+  try { window.DADOS_URL = JSON.parse(document.getElementById("dados-url").textContent || "{}"); }
+  catch (e) { window.DADOS_URL = {}; }
+  /* CSS das abas que não precisam valer na primeira pintura: chegam com
+     media="print" e viram "all" quando terminam de baixar. Era um onload= em
+     cada <link>, que a CSP sem 'unsafe-inline' bloqueia. */
+  document.querySelectorAll("link[data-css-adiado]").forEach(function (link) {
+    function ligar() { link.media = "all"; }
+    if (link.sheet) ligar(); else link.addEventListener("load", ligar);
+  });
+})();
+</script>
+<script src="/static/spine-stage.js?v=20261206-regua1" defer></script>
+<script src="/static/samuh.js?v=20261207-dica4" defer></script>
+<script src="/static/samuh-equipment.js?v=20261108-atributos1" defer></script>
+<script src="/static/builds.js?v=20261103-animacoes1" defer></script>
+<script src="/static/arena.js?v=20261123-destaque1" defer></script>
+<script src="/static/public.js?v=20261205-emalta3" defer></script>
+<script src="/static/pve.js?v=20261126-fenda1" defer></script>
+<script src="/static/home.js?v=20261124-caminho1" defer></script>
+<!-- Partes do public.js: cada aba pede a sua ao abrir (garantirParte). -->
+<template id="partes-scripts">
+  <script data-parte="jogador" src="/static/public-jogador.js?v=20261116-partes1"></script>
+  <script data-parte="notas" src="/static/public-notas.js?v=20261124-caminho1"></script>
+  <script data-parte="explorador" src="/static/public-explorador.js?v=20261123-pretemporada1"></script>
+  <script data-parte="artefatos" src="/static/public-artefatos.js?v=20261116-partes1"></script>
+  <script data-parte="tiermaker" src="/static/public-tiermaker.js?v=20261116-partes1"></script>
+</template>
+<template id="ferramentas-scripts">
+  <script src="/static/optimizer-config.js?v=20261129-mains1"></script>
+  <script src="/static/tools.js?v=20261209-csp1"></script>
+</template>
+</body>
+</html>

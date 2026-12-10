@@ -1,0 +1,905 @@
+{
+  "itens": [
+    {
+      "tipo": "mystic",
+      "inicio": 1793264400000,
+      "fim": 1795057199000,
+      "nome": "",
+      "herois": [
+        {
+          "id": "moro",
+          "novo": true
+        },
+        {
+          "id": "shadow-rose",
+          "novo": false
+        }
+      ],
+      "artefatos": [],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14606225"
+    },
+    {
+      "tipo": "covenant-coin-shop",
+      "inicio": 1793502000000,
+      "fim": 1796093999000,
+      "nome": "",
+      "herois": [
+        {
+          "id": "fenne",
+          "novo": false
+        },
+        {
+          "id": "abigail",
+          "novo": false
+        },
+        {
+          "id": "ray",
+          "novo": false
+        },
+        {
+          "id": "destina",
+          "novo": false
+        },
+        {
+          "id": "violet",
+          "novo": false
+        }
+      ],
+      "artefatos": [],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14606225"
+    },
+    {
+      "tipo": "galaxy-coin-shop",
+      "inicio": 1793502000000,
+      "fim": 1796093999000,
+      "nome": "",
+      "herois": [
+        {
+          "id": "witch-of-the-mere-tenebria",
+          "novo": false
+        },
+        {
+          "id": "abyssal-yufine",
+          "novo": false
+        },
+        {
+          "id": "eternal-wanderer-ludwig",
+          "novo": false
+        },
+        {
+          "id": "dragon-king-sharun",
+          "novo": false
+        },
+        {
+          "id": "silver-blade-aramintha",
+          "novo": false
+        }
+      ],
+      "artefatos": [],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14606225"
+    },
+    {
+      "tipo": "covenant",
+      "inicio": 1793847600000,
+      "fim": 1795661999000,
+      "nome": "",
+      "herois": [
+        {
+          "id": "bunny-girl-mafia-yufine",
+          "novo": true
+        }
+      ],
+      "artefatos": [
+        {
+          "id": "a-bosss-dignity",
+          "novo": true
+        }
+      ],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14606225"
+    },
+    {
+      "tipo": "mystic",
+      "inicio": 1795078800000,
+      "fim": 1796871599000,
+      "nome": "",
+      "herois": [
+        {
+          "id": "notos",
+          "novo": false
+        },
+        {
+          "id": "westwind-executioner-schuri",
+          "novo": false
+        },
+        {
+          "id": "boss-arunka",
+          "novo": false
+        },
+        {
+          "id": "new-moon-luna",
+          "novo": false
+        },
+        {
+          "id": "mediator-kawerik",
+          "novo": false
+        }
+      ],
+      "artefatos": [],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14638143"
+    },
+    {
+      "tipo": "powder-shop",
+      "inicio": 1795078800000,
+      "fim": 1798685999000,
+      "nome": "",
+      "herois": [],
+      "artefatos": [
+        {
+          "id": "cradle-of-life",
+          "novo": false
+        },
+        {
+          "id": "bastion-of-perlutia",
+          "novo": false
+        },
+        {
+          "id": "sword-of-summer-twilight",
+          "novo": false
+        },
+        {
+          "id": "sacred-tree-branch",
+          "novo": false
+        },
+        {
+          "id": "strak-gauntlet",
+          "novo": false
+        },
+        {
+          "id": "steadfast-gatekeeper",
+          "novo": false
+        },
+        {
+          "id": "tagehels-ancient-book",
+          "novo": false
+        },
+        {
+          "id": "rosa-hargana",
+          "novo": false
+        }
+      ],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14638143"
+    },
+    {
+      "tipo": "covenant",
+      "inicio": 1795662000000,
+      "fim": 1797476399000,
+      "nome": "",
+      "herois": [
+        {
+          "id": "bunny-girl-maid-cecilia",
+          "novo": true
+        }
+      ],
+      "artefatos": [
+        {
+          "id": "covert-service",
+          "novo": true
+        }
+      ],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14638143"
+    },
+    {
+      "tipo": "covenant-coin-shop",
+      "inicio": 1796094000000,
+      "fim": 1798772399000,
+      "nome": "",
+      "herois": [
+        {
+          "id": "eligos",
+          "novo": false
+        },
+        {
+          "id": "eda",
+          "novo": false
+        },
+        {
+          "id": "hwayoung",
+          "novo": false
+        },
+        {
+          "id": "kane",
+          "novo": false
+        },
+        {
+          "id": "celine",
+          "novo": false
+        }
+      ],
+      "artefatos": [],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14638143"
+    },
+    {
+      "tipo": "galaxy-coin-shop",
+      "inicio": 1796094000000,
+      "fim": 1798772399000,
+      "nome": "",
+      "herois": [
+        {
+          "id": "closer-charles",
+          "novo": false
+        },
+        {
+          "id": "requiem-roana",
+          "novo": false
+        },
+        {
+          "id": "sea-phantom-politis",
+          "novo": false
+        },
+        {
+          "id": "sage-baal-sezan",
+          "novo": false
+        },
+        {
+          "id": "specimen-sez",
+          "novo": false
+        }
+      ],
+      "artefatos": [],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14638143"
+    }
+  ],
+  "herois": {
+    "moro": {
+      "codigo": "c2187",
+      "nome": "Bunny Girl Great Detective Moro",
+      "nome_pt": "Moira Coelhinha Detetive",
+      "raridade": 5,
+      "ficha": {
+        "zodiac": "maiden",
+        "role": "assassin",
+        "attribute": "light",
+        "rarity": 5,
+        "status": {
+          "atk": 1075,
+          "hp": 5562,
+          "def": 487,
+          "spd": 128,
+          "chc": 0.15,
+          "chd": 1.5,
+          "dac": 0.03,
+          "eff": 0.18,
+          "efr": 0
+        },
+        "stats": {
+          "bra": 102,
+          "int": 81,
+          "fai": 39,
+          "des": 103
+        },
+        "skills": [
+          {
+            "nome": "Surprise Search",
+            "texto": "Attacks the enemy with a bag, with a {{variable}} chance to gain Stealth for 1 turn.",
+            "nome_pt": "Fiscalização Surpresa",
+            "texto_pt": "Ataca o inimigo com a bolsa, com **{{variable}}** de chance de ganhar **furtividade** por 1 turno.",
+            "recarga": 0,
+            "alma_ganha": 1,
+            "melhorias": [
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": ""
+              },
+              {
+                "nome": "effect chance",
+                "valor": 0.1,
+                "campo": ""
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.1,
+                "campo": ""
+              },
+              {
+                "nome": "effect chance",
+                "valor": 0.15,
+                "campo": ""
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.15,
+                "campo": ""
+              }
+            ],
+            "valores": [
+              [
+                0.075,
+                0.0,
+                0.01,
+                0.0,
+                0.015,
+                0.0
+              ]
+            ],
+            "buff": [
+              {
+                "nome": "Stealth"
+              }
+            ]
+          },
+          {
+            "nome": "Great Detective's Move",
+            "texto": "Analyzes the enemy and grants Secret Strategy based on the target’s class, and Immunity, to all allies for 2 turns. Then increases Combat Readiness by {{variable}}.",
+            "nome_pt": "Jogada de Mestre da Detetive",
+            "texto_pt": "Analisa o inimigo e, de acordo com a classe do alvo, concede **reforço de estratégia secreta** e **imunidade** por 2 turnos a toda a equipe, antes de aumentar a Prontidão em **{{variable}}**.",
+            "recarga": 5,
+            "alma_ganha": 2,
+            "melhorias": [
+              {
+                "nome": "Combat Readiness increase",
+                "valor": 0.01,
+                "campo": ""
+              },
+              {
+                "nome": "Combat Readiness increase",
+                "valor": 0.01,
+                "campo": ""
+              },
+              {
+                "nome": "turn cooldown",
+                "valor": -1,
+                "campo": "enh_sk_cooldown"
+              },
+              {
+                "nome": "Combat Readiness increase",
+                "valor": 0.01,
+                "campo": ""
+              },
+              {
+                "nome": "Combat Readiness increase",
+                "valor": 0.02,
+                "campo": ""
+              }
+            ],
+            "valores": [
+              [
+                0.02,
+                0.001,
+                0.001,
+                0.0,
+                0.001,
+                0.002
+              ]
+            ],
+            "alma_queima": true,
+            "alma_custo": 20,
+            "alma_texto": "Grants Greater Secret Strategy.",
+            "alma_texto_pt": "Aplica reforço de estratégia secreta (superior).",
+            "buff": [
+              {
+                "nome": "Immunity"
+              }
+            ],
+            "efeitos": [
+              {
+                "nome": "Increase Combat Readiness"
+              }
+            ]
+          },
+          {
+            "nome": "Busted!",
+            "texto": "Attacks the enemy with agile movements, inflicting Restrict, Bind, and Silence for 2 turns. Increases the caster’s Combat Readiness by 50%.",
+            "nome_pt": "Prisão em Flagrante",
+            "texto_pt": "Ataca o inimigo com movimentos rápidos, **contendo**, **confinando** e **silenciando** por 2 turnos. Aumenta a própria Prontidão em 50%.",
+            "recarga": 5,
+            "alma_ganha": 2,
+            "melhorias": [
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": ""
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": ""
+              },
+              {
+                "nome": "turn cooldown",
+                "valor": -1,
+                "campo": "enh_sk_cooldown"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.1,
+                "campo": ""
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.1,
+                "campo": ""
+              }
+            ],
+            "texto_desperto": "Attacks the enemy with agile movements, dispelling all buffs and inflicting Restrict, Bind, and Silence for 2 turns. Increases the caster’s Combat Readiness by 50%.",
+            "texto_desperto_pt": "Ataca o inimigo com movimentos rápidos, anulando todos os reforços e **contendo**, **confinando** e **silenciando** por 2 turnos. Aumenta a própria Prontidão em 50%.",
+            "debuff": [
+              {
+                "nome": "Restrict"
+              },
+              {
+                "nome": "Bind"
+              },
+              {
+                "nome": "Silence"
+              }
+            ],
+            "efeitos": [
+              {
+                "nome": "Buff Dispel (Strip)"
+              },
+              {
+                "nome": "Increase Combat Readiness"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "bunny-girl-mafia-yufine": {
+      "codigo": "c7016",
+      "nome": "Bunny Girl Mafia Yufine",
+      "nome_pt": "Yufina Coelhinha Mafiosa",
+      "raridade": 5,
+      "ficha": {
+        "zodiac": "archer",
+        "role": "knight",
+        "attribute": "ice",
+        "rarity": 5,
+        "status": {
+          "atk": 894,
+          "hp": 6840,
+          "def": 694,
+          "spd": 104,
+          "chc": 0.15,
+          "chd": 1.5,
+          "dac": 0.03,
+          "eff": 0,
+          "efr": 0
+        },
+        "stats": {
+          "bra": 82,
+          "int": 110,
+          "fai": 87,
+          "des": 62
+        },
+        "devotion": {
+          "type": "att_rate",
+          "slots": [
+            2,
+            4
+          ]
+        },
+        "skills": [
+          {
+            "nome": "Horseplay",
+            "texto": "Attacks the enemy by firing a gun. Damage dealt increases proportional to the caster’s max Health. Penetrates the target’s Defense and cannot trigger a critical hit or a crushing hit. When used on the caster’s turn while they have Determination, uses Settling the Score.\nSettling the Score: Reveals a hidden weapon and attacks all enemies. Damage dealt increases proportional to the caster’s max Health. Penetrates the target’s Defense and cannot trigger a critical hit or a crushing hit.",
+            "nome_pt": "Trote",
+            "texto_pt": "Ataca o inimigo disparando a arma. O dano causado aumenta em função da própria Vida máxima. **Penetra** a Defesa do alvo, e não causa acerto crítico e acerto forte. Ao usar esta habilidade no seu turno, se estiver com **determinação**, usa Acerto de Contas novamente.\nAcerto de Contas: Revela uma arma escondida, atacando todos os inimigos. O dano causado aumenta em função da própria Vida máxima. **Penetra** a Defesa do alvo, e não causa acerto crítico e acerto forte.",
+            "recarga": 0,
+            "alma_ganha": 1,
+            "alma_queima": true,
+            "alma_custo": 10,
+            "alma_texto": "Attacks again with the same skill.",
+            "alma_texto_pt": "Ataca novamente com a mesma habilidade.",
+            "melhorias": [
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": ""
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": ""
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": ""
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": ""
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.1,
+                "campo": ""
+              }
+            ],
+            "efeitos": [
+              {
+                "nome": "Penetration",
+                "nome_pt": "Penetração"
+              },
+              {
+                "nome": "Determination",
+                "nome_pt": "Determinação"
+              }
+            ]
+          },
+          {
+            "nome": "Charisma",
+            "texto": "Starts the first battle with {{variable}} Fighting Spirit. When an ally is attacked and the expected damage is at least 20% of their max Health, consumes 10 Fighting Spirit and reduces damage received by 50%. When an ally dies, gains Determination and increases the caster’s Combat Readiness by 50%.",
+            "nome_pt": "Carisma",
+            "texto_pt": "Começa a primeira batalha com **{{variable}}** Espíritos de Luta.\nSe o dano esperado quando o membro da equipe sofrer ataque for equivalente a 20% ou mais da sua Vida máxima, consome 10 Espíritos de Luta e **reduz o dano** recebido em 50%.\nQuando um membro da equipe morrer, ganha **determinação** e aumenta a própria Prontidão em 50%.",
+            "recarga": 0,
+            "alma_ganha": 0,
+            "melhorias": [
+              {
+                "nome": "Fighting Spirit at the start of the first battle",
+                "valor": 3,
+                "campo": ""
+              },
+              {
+                "nome": "Fighting Spirit at the start of the first battle",
+                "valor": 4,
+                "campo": ""
+              },
+              {
+                "nome": "Fighting Spirit at the start of the first battle",
+                "valor": 4,
+                "campo": ""
+              },
+              {
+                "nome": "Fighting Spirit at the start of the first battle",
+                "valor": 4,
+                "campo": ""
+              },
+              {
+                "nome": "Fighting Spirit at the start of the first battle",
+                "valor": 5,
+                "campo": ""
+              }
+            ],
+            "valores": [
+              [
+                40,
+                3,
+                4,
+                4,
+                4,
+                5
+              ]
+            ],
+            "efeitos": [
+              {
+                "nome": "Damage Reduction",
+                "nome_pt": "Redução de Dano"
+              },
+              {
+                "nome": "Determination",
+                "nome_pt": "Determinação"
+              },
+              {
+                "nome": "Increase Combat Readiness",
+                "nome_pt": "Aumenta a Prontidão de Combate"
+              }
+            ]
+          },
+          {
+            "nome": "Special Dividend",
+            "texto": "Dispels two debuffs from the caster and an ally, and increases Attack for 2 turns. Increases the ally’s Combat Readiness by {{variable}}.",
+            "nome_pt": "Dividendo Especial",
+            "texto_pt": "Remove duas penalidades de si e de um aliado e **aumenta o Ataque** por 2 turnos. Aumenta a Prontidão do aliado em **{{variable}}**.",
+            "recarga": 5,
+            "alma_ganha": 3,
+            "texto_desperto_pt": "Remove duas penalidades de si e de um aliado, **aumenta o Ataque** e **aumenta a Defesa** por 2 turnos. Aumenta a Prontidão do aliado em **{{variable}}**.",
+            "texto_desperto": "Dispels two debuffs from the caster and an ally, and increases Attack and Defense for 2 turns. Increases the ally’s Combat Readiness by {{variable}}.",
+            "melhorias": [
+              {
+                "nome": "Combat Readiness increase",
+                "valor": 0.04,
+                "campo": ""
+              },
+              {
+                "nome": "Combat Readiness increase",
+                "valor": 0.05,
+                "campo": ""
+              },
+              {
+                "nome": "turn cooldown",
+                "valor": -1,
+                "campo": "enh_sk_cooldown"
+              },
+              {
+                "nome": "Combat Readiness increase",
+                "valor": 0.05,
+                "campo": ""
+              },
+              {
+                "nome": "Combat Readiness increase",
+                "valor": 0.06,
+                "campo": ""
+              }
+            ],
+            "valores": [
+              [
+                0.03,
+                0.004,
+                0.005,
+                0.0,
+                0.005,
+                0.006
+              ]
+            ],
+            "efeitos": [
+              {
+                "nome": "Dispel Debuff",
+                "nome_pt": "Remove Penalidades"
+              },
+              {
+                "nome": "Increase Combat Readiness",
+                "nome_pt": "Aumenta a Prontidão de Combate"
+              }
+            ],
+            "buff": [
+              {
+                "nome": "Increase Attack",
+                "nome_pt": "Aumenta o Ataque"
+              },
+              {
+                "nome": "Increase Defense",
+                "nome_pt": "Aumenta a Defesa"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "bunny-girl-maid-cecilia": {
+      "codigo": "c5002",
+      "nome": "Bunny Girl Maid Cecilia",
+      "nome_pt": "Cecília Coelhinha Maid",
+      "raridade": 5,
+      "ficha": {
+        "zodiac": "crab",
+        "role": "manauser",
+        "attribute": "wind",
+        "rarity": 5,
+        "stats": {
+          "bra": 52,
+          "int": 82,
+          "fai": 109,
+          "des": 65
+        },
+        "skills": [
+          {
+            "nome": "Punição",
+            "nome_pt": "Punição",
+            "texto": "",
+            "texto_pt": "Ataca o inimigo com uma faca gigante e recupera a Vida de toda a equipe em função da própria Vida máxima. Ganha 20 Espíritos de Luta se for o próprio turno.",
+            "recarga": 0,
+            "alma_ganha": 1,
+            "melhorias": [
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "healing",
+                "valor": 0.1,
+                "campo": "enh_healing_eff"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.1,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "healing",
+                "valor": 0.1,
+                "campo": "enh_healing_eff"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.15,
+                "campo": "enh_damage_dealt"
+              }
+            ],
+            "valores": [],
+            "alma_queima": true,
+            "alma_custo": 20,
+            "alma_texto": "",
+            "alma_texto_pt": "Usa Dever da Maid, em vez de Punição.\nDever da Maid: Remove uma penalidade de toda a equipe e recupera Vida em função da própria Vida máxima. Se possuir 50 ou mais de Espírito de Luta, não consome Almas.",
+            "efeitos": [
+              {
+                "nome": "Debuff Dispel (Cleanse)"
+              },
+              {
+                "nome": "Heal"
+              }
+            ]
+          },
+          {
+            "nome": "Paciência Serena",
+            "nome_pt": "Paciência Serena",
+            "texto": "",
+            "texto_pt": "Quando a Vida de um membro da equipe é reduzida, obtém Espírito de Luta em função da quantidade reduzida.\nAo fim de qualquer turno, se possuir 50 ou mais de Espírito de Luta, aumenta a própria Prontidão em **{{variable}}** e, se o Espírito de Luta estiver no máximo, remove todas as penalidades de si e zera o tempo de recarga.",
+            "passiva": true,
+            "recarga": 0,
+            "alma_ganha": 0,
+            "melhorias": [
+              {
+                "nome": "Combat Readiness",
+                "valor": 0.02,
+                "campo": "enh_ab_up"
+              },
+              {
+                "nome": "Combat Readiness",
+                "valor": 0.03,
+                "campo": "enh_ab_up"
+              },
+              {
+                "nome": "Combat Readiness",
+                "valor": 0.03,
+                "campo": "enh_ab_up"
+              },
+              {
+                "nome": "Combat Readiness",
+                "valor": 0.03,
+                "campo": "enh_ab_up"
+              },
+              {
+                "nome": "Combat Readiness",
+                "valor": 0.04,
+                "campo": "enh_ab_up"
+              }
+            ],
+            "valores": [
+              [
+                0.035,
+                0.002,
+                0.003,
+                0.003,
+                0.003,
+                0.004
+              ]
+            ],
+            "efeitos": [
+              {
+                "nome": "Debuff Dispel (Cleanse)"
+              },
+              {
+                "nome": "Increase Combat Readiness"
+              }
+            ]
+          },
+          {
+            "nome": "Banquete Final",
+            "nome_pt": "Banquete Final",
+            "texto": "",
+            "texto_pt": "Ataca todos os inimigos, reduzindo a Prontidão em 20% a 40% e consome todo o Espírito de Luta. Aumenta a própria Prontidão em 50%. Causa dano adicional em função da própria Vida máxima, ainda que a habilidade erre, e o dano adicional aumenta em função do Espírito de Luta consumido.",
+            "recarga": 5,
+            "alma_ganha": 3,
+            "melhorias": [
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "turn cooldown",
+                "valor": -1,
+                "campo": "enh_sk_cooldown"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.15,
+                "campo": "enh_damage_dealt"
+              }
+            ],
+            "valores": [],
+            "texto_desperto": "",
+            "texto_desperto_pt": "Ataca todos os inimigos, anulando dois reforços antes de reduzir a Prontidão em 20% a 40% e consumir todo o Espírito de Luta. Aumenta a própria Prontidão em 50%. Causa dano adicional em função da própria Vida máxima, ainda que a habilidade erre, e o dano adicional aumenta em função do Espírito de Luta consumido.",
+            "efeitos": [
+              {
+                "nome": "Buff Dispel (Strip)"
+              },
+              {
+                "nome": "Decrease Combat Readiness"
+              },
+              {
+                "nome": "Increase Combat Readiness"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "artefatos": {
+    "a-bosss-dignity": {
+      "nome": "A Boss's Dignity",
+      "raridade": 5,
+      "codigo": "efk26",
+      "nome_pt": "Grandiosidade da Chefe",
+      "classe": "knight",
+      "heroi": "bunny-girl-mafia-yufine",
+      "efeito_en": "Increases Effect Resistance by {{variable}}. After being attacked, if the caster is not debuffed, has a {{variable}} chance to increase Combat Readiness by 15%.",
+      "efeito_pt": "Aumenta a Resistência em {{variable}}. Após sofrer ataque, se não tiver penalidades para si, tem {{variable}} de chance de aumentar a Prontidão em 15%.",
+      "valores": [
+        [
+          0.025,
+          0.05
+        ],
+        [
+          0.05,
+          0.1
+        ]
+      ],
+      "status_base": {
+        "att": 9,
+        "max_hp": 76
+      },
+      "historia_pt": "\"Se mexer com a nossa organização, vai pagar caro por isso.\" Quem ousar desafiar Yufina Coelhinha Mafiosa, que reina absoluta no submundo, terá de arcar com as consequências de seus atos.",
+      "historia_en": "\"Mess with our organization and you'll pay dearly for it.\" Anyone who dares challenge Bunny Girl Mafia Yufine, the undisputed ruler of the underworld, will face the consequences of their actions.",
+      "efeitos_comuns": [
+        {
+          "_id": "cmn_res_up",
+          "name": "Increase Effect Resistance",
+          "nome_pt": "Aumenta a Resistência a Efeitos"
+        },
+        {
+          "_id": "cmn_ab_up",
+          "name": "Increase Combat Readiness",
+          "nome_pt": "Aumenta a Prontidão de Combate",
+          "src": "custom/cmn_ab_up"
+        }
+      ]
+    },
+    "covert-service": {
+      "nome": "Covert Service",
+      "raridade": 5,
+      "codigo": "efh30",
+      "nome_pt": "Serviço Oculto",
+      "classe": "manauser",
+      "heroi": "bunny-girl-maid-cecilia",
+      "efeito_en": "Increases Health by 10%. Increases Combat Readiness of all allies by {{variable}} when using a Soulburn.",
+      "efeito_pt": "Aumenta a Vida em 10%. Aumenta a Prontidão de toda a equipe em {{variable}} ao usar o efeito Queima-Alma.",
+      "valores": [
+        [
+          0.008,
+          0.016
+        ]
+      ],
+      "status_base": {
+        "att": 9,
+        "max_hp": 76
+      },
+      "historia_pt": "Limpando cada canto do palácio, Cecília cumpre seu papel de maid com mais dedicação do que qualquer outra. No entanto, às vezes, seu olhar parece buscar rastros que vão além da poeira.",
+      "historia_en": "",
+      "efeitos_comuns": [
+        {
+          "_id": "cmn_ab_up",
+          "name": "Increase Combat Readiness",
+          "nome_pt": "Aumenta a Prontidão de Combate",
+          "src": "custom/cmn_ab_up"
+        }
+      ]
+    }
+  }
+}

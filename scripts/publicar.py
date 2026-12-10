@@ -1,0 +1,261 @@
+"""Publica no servidor de produção o que está commitado. Rode da raiz:
+
+    py -3 scripts/publicar.py            mostra o que mudaria, sem tocar em nada
+    py -3 scripts/publicar.py --enviar   faz backup, envia e reinicia o painel
+
+O servidor não tem git. Este script faz o papel do `git pull`: o servidor
+guarda em `.publicado` o commit que está no ar, e a publicação envia só o que
+mudou desse commit até o HEAD. O que sai é o conteúdo do commit, nunca a cópia
+de trabalho, então mudança sem commit não vai junto por engano.
+
+Antes de escrever um arquivo, a cópia do servidor é comparada com a versão
+publicada da última vez. Se alguém mexeu nele lá (ou uma rotina do servidor o
+regravou), o arquivo fica de fora e aparece como CONFLITO, e a próxima
+publicação tenta de novo. `--forcar caminho` passa por cima.
+
+Onde fica o servidor vem de `.publicar.json` na raiz (fora do git):
+
+    {"host": "usuario@endereco", "chave": "~/.ssh/arquivo", "pasta": "<pasta do site no servidor>",
+     "url": "https://site/", "backups": "<pasta de backups neste PC>"}
+"""
+import argparse
+import io
+import json
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+MARCA = ".publicado"
+
+# Rastreados no git, mas regravados por rotinas do próprio servidor: a cópia de
+# lá é a que vale.
+GERADOS_NO_SERVIDOR = {"static/animations.json", "static/builds-media.json"}
+
+# Texto sai com fim de linha do Windows, como os arquivos que já estão lá
+# (.cmd e .bat com LF quebram no cmd).
+TEXTO = {".py", ".js", ".cjs", ".css", ".html", ".json", ".md", ".txt", ".cmd", ".bat",
+         ".vbs", ".ps1", ".example", ".gitignore", ".svg", ".toml", ".cfg", ".ini"}
+
+
+def git(*args, binario=False):
+    r = subprocess.run(["git", "-c", "core.quotepath=off", *args], cwd=RAIZ, capture_output=True)
+    if r.returncode:
+        raise SystemExit(f"git {' '.join(args)}: {r.stderr.decode('utf-8', 'replace').strip()}")
+    return r.stdout if binario else r.stdout.decode("utf-8")
+
+
+def no_commit(commit, caminho):
+    """Conteúdo do arquivo no commit, ou None se ele não existe lá."""
+    r = subprocess.run(["git", "cat-file", "blob", f"{commit}:{caminho}"], cwd=RAIZ, capture_output=True)
+    return None if r.returncode else r.stdout
+
+
+def igual(a, b):
+    if a is None or b is None:
+        return a is b
+    return a.replace(b"\r\n", b"\n") == b.replace(b"\r\n", b"\n")
+
+
+def fora_do_git(caminho):
+    """True se o caminho está no .gitignore (arquivo que só existe fora do git)."""
+    return subprocess.run(["git", "check-ignore", "-q", "--no-index", caminho], cwd=RAIZ).returncode == 0
+
+
+def para_envio(caminho, dados):
+    p = Path(caminho)
+    if (p.suffix.lower() or p.name) not in TEXTO or b"\0" in dados[:8000]:
+        return dados
+    return dados.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+
+
+class Servidor:
+    def __init__(self, cfg):
+        self.host, self.pasta = cfg["host"], cfg["pasta"].rstrip("\\/")
+        self.base = ["-i", str(Path(cfg["chave"]).expanduser()), "-o", "ConnectTimeout=15", "-o", "BatchMode=yes"]
+
+    def rodar(self, comando, tolerar=False):
+        r = subprocess.run(["ssh", *self.base, self.host, f'cd /d "{self.pasta}" && {comando}'],
+                           capture_output=True)
+        if r.returncode and not tolerar:
+            raise SystemExit(f"servidor: {comando}\n{r.stderr.decode('utf-8', 'replace')}")
+        return r.stdout.decode("utf-8", "replace")
+
+    def _remoto(self, nome):
+        return f"{self.host}:{self.pasta.replace(chr(92), '/')}/{nome}"
+
+    def subir(self, local, nome):
+        subprocess.run(["scp", "-q", *self.base, str(local), self._remoto(nome)], check=True, capture_output=True)
+
+    def baixar(self, nome, local):
+        subprocess.run(["scp", "-q", *self.base, self._remoto(nome), str(local)], check=True, capture_output=True)
+
+    def copias(self, caminhos, tmp):
+        """{caminho: bytes} do que existe no servidor entre os caminhos pedidos."""
+        if not caminhos:
+            return {}
+        lista = tmp / "lista.txt"
+        lista.write_text("\n".join(caminhos) + "\n", encoding="utf-8", newline="\n")
+        self.rodar("if not exist scratch mkdir scratch")
+        self.subir(lista, "scratch/_pub_lista.txt")
+        # arquivo que não existe lá faz o tar sair com erro; o pacote sai mesmo assim
+        self.rodar("tar -czf scratch\\_pub_srv.tgz -T scratch\\_pub_lista.txt 2>nul", tolerar=True)
+        pacote = tmp / "srv.tgz"
+        self.baixar("scratch/_pub_srv.tgz", pacote)
+        achados = {}
+        with tarfile.open(pacote) as tar:
+            for m in tar:
+                if m.isfile():
+                    achados[m.name.replace("\\", "/")] = tar.extractfile(m).read()
+        self.rodar("del /q scratch\\_pub_srv.tgz scratch\\_pub_lista.txt", tolerar=True)
+        return achados
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--enviar", action="store_true", help="publica de verdade (sem isto, só mostra)")
+    ap.add_argument("--commit", default="HEAD", help="o que publicar (padrão: HEAD)")
+    ap.add_argument("--manter", action="append", default=[], metavar="CAMINHO",
+                    help="não tocar neste arquivo do servidor nesta publicação")
+    ap.add_argument("--forcar", action="append", default=[], metavar="CAMINHO",
+                    help="sobrescrever mesmo com a cópia do servidor alterada")
+    ap.add_argument("--reiniciar", choices=("auto", "sim", "nao"), default="auto",
+                    help="reiniciar o painel (auto: só se mudou admin.py ou e7/)")
+    args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+
+    arq_cfg = RAIZ / ".publicar.json"
+    if not arq_cfg.exists():
+        raise SystemExit("falta o .publicar.json na raiz (veja o começo deste arquivo)")
+    cfg = json.loads(arq_cfg.read_text(encoding="utf-8"))
+    srv = Servidor(cfg)
+    alvo = git("rev-parse", args.commit).strip()
+
+    marca = {}
+    bruto = srv.rodar(f"type {MARCA} 2>nul", tolerar=True).strip()
+    if bruto:
+        try:
+            marca = json.loads(bruto)
+        except ValueError:
+            raise SystemExit(f"{MARCA} do servidor ilegível: {bruto[:80]!r}")
+    base = marca.get("commit")
+    if base and subprocess.run(["git", "cat-file", "-e", base + "^{commit}"], cwd=RAIZ,
+                               capture_output=True).returncode:
+        raise SystemExit(f"o commit publicado ({base[:10]}) não existe neste repositório; faça git fetch")
+
+    if base:
+        candidatos = {l.split("\t", 1)[1] for l in git("diff", "--no-renames", "--name-status", base, alvo).splitlines() if l}
+        candidatos |= set(marca.get("pendentes", []))
+        print(f"no ar: {base[:10]}  ->  publicar: {alvo[:10]}")
+    else:
+        candidatos = set(filter(None, git("ls-tree", "-r", "--name-only", alvo).splitlines()))
+        print(f"primeira publicação por este script: comparando os {len(candidatos)} arquivos do commit {alvo[:10]}")
+
+    with tempfile.TemporaryDirectory() as pasta_tmp:
+        tmp = Path(pasta_tmp)
+        la = srv.copias(sorted(candidatos), tmp)
+        enviar, apagar, pendentes = {}, [], []
+        for c in sorted(candidatos):
+            novo, atual = no_commit(alvo, c), la.get(c)
+            if igual(novo, atual):
+                continue
+            if c in GERADOS_NO_SERVIDOR:
+                continue
+            if novo is None and fora_do_git(c):
+                # saiu do repositório e está ignorado (.gitignore ou
+                # .git/info/exclude): o arquivo passa a existir só aqui e no
+                # servidor (o decodificador, por exemplo). Vem antes do teste
+                # de conflito: a cópia de lá pode ter sido atualizada à mão.
+                print(f"  só fora    {c}  (ignorado pelo git; fica no servidor)")
+                continue
+            if c in args.manter:
+                print(f"  MANTIDO    {c}")
+                pendentes.append(c)
+                continue
+            if base and atual is not None and c not in args.forcar and not igual(atual, no_commit(base, c)):
+                print(f"  CONFLITO   {c}  (a cópia do servidor não é a publicada; fica como está)")
+                pendentes.append(c)
+                continue
+            if novo is None:
+                apagar.append(c)
+                print(f"  apagar     {c}")
+            else:
+                enviar[c] = para_envio(c, novo)
+                print(f"  {'novo      ' if atual is None else 'atualizar '} {c}")
+
+        mudam = list(enviar) + apagar
+        reiniciar = args.reiniciar == "sim" or (args.reiniciar == "auto" and any(
+            c == "admin.py" or (c.startswith("e7/") and c.endswith(".py")) for c in mudam))
+        if any(c in ("bot.py", "teste.py") for c in mudam):
+            print("  aviso: o código do bot mudou; o bot só usa depois de reiniciado (este script não reinicia o bot)")
+        print(f"{len(enviar)} para enviar, {len(apagar)} para apagar, {len(pendentes)} de fora; "
+              f"painel {'reinicia' if reiniciar else 'não reinicia'}")
+        if not args.enviar:
+            print("nada foi alterado (rode com --enviar para publicar)")
+            return
+        if not mudam and base == alvo:
+            print("o servidor já está neste commit")
+            return
+
+        destino = Path(cfg["backups"]) / f"producao-antes-deploy-{datetime.now():%Y%m%d-%H%M}-{alvo[:7]}"
+        for c in mudam:
+            if c in la:
+                (destino / c).parent.mkdir(parents=True, exist_ok=True)
+                (destino / c).write_bytes(la[c])
+        destino.mkdir(parents=True, exist_ok=True)
+        (destino / MARCA).write_text(bruto or "(sem marca)", encoding="utf-8")
+        print(f"backup do que estava no ar: {destino}")
+
+        marca_nova = json.dumps({"commit": alvo, "quando": datetime.now().isoformat(timespec="seconds"),
+                                 "pendentes": pendentes}, ensure_ascii=False).encode("utf-8")
+        # ordem do pacote: primeiro os arquivos que os outros apontam (estáticos,
+        # dados), depois o código e por último as páginas, para a página nova
+        # nunca pedir um arquivo que ainda não chegou
+        ordem = lambda c: (2 if c.startswith("templates/") else 1 if c.endswith(".py") else 0, c)
+        pacote = tmp / "pub.tgz"
+        with tarfile.open(pacote, "w:gz") as tar:
+            for c in sorted(enviar, key=ordem) + [MARCA]:
+                dados = enviar.get(c, marca_nova)
+                info = tarfile.TarInfo(c)
+                info.size, info.mtime, info.mode = len(dados), int(time.time()), 0o644
+                tar.addfile(info, io.BytesIO(dados))
+        srv.subir(pacote, "scratch/_pub.tgz")
+        srv.rodar("tar -xzf scratch\\_pub.tgz && del /q scratch\\_pub.tgz")
+        for c in apagar:
+            srv.rodar(f'del /f /q "{c.replace("/", chr(92))}"', tolerar=True)
+        print("arquivos no servidor")
+
+        if reiniciar:
+            ps1 = tmp / "reiniciar.ps1"
+            ps1.write_text("Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*-u admin.py*' } | "
+                           "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }\n", encoding="utf-8")
+            srv.subir(ps1, "scratch/_pub_reiniciar.ps1")
+            srv.rodar("powershell -NoProfile -ExecutionPolicy Bypass -File scratch\\_pub_reiniciar.ps1 & del /q scratch\\_pub_reiniciar.ps1", tolerar=True)
+            print("painel derrubado; o supervisor sobe de novo em ~20 s")
+            time.sleep(8)
+
+    url = cfg.get("url")
+    if url:
+        for tentativa in range(30):
+            try:
+                pedido = urllib.request.Request(url, headers={"User-Agent": "publicar.py"})
+                with urllib.request.urlopen(pedido, timeout=10) as r:
+                    if r.status == 200:
+                        print(f"site respondendo ({url})")
+                        break
+            except Exception:
+                pass
+            time.sleep(3)
+        else:
+            raise SystemExit(f"o site não respondeu em {url}: confira o servidor; o backup está em {destino}")
+    print(f"publicado: {alvo[:10]}")
+
+
+if __name__ == "__main__":
+    main()

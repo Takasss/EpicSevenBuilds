@@ -1,0 +1,102 @@
+# ==========================================
+# Segurança, Ambientes e Segredos
+# ==========================================
+.env
+.env.*
+!.env.example
+.flask_secret
+.publicar.json
+# Documentos que descrevem o servidor (endereço, usuário, auditoria): só no PC do dono
+privado/
+# Commit no ar, gravado no servidor pelo scripts/publicar.py
+.publicado
+# Chaves e certificados
+*.pem
+*.key
+*.pfx
+*.p12
+id_rsa*
+id_ed25519*
+# Capturas de rede: podem levar cookie e token de quem foi capturado
+*.pcap
+*.pcapng
+*.har
+# Chave de acesso do extrator entregue a quem testa
+acesso.json
+*-extractor.json
+
+# ==========================================
+# Arquivos que só existem no PC do dono e no servidor
+# ==========================================
+# A lista fica no .git/info/exclude do PC do dono. O publicar.py não apaga no
+# servidor um arquivo que saiu do git e está ignorado (aqui ou no exclude).
+# Pacotes de migração e exports de conta: levam segredos ou dados pessoais
+*.zip
+*.7z
+migration-manifest.json
+conta.json
+autosave.json
+gear.txt
+
+# ==========================================
+# Python & Ambientes Virtuais
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+
+# ==========================================
+# Caches, Logs e Arquivos Pesados
+# ==========================================
+cache/
+logs/
+scratch/
+archive_backups/
+*.bak
+*.pre-*
+*.tmp
+*.lock
+*.log
+# Bancos locais e executáveis gerados
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.exe
+app_desktop/dist/
+app_desktop/build/
+node_modules/
+
+# ==========================================
+# Dados Dinâmicos / Estado de Execução Local
+# ==========================================
+visitas.json
+relatos.json
+estatisticas.json
+guilds_limpas.json
+data/pve.sqlite3*
+data/pve.last-run
+
+# ==========================================
+# IDEs, Editores e Assistentes de IA
+# ==========================================
+.claude/
+.gemini/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ==========================================
+# Arquivos de Sistema Operacional
+# ==========================================
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

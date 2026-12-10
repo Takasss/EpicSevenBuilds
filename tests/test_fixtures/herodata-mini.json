@@ -1,0 +1,68 @@
+{
+ "Ran": {
+  "name": "Ran",
+  "code": "c1118",
+  "role": "assassin",
+  "attribute": "ice",
+  "rarity": 5,
+  "zodiac": "ram",
+  "calculatedStatus": {
+   "lv60SixStarFullyAwakened": {
+    "atk": 1119,
+    "chc": 0.23,
+    "chd": 1.5,
+    "cp": 20675,
+    "dac": 0.03,
+    "def": 483,
+    "eff": 0,
+    "efr": 0,
+    "hp": 5380,
+    "spd": 129
+   }
+  }
+ },
+ "Achates": {
+  "name": "Achates",
+  "code": "c1017",
+  "role": "manauser",
+  "attribute": "fire",
+  "rarity": 4,
+  "zodiac": "twins",
+  "calculatedStatus": {
+   "lv60SixStarFullyAwakened": {
+    "atk": 603,
+    "chc": 0.15,
+    "chd": 1.5,
+    "cp": 18738,
+    "dac": 0.03,
+    "def": 662,
+    "eff": 0,
+    "efr": 0.3,
+    "hp": 4945,
+    "spd": 103
+   }
+  }
+ },
+ "Abigail": {
+  "name": "Abigail",
+  "code": "c1144",
+  "role": "warrior",
+  "attribute": "fire",
+  "rarity": 5,
+  "zodiac": "ram",
+  "calculatedStatus": {
+   "lv60SixStarFullyAwakened": {
+    "atk": 984,
+    "chc": 0.15,
+    "chd": 1.5,
+    "cp": 22062,
+    "dac": 0.03,
+    "def": 637,
+    "eff": 0,
+    "efr": 0,
+    "hp": 6266,
+    "spd": 117
+   }
+  }
+ }
+}

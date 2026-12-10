@@ -1,0 +1,33 @@
+# ==========================================
+# EpicSevenBuilds - Dependências do Projeto
+# Instalação: pip install -r requirements.txt
+# Pisos com correção de segurança: o pip não atualiza o que já atende ao piso,
+# então subir o piso aqui não basta — rode `pip install -U -r requirements.txt`.
+# ==========================================
+
+# Bot do Discord
+discord.py>=2.3.0
+
+# Conexões assíncronas e requisições HTTP
+# 3.14.5: falhas no parser de resposta e no Cookie em redirecionamento (pip-audit, 10/2026)
+aiohttp>=3.14.5
+
+# Servidor Web (Painel Administrativo e Página Pública)
+Flask>=3.1.3
+Werkzeug>=3.1.9
+
+# Servidor WSGI de alta performance para produção (Windows/Linux)
+waitress>=3.0.0
+
+# Geração e processamento de imagens dinâmicas (cartas de status e heróis)
+# 12.3.0: falhas ao abrir formatos raros (EPS, JPEG2000, McIdas) em imagem de terceiros
+Pillow>=12.3.0
+numpy>=2.0.0
+
+# Núcleo compilado do otimizador (opcional: sem ele a busca usa o motor NumPy,
+# dezenas de vezes mais lento). No Windows exige o Visual C++ Redistributable.
+numba>=0.68.0
+
+# Parser HTML para extração e tradução de notas oficiais da Stove
+beautifulsoup4>=4.12.0
+lxml>=6.1.3

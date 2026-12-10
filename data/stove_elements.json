@@ -1,0 +1,17 @@
+{
+  "source": "Texto oficial do jogo em português (Smilegate)",
+  "pt": {
+    "fire": "Fogo",
+    "ice": "Gelo",
+    "wind": "Terra",
+    "light": "Luz",
+    "dark": "Trevas"
+  },
+  "en": {
+    "fire": "Fire",
+    "ice": "Ice",
+    "wind": "Earth",
+    "light": "Light",
+    "dark": "Dark"
+  }
+}

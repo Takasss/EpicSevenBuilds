@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Falha de segurança
+    url: https://github.com/Takasss/EpicSevenBuilds/security/advisories/new
+    about: Avise em particular pelo Private vulnerability reporting, sem abrir issue pública (veja o SECURITY.md).

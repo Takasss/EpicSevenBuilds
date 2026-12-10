@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- O painel é só do dono: fora dos buscadores. O endereço não é segredo; quem
+     protege é o login (senha no .env e trava de tentativas). -->
+<meta name="robots" content="noindex, nofollow">
+<title>Painel — EpicSevenBuilds</title>
+<style>
+  :root {
+    --bg:        #15171c;
+    --painel:    #1c1f26;
+    --painel-2:  #232730;
+    --painel-3:  #2b303a;
+    --borda:     #2f353f;
+    --borda-forte:#3d444f;
+    --ink:       #e9ebef;
+    --ink-2:     #aab2be;
+    --ink-3:     #79828f;
+    --ouro:      #d9a441;
+    --ouro-ink:  #241b0c;
+    --azul:      #6fa8dc;
+    --verde:     #5fb98a;
+    --vermelho:  #d9705f;
+    --r: 8px;
+    --sombra: 0 6px 20px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+    display: grid; grid-template-columns: 290px 1fr;
+    overflow: hidden;
+  }
+  @media (max-width: 900px) { body { grid-template-columns: 240px 1fr; } }
+
+  /* lateral recolhível no computador: no celular ela já é gaveta e os dois
+     botões somem. Recolhida, o conteúdo ganha uma margem à esquerda para o
+     botão de reabrir não ficar por cima dos títulos. */
+  .botao-lateral {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; padding: 0; border-radius: 6px;
+    background: none; border: 1px solid transparent; color: var(--ink-3);
+  }
+  .botao-lateral:hover:not(:disabled) { color: var(--ink); background: var(--painel-2); border-color: var(--borda); }
+  .botao-lateral svg { width: 18px; height: 18px; }
+  #recolher-lateral { position: absolute; top: 11px; right: 10px; }
+  #mostrar-lateral { display: none; position: fixed; top: 14px; left: 10px; z-index: 20; background: var(--painel); border-color: var(--borda); }
+  @media (min-width: 761px) {
+    body.lateral-oculta { grid-template-columns: 1fr; }
+    body.lateral-oculta aside { display: none; }
+    body.lateral-oculta main { padding-left: 40px; }
+    body.lateral-oculta #mostrar-lateral { display: inline-flex; }
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--painel-3); border-radius: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* ============ COLUNA 1: lista ============ */
+  aside { background: var(--painel); border-right: 1px solid var(--borda); display: flex; flex-direction: column; min-height: 0; }
+  .marca { padding: 16px 16px 12px; border-bottom: 1px solid var(--borda); position: relative; }
+  .marca h1 { margin: 0; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--ouro); }
+  .marca .n { font-size: 12px; color: var(--ink-3); margin-top: 3px; }
+
+  .status { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12.5px; }
+  .status .luz { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); flex: 0 0 8px; }
+  .status.on  .luz { background: var(--verde); box-shadow: 0 0 0 3px rgba(95,185,138,.18); }
+  .status.off .luz { background: var(--vermelho); box-shadow: 0 0 0 3px rgba(217,112,95,.18); }
+  .status .txt { color: var(--ink-2); }
+  .status .txt b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  #btn-sair {
+    padding: 6px 11px; border-radius: var(--r); border: 1px solid var(--borda-forte);
+    background: var(--painel-2); color: var(--ink-2); font-size: 12.5px; cursor: pointer;
+  }
+  #btn-sair:hover { color: var(--ink); }
+
+  .busca-wrap { padding: 12px 12px 8px; position: relative; }
+  #busca {
+    width: 100%; padding: 9px 32px 9px 11px; border-radius: var(--r);
+    border: 1px solid var(--borda); background: var(--bg); color: var(--ink); font-size: 14px;
+  }
+  #busca:focus { outline: none; border-color: var(--ouro); box-shadow: 0 0 0 3px rgba(217,164,65,.15); }
+  #limpar-busca {
+    position: absolute; right: 20px; top: 50%; transform: translateY(-30%);
+    background: none; border: 0; color: var(--ink-3); cursor: pointer; font-size: 16px; padding: 2px 4px; display: none;
+  }
+
+  .filtros { display: flex; gap: 5px; padding: 0 12px 10px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; padding: 4px 9px; border-radius: 99px; cursor: pointer;
+    background: var(--painel-2); border: 1px solid transparent; color: var(--ink-2); user-select: none;
+  }
+  .chip .chip-icone-el {
+    width: 14px; height: 14px; flex: 0 0 14px; border-radius: 50%;
+    object-fit: contain; pointer-events: none; vertical-align: middle;
+  }
+  .chip:hover { border-color: var(--borda-forte); }
+  .chip[aria-pressed="true"] { background: var(--ouro); color: var(--ouro-ink); font-weight: 600; }
+
+  #lista { flex: 1; overflow-y: auto; padding: 0 8px 12px; min-height: 0; }
+  .item {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    border-radius: 6px; cursor: pointer; font-size: 14px; border: 1px solid transparent;
+  }
+  .item:hover { background: var(--painel-2); }
+  .item[aria-current="true"] { background: var(--ouro); color: var(--ouro-ink); font-weight: 600; }
+  .item .nome { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .pin { width: 6px; height: 6px; border-radius: 50%; background: var(--ouro); flex: 0 0 6px; }
+  .item[aria-current="true"] .pin { background: var(--ouro-ink); }
+  .item .vazio { width: 6px; flex: 0 0 6px; }
+  .sem-resultado { padding: 20px 12px; color: var(--ink-3); font-size: 13px; text-align: center; }
+
+  /* ============ COLUNA 2: editor ============ */
+  main { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; }
+
+  .topo {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    padding: 18px 24px 14px; border-bottom: 1px solid var(--borda);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .topo h2 { margin: 0; font-size: 21px; }
+  .selo { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; padding: 3px 9px; border-radius: 99px; font-weight: 700; }
+  .selo.auto { background: var(--painel-2); color: var(--ink-3); }
+  .selo.edit { background: var(--ouro); color: var(--ouro-ink); }
+  .selo.sujo { background: var(--vermelho); color: #fff; }
+  .topo .espaco { flex: 1; }
+
+  .conteudo { padding: 18px 24px 90px; display: flex; flex-direction: column; gap: 16px; }
+
+  section { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--r); overflow: hidden; }
+  section > header { padding: 13px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--borda); }
+  section > header h3 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .09em; color: var(--ouro); }
+  section > header .sub { font-size: 12.5px; color: var(--ink-3); margin-left: auto; text-align: right; }
+  section > .corpo { padding: 16px; }
+
+  .ajuda { color: var(--ink-3); font-size: 12.5px; margin: 0 0 14px; }
+  .ajuda b { color: var(--ink-2); font-weight: 600; }
+
+  /* destaque */
+  .destaque-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 780px) { .destaque-grid { grid-template-columns: 1fr; } }
+  .campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .campo > label { font-size: 12px; color: var(--ink-2); font-weight: 600; }
+  .campo .nota { font-size: 11.5px; color: var(--ink-3); }
+
+  input, select {
+    padding: 8px 10px; border-radius: 6px; border: 1px solid var(--borda);
+    background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; min-width: 0;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--ouro); box-shadow: 0 0 0 3px rgba(217,164,65,.15); }
+  input.mudado { border-color: var(--ouro); background: rgba(217,164,65,.07); }
+
+  /* o ícone fica à direita para o seletor começar alinhado com o rótulo,
+     igual ao campo de Conjunto ao lado */
+  .com-icone { display: flex; align-items: center; gap: 8px; }
+  .com-icone img { width: 30px; height: 30px; flex: 0 0 30px; }
+  .com-icone select { flex: 1; min-width: 0; }
+
+  .dupla { display: flex; gap: 8px; }
+  .dupla select { flex: 1; }
+
+  /* stats */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .stat { display: flex; flex-direction: column; gap: 5px; }
+  .stat label { font-size: 12px; color: var(--ink-2); display: flex; align-items: center; gap: 5px; }
+  .stat .val { position: relative; display: flex; }
+  .stat input { width: 100%; }
+  .stat .zerar {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    background: none; border: 0; color: var(--ink-3); cursor: pointer; font-size: 15px;
+    padding: 2px 5px; border-radius: 4px; display: none;
+  }
+  .stat .zerar:hover { color: var(--vermelho); background: var(--painel-2); }
+  .stat.mudado .zerar { display: block; }
+
+  /* listas */
+  .linha { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .linha .ord { color: var(--ink-3); font-size: 12px; width: 16px; flex: 0 0 16px; text-align: right; font-variant-numeric: tabular-nums; }
+  .linha select { flex: 1; }
+  .linha .pct { width: 84px; flex: 0 0 84px; text-align: right; font-variant-numeric: tabular-nums; }
+  .linha img { width: 26px; height: 26px; flex: 0 0 26px; }
+  .linha .rm { flex: 0 0 auto; padding: 6px 9px; color: var(--ink-3); }
+  .linha .rm:hover { color: var(--vermelho); border-color: var(--vermelho); }
+
+  button {
+    font: inherit; font-size: 14px; border-radius: 6px; border: 1px solid var(--borda);
+    background: var(--painel-2); color: var(--ink); padding: 8px 13px; cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--borda-forte); background: var(--painel-3); }
+  button:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primario { background: var(--ouro); color: var(--ouro-ink); border-color: var(--ouro); font-weight: 700; }
+  button.primario:hover:not(:disabled) { background: #e8b657; }
+  button.perigo:hover:not(:disabled) { color: var(--vermelho); border-color: var(--vermelho); }
+  .add { font-size: 13px; padding: 6px 11px; }
+
+  .switch { display: flex; align-items: center; gap: 9px; cursor: pointer; font-size: 13.5px; color: var(--ink-2); }
+  .switch input { width: 15px; height: 15px; accent-color: var(--ouro); cursor: pointer; }
+
+  /* barra fixa */
+  .barra {
+    position: sticky; bottom: 0; margin-top: auto; z-index: 5;
+    background: linear-gradient(transparent, var(--bg) 26%);
+    padding: 16px 24px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  }
+  .barra kbd {
+    font: 11px ui-monospace, monospace; background: var(--painel-2); border: 1px solid var(--borda);
+    border-bottom-width: 2px; border-radius: 4px; padding: 2px 5px; color: var(--ink-3);
+  }
+
+  /* ============ prévia (última seção do editor) ============ */
+  #previa-estado { font-size: 12px; color: var(--ink-3); }
+  #previa-img {
+    /* 1095px é a largura real do card gerado: passar disso só borra a imagem */
+    width: 100%; max-width: 1095px; border-radius: 6px; border: 1px solid var(--borda);
+    background: var(--bg); display: none;
+  }
+  .previa-vazia { color: var(--ink-3); font-size: 13px; text-align: center; padding: 26px 10px; line-height: 1.7; }
+  .previa-nota { font-size: 12px; color: var(--ink-3); line-height: 1.6; margin: 10px 0 0; }
+
+  /* ============ menu lateral ============ */
+  /* menu de seções: vertical, com o que cada uma tem escrito embaixo */
+  .guias { display: flex; flex-direction: column; gap: 2px; padding: 10px 8px; border-bottom: 1px solid var(--borda); }
+  .guia {
+    display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
+    padding: 8px 10px; font-size: 14px; font-family: inherit;
+    background: none; border: 0; border-radius: 6px; color: var(--ink-2); cursor: pointer;
+  }
+  .guia svg { width: 18px; height: 18px; flex: 0 0 18px; color: var(--ink-3); }
+  .guia .guia-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+  .guia small { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .guia:hover:not([aria-pressed="true"]) { background: var(--painel-2); color: var(--ink); border-color: transparent; }
+  .guia[aria-pressed="true"] { background: var(--painel-3); color: var(--ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--ouro); }
+  .guia[aria-pressed="true"] svg { color: var(--ouro); }
+  .guia[aria-pressed="true"] small { font-weight: 400; }
+
+  #lateral-personagens { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .rodape-lateral { margin-top: auto; padding: 10px 12px; border-top: 1px solid var(--borda); display: flex; align-items: center; gap: 8px; }
+  .rodape-lateral a { font-size: 12.5px; color: var(--ink-3); text-decoration: none; }
+  .rodape-lateral a:hover { color: var(--ink-2); text-decoration: underline; }
+
+
+  /* ============ relatos de problema ============ */
+  #painel-relatos { padding: 22px 24px 60px; display: flex; flex-direction: column; gap: 16px; max-width: 900px; }
+  #relatos-lista { display: flex; flex-direction: column; gap: 12px; }
+  .guia-selo { margin-left: auto; min-width: 20px; padding: 1px 6px; border-radius: 99px; background: var(--ouro); color: var(--ouro-ink); font-size: 11.5px; font-weight: 700; text-align: center; }
+  .relato { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--r); padding: 14px 16px; }
+  .relato-topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .relato-tipo { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 3px 9px; border-radius: 99px; background: var(--painel-3); color: var(--ink); }
+  .relato-quando { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  /* pre-wrap mantém as quebras de linha de quem escreveu; anywhere quebra
+     palavra gigante sem espaço, que senão estouraria a largura do cartão */
+  .relato-texto { margin: 10px 0 12px; font-size: 14px; line-height: 1.6; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .relato-rodape { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .relato-contato { flex: 1 1 200px; font-size: 12.5px; color: var(--ink-2); overflow-wrap: anywhere; }
+  .relato-rodape button { font-size: 13px; padding: 6px 11px; }
+  @media (max-width: 760px) { #painel-relatos { padding: 16px 14px 50px; } }
+
+  /* ============ visão geral e personagens do bot ============ */
+  #painel-geral, #painel-bot { padding: 22px 24px 60px; display: flex; flex-direction: column; gap: 16px; max-width: 1180px; }
+  .cabeca { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .cabeca h2 { margin: 0; font-size: 21px; }
+  .cabeca .intro { margin: 3px 0 0; color: var(--ink-3); font-size: 13px; max-width: 640px; }
+  .cabeca .acoes { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .cabeca .atualizado { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .cabeca .acoes button { font-size: 13px; padding: 6px 12px; }
+
+  /* separa "site" de "bot": dois públicos diferentes, números que não se somam */
+  .grupo { display: flex; align-items: baseline; gap: 10px; margin: 10px 0 -4px; }
+  .grupo h3 { margin: 0; font-size: 15px; color: var(--ink); }
+  .grupo .sub { font-size: 12.5px; color: var(--ink-3); }
+
+  .duas { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: start; }
+  .duas.iguais { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 1100px) { .duas, .duas.iguais { grid-template-columns: minmax(0, 1fr); } }
+
+  /* variação com seta e sinal: a cor ajuda, mas não é a única pista */
+  .delta { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .delta.sobe { color: var(--verde); }
+  .delta.desce { color: var(--vermelho); }
+
+  /* abas mais acessadas: tabela de verdade, com a barra embaixo do nome */
+  .periodo { display: inline-flex; gap: 3px; margin-left: auto; padding: 2px; background: var(--bg); border: 1px solid var(--borda); border-radius: 99px; }
+  #secao-abas > header { flex-wrap: wrap; row-gap: 8px; }
+  .periodo button { border: 0; background: none; color: var(--ink-3); font-size: 12px; padding: 3px 10px; border-radius: 99px; min-height: 0; white-space: nowrap; }
+  .periodo button:hover:not([aria-pressed="true"]) { background: var(--painel-2); color: var(--ink-2); }
+  .periodo button[aria-pressed="true"] { background: var(--ouro); color: var(--ouro-ink); font-weight: 700; }
+  .tabela-abas { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .tabela-abas th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-3); text-align: right; padding: 0 8px 8px; white-space: nowrap; }
+  .tabela-abas th:first-child { text-align: left; padding-left: 0; }
+  .tabela-abas td { padding: 8px; border-top: 1px solid var(--borda); text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+  .tabela-abas td:first-child { text-align: left; padding-left: 0; color: var(--ink); width: 100%; white-space: normal; }
+  .tabela-abas td.forte { color: var(--ink); font-weight: 600; }
+  .tabela-abas .grupo-aba { color: var(--ink-3); font-size: 12px; }
+  .tabela-abas .trilho { height: 4px; border-radius: 2px; background: var(--painel-2); margin-top: 5px; }
+  .tabela-abas .trilho span { display: block; height: 100%; border-radius: 2px; background: var(--ouro); }
+  .tabela-abas .agora { color: var(--verde); font-weight: 600; }
+  /* personagens mais procurados: posição, rosto e nome com a barra embaixo */
+  .secao-procurados > header { flex-wrap: wrap; row-gap: 8px; }
+  .heroi-procurado .pos { flex: none; min-width: 2.2em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .heroi-procurado .linha { display: flex; align-items: center; gap: 9px; }
+  .heroi-procurado img { width: 28px; height: 28px; border-radius: 50%; flex: none; background: var(--painel-2); object-fit: cover; }
+  .heroi-procurado .nome { flex: 1; min-width: 0; }
+  .heroi-procurado .trilho { margin-top: 4px; }
+  .mais-procurados { margin-top: 10px; font-size: 12.5px; padding: 5px 12px; }
+  .nota-rodape { margin: 12px 0 0; font-size: 12px; color: var(--ink-3); line-height: 1.6; }
+
+  /* personagens do bot: atalhos para o editor */
+  .atalhos { display: flex; flex-wrap: wrap; gap: 6px; }
+  .atalhos button { font-size: 13px; padding: 6px 11px; display: inline-flex; align-items: center; gap: 7px; }
+  .atalhos button .pin { width: 6px; height: 6px; border-radius: 50%; background: var(--ouro); }
+  .rank-linha.clicavel { cursor: pointer; border-radius: 5px; margin: 0 -6px; padding-left: 6px; padding-right: 6px; }
+  .rank-linha.clicavel:hover, .rank-linha.clicavel:focus-visible { background: var(--painel-2); outline: none; }
+  .rank-linha .selo-mini { font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: var(--ouro); font-weight: 700; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .tile { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--r); padding: 15px 17px; }
+  .tile .rot { font-size: 11.5px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-3); }
+  /* números grandes usam figuras proporcionais; tabular só onde alinha em coluna */
+  .tile .num { font-size: 30px; font-weight: 700; line-height: 1.2; margin-top: 4px; }
+  .tile .obs { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+  /* "online agora" é o único número que se mexe sozinho: o ponto pulsando diz
+     que é ao vivo sem precisar de legenda. Apagado quando não tem ninguém. */
+  .tile .luz-vivo {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--verde); box-shadow: 0 0 0 3px rgba(95,185,138,.18);
+    margin-right: 9px; vertical-align: middle; position: relative; top: -3px;
+    animation: pulsa 2.4s ease-in-out infinite;
+  }
+  .tile .luz-vivo.parado { background: var(--ink-3); box-shadow: none; animation: none; }
+  @keyframes pulsa { 50% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .tile .luz-vivo { animation: none; } }
+
+  /* gráfico: série única, uma cor só, sem número em cada barra */
+  .gchart { display: flex; align-items: flex-end; gap: 2px; height: 132px; padding-top: 6px; }
+  .gcol { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; position: relative; cursor: default; }
+  /* nome com prefixo "g" de propósito: existe uma .barra (a de ações, com
+     padding) e o nome repetido fazia o padding dela virar altura mínima aqui */
+  .gcol .gbarra { background: var(--ouro); border-radius: 3px 3px 0 0; min-height: 2px; transition: opacity .12s; }
+  .gcol[data-n="0"] .gbarra { background: var(--painel-3); opacity: .55; }
+  /* o dia de hoje ainda não acabou: barra mais clara para não ler como queda */
+  .gcol.parcial .gbarra { opacity: .45; }
+  .gcol:hover .gbarra { opacity: .78; }
+  .gcol .dica {
+    display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+    background: var(--painel-3); border: 1px solid var(--borda-forte); border-radius: 5px;
+    padding: 5px 9px; font-size: 12px; white-space: nowrap; z-index: 3; box-shadow: var(--sombra);
+  }
+  .gcol:hover .dica, .gcol:focus-within .dica { display: block; }
+  .geixo { display: flex; gap: 2px; margin-top: 6px; border-top: 1px solid var(--borda); padding-top: 5px; }
+  .geixo span { flex: 1; text-align: center; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+  .ranking { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .ranking { grid-template-columns: 1fr; } }
+  .rank-linha { display: flex; align-items: center; gap: 10px; padding: 7px 0; position: relative; }
+  .rank-linha + .rank-linha { border-top: 1px solid var(--borda); }
+  .rank-linha .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+  .rank-linha .qt { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .rank-bar { height: 4px; border-radius: 2px; background: var(--ouro); opacity: .5; flex: 0 0 auto; min-width: 3px; }
+
+  .vazio-uso { color: var(--ink-3); font-size: 13px; padding: 26px 4px; text-align: center; line-height: 1.7; }
+  details.tabela summary { cursor: pointer; font-size: 12.5px; color: var(--ink-3); padding: 4px 0; }
+  details.tabela table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.5px; }
+  details.tabela th, details.tabela td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--borda); }
+  details.tabela td:last-child, details.tabela th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--borda-forte); border-top-color: var(--ouro); border-radius: 50%; animation: gira .7s linear infinite; vertical-align: -2px; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+  /* toast */
+  #toasts { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 50; }
+  .toast {
+    background: var(--painel-3); border: 1px solid var(--borda-forte); border-left: 3px solid var(--ouro);
+    border-radius: 6px; padding: 10px 14px; font-size: 13.5px; box-shadow: var(--sombra); max-width: 320px;
+    animation: entra .18s ease-out;
+  }
+  .toast.ok { border-left-color: var(--verde); }
+  .toast.erro { border-left-color: var(--vermelho); }
+  @keyframes entra { from { opacity: 0; transform: translateY(6px); } }
+
+  /* ============ celular ============ */
+  /* No desktop a barra e o fundo escuro da gaveta não existem. */
+  #barra-mobile, #backdrop { display: none; }
+
+  @media (max-width: 760px) {
+    /* uma coluna só: barra fixa em cima, conteúdo embaixo, lista vira gaveta */
+    body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+
+    /* dvh acompanha a barra do navegador que aparece e some ao rolar; sem isso
+       o rodapé de ações fica atrás dela no Safari e no Chrome do Android */
+    @supports (height: 100dvh) { html, body { height: 100dvh; } }
+
+    #barra-mobile {
+      display: flex; align-items: center; gap: 10px;
+      grid-row: 1; padding: 8px 12px;
+      padding-top: calc(8px + env(safe-area-inset-top));
+      background: var(--painel); border-bottom: 1px solid var(--borda); z-index: 30;
+    }
+    #barra-mobile .tit { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--ouro); font-weight: 700; }
+    #menu { font-size: 19px; line-height: 1; padding: 7px 12px; }
+
+    main { grid-row: 2; }
+
+    aside {
+      position: fixed; top: 0; bottom: 0; left: 0; z-index: 40;
+      width: min(86vw, 320px); border-right: 1px solid var(--borda-forte);
+      box-shadow: 6px 0 24px rgba(0,0,0,.45);
+      transform: translateX(-100%); transition: transform .22s ease;
+      padding-top: env(safe-area-inset-top);
+    }
+    body.menu-aberto aside { transform: none; }
+
+    #backdrop {
+      display: block; position: fixed; inset: 0; z-index: 35;
+      background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .22s;
+    }
+    body.menu-aberto #backdrop { opacity: 1; pointer-events: auto; }
+
+    /* 16px é o mínimo que o iOS aceita sem dar zoom sozinho ao focar o campo */
+    input, select, button { font-size: 16px; }
+
+    /* alvos de toque maiores */
+    .item { padding: 11px 12px; }
+    .chip { padding: 7px 12px; font-size: 13px; }
+    .guia { padding: 10px; }
+    .item, .guia, button { min-height: 40px; }
+
+    /* respiro menor nas laterais: em 360px cada 24px conta */
+    .conteudo { padding: 14px 14px 90px; }
+    #painel-geral, #painel-bot { padding: 16px 14px 50px; }
+    .topo { padding: 13px 14px 11px; }
+    .barra { padding: 13px 14px calc(13px + env(safe-area-inset-bottom)); }
+    .tiles { grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 10px; }
+    .tile { padding: 12px 13px; }
+    .tile .num { font-size: 25px; }
+    .cabeca h2 { font-size: 18px; }
+    .cabeca .acoes { margin-left: 0; }
+    .tabela-abas th.opcional, .tabela-abas td.opcional { display: none; }
+
+    /* a tabela do gráfico rola sozinha em vez de esticar a página */
+    details.tabela { overflow-x: auto; }
+
+    /* editor: seletor ocupa a linha toda, senão sobra ~80px para o nome */
+    .linha { flex-wrap: wrap; }
+    .linha select { flex: 1 1 100%; }
+
+  }
+
+  /* celulares estreitos (iPhone SE e afins) */
+  @media (max-width: 380px) {
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .tile .num { font-size: 22px; }
+  }
+
+  /* celular deitado: a gaveta não precisa da altura toda da tela */
+  @media (max-width: 900px) and (orientation: landscape) {
+    #barra-mobile { padding-top: 6px; padding-bottom: 6px; }
+  }
+
+  /* ============ tela de login (gate da área admin) ============ */
+  #tela-login {
+    position: fixed; inset: 0; z-index: 60; background: var(--bg);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-card {
+    width: min(340px, 100%); background: var(--painel); border: 1px solid var(--borda);
+    border-radius: 12px; box-shadow: var(--sombra); padding: 28px 26px;
+  }
+  .login-card h1 { margin: 0; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; color: var(--ouro); }
+  .login-card .sub { margin: 4px 0 20px; color: var(--ink-2); font-size: 13.5px; }
+  .login-card .campo { margin-bottom: 13px; }
+  .login-card label { display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
+  .login-card input {
+    width: 100%; padding: 9px 10px; border-radius: var(--r); border: 1px solid var(--borda);
+    background: var(--bg); color: var(--ink); font: inherit;
+  }
+  .login-card .erro { color: var(--vermelho); font-size: 12.5px; min-height: 16px; margin: 2px 0 12px; }
+  .login-card button.primario { width: 100%; padding: 10px; margin-top: 4px; }
+  .login-card .link-publico {
+    display: block; text-align: center; margin-top: 18px; font-size: 12.5px;
+    color: var(--ink-3); text-decoration: none;
+  }
+  .login-card .link-publico:hover { color: var(--ink-2); text-decoration: underline; }
+
+  #btn-sair { margin-left: auto; }
+
+  /* o grid de duas colunas é declarado no <body>; #app só existe para poder
+     esconder tudo de uma vez antes do login, sem participar do layout */
+  #app { display: contents; }
+
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ============ tela de login (gate da área admin) ============ -->
+<div id="tela-login">
+  <div class="login-card">
+    <h1>EpicSevenBuilds</h1>
+    <p class="sub">Área do administrador</p>
+    <div class="campo">
+      <label for="login-usuario">Usuário</label>
+      <input id="login-usuario" autocomplete="username">
+    </div>
+    <div class="campo">
+      <label for="login-senha">Senha</label>
+      <input id="login-senha" type="password" autocomplete="current-password">
+    </div>
+    <p class="erro" id="login-erro"></p>
+    <button class="primario" id="login-enviar">Entrar</button>
+    <a href="/" class="link-publico">← Ver o site público</a>
+  </div>
+</div>
+
+<!-- ============ painel (só depois de logar) ============ -->
+<div id="app" class="oculto">
+
+<!-- ============ barra e gaveta (só no celular) ============ -->
+<div id="barra-mobile">
+  <button id="menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="gaveta">☰</button>
+  <span class="tit" id="barra-tit">Visão geral</span>
+</div>
+<div id="backdrop"></div>
+<button class="botao-lateral" id="mostrar-lateral" aria-controls="gaveta" aria-expanded="true" title="Mostrar barra lateral ( [ )" aria-label="Mostrar barra lateral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="m14 10 2 2-2 2"/></svg></button>
+
+<!-- ============ lista ============ -->
+<aside id="gaveta">
+  <div class="marca">
+    <h1>EpicSevenBuilds</h1>
+    <button class="botao-lateral" id="recolher-lateral" aria-controls="gaveta" aria-expanded="true" title="Ocultar barra lateral ( [ )" aria-label="Ocultar barra lateral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="m16 10-2 2 2 2"/></svg></button>
+    <div class="status" id="status" title="Estado do bot no Discord">
+      <span class="luz"></span>
+      <span class="txt" id="status-txt">verificando…</span>
+    </div>
+  </div>
+
+  <nav class="guias" id="guias" aria-label="Seções do painel">
+    <button class="guia" data-g="geral" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/></svg><span class="guia-txt">Visão geral<small>site, abas e bot</small></span></button>
+    <button class="guia" data-g="personagens" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="guia-txt">Personagens do bot<small id="contador">carregando…</small></span></button>
+    <button class="guia" data-g="relatos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M12 8v4"/><path d="M12 15.5v.5"/></svg><span class="guia-txt">Relatos<small id="relatos-sub">de problema</small></span><span class="guia-selo oculto" id="relatos-selo">0</span></button>
+  </nav>
+
+  <!-- lista de personagens: só na seção Personagens do bot -->
+  <div id="lateral-personagens" class="oculto">
+    <div class="busca-wrap">
+      <input id="busca" placeholder="Buscar personagem…" autocomplete="off" spellcheck="false">
+      <button id="limpar-busca" title="Limpar busca">✕</button>
+    </div>
+
+    <div class="filtros" id="filtros">
+      <span class="chip" data-f="todos"    aria-pressed="true"  role="button" tabindex="0">Todos</span>
+      <span class="chip" data-f="editados" aria-pressed="false" role="button" tabindex="0">Editados</span>
+      <span class="chip" data-f="fire"     aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-el" src="/static/element-fire.png" alt="" width="14" height="14" draggable="false">Fogo</span>
+      <span class="chip" data-f="ice"      aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-el" src="/static/element-ice.png" alt="" width="14" height="14" draggable="false">Gelo</span>
+      <span class="chip" data-f="wind"     aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-el" src="/static/element-wind.png" alt="" width="14" height="14" draggable="false">Terra</span>
+      <span class="chip" data-f="light"    aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-el" src="/static/element-light.png" alt="" width="14" height="14" draggable="false">Luz</span>
+      <span class="chip" data-f="dark"     aria-pressed="false" role="button" tabindex="0"><img class="chip-icone-el" src="/static/element-dark.png" alt="" width="14" height="14" draggable="false">Trevas</span>
+    </div>
+
+    <div id="lista"></div>
+  </div>
+
+  <div class="rodape-lateral">
+    <a href="/" title="Abrir o site público em outra aba" target="_blank" rel="noopener">Site público ↗</a>
+    <button id="btn-sair">Sair</button>
+  </div>
+</aside>
+
+<!-- ============ editor ============ -->
+<main>
+  <div id="painel-geral">
+    <div class="cabeca">
+      <div>
+        <h2>Visão geral</h2>
+        <p class="intro">Como o site e o bot estão sendo usados. Os números do site contam pessoas de fora; quem abre o site neste computador ou no servidor não entra.</p>
+      </div>
+      <div class="acoes">
+        <span class="atualizado" id="geral-atualizado">—</span>
+        <button id="geral-recarregar" title="Buscar os números de novo agora">Atualizar</button>
+      </div>
+    </div>
+
+    <div class="grupo"><h3>Site público</h3><span class="sub">epicseven.takinhaflix.com</span></div>
+    <div class="tiles">
+      <div class="tile">
+        <div class="rot">Online agora</div>
+        <div class="num"><span class="luz-vivo parado" id="v-online-luz"></span><span id="v-online">—</span></div>
+        <div class="obs" id="v-online-obs">com o site aberto</div>
+      </div>
+      <div class="tile">
+        <div class="rot">Visitantes hoje</div>
+        <div class="num" id="v-hoje">—</div>
+        <div class="obs" id="v-hoje-obs">pessoas diferentes</div>
+      </div>
+      <div class="tile">
+        <div class="rot">Média por dia</div>
+        <div class="num" id="v-media">—</div>
+        <div class="obs" id="v-media-obs">últimos 7 dias completos</div>
+      </div>
+      <div class="tile">
+        <div class="rot">Páginas abertas hoje</div>
+        <div class="num" id="v-aberturas">—</div>
+        <div class="obs" id="v-aberturas-obs">—</div>
+      </div>
+    </div>
+
+    <div class="duas">
+      <section id="secao-abas">
+        <header>
+          <h3>Abas mais acessadas</h3>
+          <div class="periodo" id="abas-periodo" role="group" aria-label="Período">
+            <button data-p="hoje" aria-pressed="true">Hoje</button>
+            <button data-p="7d" aria-pressed="false">7 dias</button>
+            <button data-p="30d" aria-pressed="false">30 dias</button>
+          </div>
+        </header>
+        <div class="corpo">
+          <div id="abas-vazio" class="vazio-uso oculto"></div>
+          <table class="tabela-abas oculto" id="abas-tabela">
+            <thead><tr>
+              <th>Aba</th>
+              <th title="Quantas vezes a aba foi aberta">Aberturas</th>
+              <th class="opcional" title="Parte de todas as aberturas do período">Parte</th>
+              <th id="abas-col-pessoas" title="Pessoas diferentes que abriram a aba">Pessoas</th>
+              <th title="Pessoas com a aba à vista agora">Agora</th>
+            </tr></thead>
+            <tbody id="abas-corpo"></tbody>
+          </table>
+          <p class="nota-rodape" id="abas-nota"></p>
+        </div>
+      </section>
+
+      <section>
+        <header>
+          <h3>Visitantes por dia</h3>
+          <span class="sub">últimos 30 dias</span>
+        </header>
+        <div class="corpo">
+          <div id="visitas-vazio" class="vazio-uso">Ninguém abriu o site ainda desde que a contagem começou.</div>
+          <div id="visitas-box" class="oculto">
+            <div class="gchart" id="vchart"></div>
+            <div class="geixo" id="veixo"></div>
+            <p class="nota-rodape" id="visitas-resumo"></p>
+            <p class="nota-rodape">
+              Conta pessoas diferentes, não cliques. Ninguém é identificado: o que fica
+              gravado é um código embaralhado que muda todo dia, e o IP não é salvo.
+              Por isso os únicos de dias diferentes não podem ser somados.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Quais fichas de herói o público abre, em Personagens e na aba do Samuh.
+         As duas seções usam o mesmo desenho (desenharProcurados). -->
+    <div class="duas iguais">
+      <section class="secao-procurados" data-aba="personagens">
+        <header>
+          <h3>Mais procurados em Personagens</h3>
+          <div class="periodo" role="group" aria-label="Período">
+            <button data-p="hoje" aria-pressed="true">Hoje</button>
+            <button data-p="7d" aria-pressed="false">7 dias</button>
+            <button data-p="30d" aria-pressed="false">30 dias</button>
+          </div>
+        </header>
+        <div class="corpo"></div>
+      </section>
+      <section class="secao-procurados" data-aba="samuh">
+        <header>
+          <h3>Mais procurados no Samuh</h3>
+          <div class="periodo" role="group" aria-label="Período">
+            <button data-p="hoje" aria-pressed="true">Hoje</button>
+            <button data-p="7d" aria-pressed="false">7 dias</button>
+            <button data-p="30d" aria-pressed="false">30 dias</button>
+          </div>
+        </header>
+        <div class="corpo"></div>
+      </section>
+    </div>
+
+    <div class="grupo"><h3>Bot do Discord</h3><span class="sub">últimas 24 horas</span></div>
+    <div class="tiles">
+      <div class="tile">
+        <div class="rot">Consultas</div>
+        <div class="num" id="t-total">—</div>
+        <div class="obs" id="t-total-obs">nas últimas 24h</div>
+      </div>
+      <div class="tile">
+        <div class="rot">Servidores com o bot</div>
+        <div class="num" id="t-servidores">—</div>
+        <div class="obs" id="t-servidores-obs">—</div>
+      </div>
+      <div class="tile">
+        <div class="rot">Servidor mais ativo</div>
+        <div class="num" id="t-servidor" style="font-size:17px">—</div>
+        <div class="obs" id="t-servidor-obs"></div>
+      </div>
+      <div class="tile">
+        <div class="rot">Personagem mais buscado</div>
+        <div class="num" id="t-personagem" style="font-size:17px">—</div>
+        <div class="obs" id="t-personagem-obs"></div>
+      </div>
+    </div>
+
+    <section>
+      <header>
+        <h3>Consultas por hora</h3>
+        <span class="sub">horário de Brasília · passe o mouse para ver o valor</span>
+      </header>
+      <div class="corpo">
+        <div id="grafico-vazio" class="vazio-uso">Sem consultas registradas ainda.</div>
+        <div id="grafico-box" class="oculto">
+          <div class="gchart" id="gchart"></div>
+          <div class="geixo" id="geixo"></div>
+          <details class="tabela">
+            <summary id="tabela-resumo">Ver como tabela</summary>
+            <table>
+              <thead><tr><th>Hora</th><th>Consultas</th></tr></thead>
+              <tbody id="gtabela"></tbody>
+            </table>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <div class="ranking">
+      <section>
+        <header><h3>Personagens</h3><span class="sub">mais consultados · clique para editar</span></header>
+        <div class="corpo"><div id="rank-personagens"></div></div>
+      </section>
+      <section>
+        <header><h3>Servidores</h3><span class="sub">que mais usaram</span></header>
+        <div class="corpo"><div id="rank-servidores"></div></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ personagens do bot (nenhum aberto) ============ -->
+  <div id="painel-bot" class="oculto">
+    <div class="cabeca">
+      <div>
+        <h2>Personagens do bot</h2>
+        <p class="intro">Tudo vem automático das builds do site. Escolha um personagem na lista à esquerda (ou nos atalhos abaixo) para fixar à mão o destaque, os valores, os artefatos ou os conjuntos. A edição passa a valer no bot e no site.</p>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile">
+        <div class="rot">Personagens</div>
+        <div class="num" id="pb-total">—</div>
+        <div class="obs">no catálogo do bot</div>
+      </div>
+      <div class="tile">
+        <div class="rot">Com edição manual</div>
+        <div class="num" id="pb-editados">—</div>
+        <div class="obs">o resto segue o automático</div>
+      </div>
+    </div>
+
+    <section>
+      <header><h3>Com edição manual</h3><span class="sub">clique para abrir</span></header>
+      <div class="corpo"><div class="atalhos" id="pb-editados-lista"></div></div>
+    </section>
+
+    <section>
+      <header><h3>Mais consultados no bot</h3><span class="sub">últimas 24 horas · clique para editar</span></header>
+      <div class="corpo"><div id="pb-consultados"></div></div>
+    </section>
+  </div>
+
+  <!-- ============ relatos de problema ============ -->
+  <div id="painel-relatos" class="oculto">
+    <div class="cabeca">
+      <div>
+        <h2>Relatos de problema</h2>
+        <p class="intro">O que os visitantes enviaram pelo "Encontrou um problema?" da aba Sobre. O texto é mostrado como foi escrito, sem virar link nem formatação.</p>
+      </div>
+      <div class="acoes">
+        <span class="atualizado" id="relatos-resumo">—</span>
+        <button id="relatos-recarregar">Atualizar</button>
+      </div>
+    </div>
+    <div class="periodo" id="relatos-filtro" role="group" aria-label="Estado" style="margin-left:0;align-self:flex-start">
+      <button data-f="novo" aria-pressed="true">Novos</button>
+      <button data-f="resolvido" aria-pressed="false">Resolvidos</button>
+    </div>
+    <div id="relatos-lista"></div>
+  </div>
+
+  <div id="editor" class="oculto" style="display:contents">
+    <div class="topo">
+      <button id="voltar" title="Voltar à lista de personagens do bot" style="padding:6px 10px">←</button>
+      <h2 id="titulo"></h2>
+      <span id="selo" class="selo auto">automático</span>
+      <span class="espaco"></span>
+      <span id="amostra" class="sub" style="font-size:12.5px;color:var(--ink-3)"></span>
+    </div>
+
+    <div class="conteudo">
+      <!-- destaque -->
+      <section>
+        <header>
+          <h3>Destaque</h3>
+          <span class="sub">ícones grandes sobre a arte do personagem</span>
+        </header>
+        <div class="corpo">
+          <p class="ajuda">Deixe em <b>automático</b> para usar sempre o mais popular entre os jogadores.</p>
+          <div class="destaque-grid">
+            <div class="campo">
+              <label for="dArt">Artefato</label>
+              <div class="com-icone">
+                <select id="dArt"></select>
+                <img id="dArtImg" alt="" style="visibility:hidden">
+              </div>
+            </div>
+            <div class="campo">
+              <label for="dSet1">Conjunto</label>
+              <div class="dupla">
+                <select id="dSet1"></select>
+                <select id="dSet2"></select>
+              </div>
+              <span class="nota">Dois campos porque o personagem equipa 6 peças: um set de 4 + um de 2.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- valores -->
+      <section>
+        <header>
+          <h3>Valores da build</h3>
+          <span class="sub">em branco = automático</span>
+        </header>
+        <div class="corpo">
+          <div class="stats-grid" id="stats"></div>
+        </div>
+      </section>
+
+      <!-- artefatos -->
+      <section>
+        <header>
+          <h3>Lista de artefatos</h3>
+          <span class="sub">coluna da direita do card</span>
+        </header>
+        <div class="corpo">
+          <label class="switch" style="margin-bottom:12px">
+            <input type="checkbox" id="usarArt">
+            <span>Definir manualmente</span>
+          </label>
+          <div id="boxArt" class="oculto">
+            <div id="listaArt"></div>
+            <button class="add" id="addArt">+ Adicionar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- sets -->
+      <section>
+        <header>
+          <h3>Lista de conjuntos</h3>
+          <span class="sub">coluna do meio do card</span>
+        </header>
+        <div class="corpo">
+          <label class="switch" style="margin-bottom:12px">
+            <input type="checkbox" id="usarSets">
+            <span>Definir manualmente</span>
+          </label>
+          <div id="boxSets" class="oculto">
+            <div id="listaSets"></div>
+            <button class="add" id="addSet">+ Adicionar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- prévia -->
+      <section>
+        <header>
+          <h3>Prévia</h3>
+          <span id="previa-estado"></span>
+          <span class="sub">é exatamente a imagem que o bot envia</span>
+        </header>
+        <div class="corpo">
+          <div id="previa-vazia" class="previa-vazia">A imagem aparece aqui.</div>
+          <img id="previa-img" alt="Prévia do card do personagem">
+          <p class="previa-nota" id="previa-nota"></p>
+        </div>
+      </section>
+    </div>
+
+    <div class="barra">
+      <button class="primario" id="salvar" disabled>Salvar</button>
+      <kbd>Ctrl</kbd><kbd>S</kbd>
+      <button class="perigo" id="resetar">Voltar ao automático</button>
+    </div>
+  </div>
+</main>
+
+<div id="toasts"></div>
+
+</div> <!-- /#app -->
+
+<script>
+"use strict";
+
+const CAMPOS = [
+  ["avg_atk", "Ataque"], ["avg_def", "Defesa"], ["avg_hp", "Vida"], ["avg_spd", "Velocidade"],
+  ["avg_crit_rate", "Crítico %"], ["avg_crit_dmg", "Dano crít. %"],
+  ["avg_eff", "Efetividade %"], ["avg_res", "Resistência %"],
+];
+
+const $ = id => document.getElementById(id);
+
+let herois = [], artefatos = [], setsComIcone = [], setsSemIcone = [];
+let atual = null, dados = null, sujo = false, filtro = "todos";
+let abrirPedido = 0, versaoEdicao = 0, salvando = false, carregandoHeroi = false;
+// sem esta linha o `if (g === guia)` de trocarGuia estourava um
+// ReferenceError no primeiro clique e nenhuma guia trocava
+let guia = "geral";
+let logado = false;
+// HTML das <option> é montado uma vez só: com 283 artefatos, remontar por linha
+// criava milhares de nós a cada troca de personagem.
+let optsArtefato = "", optsSet = "";
+
+/* ---------------- utilidades ---------------- */
+function toast(msg, tipo = "") {
+  const el = document.createElement("div");
+  el.className = "toast " + tipo;
+  el.textContent = msg;
+  $("toasts").appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+/* ---------------- login (gate da página inteira) ---------------- */
+let dashboardIniciado = false;
+
+function mostrarApp() {
+  logado = true;
+  $("tela-login").classList.add("oculto");
+  $("app").classList.remove("oculto");
+  if (!dashboardIniciado) {
+    dashboardIniciado = true;
+    iniciarDashboard().catch(() => {
+      dashboardIniciado = false;
+      mostrarLogin("Não foi possível carregar o painel. Entre novamente para tentar de novo.");
+    });
+  }
+}
+
+function mostrarLogin(mensagem) {
+  logado = false;
+  $("app").classList.add("oculto");
+  $("tela-login").classList.remove("oculto");
+  $("login-erro").textContent = mensagem || "";
+  $("login-senha").value = "";
+  $("login-usuario").focus();
+}
+
+// Sessão caiu no meio da edição (ex: expirou) — não dá pra só reabrir a tela
+// de login, senão perde silenciosamente o que estava sendo editado sem avisar.
+function sessaoExpirada() {
+  if (sujo && !confirm("Sua sessão expirou. As alterações não salvas serão perdidas — fazer login de novo?")) return;
+  sujo = false;
+  mostrarLogin("sessão expirada — faça login de novo");
+}
+
+async function verificarLogin() {
+  try {
+    const d = await fetch("/api/auth").then(r => r.json());
+    if (d.logado) mostrarApp(); else mostrarLogin();
+  } catch {
+    mostrarLogin("não consegui falar com o painel");
+  }
+}
+
+async function enviarLogin() {
+  const usuario = $("login-usuario").value;
+  const senha = $("login-senha").value;
+  $("login-erro").textContent = "";
+  $("login-enviar").disabled = true;
+
+  let r, d;
+  try {
+    r = await fetch("/api/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ usuario, senha }),
+    });
+    d = await r.json();
+  } catch {
+    $("login-enviar").disabled = false;
+    $("login-erro").textContent = "não consegui falar com o painel";
+    return;
+  }
+
+  $("login-enviar").disabled = false;
+  if (!r.ok) {
+    $("login-erro").textContent = d.erro || "usuário ou senha incorretos";
+    return;
+  }
+
+  mostrarApp();
+  toast("Login feito", "ok");
+}
+
+async function fazerLogout() {
+  if (sujo && !confirm("Há alterações não salvas. Sair e descartá-las?")) return;
+  try {
+    const r = await fetch("/api/logout", { method: "POST" });
+    if (!r.ok) throw new Error();
+  } catch { toast("Não foi possível sair. Tente novamente.", "erro"); return; }
+  sujo = false;
+  toast("Saiu", "ok");
+  mostrarLogin();
+}
+
+$("btn-sair").onclick = fazerLogout;
+$("login-enviar").onclick = enviarLogin;
+$("login-senha").addEventListener("keydown", e => { if (e.key === "Enter") enviarLogin(); });
+
+/* ---------------- gaveta do celular ---------------- */
+function fecharMenu() {
+  document.body.classList.remove("menu-aberto");
+  $("menu").setAttribute("aria-expanded", "false");
+}
+
+function alternarMenu() {
+  const aberto = document.body.classList.toggle("menu-aberto");
+  $("menu").setAttribute("aria-expanded", String(aberto));
+}
+
+/* ---------------- lateral recolhível (computador) ----------------
+   A escolha fica neste navegador; sem acesso ao armazenamento, vale até
+   recarregar. No celular a classe não tem efeito: lá a lateral é a gaveta. */
+const CHAVE_LATERAL = "painel-lateral-oculta";
+
+function ocultarLateral(oculta, lembrar = true) {
+  document.body.classList.toggle("lateral-oculta", oculta);
+  $("recolher-lateral").setAttribute("aria-expanded", String(!oculta));
+  $("mostrar-lateral").setAttribute("aria-expanded", String(!oculta));
+  if (lembrar) { try { localStorage.setItem(CHAVE_LATERAL, oculta ? "1" : "0"); } catch {} }
+}
+
+$("recolher-lateral").onclick = () => { ocultarLateral(true); $("mostrar-lateral").focus(); };
+$("mostrar-lateral").onclick = () => { ocultarLateral(false); $("recolher-lateral").focus(); };
+try { if (localStorage.getItem(CHAVE_LATERAL) === "1") ocultarLateral(true, false); } catch {}
+
+/* imagem com tamanho declarado: o navegador reserva o espaço antes de baixar,
+   então a lista não "pula" enquanto os ícones chegam */
+function imagem(src, alt, lado, classe) {
+  const img = document.createElement("img");
+  if (classe) img.className = classe;
+  img.src = src;
+  img.alt = alt || "";
+  img.loading = "lazy";
+  img.decoding = "async";
+  if (lado) { img.width = lado; img.height = lado; }
+  return img;
+}
+
+function debounce(fn, ms) {
+  let t;
+  return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+}
+
+function marcarSujo() {
+  if (carregandoHeroi) return;
+  versaoEdicao++;
+  sujo = true;
+  $("salvar").disabled = false;
+  $("selo").textContent = "não salvo";
+  $("selo").className = "selo sujo";
+  previaAoVivo();
+}
+
+/* ---------------- lista lateral ---------------- */
+function listaFiltrada() {
+  const termo = $("busca").value.trim().toLowerCase();
+  return herois.filter(h => {
+    if (filtro === "editados" && !h.editado) return false;
+    if (filtro !== "todos" && filtro !== "editados" && h.elemento !== filtro) return false;
+    return !termo || h.nome.toLowerCase().includes(termo);
+  });
+}
+
+function desenharLista() {
+  const itens = listaFiltrada();
+  const frag = document.createDocumentFragment();
+
+  for (const h of itens) {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.setAttribute("role", "button");
+    div.setAttribute("tabindex", "0");
+    if (h.nome === atual) div.setAttribute("aria-current", "true");
+
+    const pin = document.createElement("span");
+    pin.className = h.editado ? "pin" : "vazio";
+    if (h.editado) pin.title = "tem edição manual";
+
+    const nome = document.createElement("span");
+    nome.className = "nome";
+    nome.textContent = h.nome;
+
+    const emoji = document.createElement("span");
+    emoji.textContent = h.emoji;
+
+    div.append(pin, nome, emoji);
+    div.onclick = () => abrir(h.nome);
+    div.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(h.nome); } };
+    frag.appendChild(div);
+  }
+
+  const lista = $("lista");
+  lista.textContent = "";
+  if (!itens.length) {
+    const vazio = document.createElement("div");
+    vazio.className = "sem-resultado";
+    vazio.textContent = "Nenhum personagem encontrado.";
+    lista.appendChild(vazio);
+  } else {
+    lista.appendChild(frag);
+  }
+
+  const n = herois.filter(h => h.editado).length;
+  $("contador").textContent = `${herois.length} no catálogo · ${n} editado${n === 1 ? "" : "s"}`;
+  $("limpar-busca").style.display = $("busca").value ? "block" : "none";
+}
+
+/* ---------------- abrir personagem ---------------- */
+async function abrir(nome) {
+  if (sujo && nome !== atual && !confirm("Há alterações não salvas. Descartar?")) return;
+
+  const pedido = ++abrirPedido;
+  previaToken++;
+  carregandoHeroi = true;
+  atual = nome; sujo = false;
+  // vale também vindo da visão geral (clique no ranking de consultas)
+  aplicarGuia("personagens");       // fecha a gaveta do celular
+  $("salvar").disabled = true;
+  $("titulo").textContent = nome;
+  $("previa-img").style.display = "none";
+  $("previa-vazia").textContent = "Carregando…";
+  $("previa-vazia").style.display = "block";
+  $("previa-nota").textContent = "";
+  desenharLista();
+
+  let resposta;
+  try {
+    const r = await fetch(`/api/heroi/${encodeURIComponent(nome)}`);
+    if (!r.ok) throw new Error();
+    resposta = await r.json();
+  } catch {
+    if (pedido === abrirPedido && atual === nome) {
+      $("previa-vazia").textContent = "Não foi possível carregar este personagem. Selecione-o novamente para tentar.";
+      toast("Erro ao carregar personagem", "erro");
+    }
+    return;
+  }
+  if (pedido !== abrirPedido || atual !== nome) return;
+  dados = resposta;
+  carregandoHeroi = false;
+
+  const auto = dados.automatico || {};
+  const ed = dados.edicao || {};
+  const temEdicao = Object.keys(ed).length > 0;
+
+  $("selo").textContent = temEdicao ? "editado" : "automático";
+  $("selo").className = "selo " + (temEdicao ? "edit" : "auto");
+  $("amostra").textContent = auto.sample_size ? `${auto.sample_size.toLocaleString("pt-BR")} builds analisadas` : "sem dados de build";
+
+  montarDestaque(ed, auto);
+  montarStats(ed, auto);
+  montarArtefatos(ed, auto);
+  montarSets(ed, auto);
+
+  previaAoVivo(true);
+}
+
+/* ---------------- destaque ---------------- */
+function montarDestaque(ed, auto) {
+  const autoArt = (auto.artifacts && auto.artifacts[0]) || null;
+  const sel = $("dArt");
+  sel.innerHTML = `<option value="">Automático${autoArt ? " — " + autoArt.name : ""}</option>` + optsArtefato;
+  const esc = ed.featured_artifact ? artefatos.find(a => a.name === ed.featured_artifact.name) : null;
+  sel.value = esc ? esc.code : "";
+  iconeDestaque();
+
+  const autoSet = (auto.set_combos && auto.set_combos[0]) || null;
+  const nomes = (ed.featured_set && ed.featured_set.set_names) || [];
+  for (let i = 0; i < 2; i++) {
+    const s = $("dSet" + (i + 1));
+    const rot = i === 0
+      ? `Automático${autoSet ? " — " + autoSet.set_names.join(" + ") : ""}`
+      : "— nenhum —";
+    s.innerHTML = `<option value="">${rot}</option>` + optsSet;
+    s.value = nomes[i] || "";
+  }
+}
+
+function iconeDestaque() {
+  const a = artefatos.find(x => x.code === $("dArt").value);
+  const img = $("dArtImg");
+  img.src = a ? a.icon : "";
+  img.style.visibility = a ? "visible" : "hidden";
+}
+
+/* ---------------- stats ---------------- */
+function montarStats(ed, auto) {
+  const box = $("stats");
+  box.textContent = "";
+  for (const [campo, rotulo] of CAMPOS) {
+    const wrap = document.createElement("div");
+    wrap.className = "stat";
+    const val = (ed.stats && ed.stats[campo] != null) ? ed.stats[campo] : "";
+    wrap.innerHTML = `
+      <label for="f_${campo}">${rotulo}</label>
+      <div class="val">
+        <input id="f_${campo}" type="number" data-campo="${campo}" value="${val}"
+               placeholder="${auto[campo] != null ? auto[campo] : "—"}">
+        <button class="zerar" title="Voltar ao automático" tabindex="-1">✕</button>
+      </div>`;
+    const inp = wrap.querySelector("input");
+    const atualizaEstado = () => {
+      const cheio = inp.value !== "";
+      wrap.classList.toggle("mudado", cheio);
+      inp.classList.toggle("mudado", cheio);
+    };
+    atualizaEstado();
+    inp.oninput = () => { atualizaEstado(); marcarSujo(); };
+    wrap.querySelector(".zerar").onclick = () => { inp.value = ""; atualizaEstado(); marcarSujo(); };
+    box.appendChild(wrap);
+  }
+}
+
+/* ---------------- listas ---------------- */
+function montarArtefatos(ed, auto) {
+  const usa = !!(ed.artifacts && ed.artifacts.length);
+  $("usarArt").checked = usa;
+  $("boxArt").classList.toggle("oculto", !usa);
+  $("listaArt").textContent = "";
+  (usa ? ed.artifacts : (auto.artifacts || [])).forEach(a => linhaArtefato(a));
+}
+
+function montarSets(ed, auto) {
+  const usa = !!(ed.set_combos && ed.set_combos.length);
+  $("usarSets").checked = usa;
+  $("boxSets").classList.toggle("oculto", !usa);
+  $("listaSets").textContent = "";
+  (usa ? ed.set_combos : (auto.set_combos || [])).forEach(c => linhaSet(c));
+}
+
+function renumerar(box) {
+  [...box.querySelectorAll(".ord")].forEach((el, i) => el.textContent = (i + 1) + ".");
+}
+
+function linhaArtefato(a = {}) {
+  const div = document.createElement("div");
+  div.className = "linha";
+
+  const ord = document.createElement("span");
+  ord.className = "ord";
+
+  const img = document.createElement("img");
+  img.alt = "";
+  img.src = a.icon || "";
+  img.style.visibility = a.icon ? "visible" : "hidden";
+
+  const sel = document.createElement("select");
+  sel.innerHTML = '<option value="">— escolher —</option>' + optsArtefato;
+  const achado = artefatos.find(x => x.name === a.name);
+  if (achado) sel.value = achado.code;
+  sel.onchange = () => {
+    const art = artefatos.find(x => x.code === sel.value);
+    img.src = art ? art.icon : "";
+    img.style.visibility = art ? "visible" : "hidden";
+    marcarSujo();
+  };
+
+  const pct = document.createElement("input");
+  pct.type = "number"; pct.step = "0.1"; pct.className = "pct";
+  pct.placeholder = "%"; pct.value = a.pct != null ? a.pct : "";
+  pct.oninput = marcarSujo;
+
+  const rm = document.createElement("button");
+  rm.className = "rm"; rm.textContent = "✕"; rm.title = "Remover";
+  rm.onclick = () => { div.remove(); renumerar($("listaArt")); marcarSujo(); };
+
+  div.append(ord, img, sel, pct, rm);
+  $("listaArt").appendChild(div);
+  renumerar($("listaArt"));
+}
+
+function linhaSet(c = {}) {
+  const div = document.createElement("div");
+  div.className = "linha";
+  const nomes = c.set_names || [];
+
+  const ord = document.createElement("span");
+  ord.className = "ord";
+  div.appendChild(ord);
+
+  for (let i = 0; i < 2; i++) {
+    const sel = document.createElement("select");
+    sel.innerHTML = `<option value="">${i === 0 ? "— set —" : "— nenhum —"}</option>` + optsSet;
+    sel.value = nomes[i] || "";
+    sel.onchange = marcarSujo;
+    div.appendChild(sel);
+  }
+
+  const pct = document.createElement("input");
+  pct.type = "number"; pct.step = "0.1"; pct.className = "pct";
+  pct.placeholder = "%"; pct.value = c.pct != null ? c.pct : "";
+  pct.oninput = marcarSujo;
+
+  const rm = document.createElement("button");
+  rm.className = "rm"; rm.textContent = "✕"; rm.title = "Remover";
+  rm.onclick = () => { div.remove(); renumerar($("listaSets")); marcarSujo(); };
+
+  div.append(pct, rm);
+  $("listaSets").appendChild(div);
+  renumerar($("listaSets"));
+}
+
+/* ---------------- montar payload ---------------- */
+function montarEdicao() {
+  const ed = {};
+
+  const stats = {};
+  document.querySelectorAll("#stats input").forEach(i => {
+    if (i.value !== "") stats[i.dataset.campo] = Number(i.value);
+  });
+  if (Object.keys(stats).length) ed.stats = stats;
+
+  const art = artefatos.find(a => a.code === $("dArt").value);
+  if (art) ed.featured_artifact = { name: art.name, icon: art.icon };
+
+  const ds = [$("dSet1").value, $("dSet2").value].filter(Boolean);
+  if (ds.length) ed.featured_set = { set_names: ds };
+
+  if ($("usarArt").checked) {
+    const lista = [];
+    $("listaArt").querySelectorAll(".linha").forEach(l => {
+      const a = artefatos.find(x => x.code === l.querySelector("select").value);
+      if (a) lista.push({ name: a.name, icon: a.icon, pct: Number(l.querySelector(".pct").value || 0) });
+    });
+    if (lista.length) ed.artifacts = lista;
+  }
+
+  if ($("usarSets").checked) {
+    const lista = [];
+    $("listaSets").querySelectorAll(".linha").forEach(l => {
+      const nomes = [...l.querySelectorAll("select")].map(s => s.value).filter(Boolean);
+      if (nomes.length) lista.push({ set_names: nomes, pct: Number(l.querySelector(".pct").value || 0), text: nomes.join(" + ") });
+    });
+    if (lista.length) ed.set_combos = lista;
+  }
+
+  return ed;
+}
+
+/* ---------------- prévia ao vivo ---------------- */
+let previaToken = 0;
+const previaAoVivo = debounce(async (primeira = false) => {
+  if (!atual || carregandoHeroi) return;
+  const nome = atual;
+  const meu = ++previaToken;
+  $("previa-estado").innerHTML = '<span class="spin"></span>';
+
+  let r;
+  try {
+    r = await fetch(`/api/preview/${encodeURIComponent(atual)}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(montarEdicao()),
+    });
+  } catch { r = null; }
+
+  if (meu !== previaToken || nome !== atual) return;
+  $("previa-estado").textContent = "";
+
+  if (!r || !r.ok) {
+    $("previa-img").style.display = "none";
+    $("previa-vazia").style.display = "block";
+    $("previa-vazia").textContent = "Sem dados de build para este personagem.";
+    return;
+  }
+
+  const blob = await r.blob();
+  if (meu !== previaToken || nome !== atual) return;
+  const img = $("previa-img");
+  if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);   // evita vazar memória
+  const url = URL.createObjectURL(blob);
+  img.dataset.url = url;
+  img.src = url;
+  img.style.display = "block";
+  $("previa-vazia").style.display = "none";
+  $("previa-nota").textContent = primeira
+    ? "Atualiza sozinha conforme você edita."
+    : "";
+}, 500);
+
+/* ---------------- ações ---------------- */
+async function salvar() {
+  if (!atual || $("salvar").disabled || salvando || carregandoHeroi) return;
+  const nome = atual, versao = versaoEdicao;
+  const ed = montarEdicao();
+  let r;
+  salvando = true;
+  try {
+    r = await fetch(`/api/heroi/${encodeURIComponent(nome)}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(ed),
+    });
+  } catch { toast("Erro de conexão ao salvar. Suas alterações foram mantidas.", "erro"); return; }
+  finally { salvando = false; }
+  if (r.status === 401) { sessaoExpirada(); return; }
+  if (!r.ok) return toast("Erro ao salvar", "erro");
+
+  const temEdicao = Object.keys(ed).length > 0;
+  const h = herois.find(x => x.nome === nome);
+  if (h) h.editado = temEdicao;
+  if (atual !== nome || versao !== versaoEdicao) {
+    desenharLista();
+    toast(`Salvo: ${nome}. Alterações posteriores continuam pendentes.`, "ok");
+    return;
+  }
+  sujo = false;
+  $("salvar").disabled = true;
+  $("selo").textContent = temEdicao ? "editado" : "automático";
+  $("selo").className = "selo " + (temEdicao ? "edit" : "auto");
+  desenharLista();
+  toast("Salvo — já vale no bot", "ok");
+}
+
+$("salvar").onclick = salvar;
+$("geral-recarregar").onclick = () => atualizarGeral();
+
+$("voltar").onclick = () => {
+  if (sujo && !confirm("Há alterações não salvas. Descartar?")) return;
+  atual = null; sujo = false;
+  aplicarGuia("personagens");
+};
+
+$("resetar").onclick = async () => {
+  if (!atual || carregandoHeroi || salvando) return;
+  if (!confirm(`Descartar as edições de ${atual} e voltar ao automático?`)) return;
+  const nome = atual, versao = versaoEdicao;
+  let r;
+  try { r = await fetch(`/api/heroi/${encodeURIComponent(nome)}`, { method: "DELETE" }); }
+  catch { toast("Erro de conexão. As edições foram mantidas.", "erro"); return; }
+  if (r.status === 401) { sessaoExpirada(); return; }
+  if (!r.ok) { toast("Não foi possível restaurar o automático", "erro"); return; }
+  const h = herois.find(x => x.nome === nome);
+  if (h) h.editado = false;
+  if (atual !== nome || versao !== versaoEdicao) { desenharLista(); return; }
+  sujo = false;
+  toast("Voltou ao automático", "ok");
+  abrir(atual);
+};
+
+$("dArt").onchange = () => { iconeDestaque(); marcarSujo(); };
+$("dSet1").onchange = marcarSujo;
+$("dSet2").onchange = marcarSujo;
+$("usarArt").onchange = e => { $("boxArt").classList.toggle("oculto", !e.target.checked); marcarSujo(); };
+$("usarSets").onchange = e => { $("boxSets").classList.toggle("oculto", !e.target.checked); marcarSujo(); };
+$("addArt").onclick = () => { linhaArtefato(); marcarSujo(); };
+$("addSet").onclick = () => { linhaSet(); marcarSujo(); };
+
+$("menu").onclick = alternarMenu;
+$("backdrop").onclick = fecharMenu;
+
+$("busca").oninput = debounce(desenharLista, 120);
+$("limpar-busca").onclick = () => { $("busca").value = ""; desenharLista(); $("busca").focus(); };
+
+$("filtros").addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  filtro = chip.dataset.f;
+  [...$("filtros").children].forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
+  desenharLista();
+});
+
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); salvar(); }
+  if (e.key === "/" && document.activeElement !== $("busca")) { e.preventDefault(); $("busca").focus(); }
+  // "[" alterna a lateral, menos quando se está digitando num campo
+  if (e.key === "[" && !e.ctrlKey && !e.metaKey && !e.altKey
+      && !e.target.closest("input, select, textarea, [contenteditable]")) {
+    e.preventDefault();
+    ocultarLateral(!document.body.classList.contains("lateral-oculta"));
+  }
+  if (e.key === "Escape") fecharMenu();
+});
+
+window.addEventListener("beforeunload", e => { if (sujo) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------------- visão geral ---------------- */
+// Nome que a aba tem no menu do site, com o grupo do menu na frente. A chave é
+// a `guia` do public.js, a mesma que o e7_visits aceita.
+const NOMES_ABAS = {
+  "inicio": ["", "Início"],
+  "personagens": ["", "Personagens"],
+  "artefatos": ["", "Artefatos"],
+  "notas": ["", "Notas"],
+  "pve-cacadas": ["PvE", "Caçadas"],
+  "pve-abismo": ["PvE", "Abismo"],
+  "pve-abismo-desafio": ["PvE", "Abismo · desafio"],
+  "pve-expedicoes": ["PvE", "Expedições"],
+  "pve-rift": ["PvE", "Fenda"],
+  "jogador": ["PvP", "Histórico de RTA"],
+  "explorador": ["PvP", "Explorador de meta"],
+  "samuh": ["Samuh", "Builds"],
+  "samuh-equipamentos": ["Samuh", "Equipamentos"],
+  "tiermaker": ["Ferramentas", "Tier Maker"],
+  "otimizador": ["Ferramentas", "Otimizador de Builds"],
+  "gvg": ["Ferramentas", "GvG"],
+  "timeline": ["Ferramentas", "Linha do Tempo"],
+  "garo": ["Ferramentas", "Loja do Garo"],
+  "sobre": ["", "Sobre"],
+};
+const PERIODOS_ABAS = { "hoje": "hoje", "7d": "nos últimos 7 dias", "30d": "nos últimos 30 dias" };
+
+let ultimasVisitas = null, ultimoOnline = null, ultimoUso = null;
+let periodoAbas = "hoje";
+
+const fmt = n => (n || 0).toLocaleString("pt-BR");
+const fmt1 = n => (n || 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+function dataCurta(iso) { const [, m, d] = iso.split("-"); return `${d}/${m}`; }
+
+// "▲ 12%" / "▼ 8%" com a cor de subir/descer; seta e sinal dizem o mesmo que a cor
+function delta(atual, antes) {
+  const span = document.createElement("span");
+  if (!antes) { span.textContent = "sem período anterior para comparar"; return span; }
+  const v = Math.round(((atual - antes) / antes) * 100);
+  span.className = "delta " + (v > 0 ? "sobe" : (v < 0 ? "desce" : ""));
+  span.textContent = v === 0 ? "= igual" : `${v > 0 ? "▲" : "▼"} ${Math.abs(v)}%`;
+  return span;
+}
+
+function rankLista(box, itens, total, aoClicar) {
+  box.textContent = "";
+  if (!itens.length) {
+    const v = document.createElement("div");
+    v.className = "vazio-uso";
+    v.textContent = "Nada registrado ainda.";
+    box.appendChild(v);
+    return;
+  }
+  const maior = Math.max(...itens.map(i => i.n));
+  for (const it of itens) {
+    const linha = document.createElement("div");
+    linha.className = "rank-linha";
+
+    const nm = document.createElement("span");
+    nm.className = "nm";
+    nm.textContent = it.nome;
+    nm.title = it.nome;
+    linha.append(nm);
+
+    if (aoClicar) {
+      linha.classList.add("clicavel");
+      linha.setAttribute("role", "button");
+      linha.tabIndex = 0;
+      linha.title = `Editar ${it.nome}`;
+      linha.onclick = () => aoClicar(it.nome);
+      linha.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); aoClicar(it.nome); } };
+      if (herois.some(h => h.nome === it.nome && h.editado)) {
+        const selo = document.createElement("span");
+        selo.className = "selo-mini";
+        selo.textContent = "editado";
+        linha.append(selo);
+      }
+    }
+
+    const bar = document.createElement("span");
+    bar.className = "rank-bar";
+    bar.style.width = Math.max(3, Math.round((it.n / maior) * 90)) + "px";
+
+    const qt = document.createElement("span");
+    qt.className = "qt";
+    qt.textContent = fmt(it.n);
+
+    linha.append(bar, qt);
+    box.appendChild(linha);
+  }
+}
+
+// só abre personagem que o editor conhece (o ranking guarda o nome digitado)
+function abrirDoRanking(nome) {
+  if (herois.some(h => h.nome === nome)) abrir(nome);
+  else toast(`${nome} não está no catálogo do bot`, "erro");
+}
+
+/* Quem está com o site aberto neste instante. Vem de um pulso que cada aba
+   pública manda a cada 45s e vale por 90s, então alguém que fechou a aba some
+   daqui em no máximo um minuto e meio. O pulso também diz em que aba a pessoa
+   está, o que alimenta a coluna "Agora" das abas. */
+async function atualizarOnline() {
+  let r, s;
+  try { r = await fetch("/api/online"); s = await r.json(); } catch { return; }
+  if (r.status === 401) { sessaoExpirada(); return; }
+  if (!r.ok) return;
+  ultimoOnline = s;
+
+  $("v-online").textContent = fmt(s.agora);
+  $("v-online-luz").classList.toggle("parado", !s.agora);
+  const porAba = Object.entries(s.por_aba || {}).sort((a, b) => b[1] - a[1]);
+  $("v-online-obs").textContent = porAba.length
+    ? `mais em ${NOMES_ABAS[porAba[0][0]]?.[1] || porAba[0][0]} (${fmt(porAba[0][1])})`
+    : (s.agora === 1 ? "pessoa com o site aberto" : "pessoas com o site aberto");
+  desenharAbas();
+}
+
+async function atualizarVisitas() {
+  let r, s;
+  try { r = await fetch("/api/visitas"); s = await r.json(); } catch { return; }
+  if (r.status === 401) { sessaoExpirada(); return; }
+  if (!r.ok) return;
+  ultimasVisitas = s;
+
+  const dias = s.por_dia || [];
+  const ontem = dias.length > 1 ? dias[dias.length - 2] : null;
+  $("v-hoje").textContent = fmt(s.hoje.unicos);
+  $("v-hoje-obs").textContent = ontem ? `ontem: ${fmt(ontem.unicos)} no dia todo` : "pessoas diferentes";
+
+  // Média só de dias completos: hoje pela metade puxaria a semana para baixo
+  // e a comparação acusaria uma queda que não existe.
+  const completos = dias.slice(0, -1);
+  const media = lista => lista.length ? lista.reduce((t, d) => t + d.unicos, 0) / lista.length : 0;
+  const semana = completos.slice(-7), anterior = completos.slice(-14, -7);
+  $("v-media").textContent = semana.length ? fmt1(media(semana)) : String(s.unicos_7d_media ?? "—").replace(".", ",");
+  const obsMedia = $("v-media-obs");
+  obsMedia.textContent = "";
+  if (anterior.length === 7 && anterior.some(d => d.unicos)) {
+    obsMedia.append(delta(media(semana), media(anterior)), " vs. os 7 dias antes");
+  } else {
+    obsMedia.textContent = "últimos 7 dias completos";
+  }
+
+  $("v-aberturas").textContent = fmt(s.hoje.visitas);
+  $("v-aberturas-obs").textContent = s.hoje.unicos
+    ? `${fmt1(s.hoje.visitas / s.hoje.unicos)} por visitante`
+    : "nenhuma ainda hoje";
+
+  const temDados = dias.some(d => d.visitas > 0);
+  $("visitas-vazio").classList.toggle("oculto", temDados);
+  $("visitas-box").classList.toggle("oculto", !temDados);
+  if (temDados) {
+    const maior = Math.max(...dias.map(d => d.unicos), 1);
+    const g = $("vchart"), eixo = $("veixo");
+    g.textContent = ""; eixo.textContent = "";
+
+    dias.forEach((d, i) => {
+      const hoje = i === dias.length - 1;
+      const col = document.createElement("div");
+      col.className = "gcol" + (hoje ? " parcial" : "");
+      col.dataset.n = d.unicos;
+      col.tabIndex = 0;
+
+      const barra = document.createElement("div");
+      barra.className = "gbarra";
+      barra.style.height = d.unicos ? Math.max(3, Math.round((d.unicos / maior) * 100)) + "%" : "2px";
+
+      const dica = document.createElement("span");
+      dica.className = "dica";
+      dica.textContent = `${dataCurta(d.dia)}${hoje ? " (até agora)" : ""}: ${fmt(d.unicos)} pessoa${d.unicos === 1 ? "" : "s"}, ${fmt(d.visitas)} página${d.visitas === 1 ? "" : "s"} aberta${d.visitas === 1 ? "" : "s"}`;
+
+      col.append(dica, barra);
+      g.appendChild(col);
+
+      const marca = document.createElement("span");
+      // um rótulo a cada 5 dias, senão o eixo vira parede de números
+      marca.textContent = (Number(d.dia.slice(8)) % 5 === 0) ? d.dia.slice(8) : "";
+      eixo.appendChild(marca);
+    });
+
+    const pico = completos.reduce((m, d) => (d.unicos > (m?.unicos ?? -1) ? d : m), null);
+    $("visitas-resumo").textContent = pico && pico.unicos
+      ? `Pico: ${fmt(pico.unicos)} pessoas em ${dataCurta(pico.dia)}. A barra mais clara é hoje, que ainda não acabou.`
+      : "A barra mais clara é hoje, que ainda não acabou.";
+  }
+  desenharAbas();
+  desenharProcurados();
+}
+
+function desenharAbas() {
+  const s = ultimasVisitas;
+  const vazio = $("abas-vazio"), tabela = $("abas-tabela"), nota = $("abas-nota");
+  for (const b of $("abas-periodo").children) b.setAttribute("aria-pressed", String(b.dataset.p === periodoAbas));
+  if (!s) return;
+
+  const agoraPorAba = (ultimoOnline && ultimoOnline.por_aba) || {};
+  let linhas = (s.abas && s.abas[periodoAbas]) || [];
+  // quem está numa aba agora aparece mesmo que ela não tenha abertura no período
+  for (const aba of Object.keys(agoraPorAba)) {
+    if (!linhas.some(l => l.aba === aba)) linhas = [...linhas, { aba, aberturas: 0, unicos: 0, unicos_dia: 0 }];
+  }
+
+  if (!s.abas) {
+    vazio.textContent = "O servidor ainda não conta as abas: o painel em execução é anterior a essa contagem.";
+  } else if (!linhas.length) {
+    vazio.textContent = `Nenhuma aba aberta ${PERIODOS_ABAS[periodoAbas]}.` +
+      (s.abas_desde ? "" : " A contagem por aba começa quando os visitantes receberem a versão nova do site.");
+  }
+  vazio.classList.toggle("oculto", !!(s.abas && linhas.length));
+  tabela.classList.toggle("oculto", !(s.abas && linhas.length));
+  nota.textContent = "";
+  if (!s.abas || !linhas.length) return;
+
+  const umDia = periodoAbas === "hoje";
+  $("abas-col-pessoas").textContent = umDia ? "Pessoas" : "Pessoas/dia";
+  $("abas-col-pessoas").title = umDia
+    ? "Pessoas diferentes que abriram a aba hoje"
+    : "Média de pessoas diferentes por dia, nos dias em que a aba foi aberta";
+
+  const total = linhas.reduce((t, l) => t + l.aberturas, 0);
+  const maior = Math.max(...linhas.map(l => l.aberturas), 1);
+  const corpo = $("abas-corpo");
+  corpo.textContent = "";
+  for (const l of linhas) {
+    const [grupo, nome] = NOMES_ABAS[l.aba] || ["", l.aba];
+    const tr = document.createElement("tr");
+
+    const tdNome = document.createElement("td");
+    if (grupo) {
+      const g = document.createElement("span");
+      g.className = "grupo-aba";
+      g.textContent = grupo + " · ";
+      tdNome.append(g);
+    }
+    tdNome.append(nome);
+    const trilho = document.createElement("div");
+    trilho.className = "trilho";
+    const barra = document.createElement("span");
+    barra.style.width = (l.aberturas ? Math.max(1.5, (l.aberturas / maior) * 100) : 0) + "%";
+    trilho.append(barra);
+    tdNome.append(trilho);
+
+    const tdAb = document.createElement("td");
+    tdAb.className = "forte";
+    tdAb.textContent = fmt(l.aberturas);
+
+    const tdParte = document.createElement("td");
+    tdParte.className = "opcional";
+    tdParte.textContent = total ? `${fmt1((l.aberturas / total) * 100)}%` : "—";
+
+    const tdPessoas = document.createElement("td");
+    tdPessoas.textContent = umDia ? fmt(l.unicos) : fmt1(l.unicos_dia);
+
+    const tdAgora = document.createElement("td");
+    const agora = agoraPorAba[l.aba] || 0;
+    tdAgora.textContent = agora ? fmt(agora) : "—";
+    if (agora) tdAgora.className = "agora";
+
+    tr.append(tdNome, tdAb, tdParte, tdPessoas, tdAgora);
+    corpo.appendChild(tr);
+  }
+  nota.textContent = `${fmt(total)} aberturas de aba ${PERIODOS_ABAS[periodoAbas]}` +
+    (s.abas_desde ? `, contadas desde ${dataCurta(s.abas_desde)}.` : ".") +
+    " Trocar de aba conta uma abertura; recarregar a mesma aba, não.";
+}
+
+$("abas-periodo").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  periodoAbas = b.dataset.p;
+  desenharAbas();
+});
+
+/* ---- personagens mais procurados (Personagens e aba do Samuh) ---- */
+// O servidor manda os 50 primeiros de cada aba e período; a tabela mostra 10
+// e o resto fica atrás de um botão.
+const PROCURADOS_VISIVEIS = 10;
+const periodoProcurados = { personagens: "hoje", samuh: "hoje" };
+const procuradosInteiros = { personagens: false, samuh: false };
+
+function desenharProcurados() {
+  const s = ultimasVisitas;
+  const porNome = new Map((herois || []).map(h => [h.nome, h]));
+  for (const secao of document.querySelectorAll(".secao-procurados")) {
+    const aba = secao.dataset.aba, periodo = periodoProcurados[aba];
+    for (const b of secao.querySelector(".periodo").children) b.setAttribute("aria-pressed", String(b.dataset.p === periodo));
+    const corpo = secao.querySelector(".corpo");
+    corpo.textContent = "";
+    if (!s) continue;
+
+    const linhas = (s.herois && s.herois[aba] && s.herois[aba][periodo]) || [];
+    if (!linhas.length) {
+      const vazio = document.createElement("div");
+      vazio.className = "vazio-uso";
+      vazio.textContent = !s.herois
+        ? "O servidor ainda não conta os personagens: o painel em execução é anterior a essa contagem."
+        : `Nenhuma ficha de personagem aberta ${PERIODOS_ABAS[periodo]}.` +
+          (s.herois_desde ? "" : " A contagem começa quando os visitantes receberem a versão nova do site.");
+      corpo.append(vazio);
+      continue;
+    }
+
+    const umDia = periodo === "hoje";
+    const tabela = document.createElement("table");
+    tabela.className = "tabela-abas";
+    const cab = document.createElement("thead");
+    const trCab = document.createElement("tr");
+    for (const [texto, dica] of [
+      ["Personagem", ""],
+      ["Aberturas", "Quantas vezes a ficha foi aberta"],
+      [umDia ? "Pessoas" : "Pessoas/dia", umDia
+        ? "Pessoas diferentes que abriram a ficha hoje"
+        : "Média de pessoas diferentes por dia, nos dias em que a ficha foi aberta"],
+    ]) {
+      const th = document.createElement("th");
+      th.textContent = texto;
+      if (dica) th.title = dica;
+      trCab.append(th);
+    }
+    cab.append(trCab);
+    const tbody = document.createElement("tbody");
+    const maior = Math.max(...linhas.map(l => l.aberturas), 1);
+    const mostradas = procuradosInteiros[aba] ? linhas : linhas.slice(0, PROCURADOS_VISIVEIS);
+    mostradas.forEach((l, i) => {
+      const h = porNome.get(l.nome);
+      const tr = document.createElement("tr");
+      const tdNome = document.createElement("td");
+      tdNome.className = "heroi-procurado";
+      const linha = document.createElement("div");
+      linha.className = "linha";
+      const pos = document.createElement("span");
+      pos.className = "pos";
+      pos.textContent = `${i + 1}.`;
+      const img = document.createElement("img");
+      img.alt = "";
+      img.loading = "lazy";
+      if (h && h.icone) img.src = h.icone;
+      const nome = document.createElement("div");
+      nome.className = "nome";
+      nome.textContent = (h && h.nome_pt) || l.nome;
+      if (h && h.nome_pt && h.nome_pt !== l.nome) nome.title = l.nome;
+      const trilho = document.createElement("div");
+      trilho.className = "trilho";
+      const barra = document.createElement("span");
+      barra.style.width = Math.max(1.5, (l.aberturas / maior) * 100) + "%";
+      trilho.append(barra);
+      nome.append(trilho);
+      linha.append(pos, img, nome);
+      tdNome.append(linha);
+
+      const tdAb = document.createElement("td");
+      tdAb.className = "forte";
+      tdAb.textContent = fmt(l.aberturas);
+      const tdPessoas = document.createElement("td");
+      tdPessoas.textContent = umDia ? fmt(l.unicos) : fmt1(l.unicos_dia);
+      tr.append(tdNome, tdAb, tdPessoas);
+      tbody.append(tr);
+    });
+    tabela.append(cab, tbody);
+    corpo.append(tabela);
+
+    if (linhas.length > PROCURADOS_VISIVEIS) {
+      const b = document.createElement("button");
+      b.className = "mais-procurados";
+      b.textContent = procuradosInteiros[aba]
+        ? `Mostrar só os ${PROCURADOS_VISIVEIS} primeiros`
+        : `Mostrar os ${linhas.length} primeiros`;
+      b.onclick = () => { procuradosInteiros[aba] = !procuradosInteiros[aba]; desenharProcurados(); };
+      corpo.append(b);
+    }
+    const nota = document.createElement("p");
+    nota.className = "nota-rodape";
+    nota.textContent = "Cada vez que alguém abre a ficha conta uma abertura; trocar o idioma com ela aberta, não." +
+      (s.herois_desde ? ` Contado desde ${dataCurta(s.herois_desde)}.` : "");
+    corpo.append(nota);
+  }
+}
+
+for (const secao of document.querySelectorAll(".secao-procurados")) {
+  secao.querySelector(".periodo").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    periodoProcurados[secao.dataset.aba] = b.dataset.p;
+    desenharProcurados();
+  });
+}
+
+async function atualizarUso() {
+  let r, s;
+  try { r = await fetch("/api/estatisticas"); s = await r.json(); } catch { return; }
+  if (r.status === 401) { sessaoExpirada(); return; }
+  if (!r.ok) return;
+  ultimoUso = s;
+
+  $("t-total").textContent = fmt(s.total);
+  const comConsulta = (s.por_hora || []).filter(h => h.n > 0);
+  $("t-total-obs").textContent = comConsulta.length
+    ? `em ${comConsulta.length} das últimas 24 horas`
+    : "nas últimas 24h";
+
+  const srv = s.top_servidores[0];
+  $("t-servidor").textContent = srv ? srv.nome : "—";
+  $("t-servidor-obs").textContent = srv ? `${fmt(srv.n)} consultas` : "sem dados";
+
+  const per = s.top_personagens[0];
+  $("t-personagem").textContent = per ? per.nome : "—";
+  $("t-personagem-obs").textContent = per ? `${fmt(per.n)} consultas` : "sem dados";
+
+  // gráfico: uma série, uma cor; valor no hover e na tabela, não em cada barra
+  const temDados = s.total > 0;
+  $("grafico-vazio").classList.toggle("oculto", temDados);
+  $("grafico-box").classList.toggle("oculto", !temDados);
+
+  if (temDados) {
+    const maior = Math.max(...s.por_hora.map(h => h.n), 1);
+    const g = $("gchart"), eixo = $("geixo"), tab = $("gtabela");
+    g.textContent = ""; eixo.textContent = ""; tab.textContent = "";
+
+    for (const h of s.por_hora) {
+      const col = document.createElement("div");
+      col.className = "gcol";
+      col.dataset.n = h.n;
+      col.tabIndex = 0;
+
+      const barra = document.createElement("div");
+      barra.className = "gbarra";
+      barra.style.height = h.n ? Math.max(3, Math.round((h.n / maior) * 100)) + "%" : "2px";
+
+      const dica = document.createElement("span");
+      dica.className = "dica";
+      dica.textContent = `${h.hora}h — ${h.n} consulta${h.n === 1 ? "" : "s"}`;
+
+      col.append(dica, barra);
+      g.appendChild(col);
+
+      const marca = document.createElement("span");
+      // rótulo só de 6 em 6 para o eixo não virar uma parede de números
+      marca.textContent = (Number(h.hora) % 6 === 0) ? h.hora : "";
+      eixo.appendChild(marca);
+    }
+
+    // a tabela mostra só as horas que tiveram consulta, da maior para a menor
+    // (o gráfico acima é que mantém a ordem cronológica das 24 horas)
+    const ordenadas = [...comConsulta].sort((a, b) => b.n - a.n);
+    for (const h of ordenadas) {
+      const tr = document.createElement("tr");
+      const td1 = document.createElement("td"); td1.textContent = h.hora + "h";
+      const td2 = document.createElement("td"); td2.textContent = h.n;
+      tr.append(td1, td2);
+      tab.appendChild(tr);
+    }
+    $("tabela-resumo").textContent =
+      `Ver como tabela (${ordenadas.length} hora${ordenadas.length === 1 ? "" : "s"} com consulta)`;
+  }
+
+  rankLista($("rank-servidores"), s.top_servidores, s.total);
+  rankLista($("rank-personagens"), s.top_personagens, s.total, abrirDoRanking);
+  if (guia === "personagens" && !atual) desenharPainelBot();
+}
+
+let ultimaAtualizacaoGeral = 0;
+
+function atualizarGeral() {
+  ultimaAtualizacaoGeral = Date.now();
+  $("geral-atualizado").textContent = "atualizando…";
+  return Promise.all([atualizarUso(), atualizarVisitas(), atualizarOnline(), atualizarStatus()])
+    .finally(() => {
+      $("geral-atualizado").textContent = "atualizado às " +
+        new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    });
+}
+
+/* ---------------- relatos de problema ----------------
+   Texto escrito por visitante: entra na página só por textContent. Nada aqui
+   vira HTML nem link clicável. */
+const CATEGORIAS_RELATO = { "erro": "Algo não funciona", "dado-errado": "Informação errada", "sugestao": "Sugestão", "outro": "Outro" };
+let relatos = null, filtroRelatos = "novo";
+
+function quandoRelato(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? "" : d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+async function carregarRelatos(silencioso = false) {
+  let r, d;
+  try { r = await fetch("/api/relatos"); d = await r.json(); } catch { return; }
+  // o selo do menu é pedido sozinho, a cada minuto: uma sessão vencida ali
+  // não pode derrubar quem está no meio de uma edição
+  if (r.status === 401) { if (!silencioso) sessaoExpirada(); return; }
+  if (!r.ok || !Array.isArray(d.relatos)) return;
+  relatos = d;
+  const selo = $("relatos-selo");
+  selo.textContent = d.novos > 99 ? "99+" : String(d.novos);
+  selo.classList.toggle("oculto", !d.novos);
+  $("relatos-sub").textContent = d.novos ? `${d.novos} novo${d.novos === 1 ? "" : "s"}` : "nenhum novo";
+  if (guia === "relatos") desenharRelatos();
+}
+
+function desenharRelatos() {
+  for (const b of $("relatos-filtro").children) b.setAttribute("aria-pressed", String(b.dataset.f === filtroRelatos));
+  const box = $("relatos-lista");
+  box.textContent = "";
+  if (!relatos) return;
+  const lista = relatos.relatos.filter(r => r.estado === filtroRelatos);
+  $("relatos-resumo").textContent = `${relatos.novos} novo${relatos.novos === 1 ? "" : "s"} · ${relatos.total} guardado${relatos.total === 1 ? "" : "s"} de ${relatos.teto}`;
+  if (!lista.length) {
+    const v = document.createElement("div");
+    v.className = "vazio-uso";
+    v.textContent = filtroRelatos === "novo" ? "Nenhum relato novo." : "Nenhum relato resolvido.";
+    box.appendChild(v);
+    return;
+  }
+  for (const r of lista) {
+    const cartao = document.createElement("article");
+    cartao.className = "relato";
+
+    const topo = document.createElement("div");
+    topo.className = "relato-topo";
+    const tipo = document.createElement("span");
+    tipo.className = "relato-tipo";
+    tipo.textContent = CATEGORIAS_RELATO[r.categoria] || "Outro";
+    const quando = document.createElement("span");
+    quando.className = "relato-quando";
+    quando.textContent = quandoRelato(r.criado);
+    topo.append(tipo, quando);
+    if (r.onde && NOMES_ABAS[r.onde]) {
+      const onde = document.createElement("span");
+      onde.className = "relato-quando";
+      onde.textContent = "veio de " + NOMES_ABAS[r.onde][1];
+      topo.append(onde);
+    }
+
+    const texto = document.createElement("p");
+    texto.className = "relato-texto";
+    texto.textContent = r.mensagem;
+
+    const rodape = document.createElement("div");
+    rodape.className = "relato-rodape";
+    const contato = document.createElement("span");
+    contato.className = "relato-contato";
+    contato.textContent = r.contato ? "Contato: " + r.contato : "Sem contato";
+    const resolver = document.createElement("button");
+    resolver.textContent = r.estado === "novo" ? "Marcar como resolvido" : "Reabrir";
+    resolver.onclick = () => mudarRelato(r.id, r.estado === "novo" ? "resolvido" : "novo");
+    const apagar = document.createElement("button");
+    apagar.className = "perigo";
+    apagar.textContent = "Apagar";
+    apagar.onclick = () => apagarRelato(r.id);
+    rodape.append(contato, resolver, apagar);
+
+    cartao.append(topo, texto, rodape);
+    box.appendChild(cartao);
+  }
+}
+
+async function mudarRelato(id, estado) {
+  let r;
+  try {
+    r = await fetch(`/api/relatos/${encodeURIComponent(id)}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ estado }),
+    });
+  } catch { toast("Erro de conexão", "erro"); return; }
+  if (r.status === 401) { sessaoExpirada(); return; }
+  if (!r.ok) { toast("Não foi possível mudar o relato", "erro"); return; }
+  await carregarRelatos();
+}
+
+async function apagarRelato(id) {
+  if (!confirm("Apagar este relato de vez?")) return;
+  let r;
+  try { r = await fetch(`/api/relatos/${encodeURIComponent(id)}`, { method: "DELETE" }); }
+  catch { toast("Erro de conexão", "erro"); return; }
+  if (r.status === 401) { sessaoExpirada(); return; }
+  if (!r.ok) { toast("Não foi possível apagar o relato", "erro"); return; }
+  await carregarRelatos();
+}
+
+$("relatos-filtro").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  filtroRelatos = b.dataset.f;
+  desenharRelatos();
+});
+$("relatos-recarregar").onclick = () => carregarRelatos();
+
+/* ---------------- personagens do bot (nenhum aberto) ---------------- */
+function desenharPainelBot() {
+  const editados = herois.filter(h => h.editado).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  $("pb-total").textContent = fmt(herois.length);
+  $("pb-editados").textContent = fmt(editados.length);
+
+  const box = $("pb-editados-lista");
+  box.textContent = "";
+  if (!editados.length) {
+    const v = document.createElement("div");
+    v.className = "vazio-uso";
+    v.textContent = "Nenhum personagem editado à mão: todos seguem o automático.";
+    box.appendChild(v);
+  }
+  for (const h of editados) {
+    const b = document.createElement("button");
+    const pin = document.createElement("span");
+    pin.className = "pin";
+    b.append(pin, h.nome);
+    b.onclick = () => abrir(h.nome);
+    box.appendChild(b);
+  }
+
+  if (ultimoUso) rankLista($("pb-consultados"), ultimoUso.top_personagens, ultimoUso.total, abrirDoRanking);
+  else $("pb-consultados").textContent = "";
+}
+
+/* ---------------- estado do bot ---------------- */
+async function atualizarStatus() {
+  let s;
+  try {
+    s = await fetch("/api/status").then(r => r.json());
+  } catch {
+    return;
+  }
+
+  const box = $("status");
+  box.className = "status " + (s.online ? "on" : "off");
+  $("t-servidores").textContent = s.servidores != null ? fmt(s.servidores) : "—";
+  $("t-servidores-obs").textContent = s.online ? "bot online agora" : "bot offline agora";
+
+  const servidores = s.servidores != null
+    ? `<b>${s.servidores.toLocaleString("pt-BR")}</b> servidor${s.servidores === 1 ? "" : "es"}`
+    : "servidores: —";
+
+  $("status-txt").innerHTML = s.online
+    ? `Bot online · ${servidores}`
+    : `Bot offline · ${servidores}`;
+
+  box.title = s.online
+    ? "O bot está rodando no servidor."
+    : "O bot não está rodando. Confira a tarefa EpicSevenBuilds-Bot no servidor.";
+}
+
+function trocarGuia(g) {
+  // clicar de novo em "Personagens do bot" com um herói aberto volta à
+  // página da seção; nas outras, o clique repetido só fecha a gaveta
+  if (g === guia && !(g === "personagens" && atual)) { fecharMenu(); return; }
+  if (sujo && !confirm("Há alterações não salvas. Descartar?")) return;
+  sujo = false;
+  atual = null;
+  aplicarGuia(g);
+}
+
+/* Mostra a seção `g` sem perguntar nada: quem chama já resolveu as edições
+   pendentes. Com `atual` preenchido, Personagens abre direto no editor. */
+function aplicarGuia(g) {
+  const mudou = g !== guia;
+  guia = g;
+  for (const b of document.querySelectorAll(".guia")) {
+    b.setAttribute("aria-pressed", String(b.dataset.g === g));
+  }
+  $("barra-tit").textContent = ({ geral: "Visão geral", personagens: "Personagens do bot", relatos: "Relatos" })[g] || "EpicSevenBuilds";
+
+  const ehGeral = g === "geral";
+  const ehPersonagens = g === "personagens";
+  fecharMenu();
+
+  $("lateral-personagens").classList.toggle("oculto", !ehPersonagens);
+  $("painel-geral").classList.toggle("oculto", !ehGeral);
+  $("painel-relatos").classList.toggle("oculto", g !== "relatos");
+  if (g === "relatos") { desenharRelatos(); if (mudou) carregarRelatos(); }
+  $("painel-bot").classList.toggle("oculto", !(ehPersonagens && !atual));
+  $("editor").classList.toggle("oculto", !(ehPersonagens && atual));
+  if (mudou) document.querySelector("main").scrollTo(0, 0);
+
+  if (ehPersonagens) {
+    desenharLista();
+    if (!atual) desenharPainelBot();
+  }
+  if (ehGeral && mudou && dashboardIniciado) atualizarGeral();
+}
+
+for (const b of document.querySelectorAll(".guia")) {
+  b.onclick = () => trocarGuia(b.dataset.g);
+}
+
+/* ---------------- carga inicial ---------------- */
+verificarLogin();
+
+async function iniciarDashboard() {
+  const [hs, arts, sets] = await Promise.all([
+    fetch("/api/herois").then(r => r.json()),
+    fetch("/api/artefatos").then(r => r.json()),
+    fetch("/api/sets").then(r => r.json()),
+  ]);
+  herois = hs; artefatos = arts;
+  setsComIcone = sets.com_icone || [];
+  setsSemIcone = sets.sem_icone || [];
+
+  optsArtefato = artefatos.map(a => `<option value="${a.code}">${a.name}</option>`).join("");
+  optsSet = setsComIcone.map(s => `<option value="${s}">${s}</option>`).join("")
+    + (setsSemIcone.length
+        ? `<optgroup label="ícone de fonte alternativa">` +
+          setsSemIcone.map(s => `<option value="${s}">${s}</option>`).join("") + `</optgroup>`
+        : "");
+
+  desenharLista();
+  atualizarGeral();
+  carregarRelatos(true);
+  // o selo de relatos novos no menu se renova sozinho
+  setInterval(() => { if (!document.hidden) carregarRelatos(true); }, 60000);
+  if (guia === "personagens" && !atual) desenharPainelBot();
+  setInterval(atualizarStatus, 30000);   // o "online" muda se o bot cair/subir
+  // números da visão geral só se renovam com ela à vista
+  setInterval(() => {
+    if (guia === "geral" && !document.hidden) atualizarGeral();
+  }, 60000);
+  // mais curto que o resto: é o número que se espera ver mexendo ao vivo
+  setInterval(() => {
+    if (guia === "geral" && !document.hidden) atualizarOnline();
+  }, 20000);
+  // Com a aba escondida os timers acima não buscam nada; ao voltar, os
+  // números ficavam parados até o próximo giro (até 60 s). Volta e atualiza
+  // na hora, salvo alt-tab rápido logo depois de uma atualização.
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && guia === "geral" && Date.now() - ultimaAtualizacaoGeral > 15000) atualizarGeral();
+  });
+
+}
+</script>
+</body>
+</html>

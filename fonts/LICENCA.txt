@@ -1,0 +1,23 @@
+Fontes usadas na barra lateral do painel, baixadas do Google Fonts e servidas
+localmente por /fonts (ver a rota api_fonte no admin.py).
+
+Estas fontes NÃO estão sob a licença MIT do projeto. Cada família segue a
+SIL Open Font License, versão 1.1, e o texto integral da licença, com a linha
+de copyright exata, está no arquivo ao lado:
+
+Chakra Petch (400, 500, 600 e 700)
+  Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)
+  Licença: OFL-ChakraPetch.txt
+  https://fonts.google.com/specimen/Chakra+Petch
+
+Russo One (400)
+  Copyright (c) 2011-2012, Jovanny Lemonad (jovanny.ru), with Reserved Font Name "Russo"
+  Licença: OFL-RussoOne.txt
+  https://fonts.google.com/specimen/Russo+One
+
+Os dois arquivos OFL-*.txt são cópias sem alteração dos OFL.txt do repositório
+google/fonts (pastas ofl/chakrapetch e ofl/russoone).
+
+Os .woff2 daqui são os subsets latin e latin-ext, do jeito que o Google serve;
+nada foi modificado. A OFL permite usar, redistribuir e embutir em sites, desde
+que as fontes não sejam vendidas sozinhas e a licença acompanhe os arquivos.

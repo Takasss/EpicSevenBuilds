@@ -1,0 +1,466 @@
+/* Scoped analytics workspaces. Shared structure, distinct player/meta accents. */
+.arena-page { --arena-accent:#b9a0ff; --arena-line:rgba(187,199,228,.12); --arena-surface:#1b1e28; --arena-muted:#a0a9bb; }
+#painel-jogador.arena-page, #painel-explorador.arena-page { width:100%; max-width:1400px; margin-inline:auto; padding:30px 32px 64px; gap:24px; }
+#painel-explorador.arena-page { --arena-accent:#85dacc; }
+.arena-page .arena-hidden { display:none !important; }
+.arena-page [hidden] { display:none !important; }
+.arena-page :is(button,a,input,select,[role="button"],[role="tabpanel"]):focus-visible { outline:2px solid var(--arena-accent); outline-offset:4px; }
+.arena-page :is(button,input,select) { font-family:inherit; }
+.arena-page button { -webkit-tap-highlight-color:transparent; }
+.arena-kicker { display:flex; align-items:center; gap:10px; color:var(--arena-accent); font-size:10px; font-weight:700; letter-spacing:.15em; line-height:1.5; }
+.arena-mark { font-size:22px; line-height:1; }
+.arena-kicker-line { width:25px; height:1px; background:currentColor; opacity:.4; }
+.arena-page .arena-lead { color:var(--arena-muted); font-size:14px; line-height:1.7; margin:12px 0 0; max-width:580px; }
+.arena-page h2, .arena-page .arena-section-title h3, .arena-insight h3, .arena-features h3 { font-family:"Chakra Petch","Segoe UI",sans-serif; letter-spacing:-.035em; }
+.arena-page .arena-section-title { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 18px; }
+.arena-page .arena-section-title h3 { color:#edf0f8; font-size:20px; font-weight:600; margin:4px 0 0; }
+.arena-section-title > span, #arena-exp-count { font-size:12px; color:var(--arena-muted); }
+.arena-section-title a, .arena-text-button { color:var(--arena-accent); text-decoration:none; font-size:12px; font-weight:600; }
+.arena-section-title a:hover { text-decoration:underline; }
+.arena-muted { font-size:13px; line-height:1.7; color:var(--arena-muted); }
+
+/* Player search: editorial hero with local character artwork. */
+.arena-page .rta-busca { position:relative; isolation:isolate; padding:38px 38px 26px; margin:0; border:1px solid rgba(183,155,255,.2); border-radius:22px; overflow:hidden; background:radial-gradient(ellipse at 80% 20%,rgba(108,74,177,.25),transparent 60%),linear-gradient(120deg,#202131,#181b24); box-shadow:0 18px 50px #090b111f; }
+.arena-page .rta-busca h2 { position:relative; max-width:610px; font-size:clamp(26px,3.1vw,43px); line-height:1.17; font-weight:600; margin:22px 0 0; color:#f4f2ff; }
+.arena-page .rta-busca .arena-lead { max-width:500px; }
+.arena-rta-art { position:absolute; inset:0 0 0 56%; z-index:-1; overflow:hidden; pointer-events:none; }
+.arena-orbit { position:absolute; width:340px; aspect-ratio:1; border:1px solid #ac97e42e; border-radius:50%; top:-70px; right:35px; box-shadow:0 0 0 35px #ac97e408,0 0 0 70px #ac97e407; }
+/* Height tied to the banner (not a fixed 620px) so the crop and the fade stay put at any
+   viewport: the pose is cropped from the top to drop the throne spikes that were pushing
+   her face into the lower third, and the fade is measured against the banner itself. */
+.arena-character { position:absolute; right:-38px; top:0; width:470px; height:100%; object-fit:cover; object-position:center 18%; opacity:.85; mask-image:linear-gradient(#000 62%,transparent 96%); }
+.arena-art-label { position:absolute; right:25px; top:26px; color:#c3b7e866; font:10px "Chakra Petch",sans-serif; letter-spacing:.28em; writing-mode:vertical-rl; }
+.arena-page #rta-busca-form { position:relative; display:grid; grid-template-columns:minmax(180px,1fr) 195px auto; align-items:end; gap:14px; margin-top:30px; padding:18px; max-width:930px; border:1px solid var(--arena-line); border-radius:13px; background:rgba(18,20,29,.86); backdrop-filter:blur(14px); }
+.arena-page #rta-busca-form label { color:#b4bbcd; font-size:11px; margin:0 0 8px; }
+.arena-page :is(input,select) { color:#e9edf7; border:1px solid #ffffff16; border-radius:9px; background:#232734; padding:11px 13px; min-height:42px; }
+.arena-page :is(input,select):hover { border-color:#ffffff30; }
+.arena-page input::placeholder { color:#8e98ab; }
+.arena-page #rta-busca-form select { width:100%; }
+.arena-page #rta-busca-form button { display:flex; align-items:center; justify-content:center; gap:22px; height:43px; padding:0 22px; border:1px solid #c8b8ff40; border-radius:9px; background:linear-gradient(120deg,#a084ef,#7c63d4); color:#fff; box-shadow:0 4px 18px #8b5cf624; font-weight:600; font-size:13px; transition:filter .18s,transform .18s; }
+.arena-page #rta-busca-form button:hover { filter:brightness(1.12); transform:translateY(-1px); }
+.arena-page #rta-busca-status { margin:12px 0 0; font-size:12px; }
+.arena-page #rta-busca-status:empty, #rta-busca-resultados:empty { display:none; }
+.arena-page #rta-busca-resultados { margin-top:14px; }
+.arena-page #rta-busca-resultados button { background:#222534; padding:16px; transition:border-color .18s,background .18s; }
+.arena-page #rta-busca-resultados button:hover { background:#2b2d40; border-color:var(--arena-accent); }
+.arena-page #rta-favoritos { position:relative; grid-column:1 / -1; margin-top:20px; padding:18px 0 0; border:0; border-top:1px solid var(--arena-line); border-radius:0; background:transparent; box-shadow:none; min-width:0; }
+.arena-page #rta-favoritos h3 { margin:0; font-size:13px; font-weight:600; color:#e3dcf7; }
+.arena-page #rta-favoritos p { margin:7px 0 0; font-size:12px; color:var(--arena-muted); }
+.arena-page #rta-favoritos-lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr)); gap:10px; margin-top:12px; max-height:240px; overflow:auto; padding:4px; }
+.arena-page #rta-favoritos-lista:empty, .arena-page #rta-favoritos-status:empty { display:none; }
+.arena-page .rta-perfil-atalho { display:flex; min-width:0; border:1px solid var(--arena-line); border-radius:10px; background:#222534; align-items:center; }
+.arena-page .rta-perfil-atalho:hover { border-color:#b9a0ff60; background:#292b3b; }
+.arena-page .rta-perfil-atalho .rta-perfil-abrir { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:5px; flex:1; min-width:0; padding:12px 14px; border:0; border-radius:9px; background:transparent; color:#eeeaf8; text-align:left; cursor:pointer; }
+.arena-page .rta-perfil-abrir strong { font-size:14px; overflow-wrap:anywhere; }
+.arena-page .rta-perfil-abrir span { font-size:11px; color:var(--arena-muted); }
+.arena-page .rta-favorito-toggle, .arena-page #rta-busca-resultados .rta-favorito-toggle { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; flex:0 0 44px; margin:4px; padding:0; border:1px solid transparent; border-radius:9px; background:transparent; color:var(--arena-muted); cursor:pointer; font-size:25px; line-height:1; }
+.arena-page .rta-favorito-toggle[aria-pressed="true"], .arena-page #rta-busca-resultados .rta-favorito-toggle[aria-pressed="true"] { color:#f0cc75; }
+.arena-page .rta-favorito-toggle:hover, .arena-page #rta-busca-resultados .rta-favorito-toggle:hover { background:#b9a0ff15; border-color:#b9a0ff60; }
+.arena-page #rta-busca-resultados .rta-perfil-abrir { flex-direction:column; border:0; background:transparent; gap:5px; }
+.arena-page .jog-perfil h2 { overflow-wrap:anywhere; }
+.arena-features { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.arena-features article { position:relative; background:linear-gradient(130deg,#20232e,#1b1e27); border:1px solid var(--arena-line); padding:27px; border-radius:16px; }
+.arena-feature-number { display:block; font:28px "Chakra Petch",sans-serif; color:#897ba9; margin-bottom:25px; }
+.arena-features h3 { font-size:18px; font-weight:600; margin:0 0 10px; }
+.arena-features p { color:var(--arena-muted); font-size:13px; line-height:1.75; margin:0; }
+.arena-player-open .rta-busca { display:grid; grid-template-columns:200px minmax(0,1fr); align-items:center; gap:18px; padding:20px 24px; border-radius:16px; }
+.arena-player-open .rta-busca :is(h2,.arena-lead,.arena-rta-art) { display:none; }
+.arena-player-open #rta-busca-form { margin:0; max-width:none; padding:0; border:0; background:none; }
+.arena-player-open :is(#rta-busca-status,#rta-busca-resultados) { grid-column:1 / -1; }
+.arena-page .jog-perfil { margin:0; padding:26px 30px; border:1px solid var(--arena-line); border-radius:18px; background:radial-gradient(ellipse at 0 50%,#8070ce19,transparent 65%),#1c1f29; min-height:126px; }
+.arena-page .jog-perfil .retrato { width:78px; height:78px; padding:4px; border:1px solid #baa3ff50; border-radius:18px; background:#282536; }
+.arena-page .jog-perfil h2 { font-size:32px; line-height:1.2; margin:4px 0; }
+.arena-page .jog-perfil .mundo { text-transform:uppercase; letter-spacing:.12em; color:var(--arena-accent); font-size:10px; }
+.arena-page .jog-perfil .sub, .arena-page .jog-perfil .pontos { color:#adb6c8; }
+.arena-page .barra-controles { margin:0; padding:18px 22px; border:1px solid var(--arena-line); border-radius:14px; background:#1c1f29; gap:18px; }
+.arena-page .campo-lat { min-width:0; }
+.arena-page .campo-lat label { color:#a2adc0; font-size:10px; font-weight:600; letter-spacing:.06em; }
+.arena-page .campo-lat :is(select,input) { font-size:12px; }
+.arena-page #lateral-jogador .campo-lat { flex:1; }
+.arena-page #lateral-jogador .campo-lat.largo { flex:1.5; }
+.arena-page #jog-conteudo { gap:22px !important; }
+.arena-page .tiles { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; border:1px solid var(--arena-line); border-radius:16px; background:linear-gradient(140deg,#232633,#1c1f29); overflow:hidden; }
+.arena-page .tile { border:0; border-radius:0; background:none; box-shadow:none; padding:22px 20px; position:relative; min-width:0; }
+.arena-page .tile + .tile:before { content:""; position:absolute; left:0; top:25%; height:50%; width:1px; background:var(--arena-line); }
+.arena-page .tile .rot { text-transform:none; color:#aab3c5; font-size:11px; letter-spacing:0; }
+.arena-page .tile .num { font-family:"Chakra Petch",sans-serif; font-size:30px; font-weight:600; margin:7px 0 3px; line-height:1.2; }
+.arena-page .tile .obs { color:#97a2b8; font-size:10px; }
+
+/* Recognizable section cards, with a compact horizontal strip on small screens. */
+.arena-tabs { display:flex; gap:12px; align-items:stretch; overflow-x:auto; padding:2px 0 5px; scrollbar-width:thin; margin-bottom:0; }
+.arena-tab { position:relative; display:flex; flex:1 0 auto; align-items:center; gap:13px; text-align:left; background:linear-gradient(125deg,#20232d,#1b1e28); color:#adb6c7; border:1px solid var(--arena-line); border-radius:13px; padding:18px; cursor:pointer; transition:background .18s,color .18s,border-color .18s; white-space:nowrap; }
+.arena-tab-icon { display:grid; place-items:center; width:38px; height:38px; flex:none; border:1px solid #ffffff0b; border-radius:11px; background:#ffffff04; color:#9ca5ba; }
+.arena-tab-icon svg { width:20px; height:20px; }
+.arena-tab-copy { display:flex; flex-direction:column; gap:5px; }
+.arena-tab-label { font-size:13px; font-weight:600; }
+.arena-tab-description { font-size:10px; font-weight:400; color:#939fb4; }
+.arena-page .arena-tab:hover { color:#f0f2f8; background:#252936; border-color:#ffffff28; }
+.arena-page .arena-tab[aria-selected="true"] { color:#e1d6ff; background:linear-gradient(115deg,#373048,#242332); border-color:#ac8ce67a; box-shadow:inset 0 -2px #b59aef70,0 4px 18px #0002; }
+.arena-tab[aria-selected="true"] .arena-tab-icon { color:#d6bfff; background:#b599ee1f; border-color:#b599ee40; }
+.arena-tab[aria-selected="true"] .arena-tab-description { color:#b3a6cb; }
+#painel-explorador .arena-tab[aria-selected="true"] { color:#d2f3e9; background:linear-gradient(115deg,#283e38,#202d30); border-color:#85dacc70; box-shadow:inset 0 -2px #85dacc70; }
+#painel-explorador .arena-tab[aria-selected="true"] .arena-tab-icon { color:#a1e1cd; background:#85dacc17; border-color:#85dacc36; }
+#painel-explorador .arena-tab[aria-selected="true"] .arena-tab-description { color:#a4c2b8; }
+#painel-explorador .arena-tab { padding:16px 13px; gap:10px; }
+#painel-explorador .arena-tab-description { font-size:9px; }
+.arena-rta-panel { display:flex; flex-direction:column; gap:22px; min-width:0; }
+.arena-page #jog-conteudo section, .arena-page .exp-card, .arena-insight { min-width:0; border:1px solid var(--arena-line); border-radius:16px; background:linear-gradient(140deg,#20232e,#1b1e27); box-shadow:none; overflow:hidden; }
+.arena-page #jog-conteudo section > header { background:none; padding:20px 24px; border-bottom:1px solid var(--arena-line); gap:12px; }
+.arena-page #jog-conteudo section > header h3 { color:#e6eaf3; font:600 17px "Chakra Petch",sans-serif; text-transform:none; letter-spacing:0; }
+.arena-page #jog-conteudo section > header .sub { color:var(--arena-muted); font-size:11px; }
+.arena-page #jog-conteudo .corpo { padding:22px 24px; }
+.arena-page .ferramentas { gap:10px; margin-bottom:22px; }
+.arena-page .chip { border-radius:7px; padding:7px 11px; font-size:11px; border-color:var(--arena-line); }
+.arena-page .chip[aria-pressed="true"] { background:#b9a0ff1f; border-color:#b9a0ff55; color:#d2bfff; }
+.arena-page .pool { grid-template-columns:repeat(auto-fill,minmax(122px,1fr)); gap:12px; }
+.arena-page .pool-card { padding:18px 10px 14px; background:#252936; border:1px solid #ffffff0a; border-radius:12px; transition:transform .18s,border-color .18s; }
+.arena-page .pool-card:hover, .arena-page .pool-card.sel { border-color:#b9a0ff70; transform:translateY(-3px); background:#2b2b3b; }
+.arena-page .pool-card > img { width:60px; height:60px; border-radius:14px; }
+.arena-page .pool-card .nm { font-size:12px; margin-top:10px; }
+.arena-page .pool-card .qt { font-size:10px; color:#a4aec1; }
+.arena-page .pool-card .barra-wr { margin-top:12px; height:3px; }
+.arena-player-insights { display:grid; grid-template-columns:1.15fr 1fr; gap:22px; }
+.arena-insight { padding:24px; }
+.arena-insight h3 { font-size:19px; font-weight:600; margin:0; }
+.arena-insight-title { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+.arena-insight-title > span { color:var(--arena-muted); font-size:9px; letter-spacing:.1em; white-space:nowrap; }
+.arena-favorite { display:flex; width:100%; align-items:center; gap:14px; text-align:left; background:none; border:0; border-radius:0; border-top:1px solid var(--arena-line); color:inherit; padding:13px 0; cursor:pointer; }
+.arena-page .arena-favorite:hover { color:var(--arena-accent); background:#ffffff03; border-color:var(--arena-line); }
+.arena-favorite img { width:44px; height:44px; border-radius:11px; background:#303341; }
+.arena-favorite-name { flex:1; min-width:0; }
+.arena-favorite-name strong { font-size:13px; font-weight:600; }
+.arena-favorite small { display:block; color:var(--arena-muted); font-size:10px; margin-top:3px; }
+.arena-favorite-rate { text-align:right; }
+.arena-favorite-rate strong { font:600 18px "Chakra Petch",sans-serif; color:#b9d5cb; }
+.arena-arrow { font-size:18px; color:var(--arena-accent); margin-left:10px; }
+/* Ritmo recente: placar e sequência em texto, a curva de pontos da ladder e
+   uma pastilha por partida, alinhada ao ponto dela na curva. Verde/vermelho
+   são os mesmos tons das pastilhas antigas, para não destoar do resto da aba. */
+.arena-recent { display:flex; flex-direction:column; gap:14px; background:radial-gradient(ellipse at 100% 0,#8970d91b,transparent 75%),#1c1f29; }
+.arena-recent h3 { font-size:22px; margin-top:8px; }
+.arena-recent-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.arena-recent-streak { flex-shrink:0; padding:5px 10px; border-radius:999px; border:1px solid; font-size:11px; font-weight:700; white-space:nowrap; }
+.arena-recent-streak.is-win { background:#67c49b17; color:#86dbb5; border-color:#67c49b40; }
+.arena-recent-streak.is-loss { background:#dc7b8615; color:#e79ba3; border-color:#dc7b8638; }
+.arena-recent-score { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; }
+.arena-recent-wl { display:flex; align-items:baseline; gap:4px; font-family:"Chakra Petch",sans-serif; }
+.arena-recent-wl b { font-size:34px; font-weight:600; line-height:1; letter-spacing:-.03em; }
+.arena-recent-wl small { font-size:13px; color:var(--arena-muted); margin-right:10px; }
+.arena-recent-wl b.is-win { color:#86dbb5; }
+.arena-recent-wl b.is-loss { color:#e79ba3; }
+.arena-recent-net { text-align:right; font-family:"Chakra Petch",sans-serif; color:var(--arena-muted); }
+.arena-recent-net b { font-size:20px; font-weight:600; line-height:1.1; }
+.arena-recent-net small { font-size:12px; }
+.arena-recent-net em { display:block; font-style:normal; font-size:11px; margin-top:3px; }
+.arena-recent-net.is-win b { color:#86dbb5; }
+.arena-recent-net.is-loss b { color:#e79ba3; }
+.arena-recent-chart { display:block; width:100%; height:auto; overflow:visible; }
+.arena-recent-base { stroke:rgba(187,199,228,.22); stroke-width:1; stroke-dasharray:3 4; }
+.arena-recent-seg { stroke-width:2.5; stroke-linecap:round; }
+.arena-recent-seg.is-win { stroke:#86dbb5; }
+.arena-recent-seg.is-loss { stroke:#e79ba3; }
+.arena-recent-dot { stroke:#1c1f29; stroke-width:2; }
+.arena-recent-dot.is-win { fill:#86dbb5; }
+.arena-recent-dot.is-loss { fill:#e79ba3; }
+.arena-recent-dot.is-last { stroke:var(--arena-accent); stroke-width:2.5; }
+.arena-recent-strip { display:grid; gap:4px; }
+.arena-recent-pill { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-width:0; height:42px; padding:0; border:1px solid; border-radius:7px; cursor:pointer; font-family:"Chakra Petch",sans-serif; transition:transform .15s, border-color .15s; }
+.arena-recent-pill b { font-size:13px; font-weight:700; line-height:1; }
+.arena-recent-pill small { font-size:9.5px; line-height:1; opacity:.85; }
+.arena-recent-pill.is-win { background:#67c49b1f; color:#86dbb5; border-color:#67c49b40; }
+.arena-recent-pill.is-loss { background:#dc7b861c; color:#e79ba3; border-color:#dc7b8638; }
+.arena-recent-pill:hover { transform:translateY(-2px); border-color:currentColor; }
+.arena-recent-pill.is-last { box-shadow:0 0 0 1.5px var(--arena-accent); }
+.arena-recent-axis { display:flex; justify-content:space-between; margin-top:-8px; font-size:10px; letter-spacing:.04em; color:var(--arena-muted); }
+.arena-text-button { background:none; border:0; text-align:left; padding:12px 0 0; cursor:pointer; align-self:flex-start; }
+.arena-page .arena-text-button:hover { text-decoration:underline; background:none; }
+
+/* Meta overview and curated entry points use the selected dataset only. */
+.arena-exp-intro { display:flex; justify-content:space-between; align-items:center; gap:30px; padding:8px 0 6px; }
+.arena-exp-intro h2 { font-size:clamp(27px,2.7vw,37px); font-weight:600; line-height:1.2; margin:18px 0 0; }
+.arena-dataset { display:flex; flex-shrink:0; gap:28px; align-items:center; }
+.arena-dataset > div { display:flex; flex-direction:column; gap:6px; }
+.arena-dataset strong { color:#e4f0ef; font:600 27px "Chakra Petch",sans-serif; letter-spacing:-.04em; }
+.arena-dataset span { font-size:10px; color:var(--arena-muted); }
+.arena-page .exp-barra { display:block; }
+.arena-page .exp-filtros-grid { gap:14px; }
+.arena-page .exp-filtros-grid .campo-lat { gap:8px; }
+.arena-page .exp-barra-rodape { margin-top:10px; padding-top:0; min-height:16px; border:0; }
+.arena-page .exp-status-chip { background:none; border:0; padding:0; font-size:10px; color:#9aa6ba; }
+.arena-page .exp-status-chip .status-dot { background:#8ba89e; box-shadow:none; }
+.arena-page .exp-busca input { padding-left:36px; }
+.arena-page #exp-limpar { min-height:30px; min-width:30px; background:none; border:0; }
+.arena-spotlight-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.arena-spotlight { position:relative; isolation:isolate; overflow:hidden; display:flex; min-height:185px; text-align:left; color:inherit; border:1px solid #91cbb626; border-radius:17px; background:radial-gradient(ellipse at 95% 15%,#669d9e28,transparent 70%),linear-gradient(115deg,#222b30,#1c232c); padding:25px; cursor:pointer; transition:transform .2s,border-color .2s,box-shadow .2s; }
+.arena-page .arena-spotlight:hover { transform:translateY(-4px); border-color:#89d9c779; box-shadow:0 10px 25px #0003; background:radial-gradient(ellipse at 95% 15%,#669d9e40,transparent 70%),linear-gradient(115deg,#263138,#202a34); }
+.arena-spotlight-art { position:absolute; right:0; top:0; height:100%; width:55%; object-fit:cover; object-position:center; z-index:-1; opacity:.75; mask-image:linear-gradient(90deg,transparent,#000 38%); transition:transform .3s; }
+.arena-spotlight:hover .arena-spotlight-art { transform:scale(1.04); }
+.arena-spotlight-content { display:flex; flex-direction:column; align-items:flex-start; width:75%; text-shadow:0 2px 9px #141920; }
+.arena-spotlight .arena-kicker { color:#92bfb2; font-size:9px; letter-spacing:.12em; }
+.arena-spotlight-name { font:600 23px/1.15 "Chakra Petch",sans-serif; letter-spacing:-.03em; color:#f1f7f4; margin:13px 0 18px; max-width:235px; }
+.arena-spotlight-stats { display:flex; gap:25px; margin-top:auto; }
+.arena-spotlight-stats > span { display:flex; flex-direction:column; gap:2px; }
+.arena-spotlight-stats b { color:#e8f4ef; font:600 21px "Chakra Petch",sans-serif; }
+.arena-spotlight-stats small { color:#a5bcb5; font-size:10px; }
+.arena-spotlight-arrow { position:absolute; bottom:17px; right:19px; color:#bdd9d0; font-size:19px; }
+.arena-page .arena-catalog-title { margin:30px 0 18px; }
+.arena-page #exp-lista { grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:14px; }
+.arena-page #exp-lista .item { min-height:132px; padding:20px 18px; gap:16px; border:1px solid var(--arena-line); border-radius:14px; background:#20242e; transition:transform .18s,border-color .18s,background .18s; }
+.arena-page #exp-lista .item:hover { transform:translateY(-3px); border-color:#85dacc70; background:#252e37; }
+.arena-page #exp-lista .item .arte { opacity:.13; mask-image:linear-gradient(90deg,transparent,#000); }
+.arena-page #exp-lista .face { flex-shrink:0; }
+.arena-page #exp-lista .rosto { width:62px; height:62px; border-radius:13px; background:#2d3340; }
+.arena-page #exp-lista .nome { font-size:14px; font-weight:600; }
+.arena-page #exp-lista .txt { flex:1; gap:12px; }
+.arena-page #exp-lista .exp-stats { display:grid; grid-template-columns:1fr 1fr; gap:3px 15px; font-size:10px; }
+.arena-page #exp-lista .exp-stats b { font:600 19px "Chakra Petch",sans-serif; grid-row:1 / 3; display:flex; flex-direction:column; gap:1px; }
+.arena-page #exp-lista .exp-stats b:after { content:"win rate"; font:10px "Segoe UI",sans-serif; color:#9ca8ba; }
+.arena-page #exp-lista .exp-stats .sep { display:none; }
+.arena-page #exp-lista .exp-stats :is(.dr,.pr) { color:#adb8c8; }
+.arena-page #exp-vazio:not(:empty) { padding:28px; border:1px dashed var(--arena-line); border-radius:14px; text-align:center; color:var(--arena-muted); }
+.arena-hero-open .arena-exp-intro { display:none; }
+.arena-page .exp-voltar { margin:0 0 20px; color:var(--arena-accent); background:none; border:0; font-size:12px; padding:8px 0; }
+.arena-page .exp-topo { min-height:196px; padding:30px; border:1px solid var(--arena-line); border-radius:18px; background:radial-gradient(ellipse at 80% 30%,#53908722,transparent 70%),#1e252e; }
+/* Only this bounded viewport clips the artwork. Its face is anchored by arena.js. */
+.arena-hero-art { position:absolute; inset:0 0 0 auto; width:min(54%,560px); overflow:hidden; pointer-events:none; mask-image:linear-gradient(90deg,transparent,#000 35%); }
+.arena-page .exp-topo .arte { position:absolute; opacity:.75; top:0; bottom:auto; left:0; right:auto; width:100%; height:100%; max-width:none; object-fit:contain; object-position:center; mask-image:none; transform:none; }
+.arena-page .exp-topo .arte.arena-art-loading { opacity:0; }
+.arena-page .exp-topo .rosto { border-radius:18px; width:86px; height:86px; background:#29343f; padding:4px; border:1px solid #8ac6b440; }
+.arena-page .exp-topo h2 { font-size:34px; margin:7px 0; }
+.arena-page .exp-topo .sub { color:#aebaca; }
+.arena-page .exp-numeros { gap:0; border:1px solid var(--arena-line); border-radius:14px; background:#1e252e; overflow:hidden; margin:0; }
+.arena-page .exp-num { padding:20px 24px; background:none; border:0; border-right:1px solid var(--arena-line); border-radius:0; }
+.arena-page .exp-num:last-child { border:0; }
+.arena-page .exp-num:before { display:none; }
+.arena-page .exp-num .rot { color:#a1b7ba; font-size:10px; letter-spacing:.08em; }
+.arena-page .exp-num .val { font:600 30px "Chakra Petch",sans-serif; margin:7px 0; color:#e5efee; }
+.arena-page .exp-num .val.bom { color:#87d4b3; }
+.arena-page .exp-num .val.ruim { color:#e7999c; }
+.arena-page .exp-num .pe { color:#9faec1; font-size:10px; }
+.arena-detail-panels .arena-tabs { margin-bottom:22px; }
+.arena-page .exp-grade { gap:20px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.arena-page .exp-card { padding:25px; }
+.arena-page .exp-card h3 { font:600 18px "Chakra Petch",sans-serif; color:#e5eff0; letter-spacing:0; }
+.arena-page .exp-card h3:before { background:var(--arena-accent); height:15px; width:3px; }
+.arena-page .exp-card .desc { color:#a0adc0; font-size:12px; line-height:1.7; }
+.arena-page .exp-linha { padding-block:10px; border-bottom-color:var(--arena-line); }
+.arena-page .exp-linha:hover { background:#ffffff03; }
+.arena-page .exp-abas { border-radius:8px; background:#151b24; padding:4px; }
+.arena-page .exp-aba.ativo { background:#2c413c; color:#a3e3d3; }
+.arena-page .exp-mais { color:var(--arena-accent); border-color:var(--arena-line); border-radius:8px; }
+.arena-page .jog-vazio { padding:38px; border:1px dashed var(--arena-line); border-radius:16px; background:#1c1f29; }
+/* Draft intelligence: two phases, mirrored player/opponent rankings. */
+.arena-draft-stage { gap:16px 22px; }
+.arena-phase-heading { grid-column:1 / -1; display:flex; align-items:center; gap:15px; padding:9px 2px 2px; }
+.arena-phase-number { display:grid; place-items:center; width:43px; height:43px; border:1px solid #bca0ed25; border-radius:12px; font:500 20px "Chakra Petch",sans-serif; color:#c1abd9; background:#af93d80a; }
+.arena-phase-heading h3 { font:600 24px "Chakra Petch",sans-serif; letter-spacing:-.02em; margin:3px 0 0; }
+.arena-phase-heading .arena-kicker { font-size:9px; text-transform:uppercase; color:#9995b2; }
+.arena-phase-heading p { margin:0 0 0 auto; color:#99a6ba; font-size:12px; text-align:right; }
+.arena-page .arena-ban-section { --ban-color:#b5a1f5; --ban-tint:#9d83e8; background:linear-gradient(135deg,#222430,#1b1f29); }
+.arena-page .arena-ban-section.arena-ban-enemy { --ban-color:#efb298; --ban-tint:#db997f; }
+.arena-page #jog-conteudo .arena-ban-section > header { padding:18px 22px; gap:12px; border-bottom-color:#ffffff0b; }
+.arena-ban-emblem { display:grid; place-items:center; width:32px; height:32px; border-radius:9px; color:var(--ban-color); background:color-mix(in srgb,var(--ban-color) 9%,transparent); }
+.arena-ban-emblem svg { width:18px; height:18px; }
+.arena-page #jog-conteudo .arena-ban-section > header h3 { font:600 14px "Segoe UI",sans-serif; }
+.arena-page #jog-conteudo .arena-ban-section > header .sub { font-size:11px; padding:4px 9px; border-radius:20px; background:#ffffff05; border:1px solid #ffffff0a; }
+.arena-page #jog-conteudo .arena-ban-section .corpo { padding:16px 20px 18px; }
+.arena-page .arena-bans { display:block; }
+.arena-ban-ranking { padding:0; margin:0; list-style:none; scrollbar-width:thin; scrollbar-color:#6a627c #1c2029; }
+.arena-ban-ranking.is-expanded { max-height:470px; overflow-y:auto; padding-right:8px; overscroll-behavior:contain; }
+.arena-ban-row { position:relative; display:grid; grid-template-columns:22px 44px minmax(0,1fr) 44px 80px; align-items:center; gap:11px; padding:13px 4px; border-bottom:1px solid #ffffff08; font-variant-numeric:tabular-nums; }
+.arena-ban-row:last-child { border-bottom:0; }
+.arena-ban-rank { font:500 12px "Chakra Petch",sans-serif; color:#7f8b9e; }
+.arena-ban-portrait { display:grid; place-items:center; width:44px; height:44px; border-radius:13px; border:1px solid #ffffff15; background:#30333f; overflow:hidden; }
+.arena-ban-portrait img { width:100%; height:100%; object-fit:cover; }
+.arena-ban-identity { min-width:0; }
+.arena-ban-name { display:block; font-size:12px; line-height:1.5; font-weight:600; color:#dce3ee; overflow-wrap:anywhere; }
+.arena-ban-top-label { display:block; margin-bottom:4px; font-size:8px; letter-spacing:.13em; font-weight:600; color:var(--ban-color); }
+.arena-ban-meter { position:relative; display:block; height:4px; border-radius:9px; background:#ffffff08; margin-top:9px; overflow:hidden; }
+.arena-ban-meter i { display:block; height:100%; border-radius:9px; background:linear-gradient(90deg,color-mix(in srgb,var(--ban-tint) 60%,transparent),var(--ban-color)); }
+.arena-ban-count,.arena-ban-rate { text-align:right; }
+.arena-ban-count b { display:block; color:#e1e6f1; font:600 19px "Chakra Petch",sans-serif; }
+.arena-ban-rate b { display:block; color:var(--ban-color); font:500 15px "Chakra Petch",sans-serif; }
+.arena-ban-row small { display:block; font-size:9px; font-weight:400; color:#92a0b5; margin-top:2px; }
+.arena-ban-leader { background:linear-gradient(110deg,color-mix(in srgb,var(--ban-tint) 13%,transparent),color-mix(in srgb,var(--ban-tint) 3%,transparent)); border:1px solid color-mix(in srgb,var(--ban-color) 20%,transparent); border-radius:12px; padding:18px 13px; grid-template-columns:18px 56px minmax(0,1fr) 42px 75px; gap:10px; margin-bottom:5px; }
+.arena-ban-leader .arena-ban-rank { color:var(--ban-color); }
+.arena-ban-leader .arena-ban-portrait { width:56px; height:56px; border-color:color-mix(in srgb,var(--ban-color) 35%,transparent); }
+.arena-ban-leader .arena-ban-name { font-size:14px; }
+.arena-ban-leader .arena-ban-count b { font-size:25px; }
+.arena-ban-leader .arena-ban-rate b { font-size:18px; }
+.arena-ban-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:17px; }
+.arena-ban-footer > span { font-size:10px; line-height:1.6; color:#98a6bc; }
+.arena-page .arena-ban-more { border:1px solid #ffffff12; border-radius:8px; padding:8px 10px; font-size:10px; color:var(--ban-color); background:#ffffff03; cursor:pointer; flex-shrink:0; }
+.arena-page .arena-ban-more:hover { color:#edf0f8; background:#ffffff08; border-color:var(--ban-color); }
+.arena-ban-empty { color:var(--arena-muted); text-align:center; font-size:13px; padding:28px 10px; }
+/* Larger hero and matchup cards keep names and sample sizes legible. */
+.arena-page .pool { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); }
+.arena-page .pool-card > img { width:66px; height:66px; }
+.arena-page .pool-card .nm { white-space:normal; overflow:visible; text-overflow:clip; line-height:1.4; min-height:2.8em; display:flex; align-items:center; justify-content:center; }
+.arena-page .pool-card .wr { font:600 21px "Chakra Petch",sans-serif; }
+.arena-page .wra-grade { grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:13px; }
+.arena-page .wra-card { display:grid; grid-template-columns:54px minmax(0,1fr) auto; grid-template-rows:auto auto auto auto; gap:3px 12px; align-items:center; padding:18px; text-align:left; border-radius:12px; background:linear-gradient(130deg,#292d3b,#222733); border-color:#ffffff0a; }
+.arena-page .wra-card img { grid-column:1; grid-row:1 / 5; width:54px; height:54px; border-radius:13px; border-width:1px; }
+.arena-page .wra-card .nm { grid-column:2 / 4; font-size:12px; white-space:normal; margin:0 0 4px; line-height:1.5; color:#e4e9f3; font-weight:600; }
+.arena-page .wra-card .wr { grid-column:3; grid-row:2; font:600 20px "Chakra Petch",sans-serif; margin:0; text-align:right; }
+.arena-page .wra-card .qt { grid-column:2; grid-row:2; font-size:11px; color:#a5b2c6; }
+.arena-page .wra-card .dif { grid-column:2 / 4; grid-row:3; font-size:10px; }
+.arena-matchup-meter { position:relative; grid-column:2 / 4; grid-row:4; display:block; width:100%; height:3px; margin-top:7px; background:#ffffff08; border-radius:5px; overflow:hidden; }
+.arena-matchup-meter i { display:block; height:100%; background:#9f98c9; border-radius:5px; }
+.arena-page .rank-linha { padding:13px 0; gap:14px; }
+.arena-page .rank-linha .nm { font-size:13px; color:#d3dce9; }
+.arena-page .rank-linha .qt { color:#9aa9bc; font-size:12px; }
+.arena-page .rank-linha .rank-bar { height:5px; background:linear-gradient(90deg,#6d5b95,#b7a0e7); opacity:.85; }
+.arena-page .rank-linha .wr { min-width:48px; text-align:right; font-size:15px !important; }
+.arena-page .hist-linha { padding:15px; border-radius:12px; border-color:#ffffff10; border-left-width:3px; border-left-color:#68b598; gap:12px; }
+.arena-page .hist-linha.perdeu { border-left-color:#d98993; background:linear-gradient(105deg,#b06d7a0d,#242530); }
+.arena-page .hist-linha:not(.perdeu) { background:linear-gradient(105deg,#669b8712,#222831); }
+.arena-page .hist-linha:hover { background:#2c3140; border-color:#ffffff25; }
+.arena-page .hist-linha[aria-expanded="true"] { border-radius:12px 12px 0 0; border-bottom-color:transparent; }
+.arena-page .hist-detalhe { border-color:#ffffff13; border-radius:0 0 12px 12px; }
+.arena-page .hist-fila img { border-radius:10px; }
+.arena-match-result { display:inline-block; color:#8bd2b4; font-size:10px; font-weight:600; margin-bottom:4px; }
+.perdeu .arena-match-result { color:#e79faa; }
+.arena-page .dia-cab { padding:8px 0; margin-top:15px; }
+.arena-page .hist-quem .rk { color:#98a7bd; font-size:10px; margin-top:3px; }
+.arena-page .hist-quem .nm { font-weight:600; }
+.arena-page .hist-data { min-width:52px; }
+@media(min-width:1280px) { .arena-page .hist-fila:not(.preban) img { width:36px; height:36px; } }
+@media(max-width:1150px) {
+  .arena-tab { padding:15px; gap:10px; }
+  .arena-tab-description { display:none; }
+  #painel-explorador .arena-tab-icon { width:30px; height:30px; }
+  .arena-phase-heading p { max-width:270px; }
+}
+@media(max-width:760px) {
+  .arena-tabs { gap:8px; }
+  .arena-tab, #painel-explorador .arena-tab { flex:0 0 auto; padding:12px; gap:9px; border-radius:10px; }
+  .arena-tab-icon, #painel-explorador .arena-tab-icon { width:30px; height:30px; border-radius:8px; }
+  .arena-tab-icon svg { width:17px; height:17px; }
+  .arena-tab-label { font-size:11px; }
+  .arena-phase-heading { flex-wrap:wrap; gap:10px 13px; }
+  .arena-phase-heading h3 { font-size:22px; }
+  .arena-phase-heading p { flex-basis:100%; text-align:left; max-width:none; margin:0 0 3px; font-size:11px; }
+  .arena-page #jog-conteudo .arena-ban-section > header { padding:16px; flex-wrap:nowrap; gap:10px; }
+  .arena-page #jog-conteudo .arena-ban-section > header h3 { font-size:12px; }
+  .arena-page #jog-conteudo .arena-ban-section .corpo { padding:12px 14px 16px; }
+  .arena-ban-row { grid-template-columns:18px 38px minmax(0,1fr) 34px 66px; gap:8px; padding:12px 0; }
+  .arena-ban-portrait { width:38px; height:38px; border-radius:10px; }
+  .arena-ban-leader { grid-template-columns:42px minmax(0,1fr) 34px 62px; gap:9px; padding:15px 10px; }
+  .arena-ban-leader .arena-ban-rank { display:none; }
+  .arena-ban-leader .arena-ban-portrait { width:42px; height:42px; border-radius:11px; }
+  .arena-ban-leader .arena-ban-name, .arena-ban-name { font-size:11px; }
+  .arena-ban-leader .arena-ban-count b { font-size:21px; }
+  .arena-ban-leader .arena-ban-rate b { font-size:15px; }
+  .arena-ban-count b { font-size:17px; }
+  .arena-ban-rate b { font-size:13px; }
+  .arena-ban-row small { font-size:8px; }
+  .arena-ban-top-label { font-size:7px; }
+  .arena-ban-footer { gap:9px; }
+  .arena-ban-footer > span { font-size:9px; }
+  .arena-ban-more { font-size:9px; }
+  .arena-page .pool { grid-template-columns:repeat(auto-fill,minmax(125px,1fr)); }
+  .arena-page .wra-grade { grid-template-columns:1fr; }
+}
+.arena-filter-toggle { display:none; }
+.arena-page.arena-hero-open .arena-filter-toggle { display:flex; align-items:center; gap:18px; width:100%; padding:0; border:0; background:none; color:var(--arena-accent); cursor:pointer; text-align:left; min-height:26px; }
+.arena-filter-toggle strong { font-size:12px; font-weight:600; }
+.arena-filter-sample { flex:1; color:#a9b9c7; font-size:11px; font-weight:400; }
+.arena-filter-chevron { font-size:20px; }
+.arena-page .arena-filter-toggle[aria-expanded="true"] { margin-bottom:18px; }
+.arena-filter-toggle[aria-expanded="true"] .arena-filter-chevron { transform:rotate(180deg); }
+.arena-filter-collapsed :is(.exp-filtros-grid,.exp-barra-rodape) { display:none; }
+.arena-loading { display:flex; align-items:center; gap:12px; padding:12px 18px; border:1px solid var(--arena-line); border-radius:10px; font-size:12px; color:var(--arena-accent); background:#1c262b; }
+@media(min-width:1150px) { .arena-page .exp-filtros-grid { grid-template-columns:1fr 1fr 1fr 1fr 1.5fr; } }
+@media(max-width:1150px) {
+  .arena-player-open .rta-busca { grid-template-columns:1fr; }
+  .arena-exp-intro { align-items:flex-start; flex-direction:column; gap:24px; }
+  .arena-dataset { gap:40px; }
+  .arena-page .tiles { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .arena-page .tile:nth-child(n+4) { border-top:1px solid var(--arena-line); }
+  .arena-page .tile:nth-child(4):before { display:none; }
+  .arena-spotlight { padding:20px; }
+  .arena-spotlight-name { font-size:20px; }
+}
+@media(max-width:760px) {
+  #painel-jogador.arena-page, #painel-explorador.arena-page { padding:22px 18px 48px; gap:20px; }
+  .arena-page .rta-busca { padding:25px; }
+  .arena-page .rta-busca h2 { max-width:340px; }
+  .arena-rta-art { left:35%; opacity:.3; }
+  .arena-page .rta-busca .arena-lead { max-width:350px; }
+  .arena-page #rta-busca-form { grid-template-columns:1fr 1fr; margin-top:24px; gap:12px; padding:14px; }
+  .arena-page #rta-busca-form > div:first-child { grid-column:1 / -1; }
+  .arena-page #rta-busca-form button { padding:0 12px; gap:8px; font-size:12px; }
+  .arena-page #rta-busca-form > div, .arena-page #rta-busca-form button { width:auto; }
+  .arena-features { grid-template-columns:1fr; gap:12px; }
+  .arena-features article { padding:22px 22px 22px 72px; }
+  .arena-feature-number { position:absolute; top:20px; left:22px; font-size:24px; }
+  .arena-page .arena-section-title { align-items:flex-start; }
+  .arena-welcome .arena-section-title { flex-direction:column; }
+  .arena-page .jog-perfil { padding:22px; gap:16px; flex-wrap:wrap; }
+  .arena-page .jog-perfil h2 { font-size:27px; }
+  .arena-page .jog-perfil .liga { width:100%; padding-top:14px; border-top:1px solid var(--arena-line); }
+  .arena-page .jog-perfil .divisor { display:none; }
+  .arena-page .barra-controles { padding:16px; }
+  .arena-page #lateral-jogador { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .arena-page #lateral-jogador .largo { grid-column:1 / -1; }
+  .arena-page .par { min-width:0; display:grid; grid-template-columns:1fr 1fr; }
+  .arena-page .par input { width:100%; min-width:0; }
+  .arena-page .tile { padding:18px 12px; }
+  .arena-page .tile .num { font-size:26px; }
+  .arena-player-insights { grid-template-columns:1fr; }
+  .arena-page #jog-conteudo .duas { grid-template-columns:1fr; }
+  .arena-page #jog-conteudo section > header, .arena-page #jog-conteudo .corpo { padding:18px; }
+  .arena-page #jog-conteudo section > header { flex-wrap:wrap; }
+  .arena-page .exp-filtros-grid { grid-template-columns:1fr 1fr; }
+  .arena-page .exp-busca-col { grid-column:1 / -1; }
+  .arena-spotlight-grid { grid-template-columns:1fr; gap:12px; }
+  .arena-spotlight { min-height:150px; }
+  .arena-spotlight-content { width:75%; }
+  .arena-spotlight-name { font-size:23px; margin:10px 0; }
+  .arena-spotlight-stats { gap:25px; }
+  .arena-spotlight-stats > span { flex-direction:row; align-items:baseline; gap:7px; }
+  .arena-spotlight-stats b { font-size:18px; }
+  #arena-exp-spotlight .arena-section-title { flex-direction:column; gap:5px; }
+  .arena-page #exp-lista { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .arena-page #exp-lista .item { padding:16px; gap:12px; }
+  .arena-page .exp-grade { grid-template-columns:1fr; }
+  .arena-page .exp-card { padding:20px; }
+  .arena-page .exp-numeros { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .arena-page .exp-num { padding:16px; border-bottom:1px solid var(--arena-line); }
+  .arena-page .exp-num .val { font-size:25px; }
+  .arena-page .exp-topo { padding:24px; min-height:170px; }
+  .arena-page .exp-topo h2 { font-size:28px; }
+  .arena-page .exp-topo .arena-hero-art { width:50%; right:0; }
+  .arena-page .exp-topo .arte { opacity:.4; }
+}
+@media(max-width:480px) {
+  .arena-kicker { font-size:8px; letter-spacing:.12em; gap:7px; }
+  .arena-page .rta-busca { padding:22px 18px; }
+  .arena-page .rta-busca h2 { font-size:31px; }
+  .arena-page .rta-busca .arena-lead { font-size:13px; }
+  .arena-page #rta-busca-form { padding:12px; gap:10px; }
+  .arena-player-open #rta-busca-form { padding:0; }
+  .arena-page #rta-busca-form button { gap:7px; font-size:11px; }
+  .arena-page #rta-busca-form button > span:last-child { display:none; }
+  .arena-page #rta-busca-form select { font-size:12px; padding-inline:8px; }
+  .arena-dataset { width:100%; gap:20px; justify-content:space-between; }
+  .arena-dataset strong { font-size:24px; }
+  .arena-dataset span { font-size:9px; }
+  .arena-exp-intro h2 { font-size:30px; }
+  .arena-page #exp-lista { grid-template-columns:1fr; }
+  .arena-page #exp-lista .item { min-height:110px; }
+  .arena-page .arena-section-title h3 { font-size:19px; }
+  .arena-page .arena-catalog-title { align-items:center; }
+  .arena-insight { padding:20px; }
+  .arena-insight-title { flex-direction:column; align-items:flex-start; }
+  .arena-page .exp-topo { gap:15px; }
+  .arena-page .exp-topo .rosto { width:62px; height:62px; }
+  .arena-page .exp-topo h2 { font-size:25px; }
+  .arena-page .exp-topo .sub { font-size:11px; }
+  .arena-page .exp-num { padding:14px 12px; }
+}
+@media(prefers-reduced-motion:reduce) { .arena-page *, .arena-page *:before { transition:none !important; scroll-behavior:auto !important; } }
+/* Arte que ainda vai ser enquadrada: invisível, e aparece com um esmaecer
+   curto quando chega ao tamanho final (enhanceArt / enquadrarArte) */
+.arena-spotlight-art { transition:transform .3s, opacity .25s; }
+.arena-spotlight-art.arena-art-loading { opacity:0; }

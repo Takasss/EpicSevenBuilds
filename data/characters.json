@@ -1,0 +1,3867 @@
+{
+  "angelica": {
+    "base": {
+      "title": "Angelica",
+      "description": "Escolha uma versão da Angelica:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Angelica 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "luz": {
+        "title": "Angelica of light angel 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      },
+      "trevas": {
+        "title": "Sinful Angelica 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "abigail": {
+    "base": {
+      "title": "Abigail",
+      "description": "Escolha uma versão da Abigail:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Abigail 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "achates": {
+    "base": {
+      "title": "Achates",
+      "description": "Escolha uma versão da Achates:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Achates 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Infinite Horizon Achates 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      },
+      "trevas": {
+        "title": "Shooting Star Achates 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "adin": {
+    "base": {
+      "title": "Adin",
+      "description": "Escolha uma versão da Adin:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Serene Purity Adin 💧",
+        "color": 3447003,
+        "image": "",
+        "element": "água"
+      },
+      "grama": {
+        "title": "Adin 🍃",
+        "color": 65280,
+        "image": "",
+        "element": "grama"
+      },
+      "fogo": {
+        "title": "Holy Flame Adin 🔥",
+        "color": 16711680,
+        "image": "",
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Savior Adin 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      },
+      "trevas": {
+        "title": "New Kid Adin 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      },
+      "ml_grama": {
+        "title": "Verdant Adin 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "adlay": {
+    "base": {
+      "title": "Adlay",
+      "description": "Escolha uma versão do Adlay:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Adlay 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "ainos": {
+    "base": {
+      "title": "Ainos",
+      "description": "Escolha uma versão da Ainos:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Ainos 🌙",
+        "color": 9936031,
+        "image": "",
+        "element": "ml_trevas"
+      },
+      "trevas2": {
+        "title": "Ainos 2.0 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "ains": {
+    "base": {
+      "title": "Ains",
+      "description": "Escolha uma versão do Ains:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Ains 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "ainzooalgown": {
+    "base": {
+      "title": "Ainz Ooal Gown",
+      "description": "Escolha uma versão do Ainz Ooal Gown:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Ainz Ooal Gown 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "aither": {
+    "base": {
+      "title": "Aither",
+      "description": "Escolha uma versão do Aither:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Aither 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "luz": {
+        "title": "Guider Aither 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "alencia": {
+    "base": {
+      "title": "Alencia",
+      "description": "Escolha uma versão da Alencia:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Alencia 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "albedo": {
+    "base": {
+      "title": "Albedo",
+      "description": "Escolha uma versão da Albedo:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Albedo 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "alexa": {
+    "base": {
+      "title": "Alexa",
+      "description": "Escolha uma versão da Alexa:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Alexa 💧",
+        "color": 3447003,
+        "image": "",
+        "element": "água"
+      },
+      "água2": {
+        "title": "Summer's Disciple Alexa 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "wanda": {
+    "base": {
+      "title": "Wanda",
+      "description": "Escolha uma versão da Wanda:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Wanda 🌙",
+        "color": 9936031,
+        "image": "",
+        "element": "ml_trevas"
+      },
+      "trevas2": {
+        "title": "All-Rounder Wanda 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "tywin": {
+    "base": {
+      "title": "Tywin",
+      "description": "Escolha uma versão do Tywin:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Tywin 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "luz": {
+        "title": "Ambitious Tywin 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "amid": {
+    "base": {
+      "title": "Amid",
+      "description": "Escolha uma versão da Amid:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Amid 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "amiki": {
+    "base": {
+      "title": "Amiki",
+      "description": "Escolha uma versão da Amiki:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Amiki 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "água2": {
+        "title": "Inheritor Amiki 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "montmorancy": {
+    "base": {
+      "title": "Montmorancy",
+      "description": "Escolha uma versão da Montmorancy:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Montmorancy 💧",
+        "color": 3447003,
+        "image": "",
+        "element": "água"
+      },
+      "água2": {
+        "title": "Angelic Montmorancy 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "ravi": {
+    "base": {
+      "title": "Ravi",
+      "description": "Escolha uma versão da Ravi:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Ravi 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "trevas": {
+        "title": "Apocalypse Ravi 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "aramintha": {
+    "base": {
+      "title": "Aramintha",
+      "description": "Escolha uma versão da Aramintha:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Aramintha 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Silver Blade Aramintha 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "vildred": {
+    "base": {
+      "title": "Vildred",
+      "description": "Escolha uma versão do Vildred:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Vildred 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "trevas": {
+        "title": "Arbiter Vildred 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "archdemonsshadow": {
+    "base": {
+      "title": "Archdemon's Shadow",
+      "description": "Escolha uma versão da Archdemon's Shadow:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Archdemon's Shadow 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "laika": {
+    "base": {
+      "title": "Laika",
+      "description": "Escolha uma versão da Laika:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Command Model Laika 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "luz": {
+        "title": "Architect Laika 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "aria": {
+    "base": {
+      "title": "Aria",
+      "description": "Escolha uma versão da Aria:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Aria 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "trevas": {
+        "title": "Disciplinary Prefect Aria 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "armin": {
+    "base": {
+      "title": "Armin",
+      "description": "Escolha uma versão do Armin:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Armin 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "luz": {
+        "title": "Crimson Armin 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      },
+      "trevas": {
+        "title": "Bad Cat Armin 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "arowell": {
+    "base": {
+      "title": "Arowell",
+      "description": "Escolha uma versão da Arowell:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Arowell 🌟",
+        "color": 15844367,
+        "image": "",
+        "element": "ml_luz"
+      },
+      "luz2": {
+        "title": "Unbound Knight Arowell 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "arunka": {
+    "base": {
+      "title": "Arunka",
+      "description": "Escolha uma versão da Arunka:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Arunka 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "luz": {
+        "title": "Boss Arunka 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "cartuja": {
+    "base": {
+      "title": "Cartuja",
+      "description": "Escolha uma versão do Cartuja:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Cartuja 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "trevas": {
+        "title": "Assassin Cartuja 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "cidd": {
+    "base": {
+      "title": "Cidd",
+      "description": "Escolha uma versão do Cidd:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Cidd 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "luz": {
+        "title": "Wandering Prince Cidd 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      },
+      "trevas": {
+        "title": "Assassin Cidd 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "coli": {
+    "base": {
+      "title": "Coli",
+      "description": "Escolha uma versão da Coli:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Coli 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "trevas": {
+        "title": "Assassin Coli 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      },
+      "ml_água": {
+        "title": "Tactical Archetype Coli 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "elena": {
+    "base": {
+      "title": "Elena",
+      "description": "Escolha uma versão da Elena:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Elena 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "luz": {
+        "title": "Astromancer Elena 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "lots": {
+    "base": {
+      "title": "Lots",
+      "description": "Escolha uma versão do Lots:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Lots 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "trevas": {
+        "title": "Auxiliary Lots 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "azalea": {
+    "base": {
+      "title": "Azalea",
+      "description": "Escolha uma versão da Azalea:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Azalea 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "baalesezan": {
+    "base": {
+      "title": "Baal e Sezan",
+      "description": "Escolha uma versão do Baal e Sezan:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Baal e Sezan 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Sage Baal e Sezan 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "baiken": {
+    "base": {
+      "title": "Baiken",
+      "description": "Escolha uma versão da Baiken:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Baiken 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "basar": {
+    "base": {
+      "title": "Basar",
+      "description": "Escolha uma versão do Basar:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Basar 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "luz": {
+        "title": "Desert Jewel Basar 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "bask": {
+    "base": {
+      "title": "Bask",
+      "description": "Escolha uma versão do Bask:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Bask 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "batisse": {
+    "base": {
+      "title": "Batisse",
+      "description": "Escolha uma versão do Batisse:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Batisse 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "beehoo": {
+    "base": {
+      "title": "Beehoo",
+      "description": "Escolha uma versão do Beehoo:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Beehoo 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "belian": {
+    "base": {
+      "title": "Belian",
+      "description": "Escolha uma versão da Belian:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Belian 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "bellona": {
+    "base": {
+      "title": "Bellona",
+      "description": "Escolha uma versão da Bellona:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Seaside Bellona 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "grama": {
+        "title": "Bellona 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "trevas": {
+        "title": "Lone Crescent Bellona 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "romann": {
+    "base": {
+      "title": "Romann",
+      "description": "Escolha uma versão do Romann:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Romann 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "luz": {
+        "title": "Benevolent Romann 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "benimaru": {
+    "base": {
+      "title": "Benimaru",
+      "description": "Escolha uma versão do Benimaru:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Benimaru 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "byblis": {
+    "base": {
+      "title": "Byblis",
+      "description": "Escolha uma versão da Byblis:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Byblis 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "fogo": {
+        "title": "Perfumer Byblis 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "dingo": {
+    "base": {
+      "title": "Dingo",
+      "description": "Escolha uma versão do Dingo:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Dingo 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Blaze Dingo 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "karin": {
+    "base": {
+      "title": "Karin",
+      "description": "Escolha uma versão da Karin:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Karin 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "luz": {
+        "title": "Last Piece Karin 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      },
+      "trevas": {
+        "title": "Blood Blade Karin 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "haste": {
+    "base": {
+      "title": "Haste",
+      "description": "Escolha uma versão do Haste:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Haste 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "trevas": {
+        "title": "Blood Moon Haste 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "kanna": {
+    "base": {
+      "title": "Kanna",
+      "description": "Escolha uma versão da Kanna:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Bomb Model Kanna 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "iseria": {
+    "base": {
+      "title": "Iseria",
+      "description": "Escolha uma versão da Iseria:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Iseria 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "fogo": {
+        "title": "Summertime Iseria 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "trevas": {
+        "title": "Briar Witch Iseria 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      },
+      "luz": {
+        "title": "Monarch of the Sword Iseria 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "brieg": {
+    "base": {
+      "title": "Brieg",
+      "description": "Escolha uma versão do Brieg:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Brieg 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "birgitta": {
+    "base": {
+      "title": "Birgitta",
+      "description": "Escolha uma versão da Birgitta:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Birgitta 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "chaosinquisitor": {
+    "base": {
+      "title": "Chaos Inquisitor",
+      "description": "Escolha uma versão do Chaos Inquisitor:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Chaos Inquisitor 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "ml_fogo": {
+        "title": "Butcher Corps Inquisitor 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "camilla": {
+    "base": {
+      "title": "Camilla",
+      "description": "Escolha uma versão da Camilla:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Camilla 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "rikoris": {
+    "base": {
+      "title": "Rikoris",
+      "description": "Escolha uma versão do Rikoris:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Rikoris 🌟",
+        "color": 15844367,
+        "image": "",
+        "element": "ml_luz"
+      },
+      "luz_alt": {
+        "title": "Captain Rikoris 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "zealotcarmainerose": {
+    "base": {
+      "title": "Zealot Carmainerose",
+      "description": "Escolha uma versão da Zealot Carmainerose:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Zealot Carmainerose 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "ml_fogo": {
+        "title": "Carmainerose 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "carrot": {
+    "base": {
+      "title": "Carrot",
+      "description": "Escolha uma versão da Carrot:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Carrot 🔥",
+        "color": 16711680,
+        "image": "",
+        "element": "fogo"
+      },
+      "fogo_alt": {
+        "title": "Researcher Carrot 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "cecilia": {
+    "base": {
+      "title": "Cecilia",
+      "description": "Escolha uma versão da Cecilia:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Cecilia 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "trevas": {
+        "title": "Fallen Cecilia 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "celeste": {
+    "base": {
+      "title": "Celeste",
+      "description": "Escolha uma versão da Celeste:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Celeste 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "mercedes": {
+    "base": {
+      "title": "Mercedes",
+      "description": "Escolha uma versão da Mercedes:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Mercedes 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "trevas": {
+        "title": "Celestial Mercedes 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "celine": {
+    "base": {
+      "title": "Celine",
+      "description": "Escolha uma versão da Celine:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Celine 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "luz": {
+        "title": "Spirit Eye Celine 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "cerise": {
+    "base": {
+      "title": "Cerise",
+      "description": "Escolha uma versão da Cerise:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Cerise 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "cermia": {
+    "base": {
+      "title": "Cermia",
+      "description": "Escolha uma versão da Cermia:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Cermia 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Lionheart Cermia 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "dominiel": {
+    "base": {
+      "title": "Dominiel",
+      "description": "Escolha uma versão da Dominiel:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Dominiel 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "luz": {
+        "title": "Moon Bunny Dominiel 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      },
+      "trevas": {
+        "title": "Challenger Dominiel 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "zerato": {
+    "base": {
+      "title": "Zerato",
+      "description": "Escolha uma versão do Zerato:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Zerato 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "trevas": {
+        "title": "Champion Zerato 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "chaos sect axe": {
+    "base": {
+      "title": "Chaos Sect Axe",
+      "description": "Escolha uma versão do Chaos Sect Axe:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Chaos Sect Axe 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      },
+      "ml_trevas": {
+        "title": "Church of Ilryos Axe 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "charles": {
+    "base": {
+      "title": "Charles",
+      "description": "Escolha uma versão do Charles:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Charles 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "trevas": {
+        "title": "Closer Charles 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "charlotte": {
+    "base": {
+      "title": "Charlotte",
+      "description": "Escolha uma versão da Charlotte:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Summer Break Charlotte 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "fogo": {
+        "title": "Charlotte 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Little Queen Charlotte 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "chloe": {
+    "base": {
+      "title": "Chloe",
+      "description": "Escolha uma versão da Chloe:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Chloe 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "luz": {
+        "title": "Maid Chloe 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "choux": {
+    "base": {
+      "title": "Choux",
+      "description": "Escolha uma versão da Choux:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Choux 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "trevas": {
+        "title": "Urban Shadow Choux 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "christy": {
+    "base": {
+      "title": "Christy",
+      "description": "Escolha uma versão da Christy:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Christy 🍃",
+        "color": 65280,
+        "image": "",
+        "element": "grama"
+      },
+      "grama_2": {
+        "title": "Silvertide Christy 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "claudia": {
+    "base": {
+      "title": "Claudia",
+      "description": "Escolha uma versão da Claudia:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Claudia 🔥",
+        "color": 16711680,
+        "image": "",
+        "element": "fogo"
+      }
+    }
+  },
+  "clarissa": {
+    "base": {
+      "title": "Clarissa",
+      "description": "Escolha uma versão da Clarissa:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Clarissa 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "trevas": {
+        "title": "Kitty Clarissa 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "lorina": {
+    "base": {
+      "title": "Lorina",
+      "description": "Escolha uma versão da Lorina:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Lorina 🌙",
+        "color": 9936031,
+        "image": "",
+        "element": "ml_trevas"
+      },
+      "trevas_2": {
+        "title": "Commander Lorina 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "pavel": {
+    "base": {
+      "title": "Pavel",
+      "description": "Escolha uma versão do Pavel:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Pavel 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "luz": {
+        "title": "Commander Pavel 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "lilias": {
+    "base": {
+      "title": "Lilias",
+      "description": "Escolha uma versão da Lilias:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Midnight Gala Lilias 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "fogo": {
+        "title": "Lilias 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Conqueror Lilias 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "corvus": {
+    "base": {
+      "title": "Corvus",
+      "description": "Escolha uma versão do Corvus:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Corvus 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "trevas": {
+        "title": "Dark Corvus 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "rin": {
+    "base": {
+      "title": "Rin",
+      "description": "Escolha uma versão da Rin:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Rin 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "trevas": {
+        "title": "Crescent Moon Rin 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "crozet": {
+    "base": {
+      "title": "Crozet",
+      "description": "Escolha uma versão do Crozet:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Crozet 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "trevas": {
+        "title": "Troublemaker Crozet 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "ray": {
+    "base": {
+      "title": "Ray",
+      "description": "Escolha uma versão do Ray:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Ray 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "trevas": {
+        "title": "Death Dealer Ray 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "lilibet": {
+    "base": {
+      "title": "Lilibet",
+      "description": "Escolha uma versão da Lilibet:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Lilibet 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "trevas": {
+        "title": "Designer Lilibet 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "destina": {
+    "base": {
+      "title": "Destina",
+      "description": "Escolha uma versão da Destina:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Destina 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "diene": {
+    "base": {
+      "title": "Diene",
+      "description": "Escolha uma versão da Diene:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Diene 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "trevas": {
+        "title": "Shepherd of the Dark Diene 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "dizzy": {
+    "base": {
+      "title": "Dizzy",
+      "description": "Escolha uma versão da Dizzy:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Dizzy 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "pearlhorizon": {
+    "base": {
+      "title": "Pearlhorizon",
+      "description": "Escolha uma versão da Pearlhorizon:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Pearlhorizon 🍃",
+        "color": 65280,
+        "image": "",
+        "element": "grama"
+      },
+      "grama_2": {
+        "title": "Doll Maker Pearlhorizon 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "senya": {
+    "base": {
+      "title": "Senya",
+      "description": "Escolha uma versão da Senya:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Senya 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "grama_2": {
+        "title": "Young Senya 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "luz": {
+        "title": "Dragon Bride Senya 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "doris": {
+    "base": {
+      "title": "Doris",
+      "description": "Escolha uma versão da Doris:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Doris 🌟",
+        "color": 15844367,
+        "image": "",
+        "element": "ml_luz"
+      },
+      "luz_2": {
+        "title": "Magic Scholar Doris 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "eaton": {
+    "base": {
+      "title": "Eaton",
+      "description": "Escolha uma versão do Eaton:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Eaton 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "eda": {
+    "base": {
+      "title": "Eda",
+      "description": "Escolha uma versão da Eda:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Eda 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "fogo": {
+        "title": "Festive Eda 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "edwardelric": {
+    "base": {
+      "title": "Edward Elric",
+      "description": "Escolha uma versão do Edward Elric:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Edward Elric 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "eligos": {
+    "base": {
+      "title": "Eligos",
+      "description": "Escolha uma versão do Eligos:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Eligos 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "elphelt": {
+    "base": {
+      "title": "Elphelt",
+      "description": "Escolha uma versão da Elphelt:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Elphelt 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "elson": {
+    "base": {
+      "title": "Elson",
+      "description": "Escolha uma versão do Elson:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Elson 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "elvira": {
+    "base": {
+      "title": "Elvira",
+      "description": "Escolha uma versão da Elvira:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Elvira 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "trevas": {
+        "title": "Tidal Rift Elvira 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "emilia": {
+    "base": {
+      "title": "Emilia",
+      "description": "Escolha uma versão da Emilia:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Emilia 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "enott": {
+    "base": {
+      "title": "Enott",
+      "description": "Escolha uma versão do Enott:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Enott 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "ervalen": {
+    "base": {
+      "title": "Ervalen",
+      "description": "Escolha uma versão do Ervalen:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Ervalen 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "ezra": {
+    "base": {
+      "title": "Ezra",
+      "description": "Escolha uma versão do Ezra:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Ezra 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "tenebria": {
+    "base": {
+      "title": "Tenebria",
+      "description": "Escolha uma versão da Tenebria:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Fairytale Tenebria 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "fogo": {
+        "title": "Tenebria 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Witch of the Mere Tenebria 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      },
+      "trevas": {
+        "title": "Specter Tenebria 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "lidica": {
+    "base": {
+      "title": "Lidica",
+      "description": "Escolha uma versão da Lidica:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Blooming Lidica 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "fogo": {
+        "title": "Lidica 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Faithless Lidica 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "kluri": {
+    "base": {
+      "title": "Kluri",
+      "description": "Escolha uma versão da Kluri:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Kluri 🍃",
+        "color": 65280,
+        "image": "",
+        "element": "grama"
+      },
+      "grama_2": {
+        "title": "Falconer Kluri 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "maya": {
+    "base": {
+      "title": "Maya",
+      "description": "Escolha uma versão da Maya:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Maya 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Fighter Maya 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "flan": {
+    "base": {
+      "title": "Flan",
+      "description": "Escolha uma versão da Flan:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Flan 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "fogo": {
+        "title": "Afternoon Soak Flan 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "trevas": {
+        "title": "Pirate Captain Flan 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "tieria": {
+    "base": {
+      "title": "Tieria",
+      "description": "Escolha uma versão da Tieria:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Tieria 🔥",
+        "color": 16711680,
+        "image": "",
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Free Spirit Tieria 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "frida": {
+    "base": {
+      "title": "Frida",
+      "description": "Escolha uma versão da Frida:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Frida 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "fenris": {
+    "base": {
+      "title": "Fenris",
+      "description": "Escolha uma versão do Fenris:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Fenris 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "fenne": {
+    "base": {
+      "title": "Fenne",
+      "description": "Escolha uma versão da Fenne:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Fenne 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "furious": {
+    "base": {
+      "title": "Furious",
+      "description": "Escolha uma versão do Furious:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Furious 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "trevas": {
+        "title": "Peacemaker Furious 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "fumyr": {
+    "base": {
+      "title": "Fumyr",
+      "description": "Escolha uma versão da Fumyr:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Fumyr 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "grama": {
+        "title": "Eye of the Abyss Fumyr 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "purrgis": {
+    "base": {
+      "title": "Purrgis",
+      "description": "Escolha uma versão do Purrgis:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Purrgis 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "luz": {
+        "title": "General Purrgis 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "glenn": {
+    "base": {
+      "title": "Glenn",
+      "description": "Escolha uma versão do Glenn:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Glenn 🍃",
+        "color": 65280,
+        "image": "",
+        "element": "grama"
+      },
+      "grama_2": {
+        "title": "Vigilante Leader Glenn 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "gloomyrain": {
+    "base": {
+      "title": "Gloomyrain",
+      "description": "Escolha uma versão da Gloomyrain:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Gloomyrain 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "godmother": {
+    "base": {
+      "title": "Godmother",
+      "description": "Escolha uma versão da Godmother:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Godmother 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "khawana": {
+    "base": {
+      "title": "Khawana",
+      "description": "Escolha uma versão da Khawana:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Khawana 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "trevas": {
+        "title": "Great Chief Khawana 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "gunther": {
+    "base": {
+      "title": "Gunther",
+      "description": "Escolha uma versão do Gunther:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Gunther 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "hasol": {
+    "base": {
+      "title": "Hasol",
+      "description": "Escolha uma versão da Hasol:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Hasol 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "hataan": {
+    "base": {
+      "title": "Hataan",
+      "description": "Escolha uma versão do Hataan:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Hataan 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "harsetti": {
+    "base": {
+      "title": "Harsetti",
+      "description": "Escolha uma versão da Harsetti:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Harsetti 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "hazel": {
+    "base": {
+      "title": "Hazel",
+      "description": "Escolha uma versão da Hazel:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Hazel 🔥",
+        "color": 16711680,
+        "image": "",
+        "element": "fogo"
+      },
+      "fogo_2": {
+        "title": "Mascot Hazel 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "helen": {
+    "base": {
+      "title": "Helen",
+      "description": "Escolha uma versão da Helen:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Helen 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "helga": {
+    "base": {
+      "title": "Helga",
+      "description": "Escolha uma versão da Helga:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Helga 🍃",
+        "color": 65280,
+        "image": "",
+        "element": "grama"
+      },
+      "grama_2": {
+        "title": "Mercenary Helga 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "yufine": {
+    "base": {
+      "title": "Yufine",
+      "description": "Escolha uma versão da Yufine:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Yufine 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "fogo": {
+        "title": "Holiday Yufine 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "trevas": {
+        "title": "Abyssal Yufine 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "hurado": {
+    "base": {
+      "title": "Hurado",
+      "description": "Escolha uma versão do Hurado:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Hurado 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "hwayoung": {
+    "base": {
+      "title": "Hwayoung",
+      "description": "Escolha uma versão da Hwayoung:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Argent Waves Hwayoung 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "fogo": {
+        "title": "Hwayoung 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "trevas": {
+        "title": "Bystander Hwayoung 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "ian": {
+    "base": {
+      "title": "Ian",
+      "description": "Escolha uma versão do Ian:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Ian 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "ilynav": {
+    "base": {
+      "title": "Ilynav",
+      "description": "Escolha uma versão da Ilynav:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Ilynav 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Empyrean Ilynav 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "jack-o": {
+    "base": {
+      "title": "Jack-O",
+      "description": "Escolha uma versão da Jack-O:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Jack-O 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "januta": {
+    "base": {
+      "title": "Januta",
+      "description": "Escolha uma versão do Januta:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Januta 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "jecht": {
+    "base": {
+      "title": "Jecht",
+      "description": "Escolha uma versão do Jecht:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Jecht 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "jenua": {
+    "base": {
+      "title": "Jenua",
+      "description": "Escolha uma versão do Jenua:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Jenua 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "jena": {
+    "base": {
+      "title": "Jena",
+      "description": "Escolha uma versão da Jena:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Jena 💧",
+        "color": 3447003,
+        "image": "",
+        "element": "agua"
+      },
+      "ml_agua": {
+        "title": "Shepherd Jena 💧",
+        "color": 3447003,
+        "element": "agua"
+      }
+    }
+  },
+  "kise": {
+    "base": {
+      "title": "Kise",
+      "description": "Escolha uma versão da Kise:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Kise 💧",
+        "color": 3447003,
+        "element": "agua"
+      },
+      "luz": {
+        "title": "Judge Kise 🌟",
+        "color": 16768409,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "judith": {
+    "base": {
+      "title": "Judith",
+      "description": "Escolha uma versão da Judith:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Judith 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "juni": {
+    "base": {
+      "title": "Juni",
+      "description": "Escolha uma versão da Juni:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Juni 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "kane": {
+    "base": {
+      "title": "Kane",
+      "description": "Escolha uma versão do Kane:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Kane 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "kawerik": {
+    "base": {
+      "title": "Kawerik",
+      "description": "Escolha uma versão do Kawerik:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Kawerik 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "trevas": {
+        "title": "Mediator Kawerik 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "kayron": {
+    "base": {
+      "title": "Kayron",
+      "description": "Escolha uma versão do Kayron:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Kayron 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Twisted Eidolon Kayron 🌟",
+        "color": 16768409,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "ken": {
+    "base": {
+      "title": "Ken",
+      "description": "Escolha uma versão do Ken:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Ken 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "trevas": {
+        "title": "Martial Artist Ken 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "khawazu": {
+    "base": {
+      "title": "Khawazu",
+      "description": "Escolha uma versão do Khawazu:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Khawazu 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "trevas": {
+        "title": "Inferno Khawazu 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "kikirat v2": {
+    "base": {
+      "title": "Kikirat v2",
+      "description": "Escolha uma versão do Kikirat v2:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Kikirat v2 🌟",
+        "color": 16768409,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "kiris": {
+    "base": {
+      "title": "Kiris",
+      "description": "Escolha uma versão da Kiris:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Kiris 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "kizunaai": {
+    "base": {
+      "title": "Kizuna AI",
+      "description": "Escolha uma versão da Kizuna AI:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Kizuna AI 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "krau": {
+    "base": {
+      "title": "Krau",
+      "description": "Escolha uma versão do Krau:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Krau 💧",
+        "color": 3447003,
+        "element": "agua"
+      },
+      "fogo": {
+        "title": "Guard Captain Krau 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Last Rider Krau 🌟",
+        "color": 16768409,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "landy": {
+    "base": {
+      "title": "Landy",
+      "description": "Escolha uma versão da Landy:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Landy 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "luz": {
+        "title": "Navy Captain Landy 🌟",
+        "color": 16768409,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "laia": {
+    "base": {
+      "title": "Laia",
+      "description": "Escolha uma versão da Laia:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Laia 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "lena": {
+    "base": {
+      "title": "Lena",
+      "description": "Escolha uma versão da Lena:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Lena 💧",
+        "color": 3447003,
+        "element": "agua"
+      }
+    }
+  },
+  "leo": {
+    "base": {
+      "title": "Leo",
+      "description": "Escolha uma versão do Leo:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Leo 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "trevas": {
+        "title": "Roaming Warrior Leo 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "lethe": {
+    "base": {
+      "title": "Lethe",
+      "description": "Escolha uma versão da Lethe:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Lethe 💧",
+        "color": 3447003,
+        "element": "agua"
+      }
+    }
+  },
+  "lilka": {
+    "base": {
+      "title": "Lilka",
+      "description": "Escolha uma versão da Lilka:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Lilka 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "lua": {
+    "base": {
+      "title": "Lua",
+      "description": "Escolha uma versão da Lua:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Lua 💧",
+        "color": 3447003,
+        "element": "agua"
+      },
+      "trevas": {
+        "title": "Hellion Lua 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "lucy": {
+    "base": {
+      "title": "Lucy",
+      "description": "Escolha uma versão da Lucy:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Lucy 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "ludwig": {
+    "base": {
+      "title": "Ludwig",
+      "description": "Escolha uma versão do Ludwig:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Ludwig 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "trevas": {
+        "title": "Eternal Wanderer Ludwig 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      },
+      "água": {
+        "title": "Aubade Ludwig 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "luluca": {
+    "base": {
+      "title": "Luluca",
+      "description": "Escolha uma versão da Luluca:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Luluca 💧",
+        "color": 3447003,
+        "element": "agua"
+      },
+      "grama": {
+        "title": "Ocean Breeze Luluca 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "trevas": {
+        "title": "Top Model Luluca 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "luna": {
+    "base": {
+      "title": "Luna",
+      "description": "Escolha uma versão da Luna:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Luna 💧",
+        "color": 3447003,
+        "element": "agua"
+      },
+      "luz": {
+        "title": "New Moon Luna 🌕",
+        "color": 16776960,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "melany": {
+    "base": {
+      "title": "Melany",
+      "description": "Escolha uma versão da Melany:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Melany 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "melissa": {
+    "base": {
+      "title": "Melissa",
+      "description": "Escolha uma versão da Melissa:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Melissa 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "mightyscout": {
+    "base": {
+      "title": "Mighty Scout",
+      "description": "Escolha uma versão do Mighty Scout:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Mighty Scout 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "milim": {
+    "base": {
+      "title": "Milim",
+      "description": "Escolha uma versão da Milim:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Milim 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "mirsa": {
+    "base": {
+      "title": "Mirsa",
+      "description": "Escolha uma versão da Mirsa:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Mirsa 🌕",
+        "color": 16776960,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "mistychain": {
+    "base": {
+      "title": "Mistychain",
+      "description": "Escolha uma versão da Mistychain:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Mistychain 💧",
+        "color": 3447003,
+        "element": "agua"
+      }
+    }
+  },
+  "mort": {
+    "base": {
+      "title": "Mort",
+      "description": "Escolha uma versão do Mort:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Mort 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "mucacha": {
+    "base": {
+      "title": "Mucacha",
+      "description": "Escolha uma versão do Mucacha:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Mucacha 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "mui": {
+    "base": {
+      "title": "Mui",
+      "description": "Escolha uma versão da Mui:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Mui 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "rima": {
+    "base": {
+      "title": "Rima",
+      "description": "Escolha uma versão da Rima:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Rima 💧",
+        "color": 3447003,
+        "image": "",
+        "element": "agua"
+      },
+      "agua2": {
+        "title": "Muse Rima 💧",
+        "color": 3447003,
+        "element": "agua"
+      }
+    }
+  },
+  "muwi": {
+    "base": {
+      "title": "Muwi",
+      "description": "Escolha uma versão do Muwi:",
+      "color": 45823
+    },
+    "variacoes": {
+      "agua": {
+        "title": "Muwi 💧",
+        "color": 3447003,
+        "element": "agua"
+      }
+    }
+  },
+  "nahkwol": {
+    "base": {
+      "title": "Nahkwol",
+      "description": "Escolha uma versão da Nahkwol:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Nahkwol 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "nemunas": {
+    "base": {
+      "title": "Nemunas",
+      "description": "Escolha uma versão da Nemunas:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Nemunas 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "sigret": {
+    "base": {
+      "title": "Sigret",
+      "description": "Escolha uma versão da Sigret:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Sigret 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "trevas": {
+        "title": "Operator Sigret 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      },
+      "fogo": {
+        "title": "Swift Flagbearer Sigret 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "orte": {
+    "base": {
+      "title": "Orte",
+      "description": "Escolha uma versão da Orte:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Orte 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "otillie": {
+    "base": {
+      "title": "Otillie",
+      "description": "Escolha uma versão da Otillie:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Otillie 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "peira": {
+    "base": {
+      "title": "Peira",
+      "description": "Escolha uma versão da Peira:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Peira 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "trevas": {
+        "title": "Lone Wolf Peira 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "penelope": {
+    "base": {
+      "title": "Penelope",
+      "description": "Escolha uma versão da Penelope:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Penelope 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "politis": {
+    "base": {
+      "title": "Politis",
+      "description": "Escolha uma versão da Politis:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Politis 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "trevas": {
+        "title": "Sea Phantom Politis 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "pyllis": {
+    "base": {
+      "title": "Pyllis",
+      "description": "Escolha uma versão da Pyllis:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Pyllis 🌙",
+        "color": 9936031,
+        "image": "",
+        "element": "ml_trevas"
+      },
+      "ml_trevas": {
+        "title": "Shadow Knight Pyllis 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "ram": {
+    "base": {
+      "title": "Ram",
+      "description": "Escolha uma versão da Ram:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Ram 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "ran": {
+    "base": {
+      "title": "Ran",
+      "description": "Escolha uma versão do Ran:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Ran 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "ras": {
+    "base": {
+      "title": "Ras",
+      "description": "Escolha uma versão do Ras:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Ras 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "ml_fogo": {
+        "title": "Adventurer Ras 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Genesis Ras 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "rem": {
+    "base": {
+      "title": "Rem",
+      "description": "Escolha uma versão da Rem:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Rem 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "violet": {
+    "base": {
+      "title": "Violet",
+      "description": "Escolha uma versão do Violet:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Violet 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "trevas": {
+        "title": "Remnant Violet 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "rinak": {
+    "base": {
+      "title": "Rinak",
+      "description": "Escolha uma versão da Rinak:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Rinak 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "roana": {
+    "base": {
+      "title": "Roana",
+      "description": "Escolha uma versão da Roana:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Roana 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "trevas": {
+        "title": "Requiem Roana 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "robin": {
+    "base": {
+      "title": "Robin",
+      "description": "Escolha uma versão da Robin:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Robin 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "requiemroar": {
+    "base": {
+      "title": "Requiemroar",
+      "description": "Escolha uma versão da Requiemroar:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Requiemroar 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "roozid": {
+    "base": {
+      "title": "Roozid",
+      "description": "Escolha uma versão do Roozid:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Roozid 🍃",
+        "color": 65280,
+        "image": "",
+        "element": "grama"
+      },
+      "ml_grama": {
+        "title": "Righteous Thief Roozid 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "rimuru": {
+    "base": {
+      "title": "Rimuru",
+      "description": "Escolha uma versão do Rimuru:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Rimuru 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "rizahawkeye": {
+    "base": {
+      "title": "Riza Hawkeye",
+      "description": "Escolha uma versão da Riza Hawkeye:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Riza Hawkeye 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "rose": {
+    "base": {
+      "title": "Rose",
+      "description": "Escolha uma versão da Rose:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Rose 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "trevas": {
+        "title": "Shadow Rose 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      },
+      "luz": {
+        "title": "Wretched Rose 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "roymustang": {
+    "base": {
+      "title": "Roy Mustang",
+      "description": "Escolha uma versão do Roy Mustang:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Roy Mustang 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "ruele": {
+    "base": {
+      "title": "Ruele of Light",
+      "description": "Escolha uma versão da Ruele of Light:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Ruele of Light 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "schuri": {
+    "base": {
+      "title": "Schuri",
+      "description": "Escolha uma versão do Schuri:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Schuri 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Watcher Schuri 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      },
+      "trevas": {
+        "title": "Westwind Executioner Schuri 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "serila": {
+    "base": {
+      "title": "Serila",
+      "description": "Escolha uma versão da Serila:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Serila 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "sez": {
+    "base": {
+      "title": "Sez",
+      "description": "Escolha uma versão do Sez:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Sez 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "luz": {
+        "title": "Specimen Sez 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "sharun": {
+    "base": {
+      "title": "Sharun",
+      "description": "Escolha uma versão da Sharun:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Sharun 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "luz": {
+        "title": "Dragon King Sharun 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "shalltear": {
+    "base": {
+      "title": "Shalltear",
+      "description": "Escolha uma versão da Shalltear:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Shalltear 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "shuna": {
+    "base": {
+      "title": "Shuna",
+      "description": "Escolha uma versão da Shuna:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Shuna 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "silk": {
+    "base": {
+      "title": "Silk",
+      "description": "Escolha uma versão da Silk:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Silk 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "luz": {
+        "title": "Wanderer Silk 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "sol": {
+    "base": {
+      "title": "Sol",
+      "description": "Escolha uma versão do Sol:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Sol 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "solitaria": {
+    "base": {
+      "title": "Solitaria of the Snow",
+      "description": "Escolha uma versão da Solitaria of the Snow:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Solitaria of the Snow 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "sonia": {
+    "base": {
+      "title": "Sonia",
+      "description": "Escolha uma versão da Sonia:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Sonia 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "straze": {
+    "base": {
+      "title": "Straze",
+      "description": "Escolha uma versão do Straze:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Straze 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "surin": {
+    "base": {
+      "title": "Surin",
+      "description": "Escolha uma versão da Surin:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Surin 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      },
+      "luz": {
+        "title": "Tempest Surin 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      },
+      "trevas": {
+        "title": "Sealed Eye Surin 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "sulthan": {
+    "base": {
+      "title": "Sulthan",
+      "description": "Escolha uma versão do Sulthan:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Sulthan 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "sven": {
+    "base": {
+      "title": "Sven",
+      "description": "Escolha uma versão do Sven:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Sven 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "vivian": {
+    "base": {
+      "title": "Vivian",
+      "description": "Escolha uma versão da Vivian:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Vivian 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "luz": {
+        "title": "Sylvan Sage Vivian 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "taeyou": {
+    "base": {
+      "title": "Taeyou",
+      "description": "Escolha uma versão do Taeyou:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Taeyou 💧",
+        "color": 3447003,
+        "element": "água"
+      },
+      "luz": {
+        "title": "Successor Taeyou 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "talaz": {
+    "base": {
+      "title": "Talaz",
+      "description": "Escolha uma versão do Talaz:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Talaz 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "talia": {
+    "base": {
+      "title": "Talia",
+      "description": "Escolha uma versão da Talia:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Talia 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "tamarinne": {
+    "base": {
+      "title": "Tamarinne",
+      "description": "Escolha uma versão da Tamarinne:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Tamarinne 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "taranorguard": {
+    "base": {
+      "title": "Taranor Guard",
+      "description": "Escolha uma versão do Taranor Guard:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Taranor Guard 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "taranorroyalguard": {
+    "base": {
+      "title": "Taranor Royal Guard",
+      "description": "Escolha uma versão do Taranor Royal Guard:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Taranor Royal Guard 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "tori": {
+    "base": {
+      "title": "Tori",
+      "description": "Escolha uma versão da Tori:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Tori 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "veronica": {
+    "base": {
+      "title": "Veronica",
+      "description": "Escolha uma versão da Veronica:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Veronica 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "wildangara": {
+    "base": {
+      "title": "Wild Angara",
+      "description": "Escolha uma versão do Wild Angara:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Wild Angara 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "wukong": {
+    "base": {
+      "title": "Immortal Wukong",
+      "description": "Escolha uma versão do Immortal Wukong:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Immortal Wukong 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "yoonryoung": {
+    "base": {
+      "title": "Yoonryoung",
+      "description": "Escolha uma versão da Yoonryoung:",
+      "color": 45823
+    },
+    "variacoes": {
+      "luz": {
+        "title": "Yoonryoung 🌟",
+        "color": 15844367,
+        "element": "ml_luz"
+      }
+    }
+  },
+  "yulha": {
+    "base": {
+      "title": "Yulha",
+      "description": "Escolha uma versão da Yulha:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Yulha 🍃",
+        "color": 65280,
+        "element": "grama"
+      },
+      "trevas": {
+        "title": "School Nurse Yulha 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "yuna": {
+    "base": {
+      "title": "Yuna",
+      "description": "Escolha uma versão da Yuna:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Yuna 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "zahhak": {
+    "base": {
+      "title": "Zahhak",
+      "description": "Escolha uma versão do Zahhak:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Zahhak 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "zeno": {
+    "base": {
+      "title": "Zeno",
+      "description": "Escolha uma versão do Zeno:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Zeno 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "zio": {
+    "base": {
+      "title": "Zio",
+      "description": "Escolha uma versão do Zio:",
+      "color": 45823
+    },
+    "variacoes": {
+      "trevas": {
+        "title": "Zio 🌙",
+        "color": 9936031,
+        "element": "ml_trevas"
+      }
+    }
+  },
+  "giselle": {
+    "base": {
+      "title": "Ae-Giselle",
+      "description": "Escolha uma versão da Ae-Giselle:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Ae-Giselle 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  },
+  "karina": {
+    "base": {
+      "title": "Ae-Karina",
+      "description": "Escolha uma versão da Ae-Karina:",
+      "color": 45823
+    },
+    "variacoes": {
+      "água": {
+        "title": "Ae-Karina 💧",
+        "color": 3447003,
+        "element": "água"
+      }
+    }
+  },
+  "ningning": {
+    "base": {
+      "title": "Ae-Ningning",
+      "description": "Escolha uma versão da Ae-Ningning:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Ae-Ningning 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "winter": {
+    "base": {
+      "title": "Ae-Winter",
+      "description": "Escolha uma versão da Ae-Winter:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Ae-Winter 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "aram": {
+    "base": {
+      "title": "Aram",
+      "description": "Escolha uma versão da Aram:",
+      "color": 45823
+    },
+    "variacoes": {
+      "fogo": {
+        "title": "Aram 🔥",
+        "color": 16711680,
+        "element": "fogo"
+      }
+    }
+  },
+  "schniel": {
+    "base": {
+      "title": "Schniel",
+      "description": "Escolha uma versão do Schniel:",
+      "color": 45823
+    },
+    "variacoes": {
+      "grama": {
+        "title": "Schniel 🍃",
+        "color": 65280,
+        "element": "grama"
+      }
+    }
+  }
+}
