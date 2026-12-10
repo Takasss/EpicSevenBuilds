@@ -440,6 +440,23 @@ const hero = stats => ({automatico:{avg_atk:1000}, edicao:{stats:{avg_atk:stats}
       await p.waitForFunction(()=>parteCarregada('notas'));
       assert.equal(pedidos,2);
     });
+    await test('arte mais larga que a caixa do cartão preenche a altura',async p=>{
+      // a arte da Psyche tem 222x89; a caixa é de 190x89. Com `contain` ela
+      // encolhia e deixava faixa vazia embaixo do cartão.
+      const svg=(w)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="89"><rect width="${w}" height="89" fill="#c33"/></svg>`;
+      await p.route(/arte_c1144\.webp/,r=>r.fulfill({status:200,contentType:'image/svg+xml',body:svg(222)}));
+      await p.goto(base+'/personagens',{waitUntil:'domcontentloaded'});
+      const larga=p.locator('.grade-herois .item',{hasText:'Abigail'}).first();
+      await larga.scrollIntoViewIfNeeded();
+      await larga.locator('img.arte.larga').waitFor({state:'attached'});
+      assert.equal(await larga.locator('img.arte').evaluate(i=>getComputedStyle(i).objectFit),'cover');
+      // arte que cabe continua inteira, centrada na caixa
+      const comum=await p.locator('.grade-herois .item img.arte').evaluateAll(l=>l
+        .filter(i=>i.complete&&i.naturalWidth&&i.naturalWidth*89<=i.naturalHeight*190)
+        .map(i=>[i.classList.contains('larga'),getComputedStyle(i).objectFit]));
+      assert(comum.length>0,'nenhuma arte comum carregou');
+      assert(comum.every(([l,f])=>!l&&f==='contain'),JSON.stringify(comum.slice(0,5)));
+    });
     console.log(`${passed} regressões de interface passaram.`);
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

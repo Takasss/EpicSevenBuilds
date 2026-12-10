@@ -1556,6 +1556,11 @@ function cartaoDoCatalogo(h) {
   if (h.arte) {
     const arte = imagemDeGrade(h.arte, "", null, "arte");
     arte.onerror = () => arte.remove();
+    // arte mais larga que a caixa (190x89; a da Psyche tem 222x89): com
+    // `contain` ela encolheria e deixaria faixa vazia em cima e embaixo
+    arte.addEventListener("load", () => {
+      if (arte.naturalWidth * 89 > arte.naturalHeight * 190) arte.classList.add("larga");
+    }, { once: true });
     div.append(arte);
   }
 

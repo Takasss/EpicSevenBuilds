@@ -405,6 +405,8 @@
             mask-image: linear-gradient(270deg, transparent, #000 60%);
     transform: scaleX(-1);
   }
+  /* a mais larga que a caixa preenche a altura e perde só a sobra dos lados */
+  .grade-herois .item .arte.larga { object-fit: cover; }
   .grade-herois .item:hover .arte { opacity: .8; }
   /* véu por cima da arte: mantém o texto legível em qualquer ilustração */
   .grade-herois .item::after {
