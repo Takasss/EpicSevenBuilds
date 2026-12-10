@@ -1090,6 +1090,20 @@ def pagina_de_aba(rota):
 
 
 _VERSAO = {"chave": "", "valor": None}
+_MESES_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+# 1.0.1 (ou 1.1); o scripts/publicar.py recusa publicar o que não casar com isto
+_VERSAO_VALIDA = re.compile(r"\d{1,4}\.\d{1,4}(?:\.\d{1,4})?")
+
+
+def _texto_de_versao(bruto: bytes) -> str:
+    """Conteúdo do arquivo VERSION, aceitando o que o Windows grava sem pedir:
+    BOM do UTF-8 (`Set-Content`/`Out-File -Encoding utf8`) ou UTF-16 (`>` e
+    `Out-File` sem `-Encoding`, no PowerShell 5.1). Sem isso o número sumia da
+    aba Sobre em silêncio.
+    O `scripts/publicar.py` tem a mesma leitura e recusa número inválido."""
+    if bruto[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return bruto.decode("utf-16").strip()
+    return bruto.decode("utf-8-sig").strip()
 
 
 def _versao_do_site(marca=None, arquivo_versao=None):
@@ -1122,17 +1136,25 @@ def _versao_do_site(marca=None, arquivo_versao=None):
     except (OSError, ValueError):
         pass
     try:
-        numero = arquivo_versao.read_text(encoding="utf-8").strip()
+        numero = _texto_de_versao(arquivo_versao.read_bytes())
     except (OSError, ValueError):
         pass
-    if not re.fullmatch(r"\d{1,4}\.\d{1,4}(?:\.\d{1,4})?", numero):
+    if not _VERSAO_VALIDA.fullmatch(numero):
         numero = ""
     if not re.fullmatch(r"[0-9a-f]{7,40}", commit):
         commit = ""
-    data = ""
-    if commit and re.match(r"\d{4}-\d{2}-\d{2}", quando):
-        data = f"{quando[8:10]}/{quando[5:7]}/{quando[:4]}"
-    valor = {"numero": numero, "data": data, "commit": commit[:7],
+    # DD/MM/AAAA em português e "Dec 7, 2026" em inglês: a data sozinha, em
+    # DD/MM, seria lida como mês/dia por quem lê em inglês (07/12 = 12 de julho)
+    data = data_en = data_iso = ""
+    try:
+        dia = datetime.date.fromisoformat(quando[:10]) if commit else None
+    except ValueError:
+        dia = None
+    if dia:
+        data_iso = dia.isoformat()
+        data = f"{dia.day:02d}/{dia.month:02d}/{dia.year}"
+        data_en = f"{_MESES_EN[dia.month - 1]} {dia.day}, {dia.year}"
+    valor = {"numero": numero, "data": data, "data_en": data_en, "data_iso": data_iso, "commit": commit[:7],
              "url": f"{REPO_URL}/commit/{commit}" if REPO_URL and commit else ""}
     _VERSAO.update(chave=chave, valor=valor)
     return valor

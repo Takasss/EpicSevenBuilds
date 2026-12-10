@@ -55,7 +55,7 @@ window.urlDaRota = function (rota) {
 <meta property="og:description" content="Estatísticas, builds recomendadas, dados de RTA e explorador de meta para Epic Seven.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="/static/public.css?v=20261210-sobre5">
+<link rel="stylesheet" href="/static/public.css?v=20261210-sobre6">
 <!-- Estes quatro vestem aba que nasce escondida: medi quantas das regras de
      cada um pegam em algo da tela inicial e deu 3,5% (builds), 2,6% (samuh),
      0,7% (arena) e 0% (optimizer) — mas os 107 KB somados seguravam a primeira
@@ -1686,7 +1686,7 @@ window.urlDaRota = function (rota) {
       <span class="sobre-aberto-marca"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></span>
       <div class="sobre-aberto-texto">
         <h3 id="sobre-aberto-titulo" data-en="The code is open">O código é aberto</h3>
-        <p data-en="Every line of the site is public on GitHub, under the MIT license: anyone can read, learn from it, copy and suggest changes.">Cada linha do site está pública no GitHub, com licença MIT: qualquer um pode ler, aprender, copiar e sugerir mudanças.</p>
+        <p data-en="Almost all of the site's code is on GitHub under the MIT license: anyone can read it, learn from it and suggest changes. Game art and third-party material follow each owner's terms.">Quase todo o código do site está no GitHub, com licença MIT: qualquer um pode ler, aprender e sugerir mudanças. A arte do jogo e o material de terceiros seguem as regras de cada dono.</p>
       </div>
       <a class="sobre-aberto-botao" href="{{ repo_url }}" target="_blank" rel="noopener"><span data-en="Open on GitHub">Abrir no GitHub</span> <span class="sobre-aberto-repo">{{ repo_url|replace("https://github.com/", "") }}</span></a>
     </section>
@@ -1721,7 +1721,7 @@ window.urlDaRota = function (rota) {
           </span>
         </a></li>
         <li><a class="sobre-credito" href="https://github.com/fribbels/Fribbels-Epic-7-Optimizer" target="_blank" rel="noopener">
-          <img src="/static/sobre/fribbels.webp?v=20261210" alt="" width="48" height="48" loading="lazy">
+          <img src="/static/sobre/fribbels.webp?v=20261210b" alt="" width="48" height="48" loading="lazy">
           <span class="sobre-credito-corpo">
             <span class="sobre-credito-nome">Fribbels Optimizer <small data-en="community">comunidade</small></span>
             <span class="sobre-credito-texto" data-en="Average builds (Hero Library), heroes, artifacts and the optimizer groundwork.">As builds médias (Hero Library), heróis, artefatos e a base do otimizador.</span>
@@ -1769,7 +1769,7 @@ window.urlDaRota = function (rota) {
       <p><span data-en="Own any of this content? Talk to us on">É titular de algum conteúdo? Fale com a gente no</span> <a href="https://discord.gg/Vu4pckZ" target="_blank" rel="noopener">Discord</a> <span data-en="and we will adjust or remove it.">e ajustamos ou removemos.</span></p>
     </section>
 
-    <p class="sobre-versao" id="sobre-versao">{% if versao.numero %}<span class="sobre-versao-numero">v{{ versao.numero }}</span>{% endif %}{% if versao.data %}<span><span data-en="updated on">atualizado em</span> {{ versao.data }}</span>{% if versao.commit %}{% if versao.url %}<a href="{{ versao.url }}" target="_blank" rel="noopener" title="Commit publicado" data-en="Published commit" data-en-alvo="titulo">{{ versao.commit }}</a>{% else %}<span>{{ versao.commit }}</span>{% endif %}{% endif %}{% else %}<span data-en="Development version">Versão de desenvolvimento</span>{% endif %}</p>
+    <p class="sobre-versao" id="sobre-versao">{% if versao.numero %}<span class="sobre-versao-numero">v{{ versao.numero }}</span>{% endif %}{% if versao.data %}<span><span data-en="updated on">atualizado em</span> <time datetime="{{ versao.data_iso }}" data-en="{{ versao.data_en }}">{{ versao.data }}</time></span>{% if versao.commit %}{% if versao.url %}<a href="{{ versao.url }}" target="_blank" rel="noopener" title="Commit publicado" data-en="Published commit" data-en-alvo="titulo">{{ versao.commit }}</a>{% else %}<span>{{ versao.commit }}</span>{% endif %}{% endif %}{% else %}<span data-en="Development version">Versão de desenvolvimento</span>{% endif %}</p>
   </div>
 </main>
 <div id="app-toast" class="app-toast" aria-live="polite"></div>

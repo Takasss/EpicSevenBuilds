@@ -7,6 +7,9 @@
      protege é o login (senha no .env e trava de tentativas). -->
 <meta name="robots" content="noindex, nofollow">
 <title>Painel — EpicSevenBuilds</title>
+<!-- Mesmo ?v= da página pública: sem ele o navegador pede /favicon.ico puro,
+     que tem cache de 30 dias, e o painel ficava com o ícone antigo. -->
+<link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261210">
 <style>
   :root {
     --bg:        #15171c;

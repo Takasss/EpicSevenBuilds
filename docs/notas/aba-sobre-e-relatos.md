@@ -11,6 +11,12 @@
 - aviso legal e contato num bloco só, compacto;
 - versão no formato `v1.0.0`, lida do arquivo `VERSION` (veja `docs/ENTREGA.md`), com a data e o commit publicados ao lado.
 
+**10/12/2026, revisão da PR do redesenho:**
+- o bloco "Código aberto" dizia que "cada linha do site" estava no GitHub com licença MIT e que qualquer um podia copiar. Não é verdade: o decodificador do extrator fica fora do repositório e o `spine-player.js` tem licença própria. O texto agora diz "quase todo o código" (o README explica a exceção) e avisa que arte do jogo e material de terceiros seguem as regras de cada dono;
+- a data da versão sai em DD/MM/AAAA em português e em "Dec 7, 2026" em inglês (`data-en` no `<time>`): DD/MM sozinho seria lido como mês/dia em inglês;
+- o ícone do Fribbels era o logo padrão do Electron (o átomo azul), marca de outro projeto. Virou um monograma "F" feito aqui, com a fonte Russo One e as cores do site; é o único ícone de `static/sobre/` sob a licença MIT;
+- a logo oficial (`static/marca/logo-epic7.png`) só existe em 165×59: em tela de alta densidade a capa a mostra um pouco borrada. Para ficar nítida precisa de um arquivo maior da Stove.
+
 Em 09/11/2026 o Taka pediu a aba **Sobre** no site público (`#sobre`): projeto de fã, direitos da Smilegate/Super Creative, créditos só com nome e link dos sites (sem dizer o que vem de cada um) e o formulário "Encontrou um problema?".
 
 - Relatos: `e7/e7_reports.py` (validação, limpeza de texto, tetos) + rotas `/api/relatos` no `admin.py`; arquivo `data/relatos.json` (no `.gitignore`, tem contato de visitante). No painel, seção **Relatos** com selo de novos; o texto entra só por `textContent`.

@@ -24,5 +24,22 @@ Os nomes PT e códigos dos dois heróis recentes foram conferidos no texto ofici
 do jogo em português. O artefato `efk26` usa o nome PT Grandiosidade da Chefe.
 Não reutilizar o código da Yufine original para a nova versão.
 
+Conferido em 10/12/2026 contra
+https://page.onstove.com/epicseven/global/view/14670002:
+
+- Mística: Psyche (nova) com Moon Bunny Dominiel, de 10/12 às 08:00 UTC até
+  07/01 às 02:59 UTC.
+- Pacto: Nil e o artefato Dreamless Sleep (novos), de 17/12 às 03:00 UTC até
+  07/01 às 02:59 UTC.
+- Os três ainda não têm código conhecido: o anúncio não traz, e nem o e7codex
+  nem o CeciliaBot os listavam nessa data. Por isso não ganharam ficha em
+  `herois`/`artefatos`, e sem código ficam fora do selo: o Novo continua no
+  último lançamento com código (em 10/12, a Cecília Coelhinha Maid, pela ficha
+  oficial) até o e7codex datar a Psyche, e Nil e Dreamless Sleep não aparecem
+  como Anunciados. A aba mostra o nome deduzido, sem retrato, e o
+  `test_timeline_browser` acusa a Psyche sem imagem desde 10/12 e Nil e
+  Dreamless Sleep desde 17/12. Quando o código sair, acrescente a ficha como
+  foi feito com a Cecília Coelhinha Maid.
+
 Validação: testes de mesclagem, fronteira atual/futura, preservação da fonte e
 rotas/tradução; inspeção no navegador da seção atual e da linha cronológica.

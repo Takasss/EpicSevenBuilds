@@ -123,7 +123,9 @@
     padding: 0; background: none; border: 0; color: var(--ink);
     font: inherit; cursor: pointer;
   }
-  .nav-marca:hover { background: none; border-color: transparent; }
+  /* `:not(:disabled)` para ganhar do `button:hover:not(:disabled)` global,
+     que pintava um retângulo cinza atrás da logo transparente */
+  .nav-marca:hover:not(:disabled) { background: none; border-color: transparent; }
   /* logo oficial do jogo + "Builds", o nome do site */
   .nav-marca .sigla { display: block; width: auto; height: 30px; transition: opacity .15s ease; }
   .nav-marca:hover .sigla { opacity: .82; }

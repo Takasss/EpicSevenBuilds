@@ -277,6 +277,7 @@ A licença [MIT](LICENSE) vale só para o código deste projeto. Não entram nel
 - artes, textos, dados e demais materiais do jogo (Smilegate e Super Creative);
 - os dados e ícones da conta do Samuh (`static/samuh-builds.json` e `static/samuh-pecas/`), publicados com autorização dele;
 - o logo da Bebam Água Cup (`static/bba-cup.webp`);
+- os ícones dos sites agradecidos na aba Sobre e a foto do canal do Samuh (`static/sobre/`, menos o `fribbels.webp`, que é do projeto);
 - o runtime da Spine (`static/spine-player.js` e `.css`), com licença própria da Esoteric Software;
 - as fontes de `fonts/` (SIL Open Font License 1.1).
 

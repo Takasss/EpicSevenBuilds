@@ -166,6 +166,9 @@ correção sobe o último (1.0.0 → 1.0.1), novidade sobe o do meio e zera o
 último (1.0.1 → 1.1.0), mudança grande sobe o primeiro. O `publicar.py` mostra
 a versão no ar e a do commit, avisa quando ela não mudou e grava o número no
 `.publicado`. A data e o commit que aparecem ao lado vêm do `.publicado`.
+O arquivo leva só o número. O `publicar.py` para se ele tiver outra coisa; BOM
+e UTF-16, que o PowerShell grava sem pedir (`"1.0.1" > VERSION`), são aceitos
+pelos dois lados, mas o mais simples é `Set-Content VERSION 1.0.1 -Encoding ascii`.
 
 **Versão dos arquivos estáticos (`?v=`).** `/static/*` é servido com cache de
 30 dias. Quem mexe em `public.js`, `public.css`, `pve.js` etc. precisa trocar

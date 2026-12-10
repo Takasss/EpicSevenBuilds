@@ -6,6 +6,8 @@ regras de cada dono:
 
 - material do jogo Epic Seven (Smilegate e Super Creative);
 - dados e ícones da conta do Samuh, publicados com autorização dele;
+- ícones dos sites agradecidos na aba Sobre e a foto do canal do Samuh, em
+  `static/sobre/` (menos o `fribbels.webp`, que é do projeto);
 - logo da Bebam Água Cup, publicado com autorização;
 - Spine Runtimes, com licença própria da Esoteric Software;
 - fontes de `fonts/`, sob a SIL Open Font License 1.1.
@@ -25,6 +27,7 @@ também lista as fontes de dados que o site consulta enquanto roda.
 | Material de Epic Seven | ícones, artes, textos e dados do jogo (lista abaixo) | Smilegate e Super Creative | todos os direitos são dos donos |
 | Dados e ícones da conta do Samuh | `static/samuh-builds.json`, `static/samuh-pecas/` | Samuh | publicados com autorização dele, fora da MIT |
 | Logo da Bebam Água Cup | `static/bba-cup.webp` | organização da Bebam Água Cup | publicado com autorização, fora da MIT |
+| Ícones dos sites agradecidos | `static/sobre/ceciliabot.webp`, `e7codex.webp`, `epic7db.webp`, `e7analyzer.webp`, `samuh.webp` | cada site; arte de personagens da Smilegate em três deles; a foto é do Samuh | todos os direitos são dos donos, fora da MIT |
 
 ## Spine Runtimes 3.8
 
@@ -101,9 +104,17 @@ pedir a retirada quando quiser.
 ## Ícones dos sites nos agradecimentos
 
 `static/sobre/` também guarda, em 96 px, o ícone de cada site agradecido na
-aba Sobre: CeciliaBot, E7 Codex, Epic7DB, E7 Analyzer, o ícone do aplicativo
-do Fribbels Optimizer e a foto do canal do Samuh. Cada ícone é do seu dono,
-está aqui só para identificar o site no crédito e fica fora da licença MIT.
+aba Sobre. Cada um está aqui só para identificar o site no crédito e fica fora
+da licença MIT:
+
+- `ceciliabot.webp`, `e7codex.webp` e `epic7db.webp`: ícones do CeciliaBot, do
+  E7 Codex e do Epic7DB. Os três usam arte de personagens de Epic Seven, que é
+  da Smilegate e da Super Creative.
+- `e7analyzer.webp`: ícone do E7 Analyzer, de quem o mantém.
+- `samuh.webp`: foto do canal do Samuh no YouTube, dele.
+
+O `fribbels.webp` não é material de terceiro: é um monograma feito pelo
+próprio projeto, sob a licença MIT.
 
 ## Logo da Bebam Água Cup
 

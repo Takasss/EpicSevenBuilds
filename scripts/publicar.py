@@ -21,6 +21,7 @@ Onde fica o servidor vem de `.publicar.json` na raiz (fora do git):
 import argparse
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -63,10 +64,31 @@ def igual(a, b):
     return a.replace(b"\r\n", b"\n") == b.replace(b"\r\n", b"\n")
 
 
+# o mesmo formato que o admin.py aceita para mostrar na aba Sobre (_VERSAO_VALIDA)
+VERSAO_VALIDA = re.compile(r"\d{1,4}\.\d{1,4}(?:\.\d{1,4})?")
+
+
+def texto_de_versao(bruto):
+    """Conteúdo do VERSION aceitando BOM do UTF-8 e UTF-16, que o PowerShell
+    5.1 grava sem pedir (igual ao `_texto_de_versao` do admin.py)."""
+    if bruto[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return bruto.decode("utf-16", "replace").strip()
+    return bruto.decode("utf-8-sig", "replace").strip()
+
+
 def versao_do_commit(commit):
-    """Número do arquivo VERSION naquele commit ("" se não houver)."""
+    """Número do arquivo VERSION naquele commit (None se o commit não o tiver,
+    como os anteriores a 10/12/2026)."""
     r = subprocess.run(["git", "show", f"{commit}:VERSION"], cwd=RAIZ, capture_output=True)
-    return r.stdout.decode("utf-8", "replace").strip() if r.returncode == 0 else ""
+    return texto_de_versao(r.stdout) if r.returncode == 0 else None
+
+
+def conferir_versao(versao):
+    """Para a publicação se o VERSION existe mas não é um número como 1.0.1
+    (vazio também conta): no servidor ele sumiria da aba Sobre sem aviso."""
+    if versao is not None and not VERSAO_VALIDA.fullmatch(versao):
+        raise SystemExit(f"VERSION inválido no commit: {versao[:40]!r}. Use só o número, "
+                         "como 1.0.1, salvo em UTF-8.")
 
 
 def fora_do_git(caminho):
@@ -142,6 +164,8 @@ def main():
     cfg = json.loads(arq_cfg.read_text(encoding="utf-8"))
     srv = Servidor(cfg)
     alvo = git("rev-parse", args.commit).strip()
+    versao = versao_do_commit(alvo)
+    conferir_versao(versao)
 
     marca = {}
     bruto = srv.rodar(f"type {MARCA} 2>nul", tolerar=True).strip()
@@ -155,7 +179,6 @@ def main():
                                capture_output=True).returncode:
         raise SystemExit(f"o commit publicado ({base[:10]}) não existe neste repositório; faça git fetch")
 
-    versao = versao_do_commit(alvo)
     if base:
         candidatos = {l.split("\t", 1)[1] for l in git("diff", "--no-renames", "--name-status", base, alvo).splitlines() if l}
         candidatos |= set(marca.get("pendentes", []))
@@ -223,7 +246,7 @@ def main():
         (destino / MARCA).write_text(bruto or "(sem marca)", encoding="utf-8")
         print(f"backup do que estava no ar: {destino}")
 
-        marca_nova = json.dumps({"commit": alvo, "versao": versao, "quando": datetime.now().isoformat(timespec="seconds"),
+        marca_nova = json.dumps({"commit": alvo, "versao": versao or "", "quando": datetime.now().isoformat(timespec="seconds"),
                                  "pendentes": pendentes}, ensure_ascii=False).encode("utf-8")
         # ordem do pacote: primeiro os arquivos que os outros apontam (estáticos,
         # dados), depois o código e por último as páginas, para a página nova
