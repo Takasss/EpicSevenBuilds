@@ -1558,8 +1558,14 @@ function cartaoDoCatalogo(h) {
     arte.onerror = () => arte.remove();
     // arte mais larga que a caixa (190x89; a da Psyche tem 222x89): com
     // `contain` ela encolheria e deixaria faixa vazia em cima e embaixo
+    // arte_ajuste: arte com o rosto fora do meio da caixa (Ravi e Sigret
+    // novas) anda um pouco, mas só se ainda for o arquivo que foi medido
+    const ajuste = h.arte_ajuste;
     arte.addEventListener("load", () => {
       if (arte.naturalWidth * 89 > arte.naturalHeight * 190) arte.classList.add("larga");
+      if (ajuste && arte.naturalWidth === ajuste.largura && Number.isFinite(ajuste.deslocamento)) {
+        arte.style.translate = `${ajuste.deslocamento * 100}% 0`;
+      }
     }, { once: true });
     div.append(arte);
   }

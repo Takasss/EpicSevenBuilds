@@ -753,7 +753,7 @@ def _impressao_dados_herois():
         impressao = hash(frozenset(n for n in conjunto if n.startswith(("arte_", "rosto_"))))
         _impressao_assets_cache = (carimbo, impressao)
     return (_impressao_assets_cache[1], e7_codex._mtime(e7_codex.ARQ_NOMES_PT),
-            e7_codex._mtime(e7_codex.ARQ_STOVE_PT))
+            e7_codex._mtime(e7_codex.ARQ_STOVE_PT), e7_codex._mtime(e7_codex.ARQ_AJUSTE_ARTE))
 
 
 def _chave_catalogo_herois():
@@ -1489,6 +1489,14 @@ def api_herois():
         }
         for nome in sorted(indice.herois)
     ]
+    # arte cujo rosto não cai no meio da caixa como nos outros cartões: o
+    # navegador a desloca, mas só se a arte ainda tiver a largura anotada
+    ajustes = e7_codex.ajustes_de_arte()
+    for item in dados:
+        ajuste = ajustes.get(item["codigo"])
+        if ajuste and item["arte"]:
+            item["arte_ajuste"] = {"largura": ajuste.get("largura"),
+                                   "deslocamento": ajuste.get("deslocamento")}
     corpo_json = json.dumps(dados, ensure_ascii=False)
     _api_herois_cache = (chave_catalogo, ov_mtime, corpo_json)
     resp = make_response(corpo_json)

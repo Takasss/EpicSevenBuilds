@@ -457,6 +457,33 @@ const hero = stats => ({automatico:{avg_atk:1000}, edicao:{stats:{avg_atk:stats}
       assert(comum.length>0,'nenhuma arte comum carregou');
       assert(comum.every(([l,f])=>!l&&f==='contain'),JSON.stringify(comum.slice(0,5)));
     });
+    await test('arte com ajuste anda só se ainda for a arte medida',async p=>{
+      // Ravi e Sigret novas têm o rosto mais à direita que os outros; o
+      // ajuste do data/ajuste_arte_catalogo.json só vale para a largura anotada
+      const svg=(w)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="89"><rect width="${w}" height="89" fill="#3c3"/></svg>`;
+      await p.route(/arte_c1144\.webp/,r=>r.fulfill({status:200,contentType:'image/svg+xml',body:svg(150)}));
+      await p.route(/arte_c1003\.webp/,r=>r.fulfill({status:200,contentType:'image/svg+xml',body:svg(150)}));
+      await p.route(/\/api\/herois(\?|$)/,async r=>{
+        const res=await r.fetch(); const lista=await res.json();
+        for(const h of lista){
+          if(h.codigo==='c1144')h.arte_ajuste={largura:150,deslocamento:-0.1};
+          if(h.codigo==='c1003')h.arte_ajuste={largura:160,deslocamento:-0.1};
+        }
+        await r.fulfill({response:res,json:lista});
+      });
+      await p.goto(base+'/personagens',{waitUntil:'domcontentloaded'});
+      const medida=p.locator('.grade-herois .item',{hasText:'Abigail'}).first();
+      await medida.scrollIntoViewIfNeeded();
+      await p.waitForFunction(()=>[...document.querySelectorAll('.grade-herois .item')]
+        .find(c=>c.querySelector('.nome')?.textContent==='Abigail')?.querySelector('img.arte')?.style.translate);
+      assert.equal(await medida.locator('img.arte').evaluate(i=>getComputedStyle(i).translate),'-10%');
+      // arte de outra largura (o arquivo foi trocado): fica onde está
+      const outra=p.locator('.grade-herois .item img.arte[data-src*="arte_c1003"], .grade-herois .item img.arte[src*="arte_c1003"]').first();
+      await outra.scrollIntoViewIfNeeded();
+      await outra.evaluate(i=>i.complete&&i.naturalWidth?0:new Promise(ok=>i.addEventListener('load',ok,{once:true})));
+      assert.equal(await outra.evaluate(i=>i.naturalWidth),150);
+      assert.equal(await outra.evaluate(i=>i.style.translate),'');
+    });
     console.log(`${passed} regressões de interface passaram.`);
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

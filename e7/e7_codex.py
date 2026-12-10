@@ -1232,6 +1232,16 @@ def _lido(caminho: str, _carimbo: float) -> dict:
     return _ler(Path(caminho), {})
 
 
+ARQ_AJUSTE_ARTE = Path(__file__).resolve().parents[1] / "data/ajuste_arte_catalogo.json"
+
+
+def ajustes_de_arte() -> dict:
+    """Código do herói -> {"largura", "deslocamento"} da arte do cartão que
+    precisa andar para o rosto cair onde cai nos outros (ver o "sobre" do
+    data/ajuste_arte_catalogo.json)."""
+    return _lido(str(ARQ_AJUSTE_ARTE), _mtime(ARQ_AJUSTE_ARTE)).get("herois") or {}
+
+
 def herois() -> dict:
     """Código do herói (c1144) -> ficha do compêndio."""
     return _lido(str(ARQ_HEROIS), _mtime(ARQ_HEROIS)).get("itens") or {}

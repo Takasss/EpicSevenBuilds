@@ -1,0 +1,7 @@
+{
+  "sobre": "Arte larga do cartão da lista de Personagens que, mesmo aparada, deixa o rosto fora do lugar dos outros. Nos cartões antigos os olhos caem no meio da caixa da arte; estes vêm desenhados mais para um lado. 'deslocamento' é a fração da largura da caixa que a arte anda na tela (negativo puxa para a esquerda). Só vale enquanto a arte tiver a 'largura' anotada: se o arquivo for trocado por outra versão, o ajuste deixa de valer sozinho.",
+  "herois": {
+    "c5019": {"nome": "Azure Blood Dancer Ravi", "largura": 150, "deslocamento": -0.10},
+    "c7072": {"nome": "Scythe of Illusion Sigret", "largura": 133, "deslocamento": -0.12}
+  }
+}
