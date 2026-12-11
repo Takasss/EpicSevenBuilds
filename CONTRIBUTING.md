@@ -20,82 +20,26 @@ lucrativos, feito para a comunidade de Epic Seven em português.
 3. Uma PR por assunto, com uma descrição do que mudou e de como testou.
 4. Só o dono do projeto faz merge e publica. Toda PR passa por revisão.
 
-### Rodar na sua máquina
+### Testes
 
-```powershell
-py -3 -m pip install -r requirements.txt
-copy .env.example .env            # preencha o que for usar
-py -3 admin.py                    # site em http://127.0.0.1:8711
-```
+A pasta `tests/` tem testes em Python (`test_*.py`, com unittest) e testes de
+navegador (`test_*_browser.cjs`, com o Playwright).
 
-### Rodar os testes
-
-Os testes em Python rodam da raiz do projeto:
-
-```powershell
-py -3 -m unittest discover -s tests -p "test_*.py"
-```
-
-Numa cópia nova do repositório eles passam sem internet e sem nenhum dado
-baixado. Uns poucos aparecem como **pulados** (`skipped`): eles conferem dados
-que ficam fora do git, na pasta `cache/`. Pulo não é erro. A mensagem de cada
-pulo diz o que rodar para gerar o dado que falta:
-
-| O que falta | Como gerar (precisa de internet) |
-|---|---|
-| Catálogo de heróis (`cache/herodata.json`) e arte do jogo (`cache/assets/`) | `py -3 scripts/warm_cache.py` |
-| Compêndio de heróis e artefatos (`cache/codex/`) | `py -3 -m e7.e7_codex` |
-| Animações dos heróis (`cache/assets/spine/`) | `py -3 scripts/download_animations.py` |
-
-Rode nessa ordem: as animações usam o catálogo de heróis. O `warm_cache.py`
-demora, porque baixa a arte devagar de propósito para não ser bloqueado. Se
-ele parar no meio, rode de novo: o que já foi baixado não é baixado outra vez.
-
-Os testes do otimizador não dependem desses dados. Sem o catálogo, eles usam
-uma ficha pequena com três heróis (`tests/test_fixtures/herodata-mini.json`).
-
-Se aparecer `FAIL` ou `ERROR` numa cópia nova, é problema de verdade: abra uma
-issue.
-
-O decodificador do extrator de conta não faz parte do repositório público, e
-os testes dele também não estão aqui. O cliente do extrator (`app_desktop/`)
-continua público.
-
-### Testes de navegador
-
-Os `tests/test_*_browser.cjs` abrem o site num navegador de verdade, com o
-Playwright. Eles rodam contra o **servidor isolado de testes**, na porta 18711.
-Nunca rode esses testes contra o site no ar nem contra o painel da porta 8711.
-
-1. Gere os dados da tabela acima. Sem o catálogo de heróis o servidor de
-   testes nem sobe. Sem a arte, o compêndio e as animações, algumas telas
-   ficam incompletas e os testes delas podem falhar.
-2. Instale o Playwright numa pasta qualquer: `npm install playwright` e
-   depois `npx playwright install chromium`.
-3. Num terminal, suba o servidor de testes e deixe aberto:
-   `py -3 tests/test_site.py --serve`
-4. Em outro terminal, na raiz do projeto, rode o teste que quiser:
-
-```powershell
-$env:NODE_PATH = "C:\caminho\da\pasta\node_modules"   # onde o Playwright foi instalado
-$env:TEST_BROWSER = "chromium"
-node tests/test_site_browser.cjs
-```
-
-- `TEST_BROWSER` escolhe o navegador. Sem ele, os testes usam o Microsoft
-  Edge instalado na máquina (`msedge`). Com `chromium`, usam o Chromium que o
-  `npx playwright install chromium` baixou. Com `chrome`, usam o Google Chrome
-  instalado. Fora do Windows, use `chromium`.
-- `SITE_TEST_URL` troca o endereço do servidor. O padrão é
-  `http://127.0.0.1:18711`.
-- Os prints que alguns testes tiram vão para a pasta `scratch/`, que fica fora
-  do git.
-- Algumas telas, como a do Jogador, buscam dados na API oficial do jogo pelo
-  servidor de testes. Esses testes precisam de internet.
-
-O servidor de testes não liga o bot nem as rotinas agendadas. O que os testes
-gravam (edições, GvG, inventário) vai para uma pasta temporária, que
-some quando o servidor fecha.
+- Os testes em Python passam sem internet e sem nenhum dado baixado. Uns
+  poucos conferem dados que ficam fora do git, na pasta `cache/` (catálogo de
+  heróis, arte, compêndio, animações). Sem esses dados eles aparecem como
+  **pulados** (`skipped`), o que não é erro.
+- Os testes do otimizador não dependem desses dados. Sem o catálogo, eles usam
+  uma ficha pequena com três heróis (`tests/test_fixtures/herodata-mini.json`).
+- Os testes de navegador abrem o site num navegador de verdade e rodam contra
+  o **servidor isolado de testes** (`tests/test_site.py`, porta 18711), nunca
+  contra o site no ar nem contra o painel da porta 8711.
+- O servidor de testes não liga o bot nem as rotinas agendadas. O que os testes
+  gravam (edições, GvG, inventário) vai para uma pasta temporária, que some
+  quando o servidor fecha.
+- O decodificador do extrator de conta não faz parte do repositório público, e
+  os testes dele também não estão aqui. O cliente do extrator (`app_desktop/`)
+  continua público.
 
 ### Regras do projeto que pegam quem chega
 

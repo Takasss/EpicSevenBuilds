@@ -7,12 +7,12 @@ A pedido do Taka (o GitHub mostrava ~60 arquivos soltos na raiz), em
 o arquivo mudou de lugar (alguns também mudaram de nome; veja a tabela no
 [README das notas](README.md)):
 
-- `e7_*.py` → `e7/` (pacote). Import: `from e7 import e7_api`. Rotina com
-  `__main__` roda da raiz com `py -3 -m e7.e7_codex --imagens`.
+- `e7_*.py` → `e7/` (pacote). Import: `from e7 import e7_api`. Módulo com
+  `__main__` (rotina) roda como parte do pacote, a partir da raiz.
 - `warm_cache`, `translate_codex`, `check_languages`, `check_artifact_icon`,
   `update_builds_media`, `download_animations`, `import_samuh_builds`,
-  `benchmark_optimizer` → `scripts/` (rodam `py -3 scripts\x.py`; o
-  `e7_taka_builds` importa `scripts.import_samuh_builds`).
+  `benchmark_optimizer` → `scripts/` (o `e7_taka_builds` importa
+  `scripts.import_samuh_builds`).
 - `public_page.html`, `admin_page.html` → `templates/`.
 - `aliases.json`, `characters.json`, `overrides.json`, `ficha_reforja.png` e o
   estado local (`visitas.json`, `estatisticas.json`, `guilds_limpas.json`) → `data/`.
@@ -24,6 +24,7 @@ o arquivo mudou de lugar (alguns também mudaram de nome; veja a tabela no
   `.cmd` do extrator (o ZIP do extrator espera o `.cmd` ao lado de
   `app_desktop\`), README, requirements e `.env*`.
 
-**How to apply:** ao seguir uma nota antiga, procurar o arquivo na pasta
-nova. Mover algo de `windows/` ou o `iniciar.vbs` exige atualizar as tarefas
-agendadas junto. Ver [reiniciar-painel-supervisor](reiniciar-painel-supervisor.md).
+**How to apply:** o arquivo citado por uma nota antiga está na pasta nova.
+As tarefas agendadas apontam para arquivos de `windows/` e para o
+`iniciar.vbs`: mover um deles quebra a tarefa que o usa. Ver
+[reiniciar-painel-supervisor](reiniciar-painel-supervisor.md).

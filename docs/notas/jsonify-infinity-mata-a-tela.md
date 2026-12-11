@@ -17,7 +17,7 @@ Foi o que acontecia no `/api/otimizador/buscar`: o filtro sem máximo guardava
 `float("inf")` e devolvia isso em `filtros`. Ponta aberta agora vai como
 `None` — que é o que ela é ("sem máximo"), e é JSON válido.
 
-**Como reproduzir sem navegador:** `json.dumps(resposta, allow_nan=False)`
+**Como um teste sem navegador enxerga:** `json.dumps(resposta, allow_nan=False)`
 levanta em vez de emitir o literal. É o que o teste do
 `teste_ferramentas.py` faz agora. `allow_nan=False` é a única forma de um
 teste em Python enxergar essa classe de bug.

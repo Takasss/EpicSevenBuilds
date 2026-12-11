@@ -19,7 +19,7 @@ As correções estão no projeto local. Não houve publicação, commit, push ou
 - A nova suíte da timeline verificou todos os 413 heróis/artefatos utilizados nos 917 eventos locais: nenhum código ou endereço de imagem ausente, todas as imagens locais responderam HTTP 200.
 - Cartões, histórico e dicas da timeline foram conferidos em PT → EN → PT. A interface foi verificada em desktop e nas larguras de 390 e 320 pixels, sem transbordamento horizontal da página.
 - As 12 abas públicas foram abertas e tiveram o idioma alternado sem erros de JavaScript.
-- `python scripts/check_languages.py --estrito` terminou sem alertas, usando o catálogo disponível localmente. Os 16 artigos em cache estavam marcados como traduzidos e continham texto diferente do original.
+- O verificador de idiomas (`scripts/check_languages.py`), no modo estrito, terminou sem alertas, usando o catálogo disponível localmente. Os 16 artigos em cache estavam marcados como traduzidos e continham texto diferente do original.
 - As traduções de efeitos preservam os números, as quebras de linha e os marcadores dos textos de origem.
 
 Os testes usaram servidor local isolado. Não constituem verificação da versão publicada nem de conteúdos futuros ainda ausentes do espelho local.

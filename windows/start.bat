@@ -1,15 +1,12 @@
 @echo off
 REM Sobe o bot e o painel de edicao juntos, cada um na sua janela.
-REM As configuracoes e senhas ficam no arquivo .env (veja o .env.example).
+REM As configuracoes e senhas ficam no arquivo .env, fora do git.
 
 cd /d "%~dp0.."
 
 if not exist ".env" (
     echo.
-    echo  [AVISO] Arquivo .env nao encontrado!
-    echo  Criando .env a partir do .env.example...
-    copy .env.example .env
-    echo  Edite o arquivo .env com seu token e configuracoes antes de iniciar.
+    echo  [AVISO] Arquivo .env nao encontrado: bot e painel nao sobem sem ele.
     echo.
     pause
     exit /b 1

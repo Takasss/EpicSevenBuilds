@@ -91,11 +91,8 @@ O parâmetro `incluir_inventario=True` é usado pelo CLI; chamadas antigas da
 função que geram só builds continuam compatíveis. A interface também aceita
 snapshots antigos, derivando a grade das peças já vinculadas.
 
-```powershell
-python scripts/import_samuh_builds.py "caminho/conta-do-samuh.json"
-```
-
-Esse comando publica os equipamentos do arquivo escolhido, inclusive livres.
+Nesse modo o importador publica os equipamentos do arquivo escolhido, inclusive
+livres.
 Não foi executado contra o arquivo público nesta alteração. Testes: 14 casos
 de navegador do inventário, 21 da ficha Samuh, 19 de navegação geral e 61 testes
 Python de rotas/importação, todos passando. Imagens embutidas, dados inválidos,
@@ -103,7 +100,7 @@ itens livres, idiomas, recuperação de erro e largura móvel foram verificados.
 
 ## Ficha de builds
 
-Acesse `/#samuh`. O painel público usa exclusivamente `static/samuh-builds.json`.
+A ficha fica em `/#samuh`. O painel público usa exclusivamente `static/samuh-builds.json`.
 A promoção do visual em 30/09/2026 preservou esse arquivo byte por byte:
 SHA-256 `44a89104c40c4b3174dfcb979432c5c5f5ed4d3fa6cd85a2d7dd032bd10cca82`.
 Ele continha 263 personagens com build e 286 cópias equipadas (os números
@@ -138,9 +135,9 @@ O teste do Taka foi retirado: `/interno/builds-taka` e
 `/api/interno/builds-taka` retornam 404, inclusive com sessão administrativa.
 Não há link para ele no painel. Capturas e arquivos locais não foram publicados.
 
-Para substituir o arquivo público do Samuh, escolha explicitamente o JSON
-correto do Samuh e use `python scripts/import_samuh_builds.py "caminho/arquivo.json"`.
-Nunca copie uma captura de outra conta para `static/samuh-builds.json`.
+O arquivo público do Samuh só muda pela importação, com o
+`scripts/import_samuh_builds.py`, de um JSON escolhido explicitamente como sendo
+do Samuh. Captura de outra conta nunca vai para `static/samuh-builds.json`.
 
 Desde o export de 31/10/2026, quando o arquivo é o `conta.json` do extrator
 (tem `artifacts`), o importador passa as builds pelo mesmo conversor completo
@@ -153,14 +150,8 @@ confirmado; nas demais o grau aparece e o bônus não é somado. Peça livre sem
 atributo principal (três `ecs28*` nesse export) fica fora e é contada em
 `resumo.equipamentos_livres_sem_principal`.
 
-O conversor de dados completos de conta permanece disponível localmente
-(na raiz do projeto):
-
-```powershell
-py -3 -m e7.e7_taka_builds "caminho/conta.json"
-```
-
-O mesmo comando aceita o `autosave.json` do otimizador do Fribbels. Esse formato
+O conversor de dados completos de conta é o `e7/e7_taka_builds.py`. Ele também
+aceita o `autosave.json` do otimizador do Fribbels. Esse formato
 não traz artefato, imprint nem ícones das peças: a página mostra artefato e
 imprint como não informados e usa a arte genérica de cada slot.
 
@@ -191,8 +182,9 @@ opção de habilidade. Dados ausentes ou desconhecidos ficam sem bônus, com
 aviso; não se usa o mínimo ou máximo do catálogo no lugar do valor capturado.
 Passivas e efeitos de habilidades ainda não entram no total. O extrator respeita o limite da cópia do
 artefato (15 + 3 por quebra de limite), mesmo se a experiência acumulada passar
-desse teto. Exportações antigas precisam ser regeneradas a partir da resposta
-salva ou de uma nova captura para corrigir níveis que ultrapassavam esse limite.
+desse teto. Em exportações antigas, os níveis que ultrapassavam esse limite só
+se corrigem quando o arquivo é regenerado a partir da resposta salva ou de uma
+nova captura.
 
 O grau e o modo são informações independentes: `imprint.mode` aceita `self`
 ou `team`, com `modeStatus=confirmed/calculated`. Ausência ou hipótese de modo
@@ -204,7 +196,7 @@ mapeamento, sem reescrever o JSON original.
 O importador também aceita evidências locais em
 `cache/extractor_imprint_confirmations.json`, vinculadas ao ID, código, `d` e
 `opt` exatos (`rawValue`, `rawOption`, `mode`). Isso permite usar um JSON antigo
-sem reescrever a captura. Não reutilize a confirmação se esses valores mudarem.
+sem reescrever a captura. A confirmação deixa de valer se esses valores mudarem.
 
 Progressão é calculada em `app_desktop/extractor_progression.py`, compartilhado
 pelo servidor do extrator e por `e7/e7_taka_builds.py`. O servidor exporta
@@ -224,15 +216,9 @@ Regressão conferida com a imagem do Muwi: nível 50, cinco estrelas e quatro
 despertares; base 764/364/4091 de ataque/defesa/vida, total 1898/664/9305 após
 equipamentos, artefato +20 e imprint próprio de eficácia +18%.
 
-Validação:
-
-```powershell
-python -m unittest tests.test_taka_builds tests.test_samuh tests.test_site -q
-python tests/test_site.py --serve
-# Em outro terminal, com Playwright e Edge disponíveis:
-node tests/test_builds_game_browser.cjs
-node tests/test_samuh_browser.cjs
-```
+Validação: `tests/test_taka_builds.py`, `tests/test_samuh.py` e
+`tests/test_site.py` (unittest), mais os testes de navegador
+`tests/test_builds_game_browser.cjs` e `tests/test_samuh_browser.cjs`.
 
 O teste `test_builds_game_browser.cjs` intercepta a requisição do JSON apenas
 no próprio navegador, usando a captura privada local para validar os campos

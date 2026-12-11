@@ -38,6 +38,7 @@ as threads do otimizador rodam em THREAD_PRIORITY_LOWEST
   outros ficavam com 59%; na baixa ficam com 102%, e o otimizador quase para
   até liberar CPU.
 
-**How to apply:** se `metodo` voltar a `limites_e_blocos` no servidor, o
-primeiro teste é `import numba` no venv. Ver
+**How to apply:** `metodo` igual a `limites_e_blocos` na resposta quer dizer
+que quem respondeu foi o motor NumPy: o núcleo ainda não assumiu ou o numba
+não carregou. Ver
 [otimizador-poda-por-deficit](otimizador-poda-por-deficit.md).

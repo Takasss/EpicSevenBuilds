@@ -416,7 +416,7 @@ ADMIN_SENHA = os.environ.get("EPIC7_ADMIN_SENHA")
 if not ADMIN_USER or not ADMIN_SENHA:
     sys.exit(
         "Defina EPIC7_ADMIN_USER e EPIC7_ADMIN_SENHA antes de rodar o painel "
-        "(no .env, veja o .env.example) — sem isso ninguém consegue logar pra editar."
+        "(no .env) — sem isso ninguém consegue logar pra editar."
     )
 
 # A chave de sessão do Flask precisa sobreviver a reinícios (senão todo mundo

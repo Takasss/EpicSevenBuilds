@@ -1,15 +1,16 @@
 # Monitoramento do EpicSevenBuilds
 
 **Status em 12/10/2026:** a checagem agendada foi removida a pedido do dono.
-Não há mais checagens agendadas nem avisos automáticos. O script continua
-disponível para execução manual.
+Não há mais checagens agendadas nem avisos automáticos. O script
+(`scripts/monitor_site.cjs`) continua no repositório, sem agendamento; o teste
+dele fica em `tests/test_site_monitor.cjs`.
 
 Quando estava agendado, o monitor rodava a cada 6 horas e só avisava quando
 surgia uma falha nova ou quando uma falha se recuperava. Resultados saudáveis e
 incidentes que continuavam iguais não geravam avisos repetidos.
 
-Este monitor não é uma sonda externa independente: roda no computador de quem
-o executa e não detecta nada durante queda de energia, perda de conexão ou
+Este monitor não é uma sonda externa independente: roda num computador comum
+e não detecta nada durante queda de energia, perda de conexão ou
 indisponibilidade desse computador.
 
 ## O que é verificado
@@ -31,27 +32,16 @@ geram incidente. O monitor não reinicia serviços nem corrige o site sozinho.
 O teste usa armazenamento de um navegador descartável e bloqueia métodos HTTP
 diferentes de GET/HEAD. Nenhum inventário ou favorito do usuário é modificado.
 
-## Relatórios e execução manual
+## Relatórios
 
 `logs/site-monitor/latest.json` contém a execução mais recente, duração,
 tentativas, falhas novas, incidentes em andamento e recuperações.
 `logs/site-monitor/incidents.json` conserva as últimas 100 mudanças de estado.
 Uma checagem impedida por falha do navegador não encerra um incidente anterior.
 
-Na raiz do projeto, em PowerShell:
+O código de saída do script diz o resultado: 0 = verificações aprovadas;
+1 = falha confirmada; 2 = falha de execução do próprio monitor. Uma falha do
+monitor não é tratada como sinal de site saudável, e um relatório antigo não
+vale como resultado da execução atual.
 
-```powershell
-$env:NODE_PATH='<pasta node_modules com o playwright>'
-# opcional: quem clonou o projeto aponta para o próprio servidor
-# $env:EPIC7_SITE_URL='https://seu-site'; $env:EPIC7_PAINEL_URL='http://127.0.0.1:8711'
-node scripts/monitor_site.cjs
-node tests/test_site_monitor.cjs
-```
-
-Saídas: 0 = verificações aprovadas; 1 = falha confirmada; 2 = falha de execução
-do monitor. O agendamento deve verificar a data do relatório e não interpretar
-um relatório antigo como resultado da execução atual. Falhas do próprio monitor
-também devem ser comunicadas, sem afirmar que o site está saudável.
-
-O monitor cobre estes fluxos, não todas as funções do site. Se voltar a agendar
-o monitor, use um agendamento só; não crie tarefas duplicadas.
+O monitor cobre estes fluxos, não todas as funções do site.

@@ -12,7 +12,7 @@ Atualização de 13/09/2026. A prioridade desta revisão é a precisão dos cál
 - Execução assíncrona, progresso e cancelamento. Trocar personagem, filtros, inventário ou aba invalida respostas antigas, inclusive quando a primeira solicitação ainda aguarda resposta.
 - Seleção de cópias do mesmo personagem, identificação das peças equipadas, proteção de outros heróis e opção de manter o equipamento atual.
 - Editor de bônus e configurações salvas por personagem/cópia no navegador. O arquivo bruto pode não trazer artefato, imprint, exclusivo ou passivas consolidadas: confira esses campos antes de comparar com o jogo.
-- Painel local reiniciado pelo supervisor existente e validado em `127.0.0.1:8711`. O Waitress 3.0.2, já previsto nas dependências mas ausente do ambiente, foi instalado e confirmado como servidor ativo. A busca assíncrona também foi conferida nesse serviço.
+- O painel roda sobre o Waitress 3.0.2, e a busca assíncrona foi conferida nesse servidor.
 
 ## Comparação medida neste computador
 
@@ -31,14 +31,7 @@ Em um inventário sintético pequeno, a versão anterior levou 0,0419 s e a nova
 
 **Esses números comparam duas versões deste site. Não foi executado um benchmark contra o aplicativo Fribbels ou seu motor com GPU.**
 
-Reprodução a partir da pasta do projeto, usando o Python com as dependências de `requirements.txt`:
-
-```powershell
-python scripts/benchmark_optimizer.py '<pasta do inventário>\gear.txt' --caso ran
-python scripts/benchmark_optimizer.py '<pasta do inventário>\gear.txt' --caso achates
-```
-
-Para comparar uma cópia anterior do motor, acrescente `--motor-anterior caminho\e7_optimizer.py`. A cópia usada nesta revisão ficou em `scratch/optimizer_antes.py`; `scratch` não é versionado. O benchmark só lê o arquivo e imprime métricas, sem alterar as peças.
+As medições saíram do `scripts/benchmark_optimizer.py`, que roda os cenários Ran e Achates e pode comparar o motor atual com uma cópia anterior dele. O benchmark só lê o inventário e imprime métricas, sem alterar as peças.
 
 ## O que significa a conclusão
 
@@ -50,9 +43,9 @@ O contador de aprovadas é exibido como “pelo menos” quando não representa 
 
 ## Validação
 
-- 54 testes de servidor e cálculos passaram: `python -m unittest tests.test_optimizer tests.test_optimizer_jobs tests.test_site tests.test_samuh`.
+- 54 testes de servidor e cálculos passaram, em `tests/test_optimizer.py`, `tests/test_optimizer_jobs.py`, `tests/test_site.py` e `tests/test_samuh.py`.
 - O oráculo enumera todas as 729 combinações de inventários pequenos e compara o ranking dos oito atributos e dez métricas. Há testes de conjuntos, bônus, limites inclusivos, candidatos iniciais, proteção de peças, cancelamento, prazo, memória e isolamento de sessões.
-- 7 testes de navegador específicos do otimizador e 17 regressões gerais passaram: `node tests/test_optimizer_browser.cjs` e `node tests/test_site_browser.cjs`, usando Playwright contra `python tests/test_site.py --serve`. Todos os comandos rodam a partir da raiz do projeto.
+- 7 testes de navegador específicos do otimizador (`tests/test_optimizer_browser.cjs`) e 17 regressões gerais (`tests/test_site_browser.cjs`) passaram, com Playwright contra o servidor isolado de testes.
 - As verificações legadas `testar_otimizador()` e `testar_motor_fribbels()` também passaram. As rotinas de GvG/Garo que escrevem dados reais não foram executadas nessa validação.
 - Conferência visual com o inventário real: Ran com 25 resultados, SPD 322 e indicação de ranking confirmado. A interface também foi testada com largura de 390 pixels e armazenamento local bloqueado.
 

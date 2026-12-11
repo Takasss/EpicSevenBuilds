@@ -18,5 +18,4 @@ O que vale: o site no ar e o ramo `main` deste repositório. Cópias e forks
 rodados por outras pessoas são responsabilidade de quem os roda.
 
 Por favor, não teste contra o site no ar nada que derrube o serviço, apague
-dados ou acesse dados de outras pessoas. Use o servidor de testes local
-(`py -3 tests/test_site.py --serve`).
+dados ou acesse dados de outras pessoas.

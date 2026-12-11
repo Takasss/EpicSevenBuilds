@@ -1,6 +1,6 @@
 @echo off
 REM LEGADO: a tarefa EpicSevenBuilds-Explorador hoje roda windows\atualizar_dados.py
-REM (veja o README). Este arquivo fica so como referencia.
+REM (veja docs/ENTREGA.md). Este arquivo fica so como referencia.
 REM Rotina diaria do Explorador de Herois, chamada pelo Agendador de Tarefas
 REM (tarefa EpicSevenBuilds-Explorador, 3x por dia: 05:00, 13:00 e 21:00).
 REM

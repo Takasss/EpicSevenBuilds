@@ -19,32 +19,22 @@ código do personagem para resolver o nome no catálogo local. Cópias diferente
 do mesmo personagem ficam separadas. Peças livres, IDs da conta e campos brutos
 do export não entram no arquivo público.
 
-## Atualizar as builds
+## Importação
 
-Na pasta do projeto, com o ambiente Python do site:
+Quem gera o snapshot é o `scripts/import_samuh_builds.py`, a partir do export
+de equipamentos. Ele valida o conteúdo antes de substituir o snapshot, mantém o
+arquivo de origem intacto e também pode gravar o resultado em outro arquivo,
+para conferência.
 
-```powershell
-python scripts/import_samuh_builds.py "C:\caminho\gear.txt"
-```
-
-O importador valida o conteúdo antes de substituir o snapshot. Ele mantém o
-arquivo de origem intacto. Para conferir uma importação antes de atualizar:
-
-```powershell
-python scripts/import_samuh_builds.py "C:\caminho\gear.txt" --destino "scratch\builds-conferencia.json"
-```
-
-A importação requer os campos enriquecidos de equipamento (`main`, `substats`)
-e o catálogo em `cache/herodata.json`. Percentuais como 65% usam o valor 65 de
-`main`, não o 0,65 do campo bruto `mainStatValue`.
+A importação depende dos campos enriquecidos de equipamento (`main`,
+`substats`) e do catálogo em `cache/herodata.json`. Percentuais como 65% usam o
+valor 65 de `main`, não o 0,65 do campo bruto `mainStatValue`.
 
 Herói novo no jogo entra no catálogo sozinho, mas a animação dele só aparece
-depois de rodar `scripts/download_animations.py` de novo.
+depois que o `scripts/download_animations.py` espelhar o rig dele.
 
-O novo snapshot é servido como arquivo estático e não exige reiniciar o painel.
-Recarregue a página para buscá-lo imediatamente. A aba revalida o arquivo ao
-ser aberta novamente depois de um minuto. Em outra instalação, publique também
-os arquivos de interface e o snapshot no servidor usado pelo site.
+O snapshot é servido como arquivo estático, então trocá-lo não exige reiniciar
+o painel. A aba revalida o arquivo ao ser aberta novamente depois de um minuto.
 
 ## O que aparece
 
@@ -77,13 +67,10 @@ atributos finais do jogo, porque faltam também os efeitos das passivas.
 
 A ficha desenha o rig de idle do personagem com o runtime da Spine. Os arquivos
 ficam em `cache/assets/spine/` e o índice que liga código de herói a rig fica em
-`static/animations.json`. Baixar tudo:
+`static/animations.json`. Quem espelha os rigs é o
+`scripts/download_animations.py`.
 
-```powershell
-python scripts/download_animations.py
-```
-
-São 453 rigs, cerca de 0,5 GB, e uma segunda execução só pega o que falta. O
+São 453 rigs, cerca de 0,5 GB, e uma segunda passada só pega o que falta. O
 material vem do e7codex, que republica o do jogo já convertido para o formato
 3.8 mesmo quando o original é 2.1 — por isso um runtime único lê todos. Não dá
 para apontar a página direto para lá: aquele host não manda CORS e o CSP daqui é
@@ -178,11 +165,11 @@ variante `<código>_1`, usada nos lançamentos recentes. Os quatro restantes —
 Archdemon's Shadow (`c5004`), Desert Jewel Basar (`c2053`), Mighty Scout
 (`m0063`) e Wild Angara (`m0171`) — não estão no índice do e7codex nem no CDN
 deles (404 nos quatro), então não há rig para espelhar; se um dia aparecerem
-por lá, basta rodar o script de novo. Eles, e qualquer herói novo antes da
-próxima execução do script, aparecem com a arte parada. Ela é a faixa de 189x89
+por lá, a próxima passada do script os pega. Eles, e qualquer herói novo antes
+da próxima passada do script, aparecem com a arte parada. Ela é a faixa de 189x89
 do catálogo do jogo e não é ampliada além do dobro: esticada até encher o palco
 virava um borrão. Essa arte também é usada quando a animação falha ao carregar, mantendo
-o mesmo espaço reservado. O mesmo vale para uma instalação sem o espelho: o
+o mesmo espaço reservado. O mesmo vale quando falta o espelho local: o
 `static/animations.json` é versionado, mas os rigs não (moram em `cache/`).
 
 O `static/spine-player.js` é cópia local do runtime da Esoteric Software,
@@ -201,7 +188,7 @@ WebGL anterior.
 ## Ícones de equipamento
 
 Slot e subatributo vêm do mesmo lugar que os ícones de conjunto: os assets do
-fribbels, espelhados em `cache/assets/` por `python scripts/warm_cache.py`. São 17
+fribbels, espelhados em `cache/assets/` pelo `scripts/warm_cache.py`. São 17
 arquivos de poucos KB, baixados uma vez. O
 `/api/icones/equipamento` devolve tudo já chaveado do jeito que o snapshot
 guarda — conjunto pela chave curta, slot pelo nome do slot, subatributo pelo
@@ -217,14 +204,7 @@ para servir com honestidade.
 
 ## Verificação
 
-A partir da raiz do projeto:
-
-```powershell
-python -m unittest tests.test_samuh tests.test_site -v
-node tests/test_samuh_browser.cjs
-node tests/test_site_browser.cjs
-```
-
-Os testes de navegador requerem Playwright e o servidor isolado iniciado com
-`python tests/test_site.py --serve`, por padrão em `http://127.0.0.1:18711`.
+A aba é coberta por `tests/test_samuh.py` e `tests/test_site.py` (unittest) e
+pelos testes de navegador `tests/test_samuh_browser.cjs` e
+`tests/test_site_browser.cjs`, que rodam contra um servidor isolado de testes.
 Eles não salvam equipamentos nem alteram a conta do Samuh.

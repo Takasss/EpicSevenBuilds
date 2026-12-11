@@ -7,7 +7,8 @@ havia um encerramento final registrado que identificasse a causa da ausência
 dos processos. A antiga tarefa de logon iniciava processos separados e
 terminava, sem recuperar um supervisor que desaparecesse.
 
-Foi instalada `EpicSevenBuilds-Bot`, independente de `EpicSevenBuilds-Painel`:
+Desde então o bot tem a tarefa `EpicSevenBuilds-Bot`, independente de
+`EpicSevenBuilds-Painel`:
 
 - Usa o mesmo usuário de logon, com privilégios normais.
 - Inicia no logon, verifica recuperação a cada minuto, ignora uma segunda
@@ -20,24 +21,14 @@ Foi instalada `EpicSevenBuilds-Bot`, independente de `EpicSevenBuilds-Painel`:
 - Registra o controlador em `logs/bot-supervisor.log` e o bot em
   `logs/teste.log`. `iniciar.vbs` delega à tarefa instalada.
 
-Às 21:51:12, o novo controlador iniciou o bot. Às 21:51:16, o log confirmou
-a conexão ao Gateway e o login de EpicSevenBuilds#0964, seguido da sincronização
+Às 21:51:12 daquele dia, o novo controlador iniciou o bot. Às 21:51:16, o log
+confirmou a conexão ao Gateway e o login do bot, seguido da sincronização
 global de `/personagem`. A tarefa do painel continuou em execução.
 
-Comandos de operação em PowerShell, a partir da raiz:
-
-```powershell
-Get-ScheduledTask -TaskName EpicSevenBuilds-Bot
-Get-ScheduledTaskInfo -TaskName EpicSevenBuilds-Bot
-Get-Content logs/bot-supervisor.log -Tail 20
-Get-Content logs/teste.log -Tail 30
-Start-ScheduledTask -TaskName EpicSevenBuilds-Bot
-```
-
-Não inicie outro `python bot.py` ou `python teste.py` quando a tarefa já estiver
-ativa. Para reiniciar, identifique o Python filho do controlador do bot e
-encerre somente esse worker, aguardando a recuperação. O mutex impede outro
-controlador, mas uma execução manual direta do bot não usa esse mutex.
+Quando só o Python do bot é encerrado, o controlador o recupera sozinho. O
+mutex impede um segundo controlador, mas não alcança um bot iniciado fora da
+tarefa: nesse caso haveria dois bots com o mesmo token, e cada comando seria
+respondido duas vezes.
 
 A supervisão exige o computador ligado e a sessão do usuário aberta. Ela
 recupera processos encerrados; reconexões de rede ficam a cargo do cliente

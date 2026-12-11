@@ -1,8 +1,8 @@
 # Linha do tempo: complementos oficiais
 
-O histórico comunitário continua em `cache/codex/timeline.json`. Atualização
-pontual: executar `_espelhar_timeline` em `e7.e7_codex` com uma sessão aiohttp;
-a manutenção existente já o chama durante a atualização do compêndio.
+O histórico comunitário continua em `cache/codex/timeline.json`. Quem o espelha
+é o `_espelhar_timeline` do `e7.e7_codex`, chamado pela rotina durante a
+atualização do compêndio.
 
 `data/timeline_official.json` guarda complementos revisados na Stove. A leitura
 mescla por tipo/início/fim, priorizando o elenco oficial sem duplicar a rotação.
@@ -48,11 +48,11 @@ https://page.onstove.com/epicseven/global/view/14670002:
   no servidor. O `/assets/spine` cai nessa pasta quando o espelho não tem o
   arquivo, e o `download_animations` põe esses rigs no manifesto na frente dos
   do e7codex, porque o rig local tem o personagem inteiro e o e7codex pode
-  publicar só uma camada do retrato (na Psyche, o `_1` são só as asas). Só
-  apagar a pasta (no servidor) quando o rig do e7codex mostrar o herói
+  publicar só uma camada do retrato (na Psyche, o `_1` são só as asas). A
+  pasta só deixa de ser necessária quando o rig do e7codex mostrar o herói
   inteiro. Como a pasta não está no git, o manifesto versionado
-  não aponta para esses rigs; quem os põe no do servidor é a rotina ou
-  `download_animations --so-jogo`.
+  não aponta para esses rigs; quem os põe no do servidor é o
+  `download_animations`, chamado pela rotina.
 - `c5019` e `c7072` são heróis revelados no E7WC 2026 e na prévia de
   dezembro, ainda sem nota de atualização da Stove: **Azure Blood Dancer
   Ravi** (`c5019`, troca o fogo pelo gelo) e **Scythe of Illusion Sigret**

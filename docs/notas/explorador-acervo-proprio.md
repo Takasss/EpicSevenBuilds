@@ -23,16 +23,13 @@ economia — se o roster passar do que a varredura diária alcança, cada jogado
 demora dias para ser revisitado e a janela de 100 partidas estoura. Ao mexer no
 teto, mexa junto no `--limite` do `.bat`.
 
-**Armadilha do agendador (custou um dia de dado):** `schtasks /create /tr` come
-as aspas do caminho. Como o projeto pode ficar numa pasta com espaços no nome,
-a tarefa nasce com `Execute` cortado no primeiro espaço e o resto virando
-argumento — falha silenciosa com `0x80070002`. Pior: `schtasks /query` imprime
-`Execute + Arguments` concatenados, então a conferência parece correta.
-
-Criar e verificar sempre pelo módulo do PowerShell:
-`New-ScheduledTaskAction -Execute "<caminho>" -WorkingDirectory "<pasta>"`, e
-conferir `(Get-ScheduledTask -TaskName X).Actions[0].Execute` isolado, mais
-`LastTaskResult` (0 = ok).
+**Armadilha do agendador (custou um dia de dado):** o `schtasks` comeu as
+aspas do caminho. Como o projeto pode ficar numa pasta com espaços no nome,
+a tarefa nasceu com `Execute` cortado no primeiro espaço e o resto virando
+argumento — falha silenciosa com `0x80070002`. Pior: a consulta do `schtasks`
+imprime `Execute + Arguments` concatenados, então a conferência parecia
+correta. A tarefa foi refeita pelo módulo de tarefas agendadas do PowerShell,
+que guarda o caminho e a pasta de trabalho separados.
 
 **Tarefas agendadas do projeto (2026-09-03):** só duas. `EpicSevenBuilds` sobe
 bot e painel no logon via `iniciar_oculto.vbs`, e `EpicSevenBuilds-Explorador`

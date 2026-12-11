@@ -33,8 +33,8 @@ do encerramento. Após a recuperação, a lista de personagens respondeu em
   acompanha o painel existente sem iniciar outra instância. Quando esse
   painel externo encerra, aguarda 45 segundos para permitir que um supervisor
   antigo/manual o recupere antes de assumir a inicialização.
-- `windows/supervisor.bat` continua disponível para a inicialização separada
-  do bot e operação manual; não é mais usado pela tarefa do painel.
+- `windows/supervisor.bat` continua existindo para a inicialização separada
+  do bot; não é mais usado pela tarefa do painel.
 - `iniciar.vbs` delega a inicialização do painel à tarefa instalada. O bot
   continua separado.
 
@@ -67,29 +67,13 @@ confirmou ausência de janela de console tanto no supervisor quanto no worker
 inicial e no worker recuperado (`GetConsoleWindow` igual a zero). As três
 rotas públicas voltaram a responder HTTP 200.
 
-## Consultas e recuperação manual
+## Comportamento da tarefa
 
-Na raiz do projeto, em PowerShell:
+Com a tarefa em execução, a tentativa periódica a cada minuto pode registrar
+um resultado de instância já ativa: é o esperado, porque ela ignora uma nova
+execução enquanto a anterior está viva.
 
-```powershell
-Get-ScheduledTask -TaskName EpicSevenBuilds-Painel
-Get-ScheduledTaskInfo -TaskName EpicSevenBuilds-Painel
-Get-NetTCPConnection -State Listen -LocalPort 8711
-Get-Service cloudflared
-Get-Content logs/painel-supervisor.log -Tail 30
-Get-Content logs/admin.log -Tail 30
-Start-ScheduledTask -TaskName EpicSevenBuilds-Painel
-```
-
-Com a tarefa em execução, a tentativa periódica pode registrar um resultado
-de instância já ativa; confira também o estado `Running`, a porta e o HTTP.
-Não inicie outro `python admin.py` para tentar corrigir a mesma instância.
-
-`Stop-ScheduledTask` pode deixar processos filhos ativos. O wrapper acompanha
-esses processos na próxima tentativa. Para um reinício do Python, identifique
-o PID que escuta na porta 8711 e encerre somente esse processo; o supervisor
-deve recuperá-lo. Não encerre o bot `teste.py` nem o serviço Cloudflared.
-
-Confirme HTTP 200 em `/`, `/api/auth` e `/api/herois`, localmente e no domínio
-público. Não coloque tokens, conteúdo de `.env` ou dados privados nos logs de
-diagnóstico.
+Parar a tarefa pode deixar processos filhos ativos; o wrapper volta a
+acompanhá-los na tentativa seguinte. Quando só o Python do painel é encerrado,
+o supervisor o recupera sozinho, sem afetar o bot (`teste.py`) nem o serviço
+Cloudflared.

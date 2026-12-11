@@ -32,25 +32,17 @@ A primeira execução após criar os índices levou 416 ms: o custo de migraçã
 aconteceu no preparo, antes de recarregar o painel, e não está oculto na
 mediana. As nove respostas completas tiveram SHA-256 idêntico antes/depois.
 
-## Validação e publicação
+## Validação
 
-- 21 testes: `python -m unittest tests.test_pve tests.test_gvg_rta`.
+- 21 testes, em `tests/test_pve.py` e `tests/test_gvg_rta.py`.
 - Casos de empate, diversidade, limites, roster e mutação de nomes no GvG.
 - Contadores PvE ao passar por pendente, falha temporária, indisponível e
   concluído; uso do índice parcial confirmado pelo plano de execução.
-- Publicados somente `e7/e7_pve.py` e `e7/e7_gvg_rta.py`, após conferir os hashes
-  da versão anterior no servidor. Alterações locais de outras tarefas ficaram fora.
-- Backup dos módulos anteriores numa pasta de backups no servidor.
-- O worker do painel foi recarregado pelo supervisor existente; nenhuma
-  instância manual ou alteração no bot foi solicitada pelo procedimento.
-- O processo que escuta a porta do painel foi trocado por um novo, recriado
-  pelo supervisor.
+- A mudança ficou só em `e7/e7_pve.py` e `e7/e7_gvg_rta.py`.
 - `/`, `/api/herois`, os counters/defesas GvG e catálogo/ranking PvE responderam
-  HTTP 200 depois da recarga. As quatro respostas JSON públicas comparadas
+  HTTP 200 depois da troca. As quatro respostas JSON públicas comparadas
   permaneceram idênticas, incluindo o feedback existente de GvG e os
   5.855 recortes PvE com zero tarefas pendentes.
 
-Resultados locais em `scratch/query-performance-before.json` e
-`scratch/query-performance-after.json`; os resultados do servidor ficam nos
-arquivos de mesmo nome em sua pasta scratch. A matriz RTA do servidor é
-mais recente que a local; as comparações usam cada ambiente separadamente.
+A matriz RTA do servidor é mais recente que a local; as comparações usam cada
+ambiente separadamente.

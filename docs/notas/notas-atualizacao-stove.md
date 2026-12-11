@@ -42,8 +42,8 @@ da semana com ~30 min de atraso; as 23h cobrem o que sai em qualquer dia.
 português para pedir a ela (`translation_yn=Y` devolve o original). O que
 funciona **sem chave** é `https://clients5.google.com/translate_a/t?client=
 dict-chrome-ex`, que aceita vários `q=` e devolve um array na mesma ordem —
-esse é o padrão (`EPIC7_TRADUTOR=google`). O `translate_a/single` do
-`translate.googleapis.com` responde 429; não insistir nele. `deepl` e
+esse é o tradutor padrão (variável `EPIC7_TRADUTOR`). O `translate_a/single`
+do `translate.googleapis.com` responde 429 e não serve. `deepl` e
 `anthropic` continuam como opções por chave.
 
 **How to apply — o post vem escrito para fundo branco.** O editor da Stove

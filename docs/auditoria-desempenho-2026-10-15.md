@@ -80,7 +80,7 @@ Testes: 343 Python e as 16 suítes de navegador, contra a 18711.
   pixels conferidos): 433 → 284 MB nos 456 rigs; atlas e JSON com `?v=` por
   rig. A pose fica visível até a animação ficar pronta (transição suave).
 - **Vídeos de ilustração** recodificados para 1280 px (VP9), gerados pelo
-  `update_builds_media --miniaturas --ffmpeg`. O índice aponta para a
+  `update_builds_media`, com FFmpeg. O índice aponta para a
   versão leve quando ela existe.
 - **Busca de jogador** (`e7_gg`, `tests/test_jogador_swr.py`):
   - com arquivo local, responde na hora e sincroniza em segundo plano

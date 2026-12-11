@@ -52,7 +52,7 @@ e mede o idle para enquadrar; o cache evita repetir essa calibração.
 ## Teto de 60 FPS (medido depois)
 
 Edge 156, monitor de 165 Hz, mesmo benchmark, comparando o código final com
-e sem o teto (`SPINE_BASELINE` com o corte desligado):
+e sem o teto (o mesmo palco com o corte desligado):
 
 | Personagem | FPS | Thread principal | CPU dos processos do navegador |
 | --- | --- | --- | --- |
@@ -95,10 +95,9 @@ continua exigindo mais trabalho que 60 ou 30 FPS.
 Brave não estava instalado: foi usado o
 [ZIP oficial 1.98.63](https://github.com/brave/brave-browser/releases/tag/v1.98.63),
 com SHA-256 conferido e perfil temporário. Não houve instalação nem alteração
-de perfis pessoais. Resultados e traços estão em `scratch/animation-performance/`,
-ignorado pelo Git.
+de perfis pessoais. Resultados e traços ficaram fora do Git.
 
-## Verificação e reprodução
+## Verificação
 
 Validação final: Edge **11/11**; Chrome, Brave, Firefox, Chromium e WebKit
 **9/9 cada**. O WebKit é o motor fornecido pelo Playwright para testes no
@@ -110,22 +109,18 @@ acompanhou o `requestAnimationFrame` disponível, sem limitar artificialmente.
 Regressões aprovadas: Builds 21/21, Samuh 21/21, site 19/19,
 desempenho do site 4/4 e backend do site 43/43.
 
-Servidor isolado: `python tests/test_site.py --serve`.
+Os testes rodam contra o servidor isolado de testes.
 
-- `node tests/test_spine_performance_browser.cjs`: teto de 60 FPS, pausa, foco da janela,
+- `tests/test_spine_performance_browser.cjs`: teto de 60 FPS, pausa, foco da janela,
   persistência, modal, heróis, Samuh, idioma, abas, invisibilidade, resize 2×,
   cache, storage bloqueado, imagens da lista e restauração de contexto.
   No Edge também compara pixels de seis rigs em oito poses com o renderizador
   original e testa WebGL1. A comparação usa cor premultiplicada e tolerância
   mínima de arredondamento nas bordas MSAA; não exige hashes idênticos.
-- `node tests/benchmark_spine_browser.cjs`: comparação opcional;
-  `SPINE_BASELINE` e `PUBLIC_BASELINE` apontam para cópias anteriores dos scripts.
-  Saída: `scratch/animation-performance/native-<navegador>.json`.
-- `TEST_BROWSER`: msedge, chrome, brave, firefox, chromium ou webkit.
-  `TEST_BROWSER_EXECUTABLE` seleciona o executável do Brave;
-  `PLAYWRIGHT_MODULE` permite usar a instalação compatível de testes.
+- `tests/benchmark_spine_browser.cjs`: comparação opcional entre o código atual
+  e cópias anteriores dos scripts, de onde saíram as tabelas acima.
 - Regressões: `test_builds_browser.cjs`, `test_samuh_browser.cjs`,
   `test_site_browser.cjs`, `test_site_performance_browser.cjs` e
-  `python -m unittest tests.test_site -q`.
+  `tests/test_site.py`.
 
 As medições anteriores limitadas a 30 FPS foram substituídas por estas.

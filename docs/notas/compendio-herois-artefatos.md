@@ -355,9 +355,9 @@ Mafiosa no e7codex e não no site. Duas falhas no `_espelhar_lancamentos`:
 
 **Trajes e exclusivo (01/11/2026):** nome de traje só existe em inglês (e7codex); a versão PT é
 tradução minha em `TRAJES_PT` no `scripts/download_animations.py` — traje novo sai em inglês até
-entrar lá. O manifesto do servidor é mais novo que o do PC (o servidor regenera): ao mexer no
-`static/animations.json`, partir da cópia de lá. Exclusivo de efeito único vem do CeciliaBot com
+entrar lá. O manifesto do servidor é mais novo que o do PC, porque o servidor regenera o
+`static/animations.json` (por isso a publicação nunca o envia). Exclusivo de efeito único vem do CeciliaBot com
 duas vagas vazias (a nota oficial confirma: exclusivo novo tem efeito único); o `admin.py` filtra
 efeito sem texto. Nome de exclusivo que falta no CeciliaBot sai da nota da Stove que o lançou — a
-tabela costuma ser IMAGEM (cloudfront), dá para ler com o Read; vai em `NOMES_DE_EXCLUSIVO` no admin.py.
+tabela costuma ser IMAGEM (cloudfront), então o nome é lido na imagem e escrito em `NOMES_DE_EXCLUSIVO` no admin.py.
 As notas não trazem nome PT de nada (fórum só em inglês; o PT da aba é Google).

@@ -37,6 +37,8 @@ bateria era falta de porta local, não regressão. Desde 10/12/2026 o servidor
 de testes usa o waitress e reaproveita a conexão, e a bateria inteira cabe
 nas portas (veja `docs/ENTREGA.md`).
 
-**How to apply:** testar contra a 18711; produção com "monitor" no
-User-Agent; subir ?v= só no fim ([versao-de-asset-so-no-fim](versao-de-asset-so-no-fim.md)); publicar
-com o script ([publicar-por-script](publicar-por-script.md)).
+**How to apply:** os testes rodam num servidor isolado, não no site no ar;
+acesso com "monitor" no User-Agent não entra na contagem de visitas (o
+`e7/e7_visits.py` o trata como robô); o ?v= sobe só no fim
+([versao-de-asset-so-no-fim](versao-de-asset-so-no-fim.md)); a publicação é
+feita por script ([publicar-por-script](publicar-por-script.md)).

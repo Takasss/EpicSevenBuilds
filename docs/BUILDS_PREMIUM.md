@@ -139,8 +139,7 @@ e 700x850, a capa de animação em 960 e 480. O índice registra as duas e a pá
 monta `srcset`, então tela comum baixa a metade — menos do que baixava antes
 desta mudança — e tela de densidade dupla ganha o dobro de resolução.
 
-As reduzidas saem da cópia local já baixada, não de um segundo download. Rodar
-só elas: `python scripts/update_builds_media.py <indice> --reduzidas`.
+As reduzidas saem da cópia local já baixada, não de um segundo download.
 
 A carta do artefato é a exceção: 378x598 é o tamanho máximo que existe na fonte
 (o `art_lobby` do catálogo é uma tirinha de 260x92). No visualizador ela usa
@@ -170,8 +169,8 @@ capa da animação em 24 KB em vez de 79.
 O ícone de artefato era o desperdício restante. O espelho guarda o PNG como a
 Smilegate publica — até 717x717 e 459 KB — para uma imagem que a ficha desenha
 com 48 px. A versão WebP de 256 px fica ao lado, o `icone_artefato_local` a
-prefere e o PNG continua como reserva. Gerar de novo:
-`python scripts/warm_cache.py` chama `gerar_icones_leves()`, que não baixa nada.
+prefere e o PNG continua como reserva. Quem gera essas versões é o
+`gerar_icones_leves()`, chamado pelo `scripts/warm_cache.py`; ele não baixa nada.
 
 ## Desempenho e atualização
 
@@ -181,32 +180,26 @@ o personagem; animações de habilidade e ilustrações completas, apenas no cli
 Fechar o visualizador, trocar de personagem/aba ou ocultar a página remove a
 mídia animada do DOM e interrompe a reprodução.
 
-Para atualizar o catálogo e preparar novas artes, na pasta do projeto:
+O `scripts/update_builds_media.py` lê o índice público do E7 Codex
+(`units.json`), prepara as poses e as capas e grava o `builds-media.json`.
 
-```powershell
-curl.exe --fail --location --user-agent 'Mozilla/5.0' https://e7codex.com/data/units.json --output scratch/e7codex-units.json
-python scripts/update_builds_media.py scratch/e7codex-units.json --artes --miniaturas
-```
+As capas de WebM/MP4 são tiradas com FFmpeg; servir os arquivos já preparados
+não depende dele. Para tirar a capa, o script baixa cada animação uma vez e
+também mantém os vídeos de ilustração em disco. Arquivo já preparado é pulado,
+de modo que uma nova passada só pega as animações novas.
 
-Para gerar capas de WebM/MP4, use FFmpeg instalado no PATH ou informe seu caminho
-com `--ffmpeg C:/caminho/ffmpeg.exe`. Não é necessário FFmpeg para servir os
-arquivos já preparados. O `--miniaturas` baixa cada animação uma vez para tirar
-a capa e também mantém os vídeos de ilustração em disco. Arquivo já preparado
-é pulado, de modo que rodar de novo só pega as animações novas.
+Por padrão o preparo pula tudo que já está em disco — é o que torna a execução
+repetida barata, e também o que impede uma mudança de resolução, de qualidade
+ou de proporção de alcançar os arquivos antigos sem refazer tudo.
 
-Sem `--refazer`, o preparo pula tudo que já está em disco — é o que torna a
-execução repetida barata, e também o que impede uma mudança de resolução, de
-qualidade ou de proporção de alcançar os arquivos antigos.
-
-O comando exige Pillow, já utilizado pelo projeto. Poses existentes são
+O preparo das imagens usa Pillow. Poses existentes são
 reutilizadas; o índice é gravado depois da preparação. O navegador revalida o
 índice a cada nova visita e o mantém em memória durante a navegação. Ambos os
 manifestos, de mídia e de rigs, usam `cache: no-cache`; o servidor também envia
 `max-age=0` em JSON sem versão para evitar catálogos antigos por 30 dias.
 
-`cache/` não é versionado. Copie as poses junto com os demais assets ao instalar
-o site em outro computador, ou execute o comando acima. Sem a pose local, a
-ficha tenta a fonte remota e depois a arte anterior. Falhas de mídia não impedem
+`cache/` não é versionado: as poses preparadas não estão no repositório. Sem a
+pose local, a ficha tenta a fonte remota e depois a arte anterior. Falhas de mídia não impedem
 a leitura das builds. As habilidades e ilustrações WebP continuam na fonte
 remota; as ilustrações WebM usam o espelho local, com a fonte como reserva.
 
@@ -250,13 +243,8 @@ para 1579 px dentro de um palco de 650 e saía cortada embaixo.
 
 ## Verificação
 
-Com `python tests/test_site.py --serve` em execução, a partir da raiz do projeto:
-
-```powershell
-node tests/test_builds_browser.cjs
-node tests/test_site_browser.cjs
-```
-
-Os testes usam dados sintéticos para verificar carregamento sob demanda,
+Os testes de navegador `tests/test_builds_browser.cjs` e
+`tests/test_site_browser.cjs` rodam contra um servidor isolado de testes e usam
+dados sintéticos para verificar carregamento sob demanda,
 Escape/foco, falhas e novas tentativas, respostas atrasadas, filtros combinados,
 aprimoramento, idioma e largura da tela. Não escrevem inventários nem overrides.

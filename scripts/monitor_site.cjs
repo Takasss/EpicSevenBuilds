@@ -1,11 +1,9 @@
 // Read-only production smoke checks. Favorites live in a disposable browser.
 //
-// Ferramenta do dono: confere o site no ar e o painel local. Quem clonar o
-// repositório deve apontar para o próprio servidor, nunca para o site do
-// projeto, com estas variáveis de ambiente:
-//   EPIC7_SITE_URL    site público  (padrão: https://epicseven.takinhaflix.com)
-//   EPIC7_PAINEL_URL  painel local  (padrão: http://127.0.0.1:8711)
-// Como rodar e o que é verificado: docs/monitoramento-site.md.
+// Ferramenta do dono: confere o site no ar e o painel local. Os endereços
+// conferidos vêm de EPIC7_SITE_URL (padrão: https://epicseven.takinhaflix.com)
+// e EPIC7_PAINEL_URL (padrão: http://127.0.0.1:8711).
+// O que é verificado: docs/monitoramento-site.md.
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const assert = require('node:assert/strict');

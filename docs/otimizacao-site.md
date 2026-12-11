@@ -58,12 +58,8 @@ externas e o dispositivo do visitante também afetam o resultado.
   tentativa, navegação por teclado e retorno de inglês para português.
 - Quatro páginas medidas sem erros de JavaScript; site público e rotas
   essenciais respondendo HTTP 200 após a aplicação.
-- Reiniciado somente o worker do painel pelo supervisor sem console;
-  o processo do bot foi preservado e `/api/status` confirmou `online: true`.
+- O bot seguiu no ar durante a troca e `/api/status` confirmou `online: true`.
 - JSON do Samuh preservado: SHA-256
   `44A89104C40C4B3174DFCB979432C5C5F5ED4D3FA6CD85A2D7DD032BD10CCA82`.
 
-As medições detalhadas estão em `scratch/site-perf-before.json` e
-`scratch/site-perf-after.json`; o coletor é `scratch/measure_site.cjs`.
-Os testes de navegador funcionais usam o servidor isolado
-`python tests/test_site.py --serve`, na porta 18711.
+Os testes de navegador funcionais usam o servidor isolado de testes.

@@ -149,6 +149,6 @@ por padrão; DeepL ou Anthropic, se configurados).
 
 ## Dependências
 
-As bibliotecas instaladas por `pip install -r requirements.txt` e o
-Playwright (usado só nos testes de navegador) têm licenças próprias. Elas não
-estão copiadas neste repositório.
+As bibliotecas Python listadas em `requirements.txt` e o Playwright (usado só
+nos testes de navegador) têm licenças próprias. Elas não estão copiadas neste
+repositório.

@@ -11,8 +11,8 @@ Corrigido em 22/10/2026 depois de o Taka reclamar.
   ficava encostada na borda de um cartão com `overflow:hidden`. O observador
   nunca a dava como visível, e o retrato (que tem tamanho fixo) carregava.
 - Correção: `img[data-src] { min-width:1px; min-height:1px }` em public.css.
-- Para conferir: `#exp-lista .item img.arte` com `src` vazio e só `data-src`
-  é este bug de novo.
+- Sinal deste bug: `#exp-lista .item img.arte` com `src` vazio e só
+  `data-src`.
 
 **Arte que "pisca" com outro tamanho.**
 - Dois lugares:
@@ -23,9 +23,9 @@ Corrigido em 22/10/2026 depois de o Taka reclamar.
   tamanho final, com trava de 2,5 s para nunca sumir de vez.
 - Todo ramo de `enquadrarArte` que termina tem de tirar a classe. O ramo do
   `.arena-spotlight` não tirava, e a arte só aparecia pela trava.
-- Detector usado: script com `requestAnimationFrame` registrando tamanho, src e
-  opacidade de cada `img` grande (scratchpad `otim/pisca.cjs`).
-- Para recarregar entre rotas, ir para `about:blank` antes: mudar só o `#`
-  não recarrega o documento.
+- O pulo foi achado com um script temporário (fora do repositório) que, a cada
+  `requestAnimationFrame`, registrava tamanho, src e opacidade de cada `img`
+  grande. Mudar só o `#` não recarrega o documento, então cada rota era
+  medida a partir de uma página em branco.
 
 Relacionado: [auditoria-desempenho-parcial](auditoria-desempenho-parcial.md), [versao-de-asset-so-no-fim](versao-de-asset-so-no-fim.md).

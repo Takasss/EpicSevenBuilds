@@ -30,7 +30,7 @@ Antes de ler:
 - [Guia Jogador no painel](guia-jogador-rta-painel.md) — um jogador só (Samuhrado), com arquivo local que passa das 100 partidas da API.
 - [Notas de atualização da Stove](notas-atualizacao-stove.md) — a aba puxa o fórum oficial; a tradução para PT sai sem chave (Google), blindando nomes e glossário.
 - [Auditoria de desempenho](auditoria-desempenho-parcial.md) — quatro levas de melhorias no ar e commitadas em 16/10.
-- [Reiniciar o painel](reiniciar-painel-supervisor.md) — matar o processo basta; o supervisor.bat sobe sozinho, não abrir cmd nova.
+- [Reiniciar o painel](reiniciar-painel-supervisor.md) — o supervisor.bat sobe o painel de novo quando o processo morre; uma cmd aberta à mão duplicava o painel.
 - [Explorador e acervo próprio](explorador-acervo-proprio.md) — a varredura não pode falhar: a API só guarda 100 partidas por jogador.
 - [Histórico de jogadores sem teto](historico-de-jogadores-sem-teto.md) — partidas de todo mundo ficam inteiras; correção de segurança não poda isso.
 - [Compêndio de heróis e artefatos](compendio-herois-artefatos.md) — o texto do jogo vem do CeciliaBot espelhado em disco; fração vem dividida por dez.
@@ -42,7 +42,7 @@ Antes de ler:
 - [Otimizador: poda por déficit](otimizador-poda-por-deficit.md) — o Fribbels varre tudo na GPU; aqui o filtro tem que cortar combinação antes.
 - [CSS global vaza em painel novo](css-global-vaza-em-painel-novo.md) — `section > header` do public.css reestiliza markup semântico de aba nova sem avisar.
 - [Versão de asset só no fim](versao-de-asset-so-no-fim.md) — subir o ?v= no meio do trabalho prende visitantes na versão intermediária por 30 dias.
-- [Testes de navegador (Playwright)](testes-de-navegador-playwright.md) — o pacote fica fora do projeto (aponte o NODE_PATH); rodar contra a 18711, não o site no ar.
+- [Testes de navegador (Playwright)](testes-de-navegador-playwright.md) — o pacote não faz parte do projeto; os testes rodam contra um servidor isolado na 18711, nunca contra o site no ar.
 - [Nomes de herói em PT](nomes-de-heroi-em-pt.md) — só a exibição traduz; o nome em inglês segue sendo a chave de URL, API e dado salvo.
 - [Não truncar arquivo ao editar](editar-arquivo-nao-truncar.md) — open('w') com surrogate zerou o admin.py; backup no file-history do Claude Code.
 - [Estrutura de pastas](estrutura-de-pastas.md) — desde 01/10/2026 os arquivos da raiz estão em e7/, scripts/, templates/, data/, windows/; notas antigas citam o caminho velho.

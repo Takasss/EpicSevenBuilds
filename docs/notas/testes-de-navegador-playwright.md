@@ -1,23 +1,16 @@
 # Testes de navegador (Playwright)
 
-> Onde está o Playwright desta máquina e como rodar os tests/*_browser.cjs sem mexer no site no ar.
+> Os tests/*_browser.cjs usam o Playwright, que não faz parte do projeto, e rodam contra um servidor isolado, nunca contra o site no ar.
 
-O Playwright **não** está no npm global nem no projeto: no PC de
-desenvolvimento o pacote mora no `node_modules` do runtime de outra ferramenta,
-dentro de `%USERPROFILE%\.cache\` (os navegadores em
-`%LOCALAPPDATA%\ms-playwright`). Sem apontar o `NODE_PATH` para o
-`node_modules` que tem o `playwright`, `require('playwright')` falha e parece
-que não dá para rodar. Quem clonou o projeto pode instalar o `playwright` numa
-pasta à parte (`npm install playwright` e `npx playwright install chromium`) e
-apontar o `NODE_PATH` para o `node_modules` dela.
+O Playwright **não** faz parte do projeto: no PC de desenvolvimento o pacote
+vem de fora da pasta do projeto, de outra ferramenta. Por isso um
+`require('playwright')` que não acha esse pacote falha e parece que os testes
+não rodam.
 
-Rodar contra o servidor isolado, não contra o painel da 8711 (que é o site
-público):
-
-1. `py -3 tests/test_site.py --serve` (sobe na 18711, sem bot nem agendador)
-2. `NODE_PATH=<pasta node_modules com o playwright> SITE_TEST_URL=http://127.0.0.1:18711 node tests/test_<nome>_browser.cjs`
-   para `site`, `builds`, `home`, `optimizer`, `arena`, `samuh`.
-3. Encerrar o processo da 18711 no fim.
+Os testes de navegador rodam contra um servidor isolado na porta 18711, que o
+`tests/test_site.py` sobe sem bot nem agendador; o painel da 8711 é o site
+público e não entra nos testes. Em setembro de 2026 as suítes eram `site`, `builds`,
+`home`, `optimizer`, `arena` e `samuh`.
 
 Em 24/09/2026 eram 83 testes nas seis suítes. Os que conferem nome de herói
 exibido usam `window.nomeHeroi(nome)` no esperado, porque o site mostra o nome

@@ -44,30 +44,6 @@ Redução de aproximadamente **74%**. A compressão de conteúdo estático repet
 - Testes existentes do motor de builds, filtros, bônus de herói, parser de equipamentos, Garo e endpoints executados com arquivos temporários. O caso legado que exige relatos de GvG foi pulado porque o banco temporário estava vazio.
 - Sintaxe de 29 arquivos Python e dos scripts público, ferramentas e administrativo verificada.
 
-As escritas dos testes utilizaram arquivos temporários ou respostas interceptadas. A Loja do Garo continua desabilitada na interface conforme a configuração anterior. A validação foi local; integrações externas não foram testadas exaustivamente nem sob carga de produção.
+As escritas dos testes utilizaram arquivos temporários ou respostas interceptadas. Os testes de interface rodam contra uma cópia descartável do servidor, que usa o catálogo já existente em `cache/herodata.json`, sem bot nem agendador. A Loja do Garo continua desabilitada na interface conforme a configuração anterior. A validação foi local; integrações externas não foram testadas exaustivamente nem sob carga de produção.
 
-## Reexecutar
-
-Com as dependências Python do projeto instaladas, a partir da raiz do projeto:
-
-```powershell
-python -m unittest tests.test_site -v
-```
-
-Para os testes de interface, inicie a cópia descartável do servidor (usa o catálogo já existente em `cache/herodata.json`, sem bot ou agendador):
-
-```powershell
-python tests/test_site.py --serve
-```
-
-Em outro terminal, com Playwright disponível para Node e Microsoft Edge instalado:
-
-```powershell
-node tests/test_site_browser.cjs
-```
-
-`SITE_TEST_URL` permite alterar o endereço do servidor de testes e `TEST_BROWSER` permite usar outro canal de navegador suportado pelo Playwright.
-
-## Ativação
-
-As mudanças estão nos arquivos do projeto. Os scripts/CSS têm uma nova versão na URL para invalidar o cache do navegador. **O processo principal do painel não foi reiniciado:** as mudanças em Python exigem reiniciar o servidor web. O bot não precisa ser encerrado para reiniciar apenas o painel.
+Os scripts/CSS ganharam uma nova versão na URL para invalidar o cache do navegador.

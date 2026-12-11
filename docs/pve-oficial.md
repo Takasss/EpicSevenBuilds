@@ -17,9 +17,9 @@ temporada da origem.
 
 ## Coleta
 
-Execute `python -m scripts.collect_pve --max-requests 800`. A manutenção existente
-em `windows/atualizar_dados.py` faz essa chamada por último, respeitando intervalo
-mínimo de 7 horas (a tarefa roda às 05h, 13h e 21h). Não foi criada tarefa do Windows nem houve publicação em produção.
+A coleta é feita pelo `scripts/collect_pve.py`, com um orçamento de requisições
+por execução (800 na rotina). A rotina `windows/atualizar_dados.py` o chama por
+último, respeitando intervalo mínimo de 7 horas (ela roda às 05h, 13h e 21h).
 O período é descoberto na fonte (`last-update-time`), sem supor que a atualização
 aconteça na terça ou quinta. A Expedição não tem esse endpoint (404) e usa o
 ciclo das Caçadas, que publicam na mesma data. A coleta faz poucas consultas por segundo e para em 429/503.
@@ -35,12 +35,11 @@ sempre do herói mais usado para o menos usado. Quando a fonte publica um ciclo
 novo, as tarefas do ciclo anterior são apagadas: a Stove só serve a publicação
 atual. O orçamento limita cada execução; a fila fica no SQLite e é retomada na
 próxima. Isso não significa que todos os times já foram coletados. A interface distingue
-a fila pendente dos recortes já arquivados. Use `--rankings-only` para preencher
-os rankings antes dos times; aumente o orçamento explicitamente se necessário.
+a fila pendente dos recortes já arquivados. O coletor também pode preencher só
+os rankings, deixando os times para depois.
 
-Para preencher apenas o Desafio, use
-`python -m scripts.collect_pve --modes abismo-desafio --max-requests 800`.
-O filtro é opcional; a manutenção padrão continua percorrendo todas as modalidades.
+A coleta pode ser restrita a uma modalidade (por exemplo, só o Desafio); a
+rotina padrão percorre todas.
 
 O banco guarda só os campos que a tela lê (código, nome, posição e
 percentual de cada herói ou time); cargo, elemento e raridade vêm do catálogo.
@@ -49,8 +48,8 @@ mantêm os dados anteriores. O SQLite guarda a publicação, servidor, modalidad
 fase, dificuldade, herói e temporada. Recoletar a mesma publicação substitui
 aquele recorte; uma publicação nova acrescenta histórico. Composições iguais
 obtidas por consultas de heróis diferentes são contadas uma vez por recorte.
-O banco e seu marcador operacional são ignorados pelo git e precisam de backup
-junto com os demais dados persistentes quando esta função for publicada.
+O banco e seu marcador operacional ficam fora do git: são dados persistentes,
+como o acervo de partidas.
 
 ## Leitura dos números
 
@@ -142,18 +141,18 @@ reproduz atrasando o `pve.js` em 1,5 s.
   de toda coleta, depois do `seed` e antes de consultar a Stove, e roda
   `compact()` (VACUUM) só se algo saiu. O resultado da coleta informa
   `pruned_team_snapshots`.
-- Consequência aceita: não existe histórico de times de semanas antigas. Se um
-  dia ele for necessário, aumentar `TEAM_PUBLICATIONS_KEPT` antes de a
-  publicação sair; o que já foi apagado não volta, a Stove só serve a atual.
+- Consequência aceita: não existe histórico de times de semanas antigas.
+  Guardar mais semanas dependeria de um `TEAM_PUBLICATIONS_KEPT` maior antes de
+  a publicação sair; o que já foi apagado não volta, a Stove só serve a atual.
 - VACUUM reescreve o arquivo (segundos em ~130 MB) e bloqueia escrita enquanto
   roda; o painel só lê e espera até 15 s pelo lock.
 
 ## Validação
 
-`python -m unittest tests.test_pve -v` cobre histórico, idempotência, deduplicação
-de times, paginação, recusa de respostas incompletas e parâmetros inválidos.
-`node tests/test_pve_browser.cjs` valida o fluxo contra o servidor de teste na
-18711 com dados públicos já arquivados, incluindo PT/EN e menu móvel.
+`tests/test_pve.py` cobre histórico, idempotência, deduplicação de times,
+paginação, recusa de respostas incompletas e parâmetros inválidos.
+`tests/test_pve_browser.cjs` valida o fluxo contra o servidor isolado de testes
+com dados públicos já arquivados, incluindo PT/EN e menu móvel.
 
 Revisão de 02/11/2026:
 - 18 testes de PvE e tradução passaram.

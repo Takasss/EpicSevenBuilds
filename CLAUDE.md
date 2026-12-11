@@ -10,8 +10,8 @@ atualização traduzidas. Projeto de fã, sem fins lucrativos. Dono: Taka.
 
 ## Leia antes de mexer
 
-1. **`docs/ENTREGA.md`**: o guia completo. Diz onde roda, como publicar, a
-   rotina diária, o que não está no git, as regras de negócio e as armadilhas.
+1. **`docs/ENTREGA.md`**: como o projeto funciona. Diz onde roda, a rotina
+   diária, o que não está no git, as regras de negócio e as armadilhas.
 2. **`docs/notas/`**: notas de trabalho com o porquê de decisões e bugs
    passados (índice em `docs/notas/README.md`). Procure ali antes de "corrigir"
    algo que parece estranho: muitas vezes é de propósito.
@@ -23,8 +23,8 @@ atualização traduzidas. Projeto de fã, sem fins lucrativos. Dono: Taka.
 - `admin.py`: servidor Flask (waitress, porta 8711). Página pública, painel de
   ADM e todas as rotas `/api/*`.
 - `bot.py` (entrada pelo `teste.py`): bot do Discord.
-- `e7/`: toda a lógica em Python (`from e7 import e7_api`). Módulos que também
-  são rotina rodam com `py -3 -m e7.<modulo>`.
+- `e7/`: toda a lógica em Python (`from e7 import e7_api`). Alguns módulos
+  também são rotinas de coleta.
 - `templates/public_page.html` + `static/public.js` (núcleo) +
   `static/public-<aba>.js` (partes carregadas sob demanda) + `static/*.js` de
   cada aba + `static/public.css`.
@@ -35,25 +35,22 @@ atualização traduzidas. Projeto de fã, sem fins lucrativos. Dono: Taka.
   outra IA: não mexer sem pedido. O decodificador do extrator não faz parte do
   repositório público: fica no PC do dono e no servidor, fora do git.
 
-## Comandos
+## Comandos e operação
 
-```powershell
-py -3 admin.py                                      # site local em http://127.0.0.1:8711
-py -3 tests/test_site.py --serve                    # servidor isolado de testes na 18711
-py -3 -m unittest discover -s tests -p "test_*.py"  # testes Python
-py -3 scripts/publicar.py                           # mostra o que iria para produção
-py -3 scripts/publicar.py --enviar                  # publica o commit atual
-```
-
-Os testes de navegador rodam contra a 18711, nunca contra o site no ar.
+O repositório não traz instruções de instalação, execução nem publicação (pedido
+do Taka em 11/12/2026: só explicações sobre o projeto). Os comandos do dia a
+dia, o fluxo de publicação e a cópia dos guias antigos ficam em
+`privado/operacao.md`, fora do git; leia esse arquivo antes de rodar, testar ou
+publicar. Os testes de navegador rodam contra o servidor isolado de testes,
+nunca contra o site no ar.
 
 ## Regras de trabalho
 
 - **O repositório é público:** nada de dado do servidor, nome real ou segredo
   em arquivo rastreado.
-- **Publicar só com o OK explícito do Taka.** Fluxo: commit, depois
-  `publicar.py --enviar`, depois `git push origin main`. O script envia o que
-  está no commit, não a cópia de trabalho. O `origin` é o repositório público,
+- **Publicar só com o OK explícito do Taka.** O `scripts/publicar.py` envia o
+  que está no commit, não a cópia de trabalho (fluxo em `privado/operacao.md`).
+  O `origin` é o repositório público,
   cujo histórico começa em dezembro de 2026; o histórico anterior fica num
   repositório privado de arquivo e nunca vai para o público.
 - Arquivo que sai do git e entra no `.gitignore` ou no `.git/info/exclude`
@@ -74,6 +71,9 @@ Os testes de navegador rodam contra a 18711, nunca contra o site no ar.
   aba nova.
 - **`jsonify` com `Infinity`/`NaN` gera JSON que o navegador recusa.** Teste com
   `allow_nan=False`.
+- **Documentação sem receita de replicar:** o que entra no git explica o que o
+  projeto é e o que cada parte faz; comando, instalação, `.env` e passo a passo
+  de operação ficam em `privado/`.
 - **Não truncar arquivo ao editar** (um `open('w')` com erro de codificação já
   zerou o `admin.py`).
 - Windows, Cloudflare e configurações de segurança do servidor são decisão do

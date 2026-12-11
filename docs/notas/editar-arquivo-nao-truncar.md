@@ -8,13 +8,12 @@ Nunca editar arquivo do projeto com `open(f, 'w')` seguido de `.write(s)`: o
 `UnicodeEncodeError` no meio e deixa o arquivo com 0 bytes.
 **Why:** em 28/09/2026 o `admin.py` (2636 linhas, com mudanças do Taka ainda
 sem commit) ficou zerado por um agente que usou o meu helper `pt.py`. Só voltou
-porque o Claude Code guarda cópias em
-`%USERPROFILE%\.claude\projects\...\` e em `%USERPROFILE%\.claude\file-history\<sessão>\<hash>@vN`
-(cópia de 27/09 20:53, idêntica ao estado do início da sessão). Sem isso as
-alterações não commitadas dele estariam perdidas.
-**How to apply:** codificar para bytes primeiro, gravar em `arquivo.tmp` e
-`os.replace`. Em trabalho com vários agentes, avisar no prompt para nunca
-escrever direto no arquivo; conferir `wc -c` do arquivo depois de cada edição
-em arquivo grande; misturar LF e CRLF no projeto (admin.py e tools.js são CRLF).
-Depois de restaurar de backup, checar o tamanho e o `git diff --stat` contra o
-que se sabia antes (foi assim que confirmei: 51 linhas de diferença do HEAD).
+porque o Claude Code guarda cópia dos arquivos que edita (o file-history; a
+cópia era de 27/09 20:53, idêntica ao estado do início da sessão). Sem isso as
+alterações não commitadas dele estariam perdidas. A restauração foi conferida
+pelo tamanho do arquivo e pela diferença contra o último commit: 51 linhas, as
+mudanças dele.
+**How to apply:** o jeito seguro é codificar para bytes primeiro, gravar num
+arquivo temporário e trocar pelo original com `os.replace`. Em trabalho com
+vários agentes, ninguém escreve direto no arquivo. O projeto mistura LF e CRLF
+(admin.py e tools.js são CRLF).

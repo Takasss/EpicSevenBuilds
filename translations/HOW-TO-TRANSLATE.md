@@ -216,35 +216,18 @@ numa mensagem à parte — nunca deixe um valor em branco, porque o lote inteiro
 
 ---
 
-## 6. Fluxo do lado de cá
+## 6. O que acontece com o lote
 
-Comandos rodados na pasta do projeto:
+O `scripts/translate_codex.py` cuida dos lotes: mostra quanto falta, exporta
+o glossário (`glossary_pt.json`), separa o próximo lote de um balde e, quando o
+lote volta traduzido, confere e junta. As traduções ficam gravadas em
+`cache/codex/traducoes.json`. O mesmo script tem um modo automático, usado pela
+rotina de dados, que traduz as pendências por um serviço online e valida as
+mesmas regras e marcadores.
 
-```bash
-py -3 scripts/translate_codex.py estado
-```
+Quem traduz recebe **este arquivo, o `glossary_pt.json` e o lote**.
 
-```bash
-py -3 scripts/translate_codex.py glossario translations/glossary_pt.json
-```
-
-```bash
-py -3 scripts/translate_codex.py lote skills 120 translations/batch_skills_01.json
-```
-
-Manda para a outra IA: **`HOW-TO-TRANSLATE.md` + `glossary_pt.json` + o lote.**
-
-Quando o arquivo traduzido voltar:
-
-```bash
-py -3 scripts/translate_codex.py conferir translations/batch_skills_01.json
-```
-
-```bash
-py -3 scripts/translate_codex.py juntar translations/batch_skills_01.json
-```
-
-O `conferir` só valida; o `juntar` valida e grava. Lote com problema não entra
+A conferência só valida; a junção valida e grava. Lote com problema não entra
 — nada é gravado pela metade. O que já foi traduzido nunca se perde quando o
 espelho do compêndio é refeito.
 
