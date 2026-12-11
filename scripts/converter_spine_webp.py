@@ -1,7 +1,7 @@
 """Troca a textura dos rigs Spine de PNG para WebP sem perda.
 
-Uso: py -3 scripts/converter_spine_webp.py [--rig c2066 ...] [--trabalhadores N]
-                                            [--verificar] [--reverter]
+Opções: `--rig` limita a alguns rigs, `--trabalhadores` define o paralelismo,
+`--verificar` só confere e `--reverter` volta ao PNG.
 
 A textura e o maior peso da ficha do personagem (o c2066.png, 1,48 MB, era
 metade da pagina). Em WebP sem perda ela sai ~35% menor com os MESMOS pixels,

@@ -1,6 +1,7 @@
 """Espelha em disco as animacoes idle (Spine) dos personagens.
 
-Uso: python scripts/download_animations.py [--apenas-builds] [--forcar] [--trabalhadores N]
+Opções: `--apenas-builds` baixa só os rigs das builds, `--forcar` rebaixa o que
+já existe e `--trabalhadores` define o paralelismo.
 
 Os rigs vem do e7codex, que republica o material do jogo ja convertido para o
 formato 3.8.99 mesmo quando o original e 2.1.27 -- por isso um runtime unico le
@@ -34,7 +35,7 @@ import urllib.request
 
 try:
     from scripts import converter_spine_webp as conversor
-except ImportError:  # rodado como `python scripts/download_animations.py`
+except ImportError:  # rodado como arquivo, fora do pacote scripts
     import converter_spine_webp as conversor
 
 ROOT = Path(__file__).resolve().parent.parent

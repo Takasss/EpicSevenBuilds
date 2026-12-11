@@ -9,12 +9,13 @@ casando texto original -> texto em português.
 Este script não traduz nada sozinho: ele separa o que falta e junta o que
 voltou pronto, para a tradução sair em lotes sem perder o que já foi feito.
 
-Uso:  py -3 scripts/translate_codex.py estado
-      py -3 scripts/translate_codex.py glossario [arquivo.json]      -> exporta os termos travados
-      py -3 scripts/translate_codex.py lote <balde> <n> [arquivo]    -> separa o próximo lote
-      py -3 scripts/translate_codex.py juntar <arquivo.json>         -> grava o lote traduzido
-      py -3 scripts/translate_codex.py conferir <arquivo.json>       -> só valida, não grava
-      py -3 scripts/translate_codex.py auto [balde] [n]              -> traduz pendências automaticamente via API
+Modos:
+  estado     mostra quanto falta traduzir
+  glossario  exporta os termos travados
+  lote       separa o próximo lote de um balde
+  juntar     grava um lote traduzido
+  conferir   só valida um lote, sem gravar
+  auto       traduz as pendências automaticamente (é o modo da rotina diária)
 
 Baldes, na ordem em que valem a pena:
   skills     descrição das habilidades e da queima de alma
@@ -30,7 +31,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-# roda como arquivo (`py -3 scripts/x.py`): a raiz do projeto entra no path
+# rodado como arquivo, fora do pacote: a raiz do projeto entra no path
 # para o `from e7 import ...` achar o pacote
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from e7 import e7_codex as c

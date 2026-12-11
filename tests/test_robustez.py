@@ -1,7 +1,4 @@
-"""Concorrência e cache vencido nas partes públicas do painel.
-
-    python -m unittest tests.test_robustez -v
-"""
+"""Concorrência e cache vencido nas partes públicas do painel."""
 
 import asyncio
 import json

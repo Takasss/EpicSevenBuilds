@@ -6,7 +6,7 @@ import time
 import sys
 from pathlib import Path
 
-# roda como arquivo (`py -3 scripts/x.py`): a raiz do projeto entra no path
+# rodado como arquivo, fora do pacote: a raiz do projeto entra no path
 # para o `from e7 import ...` achar o pacote
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from e7 import e7_optimizer

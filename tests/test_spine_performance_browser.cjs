@@ -1,4 +1,4 @@
-// Servidor isolado: python tests/test_site.py --serve
+// Roda contra o servidor isolado de testes (tests/test_site.py).
 // Usa o runtime e os rigs reais. TEST_BROWSER: msedge, chrome, brave, firefox, chromium ou webkit.
 const {chromium, firefox, webkit} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');

@@ -1,4 +1,4 @@
-// Run against python tests/test_site.py --serve. The rich account fixture is
+// Runs against the isolated test server (tests/test_site.py). The rich account fixture is
 // mocked inside this browser only; it never replaces the public Samuh file.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
@@ -12,10 +12,10 @@ const formatStats = stats => order.map((key,i) => i>3 ? Number(stats[key]).toFix
 
 (async()=>{
   // A ficha rica sai de cache/taka-builds.json, gerado a partir do export da
-  // conta do dono (py -3 -m e7.e7_taka_builds <conta.json>). Num clone sem
+  // conta do dono (pelo e7/e7_taka_builds.py). Num clone sem
   // esse arquivo o teste pula em vez de falhar.
   if(!fs.existsSync('cache/taka-builds.json')){
-    console.log('PULADO: sem cache/taka-builds.json (gere com py -3 -m e7.e7_taka_builds <conta.json>).');
+    console.log('PULADO: sem cache/taka-builds.json (vem do e7/e7_taka_builds.py).');
     return;
   }
   const browser = await chromium.launch({headless:true, channel:process.env.TEST_BROWSER || 'msedge'});

@@ -1,5 +1,5 @@
 // Regressões do Tier Maker. SITE_TEST_URL deve apontar para um servidor de testes.
-// Requer Playwright. Rode da raiz do projeto: node tests/test_tiermaker_browser.cjs
+// Usa Playwright.
 // Tudo acontece em localStorage do navegador de teste; nada é gravado no servidor.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');

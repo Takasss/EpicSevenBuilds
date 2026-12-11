@@ -1,6 +1,6 @@
 """Private, display-only snapshot from an explicitly selected account export.
 
-python -m e7_taka_builds caminho/conta.json
+Reads the account export given as argument.
 Account identifiers, raw packets and unequipped inventory never enter the view.
 """
 import argparse

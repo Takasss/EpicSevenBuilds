@@ -1,4 +1,4 @@
-// Run against tests/test_site.py --serve. Only local read-only requests.
+// Runs against the isolated test server. Only local read-only requests.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const base=process.env.SITE_TEST_URL || 'http://127.0.0.1:18711';

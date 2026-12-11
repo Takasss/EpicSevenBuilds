@@ -77,7 +77,7 @@ class TimelineLocalizationTests(unittest.TestCase):
 
     def test_cached_catalog_has_no_untranslated_game_text(self):
         if not e7_codex.ARQ_HEROIS.exists():
-            self.skipTest('sem cópia local do compêndio em cache/codex; rode: py -3 -m e7.e7_codex')
+            self.skipTest('sem cópia local do compêndio em cache/codex (vem do e7/e7_codex.py)')
         from scripts.check_languages import verificar_compendio
         report = verificar_compendio()
         self.assertEqual(report['total_pendencias'], 0,

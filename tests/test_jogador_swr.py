@@ -1,5 +1,4 @@
-"""Stale-while-revalidate do /api/jogador. Execute da raiz do projeto:
-py -3 -m unittest tests.test_jogador_swr -v
+"""Stale-while-revalidate do /api/jogador.
 
 A rota esperava a API oficial dentro da requisição; com a Smilegate lenta,
 oito jogadores vencidos prendiam as oito threads do waitress e o site inteiro

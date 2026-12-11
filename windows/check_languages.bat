@@ -1,6 +1,6 @@
 @echo off
 REM Executa a verificação diária de paridade de idiomas (PT <-> EN)
-REM Pode ser executado manualmente ou pelo Agendador de Tarefas do Windows.
+REM Roda pelo Agendador de Tarefas do Windows.
 
 cd /d "%~dp0.."
 

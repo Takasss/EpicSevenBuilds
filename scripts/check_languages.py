@@ -8,10 +8,9 @@ Audita o site inteiro para garantir paridade bilíngue completa:
   3. Integridade dos dicionários front-end (public.js e tools.js).
   4. Estado de tradução do Compêndio (habilidades de heróis, exclusivos, artefatos).
 
-Uso:
-  py -3 scripts/check_languages.py              -> Auditoria completa com relatório no console e em logs/
-  py -3 scripts/check_languages.py --estrito    -> Sai com código 1 se houver vazamentos graves
-  py -3 scripts/check_languages.py --json       -> Emite apenas o resumo estruturado em JSON
+Sem opção, faz a auditoria completa, com relatório no console e em logs/.
+No modo `--estrito`, sai com código 1 se houver vazamentos graves; no modo
+`--json`, emite só o resumo estruturado.
 """
 
 import sys

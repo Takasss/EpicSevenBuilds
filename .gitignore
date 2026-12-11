@@ -3,7 +3,6 @@
 # ==========================================
 .env
 .env.*
-!.env.example
 .flask_secret
 .publicar.json
 # Documentos que descrevem o servidor (endereço, usuário, auditoria): só no PC do dono

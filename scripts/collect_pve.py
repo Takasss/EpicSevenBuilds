@@ -1,6 +1,6 @@
 """Arquiva PvE oficial com fila persistente e coleta retomável.
 
-python -m scripts.collect_pve --max-requests 800
+Cada passada tem um teto de pedidos à API (`--max-requests`).
 """
 import argparse
 from datetime import datetime, timezone

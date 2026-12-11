@@ -19,8 +19,7 @@ combinatório). Varrer o acervo várias vezes, cada uma cuidando de um punhado d
 heróis, é mais lento mas cabe na máquina e não perde nada — o custo é de um job
 noturno, não de uma requisição.
 
-Uso:  py -3 -m e7.e7_explorer                 (temporada corrente)
-      py -3 -m e7.e7_explorer pvp_rta_ss20    (outra temporada)
+Analisa a temporada corrente, ou outra temporada se vier como argumento.
 """
 
 import datetime

@@ -1,6 +1,5 @@
 // Regressões de navegação, gráfico do Explorador e exibição (agente A).
-// SITE_TEST_URL deve apontar para um servidor de testes. Rode da raiz do projeto:
-//   node tests/test_regressoes_agenteA_browser.cjs
+// SITE_TEST_URL aponta para o servidor isolado de testes.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const base = process.env.SITE_TEST_URL || 'http://127.0.0.1:18711';

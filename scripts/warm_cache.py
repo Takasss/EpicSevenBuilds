@@ -8,7 +8,6 @@ em cache/assets/ permanentemente (a arte do jogo não muda). Só vale rodar de
 novo se você apagar a pasta cache/ ou quando personagens novos forem lançados
 no site.
 
-Uso:  py -3 scripts/warm_cache.py
 """
 
 import asyncio
@@ -19,7 +18,7 @@ from pathlib import Path
 
 import aiohttp
 
-# roda como arquivo (`py -3 scripts/x.py`): a raiz do projeto entra no path
+# rodado como arquivo, fora do pacote: a raiz do projeto entra no path
 # para o `from e7 import ...` achar o pacote
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from e7 import e7_api

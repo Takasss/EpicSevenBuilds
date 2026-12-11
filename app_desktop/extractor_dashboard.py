@@ -1,6 +1,6 @@
 """Site-themed local account dashboard, sharing the existing capture controller.
 
-Run: python -m app_desktop.extractor_dashboard [--preview]
+Optional --preview opens it with sample data.
 The client captures and uploads; game decoding runs on the site's backend.
 Character links remain in the export, not in the user interface.
 """

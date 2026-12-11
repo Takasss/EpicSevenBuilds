@@ -1,7 +1,5 @@
 """Regressões da prioridade 2 da auditoria de segurança de 16/10/2026
 (auditoria de segurança de 16/10/2026, fora do git; itens 9, 10, 12, 13, 14 e 15).
-Execute da raiz do projeto:
-python -m unittest tests.test_seguranca_p2 -v
 
 Sem rede e sem tocar nos dados reais: imagens em pasta temporária, login e
 cache de builds com o estado do módulo limpo a cada teste.

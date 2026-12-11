@@ -1,6 +1,6 @@
 @echo off
 REM Mantem um script rodando: se ele encerrar por qualquer motivo, sobe de novo.
-REM Uso: windows\supervisor.bat teste.py
+REM Recebe o script que deve manter rodando (ex.: teste.py).
 setlocal
 cd /d "%~dp0.."
 

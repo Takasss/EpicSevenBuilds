@@ -39,7 +39,7 @@ class ListaDePersonagens(unittest.TestCase):
     def test_ajuste_vai_so_para_quem_tem_arte_e_ajuste(self):
         catalogo, _ = admin.e7_api._load_disk_json(admin.e7_api.HERO_CACHE_FILE)
         if not catalogo:
-            self.skipTest("sem cache/herodata.json; rode: py -3 scripts/warm_cache.py")
+            self.skipTest("sem cache/herodata.json (vem do scripts/warm_cache.py)")
         admin._montar_indice(catalogo)
         com_codigo = [(n, i["code"]) for n, i in sorted(admin.indice.herois.items()) if i.get("code")]
         (nome, codigo), (outro, _) = com_codigo[0], com_codigo[1]

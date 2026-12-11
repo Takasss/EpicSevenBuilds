@@ -1,5 +1,4 @@
-// Execute da raiz do projeto: node tests/test_samuh_browser.cjs
-// Precisa do servidor isolado de tests/test_site.py --serve e do Playwright.
+// Usa Playwright contra o servidor isolado de testes (tests/test_site.py).
 // O snapshot abaixo é lido a partir do diretório de trabalho, não deste arquivo.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');

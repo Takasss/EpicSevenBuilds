@@ -1,6 +1,4 @@
 """O painel do dono fica fora do site público e dos buscadores.
-Execute da raiz do projeto:
-python -m unittest tests.test_painel_fora_do_site -v
 
 O site não mostra botão "Entrar" (o visitante achava que precisava criar
 conta). O dono entra pelo endereço /admin direto, que continua funcionando e

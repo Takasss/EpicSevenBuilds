@@ -1,7 +1,7 @@
 // Regressões da aba de Ferramentas (static/tools.js e optimizer-config.js):
 // bônus reimportados, painel preso em "Buscando", herói fantasma, inventário
 // que some sem quota, modal do GvG e mensagens de erro.
-//   NODE_PATH=<pasta com playwright> SITE_TEST_URL=http://127.0.0.1:18711 node tests/test_tools_browser.cjs
+// Usa Playwright contra o servidor isolado de testes (SITE_TEST_URL).
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const base=process.env.SITE_TEST_URL || 'http://127.0.0.1:18711';

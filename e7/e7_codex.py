@@ -34,9 +34,8 @@ extraídas do bundle do CeciliaBot e conferidas contra o `herodata` que o painel
 já usava: recalculando Abigail do zero pelos atributos de acampamento, os
 quatro status batem no valor exato do catálogo (984 / 6266 / 637 / 117).
 
-Uso:  py -3 -m e7.e7_codex            (atualiza o espelho)
-      py -3 -m e7.e7_codex --tudo     (rebaixa tudo, ignorando updated_dt)
-      py -3 -m e7.e7_codex --imagens  (baixa arte de artefato e ícone de skill)
+Sem opção, atualiza o espelho. `--tudo` rebaixa tudo, ignorando o updated_dt;
+`--imagens` baixa a arte dos artefatos e os ícones de habilidade.
 """
 
 import asyncio

@@ -146,7 +146,7 @@ async function carregarNotas(pagina = 1) {
   } catch (e) {
     notasCarregando = false;
     notasErro(e && e.message === "rota ausente"
-      ? "O painel está rodando numa versão antiga. Feche a janela \"EpicSevenBuilds - painel\" e rode o start.bat de novo."
+      ? "O painel está numa versão antiga e precisa ser reiniciado."
       : T("Não consegui falar com o servidor."), () => carregarNotas(pagina));
     desenharNotas();
     return;

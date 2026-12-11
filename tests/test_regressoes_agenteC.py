@@ -194,7 +194,7 @@ class RotasDoAdmin(unittest.TestCase):
         admin._montar_indice({}) if not admin.indice.herois else None
         nomes = sorted(admin.indice.herois)[:6]
         if len(nomes) < 6:
-            self.skipTest("sem catálogo de heróis em cache/; rode: py -3 scripts/warm_cache.py")
+            self.skipTest("sem catálogo de heróis em cache/ (vem do scripts/warm_cache.py)")
         corpo = json.dumps({"vitoria": True, "defesa": nomes[:3], "ataque": nomes[3:],
                             "reporter": "x"}).replace('"x"', '"\\ud800"')
         r = self.client.post("/api/gvg/submit", data=corpo, content_type="application/json")
@@ -306,7 +306,7 @@ class RotasDoAdmin(unittest.TestCase):
     def test_api_herois_acompanha_arte_local_que_aparece_depois(self):
         catalogo, _ = admin.e7_api._load_disk_json(admin.e7_api.HERO_CACHE_FILE)
         if not catalogo:
-            self.skipTest("sem cache/herodata.json; rode: py -3 scripts/warm_cache.py")
+            self.skipTest("sem cache/herodata.json (vem do scripts/warm_cache.py)")
         admin._montar_indice(catalogo)
         nome = next(n for n, i in sorted(admin.indice.herois.items()) if i.get("code"))
         codigo = admin.indice.herois[nome]["code"]

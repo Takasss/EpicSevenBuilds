@@ -1,7 +1,7 @@
-"""Publica no servidor de produção o que está commitado. Rode da raiz:
+"""Publica no servidor de produção o que está commitado.
 
-    py -3 scripts/publicar.py            mostra o que mudaria, sem tocar em nada
-    py -3 scripts/publicar.py --enviar   faz backup, envia e reinicia o painel
+Sem opção, só mostra o que mudaria. Com `--enviar`, faz backup do que está no
+ar, envia e reinicia o painel.
 
 O servidor não tem git. Este script faz o papel do `git pull`: o servidor
 guarda em `.publicado` o commit que está no ar, e a publicação envia só o que

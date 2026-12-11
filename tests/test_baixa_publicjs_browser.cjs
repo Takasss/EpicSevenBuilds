@@ -2,8 +2,7 @@
 // raio-x, estado preservado na troca de idioma, corridas de filtro, cache de
 // builds, marcação aninhada, i18n, contagem de artefatos, cartão de live,
 // falha ao salvar Tier List e downloads duplicados no link frio.
-// SITE_TEST_URL deve apontar para um servidor de testes. Rode da raiz:
-//   node tests/test_baixa_publicjs_browser.cjs
+// SITE_TEST_URL aponta para o servidor isolado de testes.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const {passarMouse} = require('./passar_mouse.cjs');

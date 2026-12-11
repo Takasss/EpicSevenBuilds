@@ -1,4 +1,4 @@
-// Run from the repository root. Optional HOME_CANDIDATE=1 validates the staged
+// Optional HOME_CANDIDATE=1 validates the staged
 // home files before installation; all writes are intercepted in the browser.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');

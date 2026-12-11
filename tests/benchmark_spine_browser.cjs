@@ -1,4 +1,4 @@
-// Benchmark opcional: servidor tests/test_site.py --serve e SPINE_BASELINE
+// Benchmark opcional: servidor isolado de testes e SPINE_BASELINE
 // apontando para uma cópia anterior de spine-stage.js. Não altera a aplicação.
 const {chromium,firefox,webkit}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const fs=require('node:fs');

@@ -1,5 +1,5 @@
 // Regressões de interface. SITE_TEST_URL deve apontar para um servidor de testes.
-// Requer Playwright. Rode da raiz do projeto: node tests/test_site_browser.cjs
+// Usa Playwright.
 // Escritas no painel são interceptadas; nenhum override é salvo.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');

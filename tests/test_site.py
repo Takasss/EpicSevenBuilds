@@ -1,5 +1,4 @@
-"""Regressões do site. Execute da raiz do projeto:
-python -m unittest tests.test_site -v
+"""Regressões do site.
 
 Sem serviços externos e sem alterar inventário, overrides ou estatísticas reais.
 """
@@ -14,7 +13,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 from concurrent.futures import ThreadPoolExecutor
 
-# Rodado como script (`python tests/test_site.py --serve`), o sys.path começa em
+# Rodado como script (o modo --serve do servidor de testes), o sys.path começa em
 # tests/ e `import admin` não acha nada. Com -m a raiz já entra sozinha; somar
 # aqui cobre as duas formas de chamar.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -53,7 +52,7 @@ class SiteTests(unittest.TestCase):
         lista vazia e o teste passaria sem ter olhado nada."""
         catalogo, _ = admin.e7_api._load_disk_json(admin.e7_api.HERO_CACHE_FILE)
         if not catalogo:
-            self.skipTest("sem cache/herodata.json; rode: py -3 scripts/warm_cache.py")
+            self.skipTest("sem cache/herodata.json (vem do scripts/warm_cache.py)")
         admin._montar_indice(catalogo)
 
     def auth(self):
@@ -597,7 +596,7 @@ class SiteTests(unittest.TestCase):
         legível, nunca bytes comprimidos sem aviso."""
         rig = next((p.parent.name for p in admin.SPINE_DIR.glob("*/*.json.gz")), None)
         if not rig:
-            self.skipTest("nenhum rig em cache/assets/spine; rode: py -3 scripts/download_animations.py")
+            self.skipTest("nenhum rig em cache/assets/spine (vem do scripts/download_animations.py)")
         caminho = f"/assets/spine/{rig}/{rig}.json"
         with self.client.get(caminho, headers={"Accept-Encoding": "gzip"}) as r:
             self.assertEqual(r.status_code, 200)
@@ -635,7 +634,7 @@ class SiteTests(unittest.TestCase):
         rig que não está em disco vira personagem em branco no lugar da arte."""
         caminho = Path("static/animations.json")
         if not caminho.is_file():
-            self.skipTest("sem manifesto; rode: py -3 scripts/download_animations.py")
+            self.skipTest("sem manifesto (vem do scripts/download_animations.py)")
         manifesto = json.loads(caminho.read_text(encoding="utf-8"))
         self.assertEqual(manifesto["versao"], 1)
         for codigo, rig in manifesto["por_heroi"].items():
@@ -646,7 +645,7 @@ class SiteTests(unittest.TestCase):
         # fora do git. Numa cópia nova não há nenhum; com algum em disco, a
         # falta de outro é falha de verdade.
         if not any(admin.SPINE_DIR.glob("*/*.json.gz")):
-            self.skipTest("nenhum rig em cache/assets/spine; rode: py -3 scripts/download_animations.py")
+            self.skipTest("nenhum rig em cache/assets/spine (vem do scripts/download_animations.py)")
         for rig in manifesto["rigs"]:
             if rig.endswith("_jogo"):
                 # Rig local de static/jogo/spine (só no servidor): o atlas
@@ -666,7 +665,7 @@ class SiteTests(unittest.TestCase):
         peles de expressão. A aba lê essa lista do manifesto."""
         caminho = Path("static/animations.json")
         if not caminho.is_file():
-            self.skipTest("sem manifesto; rode: py -3 scripts/download_animations.py")
+            self.skipTest("sem manifesto (vem do scripts/download_animations.py)")
         manifesto = json.loads(caminho.read_text(encoding="utf-8"))
         rigs, por_heroi = manifesto["rigs"], manifesto["por_heroi"]
         com_rosto = [c for c, rig in por_heroi.items() if "normal" in (rigs[rig].get("peles") or [])]
@@ -679,7 +678,7 @@ class SiteTests(unittest.TestCase):
         longe do corpo e encolhe o personagem."""
         caminho = Path("static/animations.json")
         if not caminho.is_file():
-            self.skipTest("sem manifesto; rode: py -3 scripts/download_animations.py")
+            self.skipTest("sem manifesto (vem do scripts/download_animations.py)")
         rigs = json.loads(caminho.read_text(encoding="utf-8"))["rigs"]
         for rig, meta in rigs.items():
             self.assertGreater(meta.get("largura", 0), 0, rig)
@@ -744,7 +743,7 @@ class SiteTests(unittest.TestCase):
         """Com a arte espelhada em cache/assets, a página recebe a versão leve
         (WebP sem perda) gerada ao lado do PNG, e não o endereço de fora."""
         if not admin.e7_image.local_icon_url("set_might.png"):
-            self.skipTest("sem ícones em cache/assets; rode: py -3 scripts/warm_cache.py")
+            self.skipTest("sem ícones em cache/assets (vem do scripts/warm_cache.py)")
         with self.client.get("/api/icones/equipamento") as r:
             self.assertEqual(r.status_code, 200)
             icones = r.get_json()
@@ -763,8 +762,8 @@ class SiteTests(unittest.TestCase):
                     if not (admin.e7_image.ASSET_CACHE_DIR / arquivo).is_file()]
         # cópia nova do repositório: cache/assets fica fora do git e está vazia
         if len(faltando) == len(arquivos):
-            self.skipTest("sem arte em cache/assets; rode: py -3 scripts/warm_cache.py")
-        self.assertEqual(faltando, [], "rode: py -3 scripts/warm_cache.py")
+            self.skipTest("sem arte em cache/assets (vem do scripts/warm_cache.py)")
+        self.assertEqual(faltando, [], "as artes vêm do scripts/warm_cache.py")
 
     def test_news_html_parser_installed_and_sanitizes(self):
         result = admin.e7_patch_notes.limpar_html('<script>alert(1)</script><p onclick="bad()">Texto</p><a href="javascript:bad()">Link</a>')
@@ -912,8 +911,8 @@ if __name__ == "__main__":
         logging.getLogger("werkzeug").setLevel(logging.ERROR)
         catalogo, _ = admin.e7_api._load_disk_json(admin.e7_api.HERO_CACHE_FILE)
         if not catalogo:
-            raise SystemExit("O servidor de testes precisa de cache/herodata.json. "
-                             "Rode antes: py -3 scripts/warm_cache.py (precisa de internet).")
+            raise SystemExit("O servidor de testes precisa de cache/herodata.json, "
+                             "que vem do scripts/warm_cache.py.")
         admin._montar_indice(catalogo)
         admin.app.secret_key = secrets.token_bytes(32)
         with tempfile.TemporaryDirectory() as directory:

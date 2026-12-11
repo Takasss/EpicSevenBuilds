@@ -1,6 +1,4 @@
 """CSP sem 'unsafe-inline' para script e cookie de login só por HTTPS no túnel.
-Execute da raiz do projeto:
-python -m unittest tests.test_csp_e_cookie -v
 
 O que trava aqui:
 - todo <script> escrito direto num template tem o hash na CSP (senão a página

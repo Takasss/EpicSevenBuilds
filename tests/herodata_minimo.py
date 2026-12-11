@@ -8,7 +8,7 @@ catálogo". Aqui, quem não tem o catálogo passa a ler só os heróis que os te
 usam, com os mesmos números do catálogo (tests/test_fixtures/herodata-mini.json).
 
 Com o catálogo presente nada muda: o teste continua lendo o arquivo de verdade.
-Para baixar o catálogo completo: py -3 scripts/warm_cache.py (precisa de rede).
+O catálogo completo vem do scripts/warm_cache.py.
 """
 import contextlib
 import json

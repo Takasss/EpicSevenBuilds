@@ -1,4 +1,4 @@
-// Isolated server: python -B tests/test_site.py --serve. Player APIs are mocked.
+// Runs against the isolated test server (tests/test_site.py). Player APIs are mocked.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const base = process.env.SITE_TEST_URL || 'http://127.0.0.1:18711';

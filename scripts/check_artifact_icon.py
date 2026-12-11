@@ -13,7 +13,7 @@ Idempotente e barato: se o ícone já está em cache/assets/, sai sem tocar a
 rede. Pensado para rodar em tarefa agendada, uma vez por dia — o normal é sair
 sem fazer nada por dias até a Smilegate liberar.
 
-Uso:  py -3 scripts/check_artifact_icon.py <código>       (ex: efw42)
+Recebe o código do artefato (ex.: efw42).
 """
 
 import asyncio
@@ -23,7 +23,7 @@ from pathlib import Path
 
 import aiohttp
 
-# roda como arquivo (`py -3 scripts/x.py`): a raiz do projeto entra no path
+# rodado como arquivo, fora do pacote: a raiz do projeto entra no path
 # para o `from e7 import ...` achar o pacote
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from e7 import e7_api
@@ -68,6 +68,6 @@ async def verificar(codigo: str) -> bool:
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        sys.exit("Uso: py -3 scripts/check_artifact_icon.py <código>")
+        sys.exit("falta o código do artefato (ex.: efw42)")
     ok = asyncio.run(verificar(sys.argv[1]))
     sys.exit(0 if ok else 1)

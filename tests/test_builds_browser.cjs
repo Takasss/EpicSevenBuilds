@@ -1,5 +1,4 @@
-// Rode da raiz do projeto: node tests/test_builds_browser.cjs
-// SITE_TEST_URL deve apontar para tests/test_site.py --serve. Dados e mídias sintéticos.
+// SITE_TEST_URL aponta para o servidor isolado de testes (tests/test_site.py). Dados e mídias sintéticos.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

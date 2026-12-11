@@ -4,7 +4,7 @@
 // ignorava os filtros de dono, descarte por valor inválido sem rótulo, falha
 // de rede guardada para sempre na Arena, hora da partida em UTC e palco que
 // saía pelo teto preso em "Carregando animação…".
-//   NODE_PATH=<pasta com playwright> SITE_TEST_URL=http://127.0.0.1:18711 node tests/test_baixa_tools_browser.cjs
+// Usa Playwright contra o servidor isolado de testes (SITE_TEST_URL).
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const base=process.env.SITE_TEST_URL || 'http://127.0.0.1:18711';

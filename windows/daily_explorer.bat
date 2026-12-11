@@ -4,10 +4,9 @@ REM (veja docs/ENTREGA.md). Este arquivo fica so como referencia.
 REM Rotina diaria do Explorador de Herois, chamada pelo Agendador de Tarefas
 REM (tarefa EpicSevenBuilds-Explorador, 3x por dia: 05:00, 13:00 e 21:00).
 REM
-REM ATENCAO ao (re)criar a tarefa: NAO use `schtasks /create /tr`. Ele descarta
-REM as aspas e, como esta pasta tem espacos no nome, o caminho e cortado no
-REM primeiro espaco -- a tarefa falha calada com 0x80070002. Use o modulo do
-REM PowerShell: New-ScheduledTaskAction -Execute "<bat>" -WorkingDirectory "<pasta>".
+REM Historico: uma tarefa criada pelo schtasks perdeu as aspas do caminho, que
+REM tem espacos, e falhou calada com 0x80070002. Por isso a tarefa foi criada
+REM pelo modulo de tarefas agendadas do PowerShell.
 REM
 REM Tres passos, nesta ordem:
 REM   1. e7_corpus  varre o registro publico de mais jogadores e arquiva as

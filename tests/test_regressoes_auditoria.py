@@ -1,5 +1,4 @@
-"""Regressões da auditoria de 28/09/2026. Execute da raiz do projeto:
-python -m unittest tests.test_regressoes_auditoria -v
+"""Regressões da auditoria de 28/09/2026.
 
 Sem rede e sem tocar nos dados reais (cache/, overrides, inventário).
 """

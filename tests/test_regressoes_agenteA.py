@@ -1,6 +1,5 @@
 """Regressões: dia da partida em São Paulo e ordem/média móvel do Explorador.
 
-Rode da raiz do projeto: py -3 -m unittest tests.test_regressoes_agenteA
 Nada aqui toca em cache/ nem em arquivo do acervo."""
 import sys
 import unittest

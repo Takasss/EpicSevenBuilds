@@ -28,9 +28,8 @@ Onde fica
 `cache/corpus.db`, SQLite. Em JSON não daria: a casa dos 100 mil registros
 passa de 300 MB, e agregar exigiria carregar tudo na memória a cada consulta.
 
-Uso:  py -3 -m e7.e7_corpus              (uma varredura)
-      py -3 -m e7.e7_corpus --semear     (semeia o roster a partir do arquivo local)
-      py -3 -m e7.e7_corpus --limite=800 (quantos jogadores nesta passada)
+Cada chamada faz uma varredura. `--semear` semeia o roster a partir do arquivo
+local; `--limite` diz quantos jogadores entram na passada.
 """
 
 import asyncio

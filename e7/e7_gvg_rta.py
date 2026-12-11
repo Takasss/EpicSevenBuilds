@@ -37,8 +37,7 @@ Com PESO_PRIOR partidas de "prior", um par com 5 encontros mal sai do lugar e
 um com 500 fica praticamente no valor medido. É o mesmo cuidado do
 MINIMO_PARA_LISTAR do explorador, só que contínuo em vez de corte seco.
 
-Uso:  py -3 -m e7.e7_gvg_rta                 (temporada corrente)
-      py -3 -m e7.e7_gvg_rta pvp_rta_ss20    (outra temporada)
+Analisa a temporada corrente, ou outra temporada se vier como argumento.
 """
 
 from __future__ import annotations

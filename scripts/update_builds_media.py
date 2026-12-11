@@ -1,6 +1,6 @@
 """Gera o índice leve de mídias de Builds a partir do catálogo do E7 Codex.
 
-Uso: python scripts/update_builds_media.py caminho/units.json
+Lê o units.json do E7 Codex.
 O índice de origem está em https://e7codex.com/data/units.json.
 Sem opções, atualiza apenas o índice. --miniaturas prepara capas e espelha os
 vídeos de ilustração; o navegador carrega a animação completa apenas no clique.
@@ -18,8 +18,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-# A rotina roda como `-m scripts.update_builds_media`; o uso da docstring
-# (`python scripts/update_builds_media.py`) não põe a raiz no caminho.
+# A rotina chama como módulo do pacote scripts; rodado como arquivo, a raiz
+# do projeto não entra no caminho sozinha.
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from e7 import e7_codex  # noqa: E402

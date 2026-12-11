@@ -1,5 +1,4 @@
-"""Carga do pico do patch 8.7 (29-30/10/2026). Execute da raiz do projeto:
-py -3 -m unittest tests.test_carga_pico -v
+"""Carga do pico do patch 8.7 (29-30/10/2026).
 
 * o pulso de presença devolve o corpo de /api/status;
 * nota e jogador demorados respondem 202 "processando" em vez de prender a

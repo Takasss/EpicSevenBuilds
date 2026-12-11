@@ -1,6 +1,6 @@
 // UI regressions for the RTA/meta workspaces. Requests are read-only or intercepted.
-// NODE_PATH must contain Playwright. SITE_TEST_URL defaults to the isolated test
-// server (py -3 tests/test_site.py --serve, port 18711), never the real panel.
+// Uses Playwright. SITE_TEST_URL points to the isolated test server
+// (tests/test_site.py, port 18711), never the real panel.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const base = process.env.SITE_TEST_URL || 'http://127.0.0.1:18711';

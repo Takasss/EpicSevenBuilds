@@ -1,4 +1,4 @@
-// Run against the isolated tests/test_site.py --serve server.
+// Runs against the isolated test server (tests/test_site.py).
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');

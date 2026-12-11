@@ -1,8 +1,6 @@
 # ==========================================
 # EpicSevenBuilds - Dependências do Projeto
-# Instalação: pip install -r requirements.txt
-# Pisos com correção de segurança: o pip não atualiza o que já atende ao piso,
-# então subir o piso aqui não basta — rode `pip install -U -r requirements.txt`.
+# Os pisos de versão marcam correções de segurança.
 # ==========================================
 
 # Bot do Discord

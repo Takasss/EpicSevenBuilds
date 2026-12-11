@@ -1,6 +1,4 @@
 """Abas mais acessadas do site público, contadas pelo pulso de presença.
-Execute da raiz do projeto:
-py -3 -m unittest tests.test_abas_mais_acessadas -v
 
 * o pulso leva a aba à vista e as abas abertas desde o anterior;
 * só nomes de aba conhecidos entram, com teto por pulso;

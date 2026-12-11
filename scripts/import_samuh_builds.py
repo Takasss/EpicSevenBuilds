@@ -1,6 +1,6 @@
 """Publica as builds e o inventário de equipamentos do Samuh.
 
-Uso: python scripts/import_samuh_builds.py caminho/gear.txt
+Lê o gear.txt da conta do Samuh.
 O vínculo é por ID de instância, nunca pelo nome (pode haver heróis repetidos).
 O comando publica builds, peças livres e imagens PNG validadas, sem IDs da conta.
 Com o conta.json do extrator, as builds também levam artefato, exclusivo,
@@ -22,7 +22,7 @@ from pathlib import Path
 import secrets
 import sys
 
-# roda como arquivo (`py -3 scripts/x.py`): a raiz do projeto entra no path
+# rodado como arquivo, fora do pacote: a raiz do projeto entra no path
 # para o `from e7 import ...` achar o pacote
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from e7 import e7_optimizer as motor
