@@ -14,7 +14,7 @@ from collections import OrderedDict
 from pathlib import Path
 
 import aiohttp
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 
 from e7 import e7_api
 from e7 import e7_atomico
@@ -488,18 +488,73 @@ async def render_build_card(
 
 _ASSET_CACHE_SET = None
 _ASSET_CACHE_SET_TS = 0.0
+# mtime dos rostos (rosto_*.webp), lido junto com a listagem: vira o ?v= do
+# link, porque /assets/icons fica 30 dias no navegador e o rosto pode ser
+# regravado (ver `rosto_centrado`)
+_ASSET_VERSOES: dict = {}
 
 
 def _get_asset_cache_set() -> set:
-    global _ASSET_CACHE_SET, _ASSET_CACHE_SET_TS
+    global _ASSET_CACHE_SET, _ASSET_CACHE_SET_TS, _ASSET_VERSOES
     agora = time.time()
     if _ASSET_CACHE_SET is None or agora - _ASSET_CACHE_SET_TS > 60.0:
+        nomes, versoes = set(), {}
         try:
-            _ASSET_CACHE_SET = set(os.listdir(ASSET_CACHE_DIR))
+            with os.scandir(ASSET_CACHE_DIR) as itens:
+                for item in itens:
+                    nomes.add(item.name)
+                    if item.name.startswith("rosto_"):
+                        try:
+                            versoes[item.name] = int(item.stat().st_mtime)
+                        except OSError:
+                            pass
         except OSError:
-            _ASSET_CACHE_SET = set()
+            pass
+        _ASSET_CACHE_SET, _ASSET_VERSOES = nomes, versoes
         _ASSET_CACHE_SET_TS = agora
     return _ASSET_CACHE_SET
+
+
+def rosto_centrado(rosto: "Image.Image", folga: int = 2) -> "Image.Image | None":
+    """O rosto redondo do herói com o círculo inteiro e no meio do quadrado.
+
+    O `face_<código>_s` do jogo vem, em quase 90 heróis, com o círculo
+    deslocado para um lado e cortado na borda do outro (a Sigret nova, c7072,
+    tem 16 px vazios). No cartão da lista o vazio deixa aparecer o fundo
+    escuro, que parece uma borda preta. Aqui o quadrado do meio do que é
+    visível vira o ícone inteiro, recortado em círculo: para um círculo só
+    deslocado, ele sai inteiro com um zoom pequeno (16 px de sobra = 1,17x).
+
+    Devolve None quando o ícone já ocupa o quadrado (até `folga` px de sobra)
+    e também quando o resultado não sairia inteiro: desenho com partes
+    vazadas na borda fica como veio, em vez de ganhar zoom a cada rodada."""
+    largura, altura = rosto.size
+    if largura != altura:
+        return None
+    rosto = rosto.convert("RGBA")
+
+    def sobra(imagem):
+        caixa = imagem.getchannel("A").getbbox()
+        if not caixa:
+            return None, None
+        return caixa, max(caixa[0], caixa[1], largura - caixa[2], altura - caixa[3])
+
+    caixa, vazio = sobra(rosto)
+    if caixa is None or vazio <= folga:
+        return None
+    esq, cima, dir_, baixo = caixa
+    w, h = dir_ - esq, baixo - cima
+    lado = min(w, h)
+    x0, y0 = esq + (w - lado) // 2, cima + (h - lado) // 2
+    novo = rosto.crop((x0, y0, x0 + lado, y0 + lado)).resize((largura, altura), Image.LANCZOS)
+    # círculo de borda suave: desenhado 4x maior e reduzido
+    mascara = Image.new("L", (largura * 4, altura * 4), 0)
+    ImageDraw.Draw(mascara).ellipse((0, 0, largura * 4 - 1, altura * 4 - 1), fill=255)
+    mascara = mascara.resize((largura, altura), Image.LANCZOS)
+    novo.putalpha(ImageChops.multiply(novo.getchannel("A"), mascara))
+    if sobra(novo)[1] > folga:
+        return None
+    return novo
 
 
 def local_icon_url(filename: str) -> "str | None":
@@ -514,7 +569,8 @@ def local_icon_url(filename: str) -> "str | None":
         if leve in cache:
             return f"/assets/icons/{leve}"
     if filename in cache:
-        return f"/assets/icons/{filename}"
+        versao = _ASSET_VERSOES.get(filename)
+        return f"/assets/icons/{filename}" + (f"?v={versao}" if versao else "")
     return imagem_do_jogo_url(filename)
 
 

@@ -751,6 +751,8 @@ def _impressao_dados_herois():
     carimbo = e7_image._ASSET_CACHE_SET_TS
     if _impressao_assets_cache[0] != carimbo:
         impressao = hash(frozenset(n for n in conjunto if n.startswith(("arte_", "rosto_"))))
+        # rosto regravado no mesmo nome muda o ?v= do link
+        impressao = hash((impressao, frozenset(e7_image._ASSET_VERSOES.items())))
         _impressao_assets_cache = (carimbo, impressao)
     return (_impressao_assets_cache[1], e7_codex._mtime(e7_codex.ARQ_NOMES_PT),
             e7_codex._mtime(e7_codex.ARQ_STOVE_PT), e7_codex._mtime(e7_codex.ARQ_AJUSTE_ARTE))

@@ -404,9 +404,30 @@ def aparar_artes_do_catalogo():
     print(f"Arte de catálogo aparada: {aparadas}")
 
 
+def centralizar_rostos():
+    """Rosto redondo com o círculo inteiro e no meio (ver
+    `e7_image.rosto_centrado`). Vale para o que veio do herodata e do e7codex;
+    o que já está certo sai sem regravar."""
+    from PIL import Image
+
+    acertados = 0
+    for caminho in sorted(e7_image.ASSET_CACHE_DIR.glob("rosto_*.webp")):
+        try:
+            with Image.open(caminho) as bruto:
+                novo = e7_image.rosto_centrado(bruto)
+            if novo is None:
+                continue
+            _salvar_webp(novo, caminho, 85)
+            acertados += 1
+        except (OSError, ValueError):
+            print(f"  não deu para centralizar: {caminho.name}", flush=True)
+    print(f"Rostos centralizados: {acertados}")
+
+
 if __name__ == "__main__":
     asyncio.run(main())
     aparar_artes_do_catalogo()
+    centralizar_rostos()
     # artefato novo chega como PNG da Smilegate; sem isto ele ficava pesado até
     # alguém rodar o check_artifact_icon (efw42/efa34: 600 KB na Linha do Tempo)
     gerar_icones_leves()
