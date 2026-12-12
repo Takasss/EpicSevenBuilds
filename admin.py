@@ -283,10 +283,14 @@ def _registrar_acesso(resp):
 
 
 _SCRIPT_EMBUTIDO = re.compile(r"<script>(.*?)</script>", re.S)
-_HASHES_CSP = {"chave": None, "valor": ""}
+_HASHES_CSP = {"chave": None, "valor": "", "conferido": 0.0}
+# A conferência abaixo lista a pasta de templates e faz dois `stat()` por
+# arquivo. Rodava em TODA resposta (JSON, imagem, .js), e só a página HTML
+# usa a lista de hashes: fora dela a pasta é reolhada no máximo a cada tanto.
+HASHES_CSP_INTERVALO = 2.0
 
 
-def _hashes_dos_scripts() -> str:
+def _hashes_dos_scripts(conferir: bool = True) -> str:
     """Hash de cada <script> sem src dos templates, para a CSP.
 
     Calculado do próprio arquivo e refeito quando ele muda (os templates
@@ -294,13 +298,23 @@ def _hashes_dos_scripts() -> str:
     cada página e não teria hash fixo: dado dinâmico vai em
     <script type="application/json">, que o navegador não executa. Entra o
     hash do texto como está e com CRLF trocado por LF, porque o Jinja
-    normaliza a quebra de linha e o /admin sai do disco sem passar por ele."""
+    normaliza a quebra de linha e o /admin sai do disco sem passar por ele.
+
+    `conferir=False` (resposta que não é página) aceita a lista conferida há
+    menos de `HASHES_CSP_INTERVALO` segundos sem olhar o disco. A página HTML
+    sempre confere: template trocado tem de sair já com o hash novo, senão o
+    navegador bloquearia o script dela."""
+    agora = time.monotonic()
+    if (not conferir and _HASHES_CSP["chave"] is not None
+            and agora - _HASHES_CSP["conferido"] < HASHES_CSP_INTERVALO):
+        return _HASHES_CSP["valor"]
     pasta = Path(__file__).parent / "templates"
     try:
         arquivos = sorted(pasta.glob("*.html"))
         chave = tuple((a.name, a.stat().st_mtime_ns, a.stat().st_size) for a in arquivos)
     except OSError:
         return _HASHES_CSP["valor"]
+    _HASHES_CSP["conferido"] = agora
     if _HASHES_CSP["chave"] == chave:
         return _HASHES_CSP["valor"]
     hashes = []
@@ -338,7 +352,7 @@ def _headers_de_seguranca(resp):
     # O estilo continua com 'unsafe-inline' (há style= em muito HTML gerado).
     resp.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
-        f"script-src 'self' {_hashes_dos_scripts()}; "
+        f"script-src 'self' {_hashes_dos_scripts(conferir=resp.mimetype == 'text/html')}; "
         "style-src 'self' 'unsafe-inline'; "
         "img-src 'self' https: data: blob:; "
         "media-src 'self' https://e7codex.com; "
@@ -736,7 +750,7 @@ def _mtime_compendio() -> float:
             pass
     return total
 
-_api_herois_cache = None          # (chave do catálogo, overrides_mtime, json_bytes)
+_api_herois_cache = None          # ((chave do catálogo, balde dos selos), overrides_mtime, json_bytes)
 _impressao_assets_cache = (None, None)   # (carimbo da listagem de assets, impressão)
 
 
@@ -760,6 +774,18 @@ def _impressao_dados_herois():
 
 def _chave_catalogo_herois():
     return (_indice_carimbo, _impressao_dados_herois())
+
+
+# Os selos "novo" e "anunciado" de /api/herois saem do relógio (o banner de
+# estreia abre numa hora marcada), e nenhum arquivo muda nessa hora: sem o
+# tempo na chave, o JSON guardado seguia com o selo velho até algum dado ser
+# regravado. A lista é remontada a cada balde; se nenhum selo virou, o corpo
+# sai igual e o ETag (que vem do corpo) continua valendo para o 304.
+SELOS_SEGUNDOS = 120
+
+
+def _balde_dos_selos() -> int:
+    return int(time.time() // SELOS_SEGUNDOS)
 
 
 def _invalidar_cache_herois():
@@ -1429,7 +1455,7 @@ def api_herois():
     except OSError:
         ov_mtime = 0.0
 
-    chave_catalogo = _chave_catalogo_herois()
+    chave_catalogo = (_chave_catalogo_herois(), _balde_dos_selos())
     if _api_herois_cache and _api_herois_cache[0] == chave_catalogo and _api_herois_cache[1] == ov_mtime:
         resp = make_response(_api_herois_cache[2])
         resp.mimetype = "application/json"
@@ -2255,6 +2281,13 @@ def api_jogador(nome):
             if not _quer_esperar():
                 return _processando()
             raise TimeoutError()
+        # `cache_idade` (segundos desde a sincronização) muda a cada segundo
+        # e nenhuma tela desta rota o lê: com ele no corpo o ETag nunca se
+        # repetia, o 304 nunca saía e cada resposta deixava uma entrada sem
+        # reuso no cache de gzip. Sai numa cópia: `dados` é o resultado
+        # guardado do trabalho, e outro pedido pode estar lendo o mesmo objeto.
+        if isinstance(dados, dict) and "cache_idade" in dados:
+            dados = {k: v for k, v in dados.items() if k != "cache_idade"}
         return _revalidavel(jsonify(dados))
     except e7_trabalhos.Lotado:
         resposta = jsonify(erro_ocupado)
@@ -3393,12 +3426,9 @@ def api_inventario_sync():
 
     ARQUIVO_MEU_INVENTARIO.parent.mkdir(parents=True, exist_ok=True)
     _validar_itens(itens)
-    temporario = ARQUIVO_MEU_INVENTARIO.with_suffix("." + secrets.token_hex(8) + ".tmp")
-    try:
-        temporario.write_text(json.dumps(itens, ensure_ascii=False, allow_nan=False), encoding="utf-8")
-        temporario.replace(ARQUIVO_MEU_INVENTARIO)
-    finally:
-        temporario.unlink(missing_ok=True)
+    # Troca atômica com re-tentativa: no Windows o `replace` puro falha com
+    # PermissionError quando /api/inventario/meu está lendo o arquivo agora.
+    e7_atomico.gravar_json(ARQUIVO_MEU_INVENTARIO, itens, allow_nan=False)
 
     return jsonify({"ok": True, "total": len(itens)})
 
@@ -3920,18 +3950,27 @@ def _agendador():
     O registro oficial de RTA só guarda as 100 últimas partidas: se ninguém
     sincronizar por tempo demais, partida some. Meia hora é folgado para quem
     joga RTA e é o mesmo intervalo que o site oficial permite a quem está
-    logado."""
+    logado.
+
+    Cada tarefa tem o próprio horário. O laço dormia `SYNC_SEGUNDOS` (6 h)
+    fixos entre uma volta e outra, e a conferência das notas, que é ancorada
+    no relógio (`e7_patch_notes.intervalo_de_checagem`), só era olhada quando
+    ele acordava: saía com até 6 h de atraso."""
+    proxima_sync = 0.0
     proxima_nota = 0.0
 
     while True:
-        try:
-            novas = rodar(_sincronizar_jogador(), timeout=180)
-            if novas:
-                print(f"⚔️  {novas} partida(s) nova(s) arquivada(s)")
-        except Exception as e:
-            print(f"⚠️  sincronização de RTA falhou: {e}")
+        sincronizar, conferir_notas, _ = _passo_do_agendador(time.time(), proxima_sync, proxima_nota)
+        if sincronizar:
+            try:
+                novas = rodar(_sincronizar_jogador(), timeout=180)
+                if novas:
+                    print(f"⚔️  {novas} partida(s) nova(s) arquivada(s)")
+            except Exception as e:
+                print(f"⚠️  sincronização de RTA falhou: {e}")
+            proxima_sync = time.time() + SYNC_SEGUNDOS
 
-        if time.time() >= proxima_nota:
+        if conferir_notas:
             try:
                 resultado = rodar(_verificar_notas(), timeout=300)
                 for item in resultado.get("novidades") or []:
@@ -3940,7 +3979,22 @@ def _agendador():
                 print(f"⚠️  checagem de notas falhou: {e}")
             proxima_nota = time.time() + e7_patch_notes.intervalo_de_checagem()
 
-        time.sleep(SYNC_SEGUNDOS)
+        time.sleep(_passo_do_agendador(time.time(), proxima_sync, proxima_nota)[2])
+
+
+# O laço nunca dorme menos que isto: uma tarefa que venceu "agora há pouco"
+# espera a volta seguinte em vez de fazer o laço girar sem parar.
+AGENDADOR_ESPERA_MINIMA = 30.0
+
+
+def _passo_do_agendador(agora: float, proxima_sync: float, proxima_nota: float) -> tuple:
+    """(sincronizar o jogador?, conferir as notas?, segundos a dormir).
+
+    Vence o que já chegou na hora; o sono vai até o compromisso mais próximo
+    dos dois, com o piso de `AGENDADOR_ESPERA_MINIMA`. Sem relógio nem rede
+    aqui dentro: quem chama passa a hora e guarda os dois horários."""
+    dormir = max(AGENDADOR_ESPERA_MINIMA, min(proxima_sync, proxima_nota) - agora)
+    return agora >= proxima_sync, agora >= proxima_nota, dormir
 
 
 async def _sincronizar_jogador():

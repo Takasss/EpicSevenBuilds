@@ -11,6 +11,7 @@ Responsável por:
 
 from __future__ import annotations
 import copy
+import heapq
 import json
 import math
 import time
@@ -821,8 +822,6 @@ def run_optimizer(
         por_slot[slot].sort(key=lambda it: pontuar_item(it, pesos_poda), reverse=True)
         por_slot[slot] = por_slot[slot][:MAX_PER_SLOT]
 
-    melhores_combinacoes = []
-
     w_list = por_slot["Weapon"]
     h_list = por_slot["Helm"]
     a_list = por_slot["Armor"]
@@ -830,25 +829,30 @@ def run_optimizer(
     r_list = por_slot["Ring"]
     b_list = por_slot["Boot"]
 
-    for w in w_list:
-        for h in h_list:
-            for a in a_list:
-                for n in n_list:
-                    for r in r_list:
-                        for b in b_list:
-                            candidate_items = [w, h, a, n, r, b]
-                            stats = calculate_build_stats(base_stats, candidate_items, heroi_bonus)
-                            penalidade, diffs = calculate_target_score(stats, targets)
+    def combinacoes():
+        for w in w_list:
+            for h in h_list:
+                for a in a_list:
+                    for n in n_list:
+                        for r in r_list:
+                            for b in b_list:
+                                candidate_items = [w, h, a, n, r, b]
+                                stats = calculate_build_stats(base_stats, candidate_items, heroi_bonus)
+                                penalidade, diffs = calculate_target_score(stats, targets)
 
-                            melhores_combinacoes.append({
-                                "score": penalidade,
-                                "stats": stats,
-                                "items": candidate_items,
-                                "diffs": diffs,
-                            })
+                                yield {
+                                    "score": penalidade,
+                                    "stats": stats,
+                                    "items": candidate_items,
+                                    "diffs": diffs,
+                                }
 
-    melhores_combinacoes.sort(key=lambda x: x["score"])
-    top_builds = melhores_combinacoes[:max_results]
+    # Só as `max_results` melhores ficam na memória. Antes as 8^6 combinações
+    # (262 mil, cada uma com seus dicionários) iam todas para uma lista que era
+    # ordenada para se aproveitar cinco: ~470 MB por pedido, numa rota aberta a
+    # quem não tem login. O `nsmallest` dá a mesma ordem da ordenação antiga,
+    # inclusive no empate (fica na frente a combinação gerada primeiro).
+    top_builds = heapq.nsmallest(max(0, max_results), combinacoes(), key=lambda x: x["score"])
 
     resultados = []
     for rank, b in enumerate(top_builds, 1):

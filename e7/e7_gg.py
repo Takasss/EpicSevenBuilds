@@ -283,7 +283,13 @@ def _nome_de_temporada_valido(temporada: str) -> bool:
     return bool(re.fullmatch(r"[A-Za-z0-9_]{1,40}", temporada or ""))
 
 
-def _ler_temporada(ident: dict, temporada: str) -> dict:
+def _ler_temporada(ident: dict, temporada: str, estrito: bool = False) -> dict:
+    """Partidas guardadas de uma temporada.
+
+    `estrito` é para quem vai gravar em seguida (a sincronização): arquivo que
+    existe mas não deu para ler vira erro em vez de dicionário vazio. Tratado
+    como "não existe", ele era regravado só com as 100 partidas da janela da
+    API, e o histórico acima disso, que não volta, sumia sem aviso."""
     if not _nome_de_temporada_valido(temporada):
         return {}
     arquivo = _pasta(ident) / f"{temporada}.json"
@@ -297,7 +303,11 @@ def _ler_temporada(ident: dict, temporada: str) -> dict:
             dados = json.load(f)
         _guardar_temporada_em_memoria(str(arquivo), st.st_mtime_ns, dados)
         return dados
-    except (OSError, json.JSONDecodeError):
+    except FileNotFoundError:
+        return {}
+    except (OSError, json.JSONDecodeError) as erro:
+        if estrito:
+            raise FalhaAoBuscar(f"não consegui ler as partidas guardadas: {erro}") from erro
         return {}
 
 
@@ -592,7 +602,7 @@ async def sincronizar(session: aiohttp.ClientSession, ident: dict,
                     # CÓPIA: o dicionário do `_temporadas_cache` não pode ganhar
                     # partidas que ainda não chegaram ao disco (página seguinte
                     # falhando, gravação recusada pelo Windows)
-                    conhecidas[temporada] = dict(_ler_temporada(ident, temporada))
+                    conhecidas[temporada] = dict(_ler_temporada(ident, temporada, estrito=True))
                 ja_tinha = partida["battle_seq"] in conhecidas[temporada]
                 if conhecidas[temporada].get(partida["battle_seq"]) != partida:
                     # regravar o que já existe deixa o arquivo em dia quando o

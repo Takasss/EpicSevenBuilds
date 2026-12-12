@@ -14,6 +14,7 @@ let notasCarregando = false;
 let notaPedido = 0;         // desempata cliques rápidos em notas diferentes
 let notasRolagem = 0;       // onde a lista estava quando a nota abriu
 const notasCache = new Map();
+let notasAvisoDados = null; // total e idade da última lista, para reescrever o aviso na troca de idioma
 
 const NOTA_ROTULO_CLASSE = {
   Update: "update", Maintenance: "maintenance",
@@ -98,7 +99,21 @@ function cardDeNota(n) {
   return card;
 }
 
+// O aviso acima da lista é texto montado: guarda os números da última resposta
+// e reescreve aqui, senão ele ficava no idioma de quando a lista chegou.
+function notasDesenharAviso() {
+  const d = notasAvisoDados;
+  if (!d) return;
+  const idade = Math.round((d.cache_idade || 0) / 60);
+  $("notas-aviso").textContent = d.cache_idade < 0
+    ? (idioma === "en" ? "Forum unavailable — showing last saved list." : "Fórum fora do ar — mostrando a última lista salva.")
+    : (idioma === "en"
+        ? `${numero(d.total)} forum posts. List updated ${idade < 1 ? "just now" : idade + " min ago"}.`
+        : `${numero(d.total)} publicações no fórum. Lista de ${idade < 1 ? "agora" : idade + " min atrás"}.`);
+}
+
 function desenharNotas() {
+  notasDesenharAviso();
   const box = $("notas-lista");
   const itens = notasFiltradas();
   box.textContent = "";
@@ -138,15 +153,13 @@ async function carregarNotas(pagina = 1) {
   let r, d;
   try {
     r = await fetch(`/api/notas?pagina=${pagina}`);
-    // a página vem do disco a cada acesso, mas as rotas vêm do processo em
-    // memória: 404 aqui quer dizer que o painel não foi reiniciado desde que
-    // a aba foi criada
-    if (r.status === 404) throw new Error("rota ausente");
+    // a lista nunca responde 404 de propósito: se veio, a aba está fora do ar
+    if (r.status === 404) throw new Error("indisponível");
     d = await r.json();
   } catch (e) {
     notasCarregando = false;
-    notasErro(e && e.message === "rota ausente"
-      ? "O painel está numa versão antiga e precisa ser reiniciado."
+    notasErro(e && e.message === "indisponível"
+      ? T("As notas não estão disponíveis agora.")
       : T("Não consegui falar com o servidor."), () => carregarNotas(pagina));
     desenharNotas();
     return;
@@ -172,15 +185,12 @@ async function carregarNotas(pagina = 1) {
   notasPagina = d.pagina || pagina;
   notasTemMais = !!d.tem_mais;
 
-  const idade = Math.round((d.cache_idade || 0) / 60);
-  $("notas-aviso").textContent = d.cache_idade < 0
-    ? (idioma === "en" ? "Forum unavailable — showing last saved list." : "Fórum fora do ar — mostrando a última lista salva.")
-    : (idioma === "en"
-        ? `${numero(d.total)} forum posts. List updated ${idade < 1 ? "just now" : idade + " min ago"}.`
-        : `${numero(d.total)} publicações no fórum. Lista de ${idade < 1 ? "agora" : idade + " min atrás"}.`);
+  notasAvisoDados = { total: d.total, cache_idade: d.cache_idade };
 
   desenharNotas();
-  if (pagina > 1) areaPrincipal().scrollTop = rolagem;
+  // a resposta pode chegar com outra aba (ou uma nota) na tela: aí a rolagem
+  // guardada era da lista e não vale para o que está aberto agora
+  if (pagina > 1 && guia === "notas" && notaAberta === null) areaPrincipal().scrollTop = rolagem;
 }
 
 async function abrirNota(id, doHistorico = false) {
@@ -225,16 +235,23 @@ async function abrirNota(id, doHistorico = false) {
         },
       });
       if (!r) return;
-      if (r.status === 404) throw new Error("rota ausente");
+      if (r.status === 404) {
+        // 404 é resposta de verdade: o endereço aponta para uma publicação que
+        // não é nota do jogo (ou que não existe). Repetir o pedido não muda nada.
+        const recusa = await r.json().catch(() => null);
+        if (pedido !== notaPedido) return;
+        notaFalhou(artigo, recusa && recusa.erro
+          ? T("Essa publicação não faz parte das notas do Epic Seven.")
+          : T("Não encontrei essa nota."), id, false);
+        return;
+      }
       d = await r.json();
       if (r.ok && d) notasCache.set(id, d);
     } catch (e) {
       if (pedido !== notaPedido) return;
-      notaFalhou(artigo, e && e.message === "rota ausente"
-        ? "Painel em versão antiga — reinicie pelo start.bat."
-        : e && e.esgotado
-          ? (idioma === "en" ? "Could not load this note." : "Não consegui carregar essa nota.")
-          : T("Não consegui falar com o servidor."), id);
+      notaFalhou(artigo, e && e.esgotado
+        ? (idioma === "en" ? "Could not load this note." : "Não consegui carregar essa nota.")
+        : T("Não consegui falar com o servidor."), id);
       return;
     }
     if (pedido !== notaPedido) return;
@@ -268,7 +285,7 @@ async function abrirNota(id, doHistorico = false) {
   } else {
     aviso.textContent = d.traduzido
       ? "Tradução automática do texto oficial. Nomes de heróis, artefatos e conjuntos ficam em inglês."
-      : "Texto original do fórum oficial, em inglês. Para traduzir automaticamente, configure EPIC7_TRADUTOR no start.bat.";
+      : "Esta nota está no inglês original do fórum oficial: a tradução não está disponível agora.";
   }
   artigo.appendChild(aviso);
 
@@ -289,18 +306,19 @@ async function abrirNota(id, doHistorico = false) {
   artigo.appendChild(corpo);
 }
 
-function notaFalhou(artigo, msg, id) {
+function notaFalhou(artigo, msg, id, repetir = true) {
   artigo.textContent = "";
   artigo.appendChild(botaoVoltar());
   const caixa = document.createElement("div");
   caixa.className = "jog-vazio";
   caixa.textContent = msg + " ";
+  artigo.appendChild(caixa);
+  if (!repetir) return;
   const botao = document.createElement("button");
   botao.className = "nota-retry";
   botao.textContent = T("Tentar de novo");
   botao.onclick = () => abrirNota(id, true);
   caixa.appendChild(botao);
-  artigo.appendChild(caixa);
 }
 
 function botaoVoltar() {

@@ -406,8 +406,11 @@ class RotaJogador(_Base):
         # os campos de sempre continuam lá
         for campo in ("player_name", "generated_at", "total_matches", "overall",
                       "pick_position", "hero_stats", "match_history", "fonte",
-                      "arquivo", "perfil", "catalogo", "cache_idade"):
+                      "arquivo", "perfil", "catalogo"):
             self.assertIn(campo, corpo)
+        # a idade em segundos saiu da resposta: com ela o corpo mudava a cada
+        # segundo e o navegador nunca aproveitava a cópia que já tinha
+        self.assertNotIn("cache_idade", corpo)
 
     def test_sem_arquivo_e_sem_vaga_e_503_na_hora(self):
         with patch.object(e7_gg, "_limite_sync", asyncio.Semaphore(0)):

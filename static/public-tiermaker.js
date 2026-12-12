@@ -272,8 +272,8 @@ function tmMontarEventosFixos() {
       itens: []
     });
     tmSalvarRascunho();
+    // tier novo chega vazio: a bandeja continua igual, não precisa refazer
     tmRenderizarLinhas();
-    tmRenderizarPool();
   };
 
   // Dropdown Modelos
@@ -476,7 +476,9 @@ function tmMontarEventosFixos() {
         if (tNovo && !tNovo.itens.includes(tmHeroiEmEdicao.nome)) tNovo.itens.push(tmHeroiEmEdicao.nome);
       }
       tmSalvarRascunho();
-      tmRenderizar();
+      // o herói editado já está na lista (tier ou gráfico), fora da bandeja:
+      // nota e troca de tier só mudam o quadro
+      tmRenderizarQuadro();
     }
     $("tm-modal-heroi").classList.add("oculto");
   };
@@ -545,7 +547,8 @@ function tmMontarEventosFixos() {
       tmEstado.xy.itens.push({ heroi: heroNome, x, y });
     }
     tmSalvarRascunho();
-    tmRenderizar();
+    tmRenderizarQuadro();
+    tmTirarDaBandeja(heroNome);
   };
 
   // Drop no Pool / Bandeja (para remover da lista ao arrastar de volta)
@@ -630,6 +633,12 @@ function tmMontarEventosFixos() {
 }
 
 function tmRenderizar() {
+  tmRenderizarQuadro();
+  tmRenderizarPool();
+}
+
+// Tudo menos a bandeja: o modo, o título e as linhas ou o gráfico.
+function tmRenderizarQuadro() {
   tmSanitizarDuplicatas();
   const ehLinhas = tmEstado.modo === "linhas";
   $("tm-btn-modo-linhas").classList.toggle("ativo", ehLinhas);
@@ -640,8 +649,6 @@ function tmRenderizar() {
 
   if (ehLinhas) tmRenderizarLinhas();
   else tmRenderizarXY();
-
-  tmRenderizarPool();
 }
 
 let tmDragTierIdx = null;
@@ -792,7 +799,7 @@ function tmRenderizarLinhas() {
       tier.itens.push(heroNome);
       tmSalvarRascunho();
       tmRenderizarLinhas();
-      tmRenderizarPool();
+      tmTirarDaBandeja(heroNome);
     };
 
     // Renderiza cada herói colocado no tier
@@ -994,6 +1001,26 @@ function tmCriarCardHeroi(h, origem, tierId, index) {
   return card;
 }
 
+/* Um herói acabou de entrar num tier ou no gráfico. Em vez de refazer a
+   bandeja inteira (~390 cartões a cada colocação), sai só o cartão dele e o
+   contador acompanha. Dá o mesmo resultado de `tmRenderizarPool`: busca,
+   filtros e ordem não mudaram, só a lista de ranqueados ganhou este nome. Se
+   ele já não estava na bandeja (veio de outro tier, ou o filtro o escondia),
+   não há o que tirar. Devolver herói à bandeja segue pelo desenho completo. */
+function tmTirarDaBandeja(nome) {
+  const pool = $("tm-grade-pool");
+  if (!pool) return;
+  let card = null;
+  for (const c of pool.children) {
+    if (c.dataset.heroi === nome) { card = c; break; }
+  }
+  if (!card) return;
+  largarImagensDeGrade(card);
+  card.remove();
+  const restam = pool.children.length;
+  $("tm-contador-herois").textContent = `${restam} ${restam === 1 ? T("herói") : T("heróis")}`;
+}
+
 function tmRenderizarPool() {
   const pool = $("tm-grade-pool");
   if (!pool) return;
@@ -1063,7 +1090,7 @@ function tmAbrirPopupRapido(h, e) {
         tier.itens.push(h.nome);
         tmSalvarRascunho();
         tmRenderizarLinhas();
-        tmRenderizarPool();
+        tmTirarDaBandeja(h.nome);
         popup.classList.add("oculto");
       };
       botoes.appendChild(btn);
@@ -1080,7 +1107,7 @@ function tmAbrirPopupRapido(h, e) {
       }
       tmSalvarRascunho();
       tmRenderizarXY();
-      tmRenderizarPool();
+      tmTirarDaBandeja(h.nome);
       popup.classList.add("oculto");
     };
     botoes.appendChild(btn);

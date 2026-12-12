@@ -21,6 +21,7 @@ let expPeriodo = "temporada";
    última pedida. */
 let expPedidoIndice = 0;
 let expPedidoHeroi = 0;
+let expChaveNaTela = "";   // herói + recorte do detalhe desenhado por último
 const expEstado = { contra: "geral", colegas: "geral", pilotos: "geral", ordem: "freq", ordemLista: "nome", minimo: 20, serie: "wr", expandido: {} };
 
 /* Ícone que tenta a reserva antes de desistir: artefato e set lançados há
@@ -1583,6 +1584,44 @@ function expMostrarGrade(substituir) {
   expAoTopo();
 }
 
+/* Textos montados a partir do índice: as temporadas do seletor e a linha da
+   fonte. Separado da carga porque a troca de idioma refaz só estes rótulos,
+   sem pedir o índice de novo. */
+function expDesenharRotulos() {
+  const d = expIndice;
+  if (!d) return;
+  const sel = $("exp-temporada");
+  if (sel.options.length !== (d.temporadas || []).length) {
+    sel.textContent = "";
+    for (const t of d.temporadas || []) {
+      const op = document.createElement("option");
+      op.value = t;
+      sel.append(op);
+    }
+  }
+  for (const op of sel.options) {
+    const t = op.value;
+    // `pvp_rta_ss21f` é a pré-temporada que o jogo abre quando a 21 acaba:
+    // o "f" solto na tela parecia temporada nova e contagem zerada.
+    const pre = /^pvp_rta_ss(\d+)f$/.exec(t);
+    op.textContent = pre ? (idioma === "en" ? "Pre-season " : "Pré-temporada ") + pre[1]
+                         : t.replace("pvp_rta_ss", idioma === "en" ? "Season " : "Temporada ");
+  }
+  const formatoData = iso => {
+    if (!iso) return "";
+    const [m, d] = iso.slice(5, 10).split("-");
+    return idioma === "en" ? `${m}/${d}` : `${d}/${m}`;
+  };
+  $("exp-fonte").textContent = idioma === "en"
+    ? `${expNum(d.partidas)} matches` +
+      (d.desde ? ` from ${formatoData(d.desde)} to ${formatoData(d.ate)}` : "") +
+      " · official game record"
+    : `${expNum(d.partidas)} partidas` +
+      (d.desde ? " de " + d.desde.slice(5).split("-").reverse().join("/") +
+                 " a " + (d.ate || "").slice(5).split("-").reverse().join("/") : "") +
+      " · registro oficial do jogo";
+}
+
 async function expCarregarIndice() {
   const params = new URLSearchParams({ liga: expLiga, periodo: expPeriodo });
   if (expTemporada) params.set("temporada", expTemporada);
@@ -1603,35 +1642,9 @@ async function expCarregarIndice() {
   expIndice = d;
   expCat = Object.assign({}, expCat, d.catalogo || {});
 
-  const sel = $("exp-temporada");
-  if (sel.options.length !== (d.temporadas || []).length) {
-    sel.textContent = "";
-    for (const t of d.temporadas || []) {
-      const op = document.createElement("option");
-      op.value = t;
-      // `pvp_rta_ss21f` é a pré-temporada que o jogo abre quando a 21 acaba:
-      // o "f" solto na tela parecia temporada nova e contagem zerada.
-      const pre = /^pvp_rta_ss(\d+)f$/.exec(t);
-      op.textContent = pre ? (idioma === "en" ? "Pre-season " : "Pré-temporada ") + pre[1]
-                           : t.replace("pvp_rta_ss", idioma === "en" ? "Season " : "Temporada ");
-      sel.append(op);
-    }
-  }
-  sel.value = d.temporada;
+  expDesenharRotulos();
+  $("exp-temporada").value = d.temporada;
   expTemporada = d.temporada;
-  const formatoData = iso => {
-    if (!iso) return "";
-    const [m, d] = iso.slice(5, 10).split("-");
-    return idioma === "en" ? `${m}/${d}` : `${d}/${m}`;
-  };
-  $("exp-fonte").textContent = idioma === "en"
-    ? `${expNum(d.partidas)} matches` +
-      (d.desde ? ` from ${formatoData(d.desde)} to ${formatoData(d.ate)}` : "") +
-      " · official game record"
-    : `${expNum(d.partidas)} partidas` +
-      (d.desde ? " de " + d.desde.slice(5).split("-").reverse().join("/") +
-                 " a " + (d.ate || "").slice(5).split("-").reverse().join("/") : "") +
-      " · registro oficial do jogo";
   expDesenharLista($("exp-busca").value);
 }
 
@@ -1639,7 +1652,9 @@ async function expAbrir(codigo, semGravar) {
   const params = new URLSearchParams({ liga: expLiga, periodo: expPeriodo });
   if (expTemporada) params.set("temporada", expTemporada);
   const meu = ++expPedidoHeroi;
-  const chaveExp = `${codigo}_${expLiga}_${expPeriodo}_${expTemporada}_${idioma}`;
+  // sem o idioma: a rota devolve o mesmo JSON nos dois, e com ele na chave a
+  // troca de idioma pedia tudo de novo
+  const chaveExp = `${codigo}_${expLiga}_${expPeriodo}_${expTemporada}`;
   let d;
   const cache = cacheExploradorHeroi.get(chaveExp);
   if (cache && Date.now() - cache.timestamp < CACHE_TTL_MS) {
@@ -1659,16 +1674,20 @@ async function expAbrir(codigo, semGravar) {
     cacheExploradorHeroi.set(chaveExp, { dados: d, timestamp: Date.now() });
   }
   if (meu !== expPedidoHeroi || guia !== "explorador") return;
+  // o mesmo herói no mesmo recorte (troca de idioma): só o texto muda, então
+  // as listas abertas e a rolagem ficam onde estavam
+  const mesmaTela = expHeroi === codigo && !!expDados && expChaveNaTela === chaveExp;
   expHeroi = codigo;
   expDados = d;
+  expChaveNaTela = chaveExp;
   expCat = Object.assign({}, expCat, d.catalogo || {});
-  expEstado.expandido = {};
+  if (!mesmaTela) expEstado.expandido = {};
   $("exp-grade").classList.add("oculto");
   sincronizarImagensDeGrade();
   $("exp-detalhe").classList.remove("oculto");
   expDesenhar();
   if (!semGravar) gravarEndereco();
-  expAoTopo();
+  if (!mesmaTela) expAoTopo();
 }
 
 function expBuscar(valor) {

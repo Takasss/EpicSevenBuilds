@@ -225,44 +225,67 @@ async def varrer_jogador(session, con, jogador: dict) -> tuple:
     Exceto na PRIMEIRA varredura do jogador (`varrido_em` 0/ausente): os 10
     jogos mais recentes dele podem já ter entrado pelo registro dos adversários,
     e parar ali perderia as páginas 2 a 10 da janela de 100 partidas da API —
-    que depois não voltam. Jogador nunca varrido percorre a janela inteira."""
-    nunca_varrido = not jogador.get("varrido_em")
-    novas = descobertos = 0
-    for pagina in range(1, PAGINAS_MAXIMAS + 1):
-        corpo = await e7_gg._chamar(session, "getBattleList", {
-            "nick_no": jogador["nick_no"],
-            "world_code": jogador["world_code"],
-            "current_page": pagina,
-            "lang": "en",
-        })
-        lote = (corpo or {}).get("battle_list") or []
-        if not lote:
-            break
+    que depois não voltam. Jogador nunca varrido percorre a janela inteira.
 
-        inedita = False
-        for bruto in lote:
-            partida = e7_gg._normalizar(bruto)
-            if guardar_partida(con, partida, jogador["nick_no"],
-                               jogador.get("nome") or "", jogador["world_code"]):
-                novas += 1
-                inedita = True
-            # o adversário de hoje é o jogador varrido de amanhã
-            adv = partida.get("opponent") or {}
-            mundo = MUNDO_POR_NOME.get(adv.get("server") or "")
-            if adv.get("id") and mundo:
-                if registrar_jogador(con, mundo, adv["id"], adv.get("name") or "",
-                                     adv.get("rank") or "", visto=True):
-                    descobertos += 1
+    A leitura que falhou no meio também percorre a janela inteira na vez
+    seguinte (`falhas` > 0). As páginas só entram no banco no fim da leitura:
+    gravadas uma a uma, uma falha na página 3 deixava as páginas 1 e 2 no
+    acervo, a passada seguinte achava a página 1 toda conhecida e parava ali,
+    e as partidas da página 3 em diante saíam da janela da API sem nunca
+    terem sido buscadas. O mesmo valia para a rotina encerrada no meio da
+    leitura, depois de outro jogador ter confirmado a transação."""
+    janela_inteira = not jogador.get("varrido_em") or bool(jogador.get("falhas"))
+    paginas = []
 
-        # página incompleta: acabou o registro
-        if len(lote) < e7_gg.POR_PAGINA:
-            break
-        # página inteira já conhecida: daqui para trás é tudo repetido — mas só
-        # para quem já foi varrido antes (ver docstring)
-        if not inedita and not nunca_varrido:
-            break
+    def conhecida(partida) -> bool:
+        return con.execute("SELECT 1 FROM partidas WHERE battle_seq = ?",
+                           (partida["battle_seq"],)).fetchone() is not None
 
-    return novas, descobertos
+    def gravar() -> tuple:
+        novas = descobertos = 0
+        for lote in paginas:
+            for partida in lote:
+                if guardar_partida(con, partida, jogador["nick_no"],
+                                   jogador.get("nome") or "", jogador["world_code"]):
+                    novas += 1
+                # o adversário de hoje é o jogador varrido de amanhã
+                adv = partida.get("opponent") or {}
+                mundo = MUNDO_POR_NOME.get(adv.get("server") or "")
+                if adv.get("id") and mundo:
+                    if registrar_jogador(con, mundo, adv["id"], adv.get("name") or "",
+                                         adv.get("rank") or "", visto=True):
+                        descobertos += 1
+        return novas, descobertos
+
+    try:
+        for pagina in range(1, PAGINAS_MAXIMAS + 1):
+            corpo = await e7_gg._chamar(session, "getBattleList", {
+                "nick_no": jogador["nick_no"],
+                "world_code": jogador["world_code"],
+                "current_page": pagina,
+                "lang": "en",
+            })
+            lote = [e7_gg._normalizar(bruto)
+                    for bruto in (corpo or {}).get("battle_list") or []]
+            if not lote:
+                break
+            paginas.append(lote)
+
+            # página incompleta: acabou o registro
+            if len(lote) < e7_gg.POR_PAGINA:
+                break
+            # página inteira já conhecida: daqui para trás é tudo repetido — mas
+            # só para quem já foi lido até o fim antes (ver docstring)
+            if not janela_inteira and all(conhecida(partida) for partida in lote):
+                break
+    except Exception:
+        # O que já chegou não se joga fora. Quem chama conta a falha logo em
+        # seguida, sem `await` no caminho, e é ela que manda a próxima passada
+        # ler a janela inteira.
+        gravar()
+        raise
+
+    return gravar()
 
 
 def _fila(con, limite: int) -> list:
@@ -295,7 +318,7 @@ def _fila(con, limite: int) -> list:
         if quantos <= 0:
             return []
         return con.execute(
-            "SELECT chave, nick_no, world_code, nome, varrido_em FROM jogadores "
+            "SELECT chave, nick_no, world_code, nome, varrido_em, falhas FROM jogadores "
             f"WHERE {elegivel} AND varrido_em < ? AND varrido_em " +
             ("> 0 " if so_conhecidos else "= 0 ") +
             "ORDER BY varrido_em ASC, "
@@ -315,8 +338,8 @@ def _fila(con, limite: int) -> list:
     linhas += buscar(False, vagas)
 
     return [{"chave": c, "nick_no": n, "world_code": w, "nome": nm,
-             "varrido_em": v or 0}
-            for c, n, w, nm, v in linhas]
+             "varrido_em": v or 0, "falhas": f or 0}
+            for c, n, w, nm, v, f in linhas]
 
 
 async def varredura(session, con, limite: int = 400) -> dict:

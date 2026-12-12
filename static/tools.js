@@ -935,6 +935,9 @@ async function carregarHeroisNoSeletor() {
     });
 
     buscaIn.addEventListener("click", () => {
+      // o foco do mesmo clique já montou a lista: refazer aqui eram as
+      // mesmas linhas montadas duas vezes
+      if (dropdown && !dropdown.classList.contains("oculto")) return;
       abrirDropdownComLista();
     });
 
@@ -947,7 +950,12 @@ async function carregarHeroisNoSeletor() {
         feEstado.heroiSelecionado = null;
         atualizarHeroiBaseOtimizador();
       }
-      renderizarHeroisDropdown(val);
+      // a lista (até todos os heróis) espera a digitação parar um instante
+      otimCancelarListaAgendada();
+      otimListaHeroisTimer = setTimeout(() => {
+        otimListaHeroisTimer = null;
+        renderizarHeroisDropdown(buscaIn.value);
+      }, 100);
 
       // Se bater exatamente com um herói, já atualiza a foto e status
       const lista = window.herois || [];
@@ -964,6 +972,10 @@ async function carregarHeroisNoSeletor() {
 
     // Teclas de Atalho (Navegação por Setas, Enter e Escape)
     buscaIn.addEventListener("keydown", (e) => {
+      // Enter e Esc fecham a lista: a que estava agendada não pode reabri-la.
+      // As setas andam pelas linhas, então a lista do texto atual entra já.
+      if (e.key === "Enter" || e.key === "Escape") otimCancelarListaAgendada();
+      else if (otimListaHeroisTimer && (e.key === "ArrowDown" || e.key === "ArrowUp")) renderizarHeroisDropdown(buscaIn.value);
       if (e.key === "Enter") {
         e.preventDefault();
         const itens = dropdown ? dropdown.querySelectorAll(".otim-dropdown-item") : [];
@@ -1001,6 +1013,7 @@ async function carregarHeroisNoSeletor() {
 
     // Ao perder o foco (blur)
     buscaIn.addEventListener("blur", () => {
+      otimCancelarListaAgendada();
       setTimeout(() => {
         if (!buscaIn.value.trim()) {
           feEstado.heroiSelecionado = null;
@@ -1092,7 +1105,16 @@ function otimHeroiDoTexto(texto) {
   return candidatos.find(exato) || candidatos[0] || null;
 }
 
+// Lista do seletor de herói pedida pela digitação e ainda não montada.
+let otimListaHeroisTimer = null;
+function otimCancelarListaAgendada() {
+  clearTimeout(otimListaHeroisTimer);
+  otimListaHeroisTimer = null;
+}
+
 function renderizarHeroisDropdown(termoBusca, tentarCarregar = true) {
+  // quem monta agora dispensa a montagem que estava agendada
+  otimCancelarListaAgendada();
   const dropdown = $("otim-heroi-dropdown");
   if (!dropdown) return;
 
@@ -1155,7 +1177,7 @@ function renderizarHeroisDropdown(termoBusca, tentarCarregar = true) {
     const outro = mostrado === h.nome ? h.nome_pt : h.nome;
 
     item.innerHTML = `
-      <img src="${escaparFerramentas(h.icone || HEROI_FALLBACK_SVG)}" alt="${escaparFerramentas(mostrado)}" class="otim-drop-avatar" data-reserva="${HEROI_FALLBACK_SVG}">
+      <img src="${escaparFerramentas(h.icone || HEROI_FALLBACK_SVG)}" alt="${escaparFerramentas(mostrado)}" class="otim-drop-avatar" loading="lazy" decoding="async" data-reserva="${HEROI_FALLBACK_SVG}">
       <div class="otim-drop-nome-wrap">
         <span class="otim-drop-nome">${escaparFerramentas(mostrado)}</span>
         ${outro && outro !== mostrado ? `<span class="otim-drop-nome-pt">(${escaparFerramentas(outro)})</span>` : ''}
@@ -1189,6 +1211,7 @@ function selecionarHeroiNoOtimizador(h) {
   const inB = $("otim-heroi-busca");
   if (inB) inB.value = ferNomeHeroi(h.nome);
   atualizarHeroiBaseOtimizador();
+  otimCancelarListaAgendada();
   const dropdown = $("otim-heroi-dropdown");
   if (dropdown) dropdown.classList.add("oculto");
   if (mudou) otimCarregarConfiguracao();

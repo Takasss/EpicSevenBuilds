@@ -52,6 +52,7 @@ from pathlib import Path
 
 from e7 import e7_api
 from e7 import e7_corpus
+from e7.e7_atomico import gravar_json
 
 ARQUIVO = e7_api.CACHE_DIR / "gvg" / "matriz_rta.json"
 
@@ -174,11 +175,10 @@ def construir(temporada: str = "", progresso=print) -> dict:
         "junto": {f"{a}|{b}": v for (a, b), v in junto.items() if v[0] >= MINIMO_JUNTOS},
         "pc": {h: hist for h, hist in pc.items() if sum(hist) >= MINIMO_PC},
     }
-    ARQUIVO.parent.mkdir(parents=True, exist_ok=True)
-    tmp = ARQUIVO.with_suffix(".tmp")
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(dados, f)
-    tmp.replace(ARQUIVO)
+    # tmp de nome único + troca com re-tentativa: o painel lê este arquivo
+    # enquanto a rotina roda, e no Windows a troca falha com o destino aberto.
+    # `ensure_ascii=True` mantém o arquivo igual ao que o `json.dump` gravava.
+    gravar_json(ARQUIVO, dados, ensure_ascii=True)
     if progresso:
         progresso(f"✅ {lidas} partidas de {temporada} | {len(dados['contra'])} pares "
                   f"de confronto | {len(dados['junto'])} duplas | "

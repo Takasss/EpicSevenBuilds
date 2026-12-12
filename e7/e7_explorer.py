@@ -101,6 +101,10 @@ def _lados(partida: dict):
     roster, o que enviesaria tudo para os heróis daquelas pessoas."""
     venceu = partida.get("result") == "win"
     adversario = partida.get("opponent") or {}
+    # O mundo de quem foi varrido, no mesmo rótulo que o lado do adversário
+    # usa ("Global", "Asia"...). Só existe nas partidas arquivadas depois de o
+    # e7_corpus passar a gravá-lo; nas antigas fica vazio.
+    mundo_dono = e7_gg.MUNDOS.get(partida.get("_dono_mundo") or "", "")
     yield {
         "picks": partida.get("myPicks") or [],
         "inimigos": partida.get("enemyPicks") or [],
@@ -115,7 +119,7 @@ def _lados(partida: dict):
         # antes disso existir fica sem dono e so nao entra no painel de pilotos
         "jogador": partida.get("_dono") or "",
         "jogador_nome": partida.get("_dono_nome") or "",
-        "servidor": "",
+        "servidor": mundo_dono,
         "inimigo_nome": adversario.get("name") or "",
         "inimigo_liga": adversario.get("rank") or "",
         "gear_inimigo": partida.get("enemyGear") or {},
@@ -140,9 +144,8 @@ def _lados(partida: dict):
         "inimigo_liga": partida.get("myRank") or "",
         "gear_inimigo": partida.get("myGear") or {},
         "prebans_inimigo": partida.get("myPrebans") or [],
-        # deste lado o "adversário" é quem foi varrido; o mundo dele só existe
-        # nas partidas arquivadas depois de o e7_corpus passar a gravá-lo
-        "servidor_inimigo": e7_gg.MUNDOS.get(partida.get("_dono_mundo") or "", ""),
+        # deste lado o "adversário" é quem foi varrido
+        "servidor_inimigo": mundo_dono,
         # a partida foi gravada do ponto de vista do outro lado, então tudo que
         # a API marcou como "meu" (a ordem de ação, por exemplo) está invertido
         "espelhado": True,
@@ -200,8 +203,12 @@ class _Acumulador:
             piloto[base_p] += 1
             piloto[base_p + 1] += v
             if lado["jogador_nome"]:
-                self.nomes_pilotos[lado["jogador"]] = (lado["jogador_nome"],
-                                                       lado["servidor"])
+                # O nome é o da última partida vista; o servidor não: partida
+                # antiga do próprio registro do piloto vem sem mundo, e gravar
+                # o vazio por cima apagava o servidor que outra partida trouxe.
+                servidor = (lado["servidor"]
+                            or self.nomes_pilotos.get(lado["jogador"], ("", ""))[1])
+                self.nomes_pilotos[lado["jogador"]] = (lado["jogador_nome"], servidor)
 
         picks = lado["picks"]
         posicao = picks.index(self.codigo)
@@ -265,6 +272,17 @@ class _Acumulador:
             self.ligas[lado["liga"]][1] += v
 
         if partida is not None:
+            # O heap guarda as RECENTES partidas mais novas por (quando,
+            # contador). O contador só cresce, então com o heap cheio uma
+            # partida mais velha que a mais velha guardada nunca entra: montar
+            # o registro inteiro dela (dois times, ordem de ação) era trabalho
+            # jogado fora em quase toda aparição de herói popular. Empate em
+            # `quando` entra, como antes — o contador novo é sempre maior.
+            quando = partida.get("datetime") or ""
+            self._n_recentes += 1
+            if len(self.recentes) >= RECENTES and quando < self.recentes[0][0]:
+                return
+
             def timesito(codigos, equipamento, banido):
                 saida = []
                 for cod in codigos:
@@ -325,11 +343,10 @@ class _Acumulador:
                 "regra": regra,
                 "dur": partida.get("duration") or "",
                 "turnos": partida.get("turns") or 0,
-                "quando": partida.get("datetime") or "",
+                "quando": quando,
                 "servidor": lado["servidor_inimigo"],
             }
-            self._n_recentes += 1
-            entrada = (registro["quando"], self._n_recentes, registro)
+            entrada = (quando, self._n_recentes, registro)
             if len(self.recentes) < RECENTES:
                 heapq.heappush(self.recentes, entrada)
             else:
@@ -488,10 +505,21 @@ def _serie_diaria(diario: dict, lados_por_dia: dict) -> list:
     return saida
 
 
-def _varrer(con, temporada: str):
-    """Devolve as partidas da temporada, já decodificadas, uma a uma."""
-    cursor = con.execute(
-        "SELECT dia, dados FROM partidas WHERE season = ? ORDER BY dia", (temporada,))
+def _varrer(con, temporada: str, desde: str = ""):
+    """Devolve as partidas da temporada, já decodificadas, uma a uma.
+
+    Com `desde`, só as daquele dia em diante. O corte é feito no SQL (o índice
+    `idx_partidas_temporada (season, dia)` atende): antes cada recorte de
+    "7 dias" descomprimia e interpretava a temporada inteira para jogar fora
+    quase tudo. Quem chama continua conferindo o dia, e as linhas que sobram
+    saem na mesma ordem de antes (a do índice)."""
+    if desde:
+        cursor = con.execute(
+            "SELECT dia, dados FROM partidas WHERE season = ? AND dia >= ? ORDER BY dia",
+            (temporada, desde))
+    else:
+        cursor = con.execute(
+            "SELECT dia, dados FROM partidas WHERE season = ? ORDER BY dia", (temporada,))
     while True:
         lote = cursor.fetchmany(2000)
         if not lote:
@@ -510,7 +538,7 @@ def _panorama(con, temporada: str, ligas, desde: str = "") -> dict:
     lados = partidas = 0
     dias = set()
     lados_por_dia = Counter()   # denominador da pick rate de cada dia
-    for dia, partida in _varrer(con, temporada):
+    for dia, partida in _varrer(con, temporada, desde):
         if desde and dia < desde:
             continue
         entrou = False
@@ -594,7 +622,7 @@ def _gerar_recorte(con, temporada: str, filtro: str, periodo: str,
         acumuladores = {c: _Acumulador(c) for c in lote}
         alvos = set(lote)
 
-        for dia, partida in _varrer(con, temporada):
+        for dia, partida in _varrer(con, temporada, desde):
             if desde and dia < desde:
                 continue
             regra = partida.get("opening_category") or ""

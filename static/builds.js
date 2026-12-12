@@ -484,6 +484,16 @@
     el("builds-colecao").hidden = arts.hidden && el("builds-galeria").hidden;
   }
   function iniciar(nome, idioma) {
+    // Mesma ficha redesenhada (troca de idioma) com o personagem na tela: o
+    // palco animado e o traje escolhido ficam. Desmontar aqui fazia o
+    // personagem sumir, remontava o WebGL e voltava para o traje padrão. Os
+    // textos são refeitos em `renderizar`.
+    if (estado && estado.nome === nome && palcoDoCartao()) {
+      geracao++; fechar();
+      estado.idioma = idioma; estado.mantido = true;
+      indice(); window.PalcoSpine?.preparar();
+      return;
+    }
     geracao++; fechar(); pararAnimacao();
     document.querySelector("#detalhe .card-arte .builds-trajes")?.remove();
     estado = { nome, idioma, midias: {}, codigo: "", rig: "" };
@@ -506,13 +516,22 @@
     identidade(dados.ficha); atalhos();
     const [catalogo] = await Promise.all([indice(), window.PalcoSpine?.carregarManifesto()]);
     if (token !== geracao || el("detalhe").classList.contains("oculto")) return;
+    // `mantido` vem de `iniciar`: o palco deste mesmo herói continua montado
+    const manter = !!estado.mantido && estado.codigo === (dados.ficha?.codigo || "") && !!palcoDoCartao();
+    estado.mantido = false;
     estado.midias = catalogo.herois?.[dados.ficha?.codigo] || {};
     estado.idioma = idioma;
     estado.codigo = dados.ficha?.codigo || "";
-    estado.rig = window.PalcoSpine?.rigDe(estado.codigo) || "";
-    mostrarArte(estado.midias.pose_local || remoto(estado.midias.pose), dados.portrait_url, token,
-      estado.midias.pose_local ? remoto(estado.midias.pose) : null, estado.midias.pose_local_1x);
-    galeria(dados); habilidades(); animar(estado.codigo, estado.rig); trajes(estado.codigo);
+    if (!manter) estado.rig = window.PalcoSpine?.rigDe(estado.codigo) || "";
+    // a pose que já está carregada fica; a que ainda vinha (ou falhou) é pedida
+    // de novo, porque `iniciar` invalidou os avisos de chegada dela
+    if (!manter || el("card-portrait").style.display !== "block") {
+      mostrarArte(estado.midias.pose_local || remoto(estado.midias.pose), dados.portrait_url, token,
+        estado.midias.pose_local ? remoto(estado.midias.pose) : null, estado.midias.pose_local_1x);
+    }
+    galeria(dados); habilidades();
+    if (!manter) animar(estado.codigo, estado.rig);
+    trajes(estado.codigo);
   }
   el("builds-midia-fechar").onclick = fechar;
   el("builds-midia-repetir").onclick = carregarMidia;

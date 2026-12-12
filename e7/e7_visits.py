@@ -66,7 +66,7 @@ def _hoje() -> str:
     return datetime.now(FUSO).strftime("%Y-%m-%d")
 
 
-def _marcas_do_dia(dia: dict) -> set:
+def _marcas_do_dia(dia: dict):
     """Os únicos do dia viram `set` na memória.
 
     Em disco eles são, e continuam sendo, uma lista — é o formato que os
@@ -74,8 +74,21 @@ def _marcas_do_dia(dia: dict) -> set:
     antigo abrir sem perder ninguém. Na memória o que pesa é o teste "essa
     marca já veio hoje?": numa lista que só cresce até virar o dia isso é
     varredura linear que piora a cada visita; num `set` é custo constante.
+
+    Dia que já passou guarda só o número (ver `_podar`): esse volta como veio.
     """
-    return set(dia.get("unicos") or ())
+    unicos = dia.get("unicos")
+    if isinstance(unicos, int) and not isinstance(unicos, bool):
+        return max(0, unicos)
+    return set(unicos) if isinstance(unicos, (list, set, tuple)) else set()
+
+
+def _quantos(unicos) -> int:
+    """Quantos únicos há: o campo é um conjunto de marcas (hoje, ou arquivo
+    antigo ainda com a lista) ou já só o número (dia que passou)."""
+    if isinstance(unicos, (set, list, tuple)):
+        return len(unicos)
+    return unicos if isinstance(unicos, int) and not isinstance(unicos, bool) and unicos > 0 else 0
 
 
 def _carregar() -> dict:
@@ -133,6 +146,11 @@ def _podar(dados: dict) -> None:
         for conta in _contas_do_dia(dia):
             if isinstance(conta.get("unicos"), (set, list)):
                 conta["unicos"] = len(conta["unicos"])
+        # Os únicos do dia inteiro continuam como lista de marcas, mesmo nos
+        # dias que passaram: é o formato que as versões anteriores do site
+        # sabem ler, e voltar o código atrás não pode quebrar a contagem. O
+        # tamanho fica contido pelo TETO_UNICOS_DO_DIA. A leitura já aceita o
+        # número no lugar da lista, para o dia em que isso mudar.
 
 
 def _para_json(obj):
@@ -217,6 +235,11 @@ TETO_ABERTURAS_POR_PULSO = 30   # um pulso cobre 45 s de navegação
 # aba (380 bytes por pedido num arquivo regravado a cada 20 s). Passando disto
 # a aba segue somando aberturas, só para de guardar marca nova no dia.
 TETO_UNICOS_POR_ABA = 20000
+# O mesmo teto para os únicos do dia inteiro (a abertura da página): o conjunto
+# de hoje é o único que ainda guarda marcas, e ele crescia sem limite com o
+# mesmo truque. Fica acima do teto por aba porque a soma do site é maior que a
+# de qualquer aba. Passando disto as visitas seguem contando.
+TETO_UNICOS_DO_DIA = 50000
 
 # Abas que abrem a ficha de um herói, para o "personagens mais procurados" do
 # painel. O herói vai pelo nome em inglês (a chave de tudo no site) e só entra
@@ -355,7 +378,11 @@ def registrar(ip: str, user_agent: str) -> None:
 
     dia = dados["dias"].setdefault(_hoje(), {"unicos": set(), "visitas": 0})
     dia["visitas"] += 1
-    dia["unicos"].add(marca)
+    # Só `set` recebe marca: se o relógio voltar para um dia já resumido em
+    # número, a visita ainda conta, mas não há mais marcas para comparar.
+    unicos = dia.get("unicos")
+    if isinstance(unicos, set) and len(unicos) < TETO_UNICOS_DO_DIA:
+        unicos.add(marca)
 
     _sujo = True
     _gravar()
@@ -413,7 +440,7 @@ def resumo(janela_dias: int = 30) -> dict:
         dia = dados["dias"].get(chave) or {}
         por_dia.append({
             "dia": chave,
-            "unicos": len(dia.get("unicos") or []),
+            "unicos": _quantos(dia.get("unicos")),
             "visitas": dia.get("visitas", 0),
         })
 

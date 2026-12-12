@@ -136,10 +136,20 @@ async def catalogo(session, mundo):
     return await asyncio.shield(_download(session, mundo)), False
 
 
+def _varrer(chave, listas):
+    """(os 30 melhores, total de achados) entre os nomes que contêm `chave`.
+    Pura: só lê as listas de (nome em minúsculas, usuário), na ordem dada."""
+    encontrados = []
+    for linhas in listas:
+        encontrados.extend((n, u) for n, u in linhas if chave in n)
+    melhores = heapq.nsmallest(30, encontrados, key=lambda item: (
+        item[0] != chave, not item[0].startswith(chave), item[0], item[1]['world_code']))
+    return [u for _, u in melhores], len(encontrados)
+
+
 async def buscar(session, nome, mundo=""):
     mundos = [mundo] if mundo else list(e7_gg.MUNDOS)
     respostas = await asyncio.gather(*(catalogo(session, m) for m in mundos), return_exceptions=True)
-    encontrados, indisponiveis = [], []
     chave = nome.casefold()
     versao = tuple((m, _cache.get(m, (None,))[0]) for m in mundos)
     chave_cache = (chave, tuple(mundos), versao)
@@ -147,6 +157,7 @@ async def buscar(session, nome, mundo=""):
     if salvo and time.monotonic() - salvo[0] < 60:
         _resultados.move_to_end(chave_cache)
         return salvo[1]
+    listas, indisponiveis = [], []
     for m, resposta in zip(mundos, respostas):
         if isinstance(resposta, Exception):
             indisponiveis.append(m)
@@ -154,10 +165,12 @@ async def buscar(session, nome, mundo=""):
         usuarios, antigo = resposta
         if antigo:
             indisponiveis.append(m)
-        encontrados.extend((n, u) for n, u in indexar(m, usuarios)[1] if chave in n)
-    melhores = heapq.nsmallest(30, encontrados, key=lambda item: (
-        item[0] != chave, not item[0].startswith(chave), item[0], item[1]['world_code']))
-    resultado = {"jogadores": [u for _, u in melhores], "total": len(encontrados),
+        listas.append(indexar(m, usuarios)[1])
+    # A varredura passa por ~540 mil nomes: fora do laço, como o download e o
+    # índice lá em cima. As listas não mudam depois de montadas (catálogo novo
+    # troca a lista inteira), então a thread pode lê-las sem trava.
+    jogadores, total = await asyncio.to_thread(_varrer, chave, listas)
+    resultado = {"jogadores": jogadores, "total": total,
                  "servidores_indisponiveis": indisponiveis}
     if not indisponiveis:
         _resultados[chave_cache] = (time.monotonic(), resultado)

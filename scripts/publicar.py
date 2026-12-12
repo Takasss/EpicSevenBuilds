@@ -38,6 +38,9 @@ MARCA = ".publicado"
 # Rastreados no git, mas regravados por rotinas do próprio servidor: a cópia de
 # lá é a que vale.
 GERADOS_NO_SERVIDOR = {"static/animations.json", "static/builds-media.json"}
+# o que os comandos remotos escrevem para este script ler
+SOBROU = "_PUB_SOBROU_"
+DERRUBADOS = "_PUB_DERRUBADOS_"
 
 # Texto sai com fim de linha do Windows, como os arquivos que já estão lá
 # (.cmd e .bat com LF quebram no cmd).
@@ -81,6 +84,13 @@ def versao_do_commit(commit):
     como os anteriores a 10/12/2026)."""
     r = subprocess.run(["git", "show", f"{commit}:VERSION"], cwd=RAIZ, capture_output=True)
     return texto_de_versao(r.stdout) if r.returncode == 0 else None
+
+
+def resultado_do_reinicio(saida):
+    """(derrubados, falharam) lidos da saída do comando que derruba o painel;
+    None quando a linha não veio (o comando nem rodou)."""
+    achado = re.search(rf"{DERRUBADOS}=(\d+) falharam=(\d+)", saida or "")
+    return (int(achado.group(1)), int(achado.group(2))) if achado else None
 
 
 def conferir_versao(versao):
@@ -179,9 +189,12 @@ def main():
                                capture_output=True).returncode:
         raise SystemExit(f"o commit publicado ({base[:10]}) não existe neste repositório; faça git fetch")
 
+    # arquivos que a publicação anterior quis apagar e não conseguiu
+    apagar_de_novo = set(marca.get("apagar", []))
     if base:
         candidatos = {l.split("\t", 1)[1] for l in git("diff", "--no-renames", "--name-status", base, alvo).splitlines() if l}
         candidatos |= set(marca.get("pendentes", []))
+        candidatos |= apagar_de_novo
         print(f"no ar: {base[:10]}  ->  publicar: {alvo[:10]}")
         no_ar = marca.get("versao") or versao_do_commit(base)
         print(f"versão: {no_ar or '?'}  ->  {versao or '?'}")
@@ -212,7 +225,8 @@ def main():
                 print(f"  MANTIDO    {c}")
                 pendentes.append(c)
                 continue
-            if base and atual is not None and c not in args.forcar and not igual(atual, no_commit(base, c)):
+            if (base and atual is not None and c not in args.forcar and c not in apagar_de_novo
+                    and not igual(atual, no_commit(base, c))):
                 print(f"  CONFLITO   {c}  (a cópia do servidor não é a publicada; fica como está)")
                 pendentes.append(c)
                 continue
@@ -224,6 +238,8 @@ def main():
                 print(f"  {'novo      ' if atual is None else 'atualizar '} {c}")
 
         mudam = list(enviar) + apagar
+        reinicio_incerto = False
+        nao_apagados = []
         reiniciar = args.reiniciar == "sim" or (args.reiniciar == "auto" and any(
             c == "admin.py" or (c.startswith("e7/") and c.endswith(".py")) for c in mudam))
         if any(c in ("bot.py", "teste.py") for c in mudam):
@@ -233,45 +249,78 @@ def main():
         if not args.enviar:
             print("nada foi alterado (rode com --enviar para publicar)")
             return
+        destino = None
         if not mudam and base == alvo:
             print("o servidor já está neste commit")
-            return
+            if args.reiniciar != "sim":
+                return
+        else:
+            destino = Path(cfg["backups"]) / f"producao-antes-deploy-{datetime.now():%Y%m%d-%H%M}-{alvo[:7]}"
+            for c in mudam:
+                if c in la:
+                    (destino / c).parent.mkdir(parents=True, exist_ok=True)
+                    (destino / c).write_bytes(la[c])
+            destino.mkdir(parents=True, exist_ok=True)
+            (destino / MARCA).write_text(bruto or "(sem marca)", encoding="utf-8")
+            print(f"backup do que estava no ar: {destino}")
 
-        destino = Path(cfg["backups"]) / f"producao-antes-deploy-{datetime.now():%Y%m%d-%H%M}-{alvo[:7]}"
-        for c in mudam:
-            if c in la:
-                (destino / c).parent.mkdir(parents=True, exist_ok=True)
-                (destino / c).write_bytes(la[c])
-        destino.mkdir(parents=True, exist_ok=True)
-        (destino / MARCA).write_text(bruto or "(sem marca)", encoding="utf-8")
-        print(f"backup do que estava no ar: {destino}")
+            # ordem do pacote: primeiro os arquivos que os outros apontam (estáticos,
+            # dados), depois o código e por último as páginas, para a página nova
+            # nunca pedir um arquivo que ainda não chegou
+            ordem = lambda c: (2 if c.startswith("templates/") else 1 if c.endswith(".py") else 0, c)
+            pacote = tmp / "pub.tgz"
+            with tarfile.open(pacote, "w:gz") as tar:
+                for c in sorted(enviar, key=ordem):
+                    dados = enviar[c]
+                    info = tarfile.TarInfo(c)
+                    info.size, info.mtime, info.mode = len(dados), int(time.time()), 0o644
+                    tar.addfile(info, io.BytesIO(dados))
+            if enviar:
+                srv.subir(pacote, "scratch/_pub.tgz")
+                # Se a extração falhar (arquivo aberto pelo painel, antivírus), o
+                # script para aqui com a marca antiga no servidor: rodar de novo
+                # compara tudo outra vez e reenvia o que faltou.
+                srv.rodar("tar -xzf scratch\\_pub.tgz && del /q scratch\\_pub.tgz")
+            for c in apagar:
+                caminho = c.replace("/", chr(92))
+                sobrou = srv.rodar(f'del /f /q "{caminho}" & if exist "{caminho}" echo {SOBROU}', tolerar=True)
+                if SOBROU in sobrou:
+                    print(f"  aviso: não consegui apagar {c}; a próxima publicação tenta de novo")
+                    nao_apagados.append(c)
+            print("arquivos no servidor")
 
-        marca_nova = json.dumps({"commit": alvo, "versao": versao or "", "quando": datetime.now().isoformat(timespec="seconds"),
-                                 "pendentes": pendentes}, ensure_ascii=False).encode("utf-8")
-        # ordem do pacote: primeiro os arquivos que os outros apontam (estáticos,
-        # dados), depois o código e por último as páginas, para a página nova
-        # nunca pedir um arquivo que ainda não chegou
-        ordem = lambda c: (2 if c.startswith("templates/") else 1 if c.endswith(".py") else 0, c)
-        pacote = tmp / "pub.tgz"
-        with tarfile.open(pacote, "w:gz") as tar:
-            for c in sorted(enviar, key=ordem) + [MARCA]:
-                dados = enviar.get(c, marca_nova)
-                info = tarfile.TarInfo(c)
-                info.size, info.mtime, info.mode = len(dados), int(time.time()), 0o644
-                tar.addfile(info, io.BytesIO(dados))
-        srv.subir(pacote, "scratch/_pub.tgz")
-        srv.rodar("tar -xzf scratch\\_pub.tgz && del /q scratch\\_pub.tgz")
-        for c in apagar:
-            srv.rodar(f'del /f /q "{c.replace("/", chr(92))}"', tolerar=True)
-        print("arquivos no servidor")
+            # A marca vai por último e fora do pacote: ela só diz "este commit
+            # está no ar" depois de todos os arquivos chegarem. Dentro do
+            # pacote, uma extração que falhava num arquivo gravava a marca
+            # nova assim mesmo, e a publicação seguinte achava que não havia
+            # nada a fazer.
+            marca_nova = json.dumps({"commit": alvo, "versao": versao or "", "quando": datetime.now().isoformat(timespec="seconds"),
+                                     "pendentes": pendentes, "apagar": nao_apagados},
+                                    ensure_ascii=False).encode("utf-8")
+            arq_marca = tmp / "marca.json"
+            arq_marca.write_bytes(marca_nova)
+            srv.subir(arq_marca, MARCA)
 
         if reiniciar:
             ps1 = tmp / "reiniciar.ps1"
-            ps1.write_text("Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*-u admin.py*' } | "
-                           "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }\n", encoding="utf-8")
+            ps1.write_text(
+                "$n = 0; $f = 0\n"
+                "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*-u admin.py*' } | ForEach-Object {\n"
+                "  try { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop; $n++ } catch { $f++ }\n"
+                "}\n"
+                f"Write-Output \"{DERRUBADOS}=$n falharam=$f\"\n", encoding="utf-8")
             srv.subir(ps1, "scratch/_pub_reiniciar.ps1")
-            srv.rodar("powershell -NoProfile -ExecutionPolicy Bypass -File scratch\\_pub_reiniciar.ps1 & del /q scratch\\_pub_reiniciar.ps1", tolerar=True)
-            print("painel derrubado; o supervisor sobe de novo em ~20 s")
+            saida = srv.rodar("powershell -NoProfile -ExecutionPolicy Bypass -File scratch\\_pub_reiniciar.ps1 & del /q scratch\\_pub_reiniciar.ps1", tolerar=True)
+            resultado = resultado_do_reinicio(saida)
+            if resultado is None or resultado[1]:
+                # sem isto o teste de "site respondendo" abaixo passava com o
+                # processo antigo ainda no ar
+                reinicio_incerto = True
+                print("  AVISO: não confirmei a derrubada do painel; o código antigo pode continuar rodando")
+            elif resultado[0]:
+                print("painel derrubado; o supervisor sobe de novo em ~20 s")
+            else:
+                print("o painel não estava rodando; o supervisor sobe o código novo")
             time.sleep(8)
 
     url = cfg.get("url")
@@ -287,7 +336,10 @@ def main():
                 pass
             time.sleep(3)
         else:
-            raise SystemExit(f"o site não respondeu em {url}: confira o servidor; o backup está em {destino}")
+            raise SystemExit(f"o site não respondeu em {url}: confira o servidor"
+                             + (f"; o backup está em {destino}" if destino else ""))
+    if reinicio_incerto:
+        raise SystemExit(f"arquivos de {alvo[:10]} no servidor, mas o reinício do painel não foi confirmado")
     print(f"publicado: {alvo[:10]}")
 
 

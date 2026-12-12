@@ -130,14 +130,38 @@ ART_NAME_MAX_W = 215
 W = ART_NAME_X + ART_NAME_MAX_W + 16
 H = MARGIN_TOP + N_ROWS * ROW_H + FOOTER_H
 
-# Ícones são poucos e pequenos (~300 arquivos), então ficam em cache sem limite.
 # As artes dos heróis são grandes, e há 386 delas: essas entram numa LRU.
 PORTRAIT_CACHE_MAX = 48
 
+# Os ícones ficam decodificados no tamanho ORIGINAL (é dele que sai o
+# redimensionamento do card, então reduzir na carga mudaria os pixels). A
+# maioria é pequena, mas parte dos de artefato é 512×512 e alguns 1024×1024
+# (4 MB cada, decodificado): os ~320 do cache somam ~150 MB, e o aquecimento
+# carrega todos. Por isso o teto é em bytes decodificados, não em quantidade:
+# os pequenos cabem todos, os grandes revezam. O que sai daqui volta do disco
+# quando for pedido de novo; a cópia já redimensionada (pequena) continua no
+# `_resized_cache`.
+IMAGE_CACHE_MAX_BYTES = 32 * 1024 * 1024
+
 _font_cache = {}
-_image_cache = {}     # cache_key -> ícone decodificado
+_image_cache = OrderedDict()   # cache_key -> ícone decodificado (LRU por bytes)
 _resized_cache = {}   # (cache_key, tamanho) -> ícone já redimensionado
 _portrait_cache = OrderedDict()  # (url, tamanho) -> arte já recortada
+
+
+def _bytes_decodificados(imagem) -> int:
+    return imagem.width * imagem.height * len(imagem.getbands())
+
+
+def _guardar_icone(cache_key: str, imagem) -> None:
+    """Põe o ícone no cache e tira os menos usados até caber no teto. O que
+    acabou de entrar fica sempre, mesmo se sozinho passar do teto."""
+    _image_cache[cache_key] = imagem
+    _image_cache.move_to_end(cache_key)
+    total = sum(_bytes_decodificados(i) for i in list(_image_cache.values()))
+    while total > IMAGE_CACHE_MAX_BYTES and len(_image_cache) > 1:
+        _, fora = _image_cache.popitem(last=False)
+        total -= _bytes_decodificados(fora)
 
 
 def _font(bold: bool, size: int) -> ImageFont.FreeTypeFont:
@@ -236,8 +260,13 @@ async def _cached_image(session: aiohttp.ClientSession, url: str, cache_key: str
     """Ícones nunca mudam, então além do cache em disco guardamos a imagem já
     decodificada em memória — sem isso cada card relia e redecodificava ~35
     arquivos PNG."""
-    if cache_key in _image_cache:
-        return _image_cache[cache_key]
+    imagem = _image_cache.get(cache_key)
+    if imagem is not None:
+        try:
+            _image_cache.move_to_end(cache_key)      # usado agora: último a sair
+        except KeyError:
+            pass                                     # saiu do cache neste instante
+        return imagem
     # O nome sai de dado de fora (fim de URL, código de catálogo). Com barra,
     # contrabarra ou `..` ele escapava de cache/assets no Windows.
     if not _NOME_DE_CACHE.fullmatch(cache_key):
@@ -267,7 +296,7 @@ async def _cached_image(session: aiohttp.ClientSession, url: str, cache_key: str
         return None
 
     imagem.cache_key = cache_key  # usado para reaproveitar o redimensionamento
-    _image_cache[cache_key] = imagem
+    _guardar_icone(cache_key, imagem)
     return imagem
 
 

@@ -9,6 +9,7 @@ import argparse
 import glob
 import json
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -22,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # do projeto não entra no caminho sozinha.
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+from e7 import e7_atomico  # noqa: E402
 from e7 import e7_codex  # noqa: E402
 INDICE_REMOTO = "https://e7codex.com/data/units.json"
 NAVEGADOR = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -455,6 +457,32 @@ def preparar_reduzidas():
     print(f"Versoes reduzidas geradas: {feitas}", flush=True)
 
 
+def gravar_indice(saida, destino=None) -> bool:
+    """Grava o índice só se ele mudou; devolve se gravou.
+
+    A página versiona o builds-media.json pela data do arquivo (`?v=`): gravar
+    de novo o mesmo conteúdo a cada rotina fazia todo visitante baixar o índice
+    outra vez sem nada novo. E a gravação é inteira ou não acontece: o texto é
+    codificado antes (surrogate solto não trunca mais o arquivo), vai para um
+    temporário e troca de lugar, com nova tentativa se o painel estiver
+    entregando o arquivo naquele instante."""
+    destino = Path(destino) if destino else ROOT / "static" / "builds-media.json"
+    conteudo = e7_atomico.codificar_json(saida, separators=(",", ":")) + b"\n"
+    try:
+        if destino.read_bytes() == conteudo:
+            return False
+    except OSError:
+        pass
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    temporario = destino.with_name(f"{destino.name}.{secrets.token_hex(4)}.tmp")
+    try:
+        temporario.write_bytes(conteudo)
+        e7_atomico.substituir(temporario, destino)
+    finally:
+        temporario.unlink(missing_ok=True)
+    return True
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("indice", type=Path, nargs="?",
@@ -486,5 +514,6 @@ if __name__ == "__main__":
         preparar_reduzidas()
         saida = gerar(catalogo)
     destino = ROOT / "static" / "builds-media.json"
-    destino.write_text(json.dumps(saida, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"{len(saida['herois'])} personagens; {destino.stat().st_size:,} bytes")
+    mudou = gravar_indice(saida, destino)
+    print(f"{len(saida['herois'])} personagens; {destino.stat().st_size:,} bytes"
+          + ("" if mudou else " (sem mudança, arquivo mantido)"))

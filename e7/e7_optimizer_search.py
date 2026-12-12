@@ -57,6 +57,21 @@ def bonus_conjuntos(base, cnt):
     return bonus,dano,pen
 
 
+def _pode_ser_da_build_atual(item, ids_atuais, nome_do_heroi) -> bool:
+    """A peça (já normalizada, ainda com o id que veio no arquivo) passa no
+    critério com que o `core.build_equipada` escolhe as peças da build atual?
+
+    É só uma triagem: quem decide continua sendo o `build_equipada`, que recebe
+    as aprovadas e confere de novo. Se o critério de lá mudar, este precisa
+    continuar aceitando tudo o que ele aceita."""
+    if item.get("slot") not in core.NOMES_SLOT:
+        return False
+    if ids_atuais:
+        return str(item.get("id")) in ids_atuais
+    dono = str(item.get("equipadoPor") or item.get("equippedByName") or "").strip().lower()
+    return bool(dono) and dono == nome_do_heroi
+
+
 def search(hero_name, inventario, *, filtros=None, ordenar_por="cp", conjuntos_exigidos=None,
            conjuntos_excluidos=None, mains_por_slot=None, itens_excluidos=None,
            incluir_travados=False, apenas_nivel_maximo=False, heroi_bonus=None,
@@ -83,11 +98,16 @@ def search(hero_name, inventario, *, filtros=None, ordenar_por="cp", conjuntos_e
     if not np.isfinite(bonus).all() or not np.isfinite(mult).all() or (mult <= 0).any():
         return {"erro": "Bônus inválidos: multiplicadores finais precisam ser maiores que -100%."}
     basev = np.array([base[s] for s in core.ORDEM_STATS], dtype=np.float64) + bonus
-    atual = core.build_equipada(base, inventario, pecas_atuais, heroi_bonus)
     donos_banidos = {str(s).strip().casefold() for s in (herois_excluidos or [])}
     ids_atuais = {str(i) for i in (pecas_atuais or [])}
     nome = str(base["name"]).casefold()
+    nome_atual = str(base.get("name") or "").strip().lower()
     elegiveis, equipados, ids = [], {}, set()
+    # As peças cruas que podem compor a build atual. O `core.build_equipada`
+    # normalizava o inventário inteiro de novo só para achar seis; este laço
+    # já normaliza cada peça, então separa aqui as candidatas e entrega só
+    # elas (na ordem do inventário, que é a que decide em caso de repetição).
+    candidatas_atual = []
     descartes_dono = 0
     invalidos = 0
     for i, raw in enumerate(inventario):
@@ -96,6 +116,8 @@ def search(hero_name, inventario, *, filtros=None, ordenar_por="cp", conjuntos_e
         except ValueError:
             invalidos += 1     # valor nulo/NaN em atributo: a peça sai, a busca segue
             continue
+        if _pode_ser_da_build_atual(it, ids_atuais, nome_atual):
+            candidatas_atual.append(raw)
         ident = str(it.get("id") if it.get("id") is not None else f"item-{i}")
         if ident in ids:
             return {"erro": "O inventário contém IDs de equipamento repetidos. Importe o arquivo completo novamente."}
@@ -111,6 +133,7 @@ def search(hero_name, inventario, *, filtros=None, ordenar_por="cp", conjuntos_e
             descartes_dono += 1
             continue
         elegiveis.append(it)
+    atual = core.build_equipada(base, candidatas_atual, pecas_atuais, heroi_bonus)
     if manter_atuais:
         elegiveis = [it for it in elegiveis if it["slot"] not in equipados or it["id"] == equipados[it["slot"]]]
     pools, descartes = core._preparar_pools(base, elegiveis, conjuntos_exigidos=conjuntos_exigidos,
@@ -165,11 +188,15 @@ def search(hero_name, inventario, *, filtros=None, ordenar_por="cp", conjuntos_e
             limites_reais[j] = ((math.ceil(lo) / mult[j] if math.isfinite(lo) else lo),
                                 ((math.floor(hi) + 1) / mult[j] if math.isfinite(hi) else hi))
     maior_set, menor_set = core._bonus_extremos_de_conjunto(base)
+    # O vetor de cada peça, calculado uma vez só. Antes era refeito a cada
+    # volta da poda e mais uma vez na montagem das matrizes; agora a poda
+    # filtra estas matrizes junto com as listas, e a busca recebe o que sobrou.
+    accs = {s: np.array([core.acumular_peca(base, it) for it in pools[s]],
+                        dtype=np.float64).reshape(-1, 8) for s in core.SLOTS}
     # Poda iterativa de peças impossíveis, já incluindo bônus e multiplicadores.
     for volta in range(6):
         if checkpoint("preparando"):
             break
-        accs = {s: np.array([core.acumular_peca(base, it) for it in pools[s]], dtype=np.float64) for s in core.SLOTS}
         if any(len(a) == 0 for a in accs.values()):
             break
         teto = {s: a.max(axis=0) for s, a in accs.items()}
@@ -184,6 +211,9 @@ def search(hero_name, inventario, *, filtros=None, ordenar_por="cp", conjuntos_e
             if not ok.all():
                 removeu = True
                 pools[s] = [it for it, keep in zip(pools[s], ok) if keep]
+                # os outros slots desta volta usam os tetos e pisos tirados
+                # no começo dela, não esta matriz: filtrar já não muda a conta
+                accs[s] = accs[s][ok]
         if not removeu:
             break
 
@@ -194,7 +224,7 @@ def search(hero_name, inventario, *, filtros=None, ordenar_por="cp", conjuntos_e
     if all(tamanhos.values()) and nucleo.disponivel():
         return _com_nucleo(base, pools, tamanhos, antes, descartes, basev, mult, limite, exigencia,
                            ordenar_por, k, prazo, cancelar, progresso, inicio, atual, equipados,
-                           heroi_bonus)
+                           heroi_bonus, accs)
     ordem = sorted(core.SLOTS, key=lambda s: tamanhos[s])
     # Dois menores na cauda limitam memória mesmo em inventários desequilibrados.
     ordem = ordem[2:] + ordem[:2]
@@ -204,7 +234,7 @@ def search(hero_name, inventario, *, filtros=None, ordenar_por="cp", conjuntos_e
         candidatos = [(lo, j) for j, (lo, hi) in limites_reais.items() if math.isfinite(lo)]
         guia = max(candidatos, default=(0, core._IDX["spd"]))[1]
     for s in ordem:
-        a = np.array([core.acumular_peca(base, it) for it in pools[s]], dtype=np.float64).reshape(-1,8)
+        a = accs[s]
         if ordenar_por in core._IDX:
             pontuar = a[:,core._IDX[ordenar_por]]
         else:
@@ -401,8 +431,12 @@ def _passa(stats, limite, exigencia):
 
 
 def _com_nucleo(base, pools, tamanhos, antes, descartes, basev, mult, limite, exigencia,
-                ordenar_por, k, prazo, cancelar, progresso, inicio, atual, equipados, heroi_bonus):
+                ordenar_por, k, prazo, cancelar, progresso, inicio, atual, equipados, heroi_bonus,
+                accs):
     """Varredura pelo núcleo compilado (e7_optimizer_kernel).
+
+    `accs` traz, por slot, a matriz com o vetor de cada peça de `pools`, na
+    mesma ordem (o `search` já a calculou para a poda).
 
     A ordem importa só para a velocidade, nunca para o resultado: os slots que
     mais variam nos atributos pedidos vão primeiro (decidir cedo aperta os
@@ -413,7 +447,7 @@ def _com_nucleo(base, pools, tamanhos, antes, descartes, basev, mult, limite, ex
     prio_por_slot, espalho = {}, {}
     matr = {}
     for s in core.SLOTS:
-        a = np.array([core.acumular_peca(base, it) for it in pools[s]], dtype=np.float64).reshape(-1, 8)
+        a = accs[s]
         matr[s] = a
         if guia is not None:
             alvo = a[:, guia]

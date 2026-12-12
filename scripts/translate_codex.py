@@ -34,6 +34,7 @@ from pathlib import Path
 # rodado como arquivo, fora do pacote: a raiz do projeto entra no path
 # para o `from e7 import ...` achar o pacote
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from e7 import e7_atomico
 from e7 import e7_codex as c
 
 if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
@@ -67,6 +68,17 @@ def _traducoes() -> dict:
     if c.ARQ_TRADUCOES.exists():
         return json.loads(c.ARQ_TRADUCOES.read_text(encoding="utf-8"))
     return {}
+
+
+def _gravar_traducoes(feitas: dict) -> None:
+    """Grava o dicionário inteiro ou não grava nada.
+
+    O `write_text` direto no arquivo zerava as traduções feitas à mão se o
+    processo morresse no meio ou se um texto traduzido trouxesse um surrogate
+    solto (o arquivo é truncado antes de o erro de codificação aparecer). Aqui
+    o texto é codificado antes, vai para um temporário e só então troca de
+    lugar com o arquivo, com nova tentativa se o painel estiver lendo."""
+    e7_atomico.gravar_json(c.ARQ_TRADUCOES, feitas, indent=0, sort_keys=True)
 
 
 def _texto_livre() -> set:
@@ -188,9 +200,7 @@ def juntar(caminho: str):
     feitas = _traducoes()
     antes = len(feitas)
     feitas.update({k: str(v).strip() for k, v in novo.items()})
-    c.PASTA.mkdir(parents=True, exist_ok=True)
-    c.ARQ_TRADUCOES.write_text(
-        json.dumps(feitas, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
+    _gravar_traducoes(feitas)
     print(f"gravadas {len(feitas) - antes} novas ({len(novo)} no lote); "
           f"dicionário com {len(feitas)}")
 
@@ -285,9 +295,7 @@ def auto(balde: str = "todos", quantos: int = 50, gravar: bool = True):
     if gravar:
         antes = len(feitas)
         feitas.update(novos)
-        c.PASTA.mkdir(parents=True, exist_ok=True)
-        c.ARQ_TRADUCOES.write_text(
-            json.dumps(feitas, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
+        _gravar_traducoes(feitas)
         print(f"\n✅ {len(novos)} traduções gravadas com sucesso no compêndio! (Dicionário com {len(feitas)})")
         if erros:
             print(f"⚠️ {erros} texto(s) precisaram de revisão manual por inconsistência de marcadores.")

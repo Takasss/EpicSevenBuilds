@@ -78,7 +78,10 @@ window.Samuh = (() => {
   }
 
   async function carregarDados() {
-    if (dados && Date.now() - carregadoEm < 60000) return dados;
+    // Endereço com ?v= aponta sempre para o mesmo arquivo: pedir de novo a cada
+    // minuto só refazia a leitura dos 4 MB e trocava o objeto, o que derrubava
+    // a grade montada e devolvia a lista de Equipamentos à primeira página.
+    if (dados && (fonteSnapshot.includes("?v=") || Date.now() - carregadoEm < 60000)) return dados;
     if (carga) return carga;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);

@@ -166,6 +166,7 @@
     const player = antigo.player;
     antigo.observador?.disconnect();
     antigo.cancelar?.(); clearTimeout(antigo.timeout);
+    if (antigo.prazo) document.removeEventListener("visibilitychange",antigo.prazo);
     cancelAnimationFrame(antigo.frameResize);
     antigo.resize?.disconnect();
     if (antigo.visibilidade) document.removeEventListener("visibilitychange",antigo.visibilidade);
@@ -810,7 +811,17 @@
       // Uma falha no visualizador não pode destruir o palco do cartão atrás.
       destruir(caixa); arteEstatica();
     };
-    dono.timeout=setTimeout(falhou,20000);
+    // O prazo de 20 s só corre com a aba à vista. Em segundo plano o navegador
+    // segura o requestAnimationFrame, e é dentro dele que o rig termina de
+    // carregar: contar o tempo ali trocava o personagem pela arte parada, para
+    // sempre, em toda ficha aberta numa aba de fundo. Escondida, a aba não
+    // desenha nada (o custo continua zero); ao voltar, o prazo recomeça.
+    dono.prazo=() => {
+      clearTimeout(dono.timeout);
+      dono.timeout=document.hidden ? null : setTimeout(falhou,20000);
+    };
+    document.addEventListener("visibilitychange",dono.prazo);
+    dono.prazo();
     Promise.all([carregarSpine(), Promise.resolve(aguardar).catch(() => {})]).then(([pronto]) => {
       if (!atual()) return;
       if (!pronto) { falhou(); return; }
@@ -884,6 +895,7 @@
           success: p => {
             if (!atual()) { p.stopRendering(); return; }
             clearTimeout(dono.timeout);
+            document.removeEventListener("visibilitychange",dono.prazo);
             dono.player=p;
             // Também no cache: sem o loop, a tela de loading não iria sumir.
             try { p.loadingScreen.fadeOut = 1e3; } catch {}

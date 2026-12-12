@@ -30,17 +30,20 @@ então o volume é irrisório.
 
 import asyncio
 import colorsys
+import contextlib
 import json
 import os
 import re
 import time
 import urllib.parse
+from collections import OrderedDict
 
 import aiohttp
 from bs4 import BeautifulSoup, NavigableString
 from bs4.element import PreformattedString
 
 from e7 import e7_api
+from e7.e7_atomico import gravar_json
 
 API = "https://api.onstove.com/cwms/v3.0"
 QUADRO = 986                     # "Game Maintenance" do Epic Seven global
@@ -97,11 +100,51 @@ def _rotulo_dev(titulo: str) -> str:
 # Uma trava por artigo: abrir a nota B não pode ficar esperando a tradução da
 # nota A terminar, mas dois pedidos da mesma nota também não podem traduzir o
 # mesmo texto duas vezes.
-_travas = {}
+#
+# A entrada só existe enquanto alguém usa ou espera a trava. O id vem do
+# endereço público: guardar uma trava por id para sempre era um dicionário que
+# qualquer visitante fazia crescer sem limite.
+_travas = {}     # chave -> [trava, quantos usam ou esperam]
 
 
-def _trava(chave) -> asyncio.Lock:
-    return _travas.setdefault(chave, asyncio.Lock())
+@contextlib.asynccontextmanager
+async def _trava(chave):
+    entrada = _travas.get(chave)
+    if entrada is None:
+        entrada = _travas[chave] = [asyncio.Lock(), 0]
+    entrada[1] += 1
+    try:
+        async with entrada[0]:
+            yield
+    finally:
+        entrada[1] -= 1
+        if entrada[1] <= 0 and _travas.get(chave) is entrada:
+            del _travas[chave]
+
+
+# Ids que a Stove respondeu e não são das notas do Epic Seven. Lembrar por
+# alguns minutos evita uma ida à Stove a cada pedido repetido do mesmo id
+# errado; o teto de tamanho evita que a própria lembrança vire o vazamento.
+TTL_RECUSADO = 900
+MAX_RECUSADOS = 512
+_recusados = OrderedDict()     # article_id -> instante da recusa (monotônico)
+
+
+def _foi_recusado(article_id) -> bool:
+    quando = _recusados.get(article_id)
+    if quando is None:
+        return False
+    if time.monotonic() - quando >= TTL_RECUSADO:
+        _recusados.pop(article_id, None)
+        return False
+    return True
+
+
+def _lembrar_recusa(article_id) -> None:
+    _recusados[article_id] = time.monotonic()
+    _recusados.move_to_end(article_id)
+    while len(_recusados) > MAX_RECUSADOS:
+        _recusados.popitem(last=False)
 
 
 class FalhaAoBuscar(Exception):
@@ -139,12 +182,11 @@ def _ler(nome: str, ttl: float):
 
 
 def _gravar(nome: str, dados):
-    caminho = CACHE_DIR / nome
-    tmp = caminho.with_suffix(".tmp")
+    # tmp de nome único + troca com re-tentativa (e7_atomico): com o `.tmp`
+    # fixo, duas gravações do mesmo arquivo ao mesmo tempo escreviam uma por
+    # cima da outra, e a troca falhava no Windows com o destino aberto
     try:
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump({"ts": time.time(), "dados": dados}, f, ensure_ascii=False)
-        tmp.replace(caminho)
+        gravar_json(CACHE_DIR / nome, {"ts": time.time(), "dados": dados})
     except OSError:
         pass
 
@@ -563,11 +605,8 @@ def _gravar_memoria():
         if len(itens) > LIMITE_MEMORIA:      # dict mantém a ordem de inserção
             for chave in list(itens)[:len(itens) - LIMITE_MEMORIA]:
                 del itens[chave]
-    tmp = ARQUIVO_MEMORIA.with_suffix(".tmp")
     try:
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(_memoria, f, ensure_ascii=False)
-        tmp.replace(ARQUIVO_MEMORIA)
+        gravar_json(ARQUIVO_MEMORIA, _memoria)      # mesma troca atômica do `_gravar`
     except OSError:
         pass
 
@@ -746,6 +785,18 @@ async def _traduzir_lembrando(session: aiohttp.ClientSession, textos: list) -> l
     return [memoria.get(texto, texto) for texto in textos]
 
 
+def _nos_traduziveis(html: str) -> tuple:
+    """(sopa, nós de texto que valem uma ida ao tradutor)."""
+    sopa = BeautifulSoup(html, "lxml")
+    return sopa, [n for n in sopa.find_all(string=True) if _vale_traduzir(str(n))]
+
+
+def _faltou_traduzir(html: str) -> bool:
+    """O post saiu sem tradução (`traduzir_html` devolveu False) porque o
+    tradutor falhou — e não porque não há tradutor ou não há texto?"""
+    return _provedor() != "nenhum" and bool(_nos_traduziveis(html)[1])
+
+
 async def traduzir_html(session: aiohttp.ClientSession, html: str) -> tuple:
     """Traduz só os nós de texto, preservando imagens, cores e tabelas.
 
@@ -754,8 +805,7 @@ async def traduzir_html(session: aiohttp.ClientSession, html: str) -> tuple:
     if _provedor() == "nenhum":
         return html, False
 
-    sopa = BeautifulSoup(html, "lxml")
-    nos = [n for n in sopa.find_all(string=True) if _vale_traduzir(str(n))]
+    sopa, nos = _nos_traduziveis(html)
     if not nos:
         return html, False
 
@@ -1012,19 +1062,42 @@ def _nome_artigo(article_id: int) -> str:
     return f"artigo_{article_id}_{_provedor()}_v{VERSAO_CACHE}.json"
 
 
+# O tradutor falhou e o post foi guardado em inglês: essa cópia vale só por
+# alguns minutos. Com o TTL normal (12 h) uma queda de segundos do tradutor na
+# hora em que a nota da semana saía deixava a nota em inglês até o dia seguinte.
+TTL_SEM_TRADUCAO = 300
+
+
+def _artigo_guardado(nome: str):
+    """A cópia em cache do post, se ainda vale; senão None."""
+    dados, idade = _ler(nome, TTL_ARTIGO)
+    if dados is None or idade is None:
+        return None
+    if isinstance(dados, dict) and dados.get("traducao_pendente") and idade >= TTL_SEM_TRADUCAO:
+        return None
+    return dados
+
+
+def _traducao_pendente(nome: str) -> bool:
+    dados, _ = _ler(nome, float("inf"))
+    return isinstance(dados, dict) and bool(dados.get("traducao_pendente"))
+
+
 async def artigo(session: aiohttp.ClientSession, article_id: int,
                  forcar: bool = False) -> dict:
     """Post completo, já higienizado e (se houver tradutor) em português."""
     nome = _nome_artigo(article_id)
     if not forcar:
-        dados, idade = _ler(nome, TTL_ARTIGO)
-        if dados is not None and idade is not None:
+        if _foi_recusado(article_id):
+            raise ForaDosQuadros(article_id)
+        dados = _artigo_guardado(nome)
+        if dados is not None:
             return dados
 
     async with _trava(article_id):
         if not forcar:
-            dados, idade = _ler(nome, TTL_ARTIGO)
-            if dados is not None and idade is not None:
+            dados = _artigo_guardado(nome)
+            if dados is not None:
                 return dados
 
         valor = await _pegar(session, "article", {
@@ -1037,10 +1110,13 @@ async def artigo(session: aiohttp.ClientSession, article_id: int,
         # responde: sem esta conferência um visitante fazia o painel baixar,
         # traduzir e guardar para sempre o post que quisesse.
         if valor.get("board_seq") not in (QUADRO, QUADRO_DEV):
+            _lembrar_recusa(article_id)
             raise ForaDosQuadros(article_id)
+        _recusados.pop(article_id, None)
 
         conteudo_original = limpar_html(valor.get("content") or "")
         conteudo, traduzido = await traduzir_html(session, conteudo_original)
+        pendente = not traduzido and _faltou_traduzir(conteudo_original)
         titulo_original = valor.get("title") or ""
         titulo_pt, = await traduzir_titulos(session, [titulo_original]) or [titulo_original]
         # o post do quadro de Developer Notes não tem etiqueta própria; o
@@ -1064,6 +1140,10 @@ async def artigo(session: aiohttp.ClientSession, article_id: int,
             "idioma": "pt" if traduzido else "en",
             "link": SITE.format(id=article_id),
         }
+        if pendente:
+            # só aparece quando a tradução era para ter vindo e não veio; é o
+            # que faz esta cópia vencer em TTL_SEM_TRADUCAO em vez de 12 h
+            dados["traducao_pendente"] = True
         _gravar(nome, dados)
         return dados
 
@@ -1106,11 +1186,16 @@ async def verificar(session: aiohttp.ClientSession) -> dict:
     lista = await listar(session, pagina=1, forcar=True)
     novidades = []
     for item in lista["itens"][:3]:
-        if (CACHE_DIR / _nome_artigo(item["id"])).exists():
+        nome = _nome_artigo(item["id"])
+        existia = (CACHE_DIR / nome).exists()
+        # cópia guardada em inglês por falha do tradutor não conta como pronta:
+        # o `artigo` tenta de novo (respeitando o TTL curto dela)
+        if existia and not _traducao_pendente(nome):
             continue
         try:
             await artigo(session, item["id"])
-            novidades.append(item)
+            if not existia:
+                novidades.append(item)
         except Exception:
             break
     return {"total": lista["total"], "novidades": novidades}

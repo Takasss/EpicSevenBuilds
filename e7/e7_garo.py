@@ -8,6 +8,7 @@ Responsável por:
 """
 
 from __future__ import annotations
+import copy
 import json
 import time
 from datetime import datetime, timedelta
@@ -71,17 +72,22 @@ SESSOES_SEMENTE = [
     },
 ]
 
-def _carregar_garo_db() -> List[dict]:
+def _carregar_garo_db(estrito: bool = False) -> List[dict]:
+    """`estrito` é para quem vai gravar em seguida: arquivo ilegível vira erro
+    em vez da lista de exemplo, que seria gravada por cima das sessões reais.
+    A lista de exemplo sai sempre em cópia, para ninguém somar sessão nela."""
     if not ARQUIVO_GARO.is_file():
         ARQUIVO_GARO.parent.mkdir(parents=True, exist_ok=True)
         with open(ARQUIVO_GARO, "w", encoding="utf-8") as f:
             json.dump(SESSOES_SEMENTE, f, ensure_ascii=False, indent=2)
-        return SESSOES_SEMENTE
+        return copy.deepcopy(SESSOES_SEMENTE)
 
     try:
         return json.loads(e7_atomico.ler_texto(ARQUIVO_GARO))
     except Exception:
-        return SESSOES_SEMENTE
+        if estrito:
+            raise
+        return copy.deepcopy(SESSOES_SEMENTE)
 
 def _salvar_garo_db(dados: List[dict]) -> None:
     e7_atomico.gravar_json(ARQUIVO_GARO, dados, indent=2)
@@ -94,7 +100,7 @@ def record_shop_session(
     notes: str = "",
 ) -> dict:
     """Registra uma sessão da loja informada pelo dono (painel ou token)."""
-    db = _carregar_garo_db()
+    db = _carregar_garo_db(estrito=True)
     agora = time.time()
     dt_str = datetime.fromtimestamp(agora).strftime("%Y-%m-%d")
     

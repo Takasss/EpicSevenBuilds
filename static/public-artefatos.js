@@ -10,6 +10,9 @@
    é como o artefato aparece no inventário. */
 let artPedidoLista = 0;
 let artPedidoItem = 0;
+// índice e idioma com que a grade foi desenhada por último
+let artDesenhadoIndice = null;
+let artDesenhadoIdioma = "";
 
 
 /* `nomeEn` escolhe o artigo — a lista acima é por nome em inglês —, e
@@ -110,7 +113,9 @@ function artDesenharLista() {
   const vazio = $("art-vazio");
   largarImagensDeGrade(box);
   box.textContent = "";
-  if (!artIndice) { vazio.textContent = T("carregando…"); return; }
+  if (!artIndice) { artDesenhadoIndice = null; vazio.textContent = T("carregando…"); return; }
+  artDesenhadoIndice = artIndice;
+  artDesenhadoIdioma = idioma;
 
   const busca = ($("art-busca").value || "").trim();
   const rar = $("art-raridade").value;
@@ -161,7 +166,10 @@ function artDesenharLista() {
 async function artCarregarIndice() {
   if (artIndiceCache[idioma]) {
     artIndice = artIndiceCache[idioma];
-    artDesenharLista();
+    // Voltar à aba, ou o "voltar" do navegador (que passa aqui duas vezes),
+    // com a grade já desenhada neste índice e idioma: os cartões que estão lá
+    // são os mesmos. Busca e filtros redesenham por conta própria.
+    if (artDesenhadoIndice !== artIndice || artDesenhadoIdioma !== idioma) artDesenharLista();
     return;
   }
   const meu = ++artPedidoLista;
@@ -363,4 +371,5 @@ $("art-voltar").onclick = artMostrarGrade;
 for (const id of ["art-raridade", "art-classe", "art-ordem"]) {
   $(id).onchange = artDesenharLista;
 }
-$("art-busca").oninput = artDesenharLista;
+// mesma espera da busca do catálogo: sem ela a grade inteira era refeita a cada tecla
+$("art-busca").oninput = debounce(artDesenharLista, 120);

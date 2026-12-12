@@ -52,6 +52,10 @@ const formatStats = stats => order.map((key,i) => i>3 ? Number(stats[key]).toFix
     assert.equal((await ctx.request.get(base+'/api/interno/builds-taka')).status(),404);
     const snapshot=JSON.parse(fs.readFileSync('cache/taka-builds.json','utf8'));
     await page.route('**/static/samuh-builds.json*',r=>r.fulfill({json:snapshot}));
+    // O passo de atualização mais abaixo só vale para o endereço sem ?v=: com
+    // versão ele aponta sempre para o mesmo arquivo e não é pedido de novo.
+    // Fica aqui porque as trocas de endereço seguintes não recarregam a página.
+    await page.route('**/*',r=>r.request().resourceType()!=='document'?r.fallback():r.fetch().then(async res=>r.fulfill({response:res,body:(await res.text()).replace(/(data-snapshot-url="[^"?]*)\?v=[^"]*"/,'$1"')})));
     await page.goto(base+'/#samuh');
     await page.locator('.samuh-heroi').first().waitFor();
     assert(parallelLoad,'Snapshot starts before a slow catalog finishes');

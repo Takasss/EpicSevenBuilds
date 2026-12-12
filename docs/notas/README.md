@@ -55,6 +55,7 @@ Antes de ler:
 - [Aba Sobre e relatos](aba-sobre-e-relatos.md) — créditos e direitos; formulário de problema, seção Relatos e aviso por DM saíram em 10/12 (problema vai por issue no GitHub); publicar só com o ok do Taka.
 - [Publicar por script](publicar-por-script.md) — scripts/publicar.py envia o commit, com backup; arquivo mexido no servidor vira conflito.
 - [public.js em partes](public-js-partes-sob-demanda.md) — cinco abas em public-<aba>.js sob demanda; núcleo só chama parte depois de garantirParte.
+- [Revisão de código de dezembro](revisao-de-codigo-2026-12.md) — acervo que não perde partida em leitura falha, animação em aba de fundo, publicação que não se dá por feita pela metade.
 
 Notas sobre a infraestrutura do servidor ficam fora do repositório, com o
 dono. O extrator de conta tem um decodificador que fica no servidor e não faz

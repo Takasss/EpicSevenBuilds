@@ -394,6 +394,13 @@ function abrirRaioX(cod) {
   if (jogHeroiAberto) $("jog-deep").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
+/* Atalho "escolhas mais frequentes": só abre. `abrirRaioX` alterna, e o
+   segundo clique no mesmo herói fechava o painel em vez de levar até ele. */
+function mostrarRaioX(cod) {
+  if (jogHeroiAberto !== cod) { abrirRaioX(cod); return; }
+  $("jog-deep").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
 function desenharRaioX() {
   const box = $("jog-deep");
   box.textContent = "";
@@ -1190,6 +1197,9 @@ function desenharPartidas() {
 
 /* ---- desenho completo ---- */
 function desenharJogador() {
+  // os rótulos do seletor de temporada são texto montado: refeitos a cada
+  // desenho, a troca de idioma também os alcança
+  preencherTemporadas();
   desenharPerfil();
 
   const de = $("jog-de").value, ate = $("jog-ate").value, rank = $("jog-rank").value;
@@ -1225,7 +1235,7 @@ function desenharJogador() {
   desenharPartidas();
 
   $("jog-conteudo").classList.remove("oculto");
-  window.ArenaUI?.player(jog, abrirRaioX);
+  window.ArenaUI?.player(jog, mostrarRaioX);
 }
 
 /* ---- carga ---- */
@@ -1305,7 +1315,6 @@ async function carregarJogador(forcar = false) {
     banVisiveis = new WeakMap();
     jogLimparErro();
     $("jog-carregando").classList.add("oculto");
-    preencherTemporadas();
     desenharJogador();
     return;
   }
@@ -1369,7 +1378,6 @@ async function carregarJogador(forcar = false) {
   histPagina = 1;
   jogHeroiAberto = null;
   banVisiveis = new WeakMap();
-  preencherTemporadas();
   desenharJogador();
 }
 

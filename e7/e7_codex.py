@@ -570,6 +570,9 @@ def _gravar(caminho: Path, dados) -> None:
     PASTA.mkdir(parents=True, exist_ok=True)
     # tmp único + replace com re-tentativa (o painel lê estes arquivos)
     gravar_json(caminho, dados)
+    # o que este processo acabou de gravar aparece na leitura seguinte, sem
+    # esperar a folga do `_mtime_recente`
+    _esquecer_carimbos(caminho)
 
 
 async def _pegar(session, url, tentativas=3):
@@ -1091,6 +1094,18 @@ async def _espelhar_lancamentos(session):
         crus = []
     por_nome_oficial = _codigo_oficial_de_artefato_por_nome()
     crus = crus if isinstance(crus, list) else []
+    # Os heróis vieram e os artefatos não (rede, HTTP de erro, resposta vazia):
+    # a seção `artefatos` NÃO pode ir vazia para o disco — apagaria a arte e o
+    # dono dos artefatos recém-lançados até a passada seguinte. Fica a da
+    # passada anterior, como o `_nomes_oficiais` faz com os catálogos.
+    artefatos_anteriores = None
+    if not crus:
+        anterior = _ler(ARQ_LANCAMENTOS, {})
+        anteriores = anterior.get("artefatos") if isinstance(anterior, dict) else None
+        if isinstance(anteriores, dict) and anteriores:
+            artefatos_anteriores = anteriores
+            print("  lançamentos: artefatos do e7codex não vieram, "
+                  "mantidos os da passada anterior")
     sem_nome = _casar_artefatos_sem_nome(crus, por_nome_oficial)
     for a in crus:
         codigo = por_nome_oficial.get(a.get("name") or "") or sem_nome.get(a.get("id") or "")
@@ -1116,6 +1131,8 @@ async def _espelhar_lancamentos(session):
             "data": a.get("new_since") or "",
             "heroi": {"codigo": dono["base_id"], "nome": dono.get("name") or ""} if dono else {},
         }
+    if artefatos_anteriores is not None:
+        artefatos_codex = artefatos_anteriores
 
     _gravar(ARQ_LANCAMENTOS, {"itens": fichas, "artefatos": artefatos_codex,
                               "ts": time.time()})
@@ -1222,6 +1239,46 @@ def _mtime(caminho: Path) -> float:
         return caminho.stat().st_mtime
     except OSError:
         return 0.0
+
+
+# Por quantos segundos o carimbo de um arquivo vale sem novo `stat()`. Zero
+# desliga a folga (cada chamada confere o disco, como o `_mtime`).
+FOLGA_DO_CARIMBO = 1.0
+# A folga só vale para arquivo em repouso: o que foi mexido há menos que isto
+# é conferido a cada chamada. Quem acabou de gravar (uma rotina, um teste) lê
+# em seguida e espera ver o que gravou; o arquivo parado há horas, que é o caso
+# do painel no ar, é o que não precisa de `stat` a cada frase traduzida.
+REPOUSO_DO_CARIMBO = 60.0
+_carimbos_recentes = {}     # caminho -> (instante da conferência, mtime)
+
+
+def _mtime_recente(caminho: Path) -> float:
+    """O `_mtime`, conferido no disco no máximo uma vez por FOLGA_DO_CARIMBO
+    enquanto o arquivo está em repouso.
+
+    Só para as leituras quentes: o `pt()` roda milhares de vezes para montar
+    uma resposta e cada chamada fazia cinco `stat()`, um por arquivo de
+    tradução — num perfil, 0,60 s de 0,82 s eram `stat`. Arquivo trocado
+    continua aparecendo sem reiniciar o painel, só que em até um segundo.
+    Quem lê para regravar (ler, mexer, gravar) usa o `_mtime` exato."""
+    chave = str(caminho)
+    agora = time.monotonic()
+    visto = _carimbos_recentes.get(chave)
+    if (visto is not None and 0 <= agora - visto[0] < FOLGA_DO_CARIMBO
+            and time.time() - visto[1] >= REPOUSO_DO_CARIMBO):
+        return visto[1]
+    carimbo = _mtime(caminho)
+    _carimbos_recentes[chave] = (agora, carimbo)
+    return carimbo
+
+
+def _esquecer_carimbos(caminho=None) -> None:
+    """Faz a próxima leitura conferir o disco de novo: a de um arquivo só ou,
+    sem argumento, a de todos."""
+    if caminho is None:
+        _carimbos_recentes.clear()
+    else:
+        _carimbos_recentes.pop(str(caminho), None)
 
 
 @functools.lru_cache(maxsize=16)
@@ -1347,7 +1404,7 @@ def traducoes() -> dict:
     gerado por gabarito, então a mesma frase reaparece igual em heróis
     diferentes e uma entrada serve para todas as ocorrências."""
     arquivos = (ARQ_TRADUCOES, *TRADUCOES_DO_SITE, ARQ_STOVE_PT)
-    return _traducoes_combinadas(tuple((str(p), _mtime(p)) for p in arquivos))
+    return _traducoes_combinadas(tuple((str(p), _mtime_recente(p)) for p in arquivos))
 
 
 def traducao_propria(texto: str):
@@ -1357,7 +1414,7 @@ def traducao_propria(texto: str):
     marcas `++buff++`/`--debuff--` do jogo; a nossa traz, e é dela que sai qual
     trecho do texto oficial é efeito (ver `recolorir`)."""
     arquivos = (ARQ_TRADUCOES, *TRADUCOES_DO_SITE)
-    return _traducoes_combinadas(tuple((str(p), _mtime(p)) for p in arquivos)).get(texto)
+    return _traducoes_combinadas(tuple((str(p), _mtime_recente(p)) for p in arquivos)).get(texto)
 
 
 # duas combinações vivas: a completa (`traducoes`) e a sem Stove (`traducao_propria`)
@@ -1536,7 +1593,7 @@ def estado_proprio(termo: str, tipo: str, en: bool) -> dict | None:
         return None
     if e.get("efeito"):
         # efeito que o compêndio tem, citado no texto por outra palavra
-        b = _efeitos_globais(_mtime(ARQ_HEROIS)).get((tipo, _chave_efeito(e["efeito"])))
+        b = _efeitos_globais(_mtime_recente(ARQ_HEROIS)).get((tipo, _chave_efeito(e["efeito"])))
         if not b:
             return None
         return {"tipo": tipo, "nome": b.get("nome") if en else pt(b.get("nome")),
@@ -1552,7 +1609,7 @@ _NEGRITO = re.compile(r"\*\*(.+?)\*\*")
 
 
 def _estado_do_termo(termo: str):
-    exatos, padroes = _estados(_mtime(ARQ_ESTADOS))
+    exatos, padroes = _estados(_mtime_recente(ARQ_ESTADOS))
     chave = _termo_normal(termo)
     return exatos.get(chave) or next((e for r, e in padroes if r.search(chave)), None)
 
@@ -1589,7 +1646,7 @@ def completar_comuns_de_artefato(lista: list) -> list:
     compêndio. A ficha traz `_id`, nome e arte, mas não a `description`, e é
     ela que aparece ao passar o mouse no selo embaixo do efeito do artefato.
     O que a ficha traz fica por cima."""
-    globais = _comuns_de_artefato(_mtime(ARQ_ARTEFATOS))
+    globais = _comuns_de_artefato(_mtime_recente(ARQ_ARTEFATOS))
     return [dict(globais.get(b.get("_id")) or {}, **b) for b in lista or []]
 
 
@@ -1602,8 +1659,8 @@ def completar_efeitos(skill: dict) -> dict:
     o selo embaixo da habilidade sai sem descrição. Cada nome vira o efeito do
     compêndio com o mesmo nome (o que a ficha trouxer a mais fica por cima);
     efeito que o compêndio ainda não tem fica como veio."""
-    globais = _efeitos_globais(_mtime(ARQ_HEROIS))
-    comuns = _comuns_globais(_mtime(ARQ_HEROIS))
+    globais = _efeitos_globais(_mtime_recente(ARQ_HEROIS))
+    comuns = _comuns_globais(_mtime_recente(ARQ_HEROIS))
     saida = dict(skill)
     for tipo in ("buff", "debuff", "efeitos"):
         lista = skill.get(tipo)
@@ -1637,7 +1694,7 @@ def _efeito_do_termo(termo: str, lista: list, tipo: str):
     # Nome exato no compêndio vem antes do radical parcial: "increased Hit
     # Chance" cabe nos radicais de "Increase Critical Hit Chance", mas é o
     # Increase Hit Chance que a lista da habilidade deixou de citar (Glenn).
-    global_ = _efeitos_globais(_mtime(ARQ_HEROIS)).get((tipo, n))
+    global_ = _efeitos_globais(_mtime_recente(ARQ_HEROIS)).get((tipo, n))
     if global_:
         return global_
     for b, m in nomes:
@@ -1763,7 +1820,7 @@ def efeitos_no_texto(texto_en: str, texto_mostrado: str, buff: list, debuff: lis
                 # habilidade não tem (Glenn S3: "aumento de Chance de Acerto"):
                 # vale qualquer efeito do compêndio, mas só com radicais iguais.
                 if globais is None:
-                    globais = [(t, n, b) for (t, _), b in _efeitos_globais(_mtime(ARQ_HEROIS)).items()
+                    globais = [(t, n, b) for (t, _), b in _efeitos_globais(_mtime_recente(ARQ_HEROIS)).items()
                                for n in _nomes_pt(b)]
                 for t, n, b in globais:
                     p = _parecido_pt(termo, n) if t == tipo else 0
@@ -2079,6 +2136,15 @@ def moldura_artefato() -> str:
 IMAGENS_SIMULTANEAS = 6
 
 
+def _sem_imagem_da_passada(anteriores, faltaram, incertos) -> set:
+    """A lista de "sem imagem em fonte nenhuma" depois de uma passada.
+
+    Entra quem a fonte disse que não existe (404). Quem deu erro de rede não
+    se sabe: fica na lista se já estava e fora dela se não estava. O resto
+    (baixou agora ou já tinha arquivo) sai."""
+    return set(faltaram) | (set(anteriores) & set(incertos))
+
+
 async def _baixar_webp(session, url, destino: Path, cabecalhos=None) -> str:
     """Baixa e converte para WebP. Devolve 'ok', 'tinha', 'faltou' ou 'erro'."""
     from PIL import Image
@@ -2115,7 +2181,14 @@ async def _baixar_bruto(session, url, destino: Path, cabecalhos=None) -> str:
         async with session.get(url, timeout=TIMEOUT, headers=cabecalhos) as r:
             if r.status != 200:
                 return "erro"
-            destino.write_bytes(await r.read())
+            dados = await r.read()
+        # Um 200 que não é imagem (página de erro, limite do host) ou um
+        # download cortado, gravado direto no nome final, ficava para sempre:
+        # o `exists()` de cima pula o arquivo dali em diante. Só vai para o
+        # disco o que o PIL reconhece, e por troca atômica.
+        if not e7_image.imagem_valida(dados):
+            return "erro"
+        e7_image._gravar_bytes(destino, dados)
     except Exception:
         return "erro"
     return "ok"
@@ -2280,6 +2353,8 @@ async def baixar_imagens():
     # link remoto assim mesmo: 404 por habilidade, e um vao de 54 px no card
     # onde o `onerror` apagou a imagem. Sao 151, quase todo o elenco 3 estrelas.
     faltando_skill = set()
+    # as que deram erro (rede, 5xx, imagem ilegível): não se sabe se existem
+    incertas_skill = set()
     trava = asyncio.Semaphore(IMAGENS_SIMULTANEAS)
 
     async with aiohttp.ClientSession() as session:
@@ -2288,8 +2363,11 @@ async def baixar_imagens():
                 estado = await _baixar_webp(session, url, destino)
                 if estado == "faltou" and reserva:
                     estado = await _baixar_webp(session, reserva, destino)
-                if estado == "faltou" and destino.name.startswith("skill_"):
-                    faltando_skill.add(destino.stem.removeprefix("skill_"))
+                if destino.name.startswith("skill_"):
+                    if estado == "faltou":
+                        faltando_skill.add(destino.stem.removeprefix("skill_"))
+                    elif estado == "erro":
+                        incertas_skill.add(destino.stem.removeprefix("skill_"))
                 contagem[estado] += 1
 
         for i in range(0, len(tarefas), 120):
@@ -2299,9 +2377,16 @@ async def baixar_imagens():
                   f"em cache {contagem['tinha']}, sem arte {contagem['faltou']}, "
                   f"erro {contagem['erro']})", end="\r", flush=True)
 
-    if faltando_skill:
-        registro = dict(_lido(str(ARQ_SEM_IMAGEM), _mtime(ARQ_SEM_IMAGEM)))
-        registro["skills"] = sorted(faltando_skill)
+    # A lista era reescrita só com os 404 desta passada: a habilidade que hoje
+    # deu erro de rede saía dela (e a ficha voltava a emitir o link que dá
+    # 404), e numa passada sem 404 nenhum a lista velha nunca era esvaziada.
+    # Agora: os 404 de hoje, mais as que já estavam e hoje não deu para conferir.
+    registro = dict(_lido(str(ARQ_SEM_IMAGEM), _mtime(ARQ_SEM_IMAGEM)))
+    anteriores = registro.get("skills")
+    anteriores = set(anteriores) if isinstance(anteriores, list) else set()
+    skills_sem = _sem_imagem_da_passada(anteriores, faltando_skill, incertas_skill)
+    if faltando_skill or skills_sem != anteriores:
+        registro["skills"] = sorted(skills_sem)
         registro["ts"] = time.time()
         _gravar(ARQ_SEM_IMAGEM, registro)
 
@@ -2390,7 +2475,10 @@ async def _icones_de_artefato(alvos):
     Smilegate publicar o ícone que faltava, o código sai dela sozinho."""
     if not alvos:
         return
-    faltando, baixados, tinha = [], 0, 0
+    # `faltando`: as duas fontes disseram que o arquivo não existe. `incertos`:
+    # alguma delas não respondeu direito (rede, 5xx, 200 que não é imagem) —
+    # isso não é "sem imagem em fonte nenhuma", é "não deu para conferir hoje".
+    faltando, incertos, baixados, tinha = [], [], 0, 0
     trava = asyncio.Semaphore(IMAGENS_SIMULTANEAS)
 
     async with aiohttp.ClientSession() as sessao:
@@ -2399,19 +2487,33 @@ async def _icones_de_artefato(alvos):
             if destino.exists():
                 tinha += 1
                 return
+            incerto = False
             async with trava:
-                for url in (e7_api.ARTIFACT_ICON_TEMPLATE.format(code=cod),
-                            e7_image.ARTIFACT_ICON_MIRROR.format(code=cod)):
+                # (endereço, respostas que querem dizer "esse arquivo não existe
+                # aqui"). A Smilegate responde 403 para ícone que ainda não
+                # publicou; no espelho, 403 seria bloqueio, não ausência.
+                for url, ausente in (
+                        (e7_api.ARTIFACT_ICON_TEMPLATE.format(code=cod), (403, 404, 410)),
+                        (e7_image.ARTIFACT_ICON_MIRROR.format(code=cod), (404, 410))):
                     try:
                         async with sessao.get(url, timeout=TIMEOUT) as r:
                             if r.status != 200:
+                                incerto = incerto or r.status not in ausente
                                 continue
-                            destino.write_bytes(await r.read())
-                            baixados += 1
-                            return
+                            dados = await r.read()
+                        # só vai para o disco o que é imagem de verdade, e por
+                        # troca atômica: o `exists()` de cima nunca mais baixa
+                        # de novo o que foi gravado aqui
+                        if not e7_image.imagem_valida(dados):
+                            incerto = True
+                            continue
+                        e7_image._gravar_bytes(destino, dados)
+                        baixados += 1
+                        return
                     except Exception:
+                        incerto = True
                         continue
-            faltando.append(cod)
+            (incertos if incerto else faltando).append(cod)
 
         await asyncio.gather(*(um(c, d) for c, d in alvos))
 
@@ -2419,12 +2521,17 @@ async def _icones_de_artefato(alvos):
     # só `artefatos` apagava essa chave e devolvia a URL remota 404 a cada
     # habilidade sem ícone
     registro = dict(_lido(str(ARQ_SEM_IMAGEM), _mtime(ARQ_SEM_IMAGEM)))
-    registro["artefatos"] = sorted(faltando)
+    # quem não deu para conferir fica como estava: nem entra na lista por
+    # causa de uma queda de rede, nem sai dela por causa de uma
+    anteriores = registro.get("artefatos")
+    anteriores = set(anteriores) if isinstance(anteriores, list) else set()
+    registro["artefatos"] = sorted(_sem_imagem_da_passada(anteriores, faltando, incertos))
     registro["ts"] = time.time()
     _gravar(ARQ_SEM_IMAGEM, registro)
     print(f"Ícone de artefato sem carta -> novos {baixados} | em cache {tinha} | "
           f"sem imagem em fonte nenhuma {len(faltando)}"
-          + (": " + ", ".join(sorted(faltando)) if faltando else ""))
+          + (": " + ", ".join(sorted(faltando)) if faltando else "")
+          + (f" | sem resposta agora {len(incertos)}" if incertos else ""))
 
 
 def main():

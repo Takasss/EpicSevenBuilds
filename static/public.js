@@ -230,6 +230,9 @@ const UI_EN = {
   "Nenhuma nota com esse filtro.": "No notes match this filter.",
   "Nada por aqui ainda.": "Nothing here yet.",
   "ver no fórum ↗": "view on forum ↗",
+  "As notas não estão disponíveis agora.": "Patch notes are unavailable right now.",
+  "Essa publicação não faz parte das notas do Epic Seven.": "This post is not part of the Epic Seven patch notes.",
+  "Não encontrei essa nota.": "Could not find this note.",
 
   // Bot e Twitch
   "O bot está rodando.": "The bot is running.",
@@ -875,7 +878,9 @@ async function redesenharAbaAtual() {
   } else if (guia === "samuh-equipamentos") {
     await window.SamuhEquipamentos.mostrar();
   } else if (guia === "personagens") {
-    desenharLista();
+    // com a ficha na tela o catálogo está escondido: `mostrarCatalogo` desenha
+    // no idioma certo quando a pessoa voltar
+    if (!atual && !fichaEmAbertura) desenharLista();
     if (atual) await abrirHeroi(atual, true, true);
   } else if (guia === "artefatos") {
     if (typeof artIndiceCache !== "undefined" && artIndiceCache[idioma]) {
@@ -888,6 +893,8 @@ async function redesenharAbaAtual() {
     }
   } else if (guia === "explorador") {
     if (expIndice) {
+      // temporadas do seletor e linha da fonte são texto montado
+      if (typeof expDesenharRotulos === "function") expDesenharRotulos();
       expDesenharLista($("exp-busca").value);
       if (expHeroi) await expAbrir(expHeroi, true);
     }
@@ -904,10 +911,8 @@ async function redesenharAbaAtual() {
     if (typeof desenharNotas === "function") desenharNotas();
     if (typeof notaAberta !== "undefined" && notaAberta !== null) await abrirNota(notaAberta, true);
   } else if (guia === "tiermaker") {
-    if (typeof tmRenderizar === "function") {
-      tmRenderizar();
-      tmRenderizarPool();
-    }
+    // tmRenderizar já refaz a bandeja
+    if (typeof tmRenderizar === "function") tmRenderizar();
   } else if (guia === "otimizador") {
     if (typeof otimRedesenharIdioma === "function") otimRedesenharIdioma();
   } else if (guia === "gvg") {
@@ -987,6 +992,7 @@ function contarAberturaDeHeroi(aba, nome) {
 let catalogoErro = false;
 let catalogoPedido = null;
 let heroiPedido = 0;
+let fichaEmAbertura = false;   // abrirHeroi está trocando de aba: o catálogo fica sem desenhar
 
 // Compartilha GETs simultâneos e sempre termina em sucesso ou erro visível.
 const pedidosJSON = new Map();
@@ -3269,7 +3275,10 @@ async function abrirHeroi(nome, suave = false, manter = false) {
   // a ponte do herói anterior não fica à vista enquanto o novo carrega
   if (!manter) $("ir-samuh").hidden = true;
   const filtroAntes = manter ? { set: filtroSet, art: filtroArtefato } : null;
-  trocarGuia("personagens", true);
+  // quem chega de outra aba (link direto, F5, tela inicial) vai ver a ficha, não
+  // o catálogo: os ~390 cartões só são montados quando a pessoa voltar a ele
+  fichaEmAbertura = true;
+  try { trocarGuia("personagens", true); } finally { fichaEmAbertura = false; }
   atual = nome;
   guia = "personagens";
   for (const b of document.querySelectorAll(".guia")) b.setAttribute("aria-pressed", String(b.dataset.g === "personagens"));
@@ -3735,7 +3744,7 @@ function trocarGuia(g, semGravar) {
     // a aba mostra o catálogo, ou o detalhe do herói que já estava aberto
     $("painel-personagens").classList.toggle("oculto", !!atual);
     $("detalhe").classList.toggle("oculto", !atual);
-    desenharLista();
+    if (!fichaEmAbertura) desenharLista();
   } else {
     heroiPedido++;
     atual = null;

@@ -81,7 +81,11 @@ def _modo_wal(db, path):
 def _carimbo(path):
     """Muda a cada gravação confirmada. Em WAL a gravação vai primeiro para o
     `-wal` e o arquivo principal só muda no checkpoint, então os dois contam:
-    olhar só o principal deixaria a tela com dados velhos até o checkpoint."""
+    olhar só o principal deixaria a tela com dados velhos até o checkpoint.
+
+    Um `-wal` vazio não conta: o SQLite o cria quando uma conexão abre e o
+    apaga quando a última fecha, sem gravação nenhuma, e cada vaivém desses
+    trocava a chave do cache (leitura refeita, entradas repetidas na memória)."""
     partes = []
     for arquivo in (Path(path), Path(str(path) + '-wal')):
         try:
@@ -89,6 +93,8 @@ def _carimbo(path):
             partes.append((st.st_mtime_ns, st.st_size))
         except OSError:
             partes.append(None)
+    if partes[1] and not partes[1][1]:
+        partes[1] = None
     return tuple(partes) if partes[0] else None
 
 

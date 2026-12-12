@@ -27,7 +27,6 @@ from datetime import datetime, timezone
 import gzip
 import json
 from pathlib import Path
-import secrets
 import sys
 import time
 import urllib.error
@@ -65,14 +64,41 @@ def _baixar(url: str, tentativas: int = TENTATIVAS) -> bytes:
 
 def _gravar(destino: Path, conteudo: bytes) -> None:
     """Grava inteiro ou nao grava: um .png cortado pela metade trava o rig e
-    nada na tela diz por que."""
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    temporario = destino.with_suffix(destino.suffix + "." + secrets.token_hex(6) + ".tmp")
+    nada na tela diz por que. A troca e a do conversor, que tenta de novo
+    quando o painel esta entregando o arquivo naquele instante (no Windows nao
+    da para trocar um arquivo aberto e a gravacao se perdia)."""
+    conversor.gravar_atomico(destino, conteudo)
+
+
+def gravar_manifesto(manifesto: dict, caminho: Path | None = None) -> bool:
+    """Grava o manifesto so se ele mudou; devolve se gravou.
+
+    A pagina versiona o animations.json pela data do arquivo (`?v=`) e o
+    spine-stage.js guarda os enquadramentos medidos no navegador sob o
+    `gerado_em`. Regravar a cada rotina com a hora nova fazia todo visitante
+    baixar o manifesto de novo e perder os enquadramentos sem que rig nenhum
+    tivesse mudado. Aqui o `gerado_em` anterior fica enquanto o resto do
+    manifesto for igual ao que esta em disco, e ganha a hora de agora quando
+    qualquer outra coisa muda (rig novo, rebaixado, convertido, skin)."""
+    caminho = caminho or DESTINO_MANIFESTO
     try:
-        temporario.write_bytes(conteudo)
-        temporario.replace(destino)
-    finally:
-        temporario.unlink(missing_ok=True)
+        bruto = caminho.read_bytes()
+        anterior = json.loads(bruto)
+    except (OSError, ValueError):
+        bruto, anterior = None, None
+
+    def resto(dados):
+        return {chave: valor for chave, valor in dados.items() if chave != "gerado_em"}
+
+    if isinstance(anterior, dict) and anterior.get("gerado_em") and resto(anterior) == resto(manifesto):
+        manifesto["gerado_em"] = anterior["gerado_em"]
+    else:
+        manifesto["gerado_em"] = datetime.now(timezone.utc).isoformat()
+    conteudo = conversor.serializar_manifesto(manifesto)
+    if conteudo == bruto:
+        return False
+    _gravar(caminho, conteudo)
+    return True
 
 
 def arquivos_do_rig(rig: str, pasta_rigs: Path = DESTINO_RIGS) -> dict:
@@ -365,7 +391,7 @@ def somar_rigs_do_jogo(caminho: Path | None = None, pasta_jogo: Path | None = No
         por_heroi[codigo] = rig
         achados += 1
     manifesto["por_heroi"] = dict(sorted(por_heroi.items()))
-    _gravar(caminho, conversor.serializar_manifesto(manifesto))
+    gravar_manifesto(manifesto, caminho)
     return achados
 
 
@@ -462,12 +488,11 @@ def main() -> int:
 
     print("Montando o manifesto (le cada esqueleto do disco)...")
     manifesto = montar_manifesto(com_spine, por_heroi, skins)
-    DESTINO_MANIFESTO.parent.mkdir(parents=True, exist_ok=True)
-    _gravar(DESTINO_MANIFESTO, conversor.serializar_manifesto(manifesto))
+    mudou = gravar_manifesto(manifesto, DESTINO_MANIFESTO)
     em_disco = sum(f.stat().st_size for f in DESTINO_RIGS.rglob("*") if f.is_file())
     print(f"{len(manifesto['rigs'])} rigs prontos, {len(manifesto['por_heroi'])} herois com animacao")
     print(f"{em_disco / 1073741824:.2f} GB em {DESTINO_RIGS}")
-    print(f"Manifesto em {DESTINO_MANIFESTO}")
+    print(f"Manifesto em {DESTINO_MANIFESTO}" + ("" if mudou else " (sem mudanca, arquivo mantido)"))
     if falhas:
         print(f"{len(falhas)} rigs falharam; rode de novo para tentar so eles: {', '.join(falhas[:10])}", file=sys.stderr)
         return 1

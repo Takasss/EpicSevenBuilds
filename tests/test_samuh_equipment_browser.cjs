@@ -214,6 +214,9 @@ fixture.imagens={test:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAY
    assert.equal(await cards(p).count(),112);assert.equal(await p.locator('#inventario-detalhe').getAttribute('data-key'),key);assert(Math.abs(await p.locator('#inventario-grade').evaluate(e=>e.scrollTop)-scroll)<=1);
   });
   await test('novo snapshot invalida a busca, a ordenação e a ficha em cache',async p=>{
+   // Só o endereço sem ?v= é conferido de novo: com versão ele aponta sempre
+   // para o mesmo arquivo, e a página deixou de pedi-lo a cada minuto.
+   await p.route('**/*',r=>r.request().resourceType()!=='document'?r.fallback():r.fetch().then(async res=>r.fulfill({response:res,body:(await res.text()).replace(/(data-snapshot-url="[^"?]*)\?v=[^"]*"/,'$1"')})));
    let data=JSON.parse(JSON.stringify(fixture));await p.route('**/static/samuh-builds.json*',r=>r.fulfill({json:data}));await open(p);
    const key=await p.locator('#inventario-detalhe').getAttribute('data-key');const index=Number(key.split(':')[1]);
    data.equipamentos[index].main_stat={type:'att',value:777};data.equipamentos[index].nome='Peça atualizada';data.equipamentos[index].substats=[{type:'speed',value:29}];

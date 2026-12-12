@@ -9,6 +9,7 @@ Suporta comandos Slash (/personagem, /politica) e busca por prefixo (!).
 import asyncio
 import json
 import os
+import re
 import socket
 import sys
 import urllib.request
@@ -194,34 +195,86 @@ async def montar_resposta(nome: str):
     return embed, discord.File(buf, filename="build.png")
 
 
+# O nome do herói viaja dentro do custom_id do botão ("variacao:<nome>"). Com
+# o custom_id aleatório que o discord.py inventa, o clique só era entendido
+# pelo processo que mandou a mensagem: depois de reiniciar o bot, todo botão de
+# mensagem antiga respondia "Esta interação falhou".
+PREFIXO_BOTAO = "variacao:"
+LIMITE_CUSTOM_ID = 100  # teto do Discord para o custom_id
+
+
+def custom_id_variacao(nome: str):
+    """custom_id do botão de um herói, ou None quando não cabe no teto do
+    Discord. O nome vai como é (espaço, apóstrofo e "&" são aceitos); a conta
+    é em bytes UTF-8, que nunca fica abaixo da conta em caracteres."""
+    custom_id = PREFIXO_BOTAO + nome
+    if not nome or len(custom_id.encode("utf-8", "replace")) > LIMITE_CUSTOM_ID:
+        return None
+    return custom_id
+
+
+def nome_do_custom_id(custom_id: str):
+    """Caminho de volta do `custom_id_variacao`: o nome do herói, ou None se o
+    custom_id não for de um botão de variação."""
+    if not isinstance(custom_id, str) or not custom_id.startswith(PREFIXO_BOTAO):
+        return None
+    return custom_id[len(PREFIXO_BOTAO):] or None
+
+
+class BotaoVariacao(discord.ui.DynamicItem[discord.ui.Button],
+                    template=re.compile(re.escape(PREFIXO_BOTAO) + r"(?P<nome>.+)", re.DOTALL)):
+    """Botão de uma versão do personagem.
+
+    É registrado uma vez na subida do bot (`add_dynamic_items`); a partir daí
+    o discord.py reconhece pelo custom_id o clique em qualquer mensagem, nova
+    ou de antes do último reinício, sem guardar nada por mensagem."""
+
+    def __init__(self, nome: str, botao: discord.ui.Button):
+        super().__init__(botao)
+        self.nome = nome
+
+    @classmethod
+    async def from_custom_id(cls, interaction: discord.Interaction, item: discord.ui.Button, match):
+        return cls(nome_do_custom_id(match.string), item)
+
+    async def callback(self, interaction: discord.Interaction):
+        alvo = self.nome
+        await interaction.response.defer()
+        registrar_consulta(alvo, interaction.guild)
+        embed, file = await montar_resposta(alvo)
+        anexos = [file] if file else []
+        await interaction.edit_original_response(
+            embed=embed, attachments=anexos, view=VariacoesView(alvo)
+        )
+
+
 class VariacoesView(discord.ui.View):
     """Botões para alternar entre as versões do mesmo personagem."""
 
     def __init__(self, nome_atual: str):
         super().__init__(timeout=None)
-        for nome in indice.irmaos(nome_atual)[:25]:
+        # sem repetidos: o Discord recusa a mensagem inteira se dois botões
+        # tiverem o mesmo custom_id
+        for nome in list(dict.fromkeys(indice.irmaos(nome_atual)))[:25]:
+            custom_id = custom_id_variacao(nome)
+            if custom_id is None:
+                continue
             attr = indice.herois.get(nome, {}).get("attribute")
             estilo = ESTILO_BOTAO.get(attr, discord.ButtonStyle.primary)
             rotulo = indice.rotulo(nome)
             if len(rotulo) > 80:
                 rotulo = rotulo[:77] + "..."
-            botao = discord.ui.Button(
+            self.add_item(BotaoVariacao(nome, discord.ui.Button(
                 label=rotulo,
                 style=estilo,
                 disabled=(nome == nome_atual),
-            )
-
-            async def callback(interaction: discord.Interaction, alvo=nome):
-                await interaction.response.defer()
-                registrar_consulta(alvo, interaction.guild)
-                embed, file = await montar_resposta(alvo)
-                anexos = [file] if file else []
-                await interaction.edit_original_response(
-                    embed=embed, attachments=anexos, view=VariacoesView(alvo)
-                )
-
-            botao.callback = callback
-            self.add_item(botao)
+                custom_id=custom_id,
+            )))
+        # Esta view só desenha os botões: quem atende o clique é o
+        # BotaoVariacao registrado na subida. Encerrada, o discord.py não a
+        # guarda ao enviar a mensagem; antes ficava uma view presa na memória
+        # a cada resposta e a cada clique, para sempre (timeout=None).
+        self.stop()
 
 
 # ========== COMANDOS SLASH ==========
@@ -336,6 +389,9 @@ async def atualizar_indice():
 
 @bot.event
 async def setup_hook():
+    # uma vez só, antes de conectar: é o que faz os botões de variação de
+    # mensagens antigas voltarem a responder depois de um reinício
+    bot.add_dynamic_items(BotaoVariacao)
     atualizar_indice.start()
     while not indice.pronto:
         await asyncio.sleep(0.2)

@@ -230,9 +230,17 @@ def _load_disk_json(path: Path):
         return None, 0.0
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-        return payload.get("data"), payload.get("ts", 0.0)
-    except (json.JSONDecodeError, OSError):
+    except (ValueError, OSError):       # JSON quebrado ou bytes que não são UTF-8
         return None, 0.0
+    # Arquivo com JSON válido mas de outro formato (lista solta, `null`, `ts`
+    # que não é número) conta como arquivo ausente: o `.get` numa lista subia
+    # como AttributeError e a rota respondia 500 em vez de buscar de novo.
+    if not isinstance(payload, dict):
+        return None, 0.0
+    ts = payload.get("ts", 0.0)
+    if isinstance(ts, bool) or not isinstance(ts, (int, float)):
+        ts = 0.0
+    return payload.get("data"), ts
 
 
 def _save_disk_json(path: Path, data, ts: float):
@@ -491,7 +499,9 @@ def _is_current_schema(data) -> bool:
     # data é None só quando o cache em disco não existe/está corrompido; isso
     # não depende do esquema, então continua válido mesmo após uma mudança de
     # formato (só descartamos o que tiver "schema_version" antiga).
-    return data is None or data.get("schema_version") == SUMMARY_SCHEMA_VERSION
+    # Cópia que não é dicionário (arquivo de builds com uma lista em "data")
+    # não é de esquema nenhum: fica de fora e o herói é buscado de novo.
+    return data is None or (isinstance(data, dict) and data.get("schema_version") == SUMMARY_SCHEMA_VERSION)
 
 
 def _validade(data) -> float:
@@ -605,7 +615,11 @@ async def _buscar_builds(session: aiohttp.ClientSession, hero_name: str,
         raise FalhaAoBuscar(f"não consegui buscar as builds de {hero_name}") from e
 
     now = time.time()
-    rows = payload.get("data", [])
+    # A resposta boa é {"data": [ {build}, ... ]}. `{"data": null}`, uma lista
+    # solta ou qualquer outro formato contam como "veio sem builds" e seguem o
+    # caminho da lista vazia logo abaixo, em vez de estourar no `.get`/`len`.
+    rows = payload.get("data") if isinstance(payload, dict) else None
+    rows = [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
     if len(rows) < MIN_SAMPLE_SIZE:
         # Erro de rede já vira FalhaAoBuscar lá em cima, mas sobra um jeito de
         # envenenar o cache: a API responder 200 com lista vazia. Para um herói

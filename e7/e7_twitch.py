@@ -295,17 +295,51 @@ async def estado(session):
     if _cache["dados"] and agora - _cache["ts"] < janela:
         return _com_idade(_cache["dados"], agora - _cache["ts"])
 
+    # A fonte acabou de falhar: pela mesma janela do cache ninguém volta à
+    # rede. Sem isto, com a Twitch ou o decapi pendurados, cada pulso do cartão
+    # refazia a consulta e segurava uma thread do painel por 10 a 20 s.
+    if agora - _falha["ts"] < janela:
+        return _guardado(agora)
+
+    # Uma ida à rede por vez: quem chega com a consulta em andamento espera a
+    # mesma. O shield deixa a consulta terminar (e gravar o cache) mesmo se
+    # quem esperava desistir pelo prazo do painel.
+    laco = asyncio.get_running_loop()
+    tarefa = _em_voo["tarefa"]
+    if tarefa is None or tarefa.done() or tarefa.get_loop() is not laco:
+        tarefa = laco.create_task(_consultar(session))
+        _em_voo["tarefa"] = tarefa
+    dados = await asyncio.shield(tarefa)
+    return dados if dados is not None else _guardado(time.time())
+
+
+_falha = {"ts": 0.0}        # quando a última consulta falhou (0 = a última deu certo)
+_em_voo = {"tarefa": None}  # a consulta em andamento, compartilhada por quem chega
+
+
+def _guardado(agora):
+    """O último resultado bom, enquanto ele ainda vale; depois, desconhecido."""
+    idade = agora - _cache["ts"]
+    if _cache["dados"] and idade < VALIDADE_MAXIMA:
+        return _com_idade(_cache["dados"], idade)
+    return _molde(online=None, fonte="indisponível")
+
+
+async def _consultar(session):
+    """Uma ida à fonte. Guarda o resultado no cache e o devolve; na falha
+    anota a hora e devolve None. Nunca levanta exceção."""
+    inicio = time.time()
+    janela = _janela()
     try:
         dados = await (_pela_helix(session) if CLIENT_ID and CLIENT_SECRET
                        else _pelo_decapi(session))
     except Exception:
-        idade = agora - _cache["ts"]
-        if _cache["dados"] and idade < VALIDADE_MAXIMA:
-            return _com_idade(_cache["dados"], idade)
-        return _molde(online=None, fonte="indisponível")
+        _falha["ts"] = time.time()
+        return None
 
     # o cartão usa isto para reconsultar no ritmo da fonte, sem chutar
     dados["recarregar"] = janela * 1000
     _cache["dados"] = dados
-    _cache["ts"] = agora
+    _cache["ts"] = inicio
+    _falha["ts"] = 0.0
     return dados
