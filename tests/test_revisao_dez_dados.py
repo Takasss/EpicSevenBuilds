@@ -428,6 +428,23 @@ class DownloadDeImagemDoCompendio(_ComTemp):
         self.assertEqual(_rodar(e7_codex._baixar_bruto(sessao, url, destino)), "tinha")
         self.assertEqual(len(sessao.pedidos), 1)
 
+    def test_arquivo_cortado_no_disco_e_baixado_de_novo(self):
+        url = "https://x/face_c1_su.png"
+        png = _png(16)
+        for nome in ("portrait_c1_su.png", "skill_c1_1.webp"):
+            with self.subTest(arquivo=nome):
+                destino = self.tmp / nome
+                destino.write_bytes(png[: len(png) // 2])               # queda no meio de uma gravação antiga
+                self.assertFalse(e7_codex._ja_tem(destino))
+                baixar = e7_codex._baixar_bruto if nome.endswith(".png") else e7_codex._baixar_webp
+                sessao = _Sessao({url: _Resposta(200, bruto=png)})
+                self.assertEqual(_rodar(baixar(sessao, url, destino)), "ok")
+                self.assertTrue(e7_codex._ja_tem(destino))
+                self.assertEqual(_rodar(baixar(sessao, url, destino)), "tinha")
+                self.assertEqual(len(sessao.pedidos), 1)
+                destino.unlink()
+        self.assertEqual(list(self.tmp.iterdir()), [], "nenhum .tmp esquecido")
+
     def test_regra_da_lista_sem_imagem(self):
         regra = e7_codex._sem_imagem_da_passada
         # 404 de hoje entra; erro de rede fica como estava; o resto sai

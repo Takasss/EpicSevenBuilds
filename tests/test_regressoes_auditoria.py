@@ -103,7 +103,9 @@ class ModulosTests(unittest.TestCase):
             arquivo = Path(pasta) / "sem_imagem.json"
             arquivo.write_text(json.dumps({"skills": ["c1001_1"], "artefatos": [], "ts": 1}), encoding="utf-8")
             ja_existe = Path(pasta) / "efa01.webp"
-            ja_existe.write_bytes(b"x")
+            # imagem de verdade: arquivo que não abre conta como ausente
+            from PIL import Image
+            Image.new("RGBA", (2, 2)).save(ja_existe, "WEBP")
             e7_codex._lido.cache_clear()
             with patch.object(e7_codex, "ARQ_SEM_IMAGEM", arquivo):
                 asyncio.run(e7_codex._icones_de_artefato([("efa01", ja_existe)]))

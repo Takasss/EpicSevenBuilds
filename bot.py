@@ -277,6 +277,32 @@ class VariacoesView(discord.ui.View):
         self.stop()
 
 
+# Botões das mensagens enviadas antes de os botões levarem o nome do herói no
+# custom_id: o id deles era aleatório e morreu no reinício seguinte. Sem
+# resposta, o Discord mostra só "Esta interação falhou"; com esta, a pessoa
+# sabe o que fazer. É o único componente que o bot não reconhece: hoje todo
+# botão dele é de variação.
+AVISO_BOTAO_ANTIGO = ("Esta mensagem é de uma versão antiga do bot e os botões dela não "
+                      "funcionam mais. Use `/personagem` de novo para ver as versões do personagem.")
+
+
+def e_botao_antigo(interaction: discord.Interaction) -> bool:
+    if interaction.type is not discord.InteractionType.component:
+        return False
+    return nome_do_custom_id((interaction.data or {}).get("custom_id")) is None
+
+
+@bot.listen("on_interaction")
+async def responder_botao_antigo(interaction: discord.Interaction):
+    if not e_botao_antigo(interaction) or interaction.response.is_done():
+        return
+    try:
+        # só quem clicou vê o aviso; a mensagem original fica como está
+        await interaction.response.send_message(AVISO_BOTAO_ANTIGO, ephemeral=True)
+    except discord.HTTPException:
+        pass
+
+
 # ========== COMANDOS SLASH ==========
 @bot.tree.command(name="personagem", description="Mostra a build média dos jogadores para um personagem")
 @app_commands.describe(nome="Nome do personagem (aceita apelidos, ex: voadeira, arby, motokrau)")

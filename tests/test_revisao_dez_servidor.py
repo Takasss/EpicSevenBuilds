@@ -570,6 +570,25 @@ class LiveDaTwitch(unittest.TestCase):
         self.assertEqual((self.chamadas, r["titulo"]), (2, "RTA"))
         self.assertEqual(e7_twitch._falha["ts"], 0.0)
 
+    def test_consulta_lenta_com_guardado_responde_o_guardado_logo(self):
+        janela = e7_twitch._janela()
+        self._guardar(janela + 5)              # vencido para a janela, válido para mostrar
+
+        async def cenario():
+            self.liberar = asyncio.Event()
+            with patch.object(e7_twitch, "ESPERA_COM_GUARDADO", 0.05):
+                r = await asyncio.wait_for(e7_twitch.estado(None), 1.0)
+            consulta = e7_twitch._em_voo["tarefa"]
+            self.assertFalse(consulta.done(), "a consulta segue por trás")
+            self.liberar.set()
+            await consulta
+            return r
+
+        r = asyncio.run(cenario())
+        self.assertEqual(r["titulo"], "Antiga")
+        self.assertEqual(e7_twitch._cache["dados"]["titulo"], "RTA", "a consulta gravou o novo")
+        self.assertEqual(self.chamadas, 1)
+
     def test_falha_sem_nada_guardado_responde_desconhecido_e_tambem_pausa(self):
         self.falhar = True
         for _ in range(3):

@@ -2145,10 +2145,21 @@ def _sem_imagem_da_passada(anteriores, faltaram, incertos) -> set:
     return set(faltaram) | (set(anteriores) & set(incertos))
 
 
+def _ja_tem(destino: Path) -> bool:
+    """Existe *e* é uma imagem inteira. Arquivo cortado (queda no meio de uma
+    gravação antiga) ou página de erro gravada como imagem conta como ausente
+    e é baixado de novo; com o `exists()` puro ele ficava para sempre. O
+    `verify()` lê só a estrutura: conferir a pasta inteira leva cerca de 1 s."""
+    try:
+        return destino.is_file() and e7_image.imagem_valida(destino.read_bytes())
+    except OSError:
+        return False
+
+
 async def _baixar_webp(session, url, destino: Path, cabecalhos=None) -> str:
     """Baixa e converte para WebP. Devolve 'ok', 'tinha', 'faltou' ou 'erro'."""
     from PIL import Image
-    if destino.exists():
+    if _ja_tem(destino):
         return "tinha"
     try:
         async with session.get(url, timeout=TIMEOUT, headers=cabecalhos) as r:
@@ -2160,8 +2171,12 @@ async def _baixar_webp(session, url, destino: Path, cabecalhos=None) -> str:
     except Exception:
         return "erro"
     try:
+        # codifica na memória e grava por troca atômica: uma queda no meio não
+        # deixa um .webp pela metade no nome final
+        saida = io.BytesIO()
         with Image.open(io.BytesIO(dados)) as bruta:
-            bruta.convert("RGBA").save(destino, "WEBP", quality=85, method=6)
+            bruta.convert("RGBA").save(saida, "WEBP", quality=85, method=6)
+        e7_image._gravar_bytes(destino, saida.getvalue())
     except Exception:
         return "erro"
     return "ok"
@@ -2175,7 +2190,7 @@ async def _baixar_bruto(session, url, destino: Path, cabecalhos=None) -> str:
     verdade — gravar WebP com nome .png funcionaria por farejamento do
     navegador, mas é mentira no Content-Type.
     """
-    if destino.exists():
+    if _ja_tem(destino):
         return "tinha"
     try:
         async with session.get(url, timeout=TIMEOUT, headers=cabecalhos) as r:
@@ -2397,9 +2412,9 @@ async def baixar_imagens():
     # Quem abastece os dois é o `warm_cache`, a partir do herodata do fribbels —
     # então é exatamente o herói recém-lançado que fica de fora.
     sem_retrato = [c for c in conhecidos_herois
-                   if not (e7_image.ASSET_CACHE_DIR / f"rosto_{c}.webp").exists()
-                   or not (e7_image.ASSET_CACHE_DIR / f"arte_{c}.webp").exists()
-                   or not (e7_image.ASSET_CACHE_DIR / f"portrait_{c}_su.png").exists()]
+                   if not _ja_tem(e7_image.ASSET_CACHE_DIR / f"rosto_{c}.webp")
+                   or not _ja_tem(e7_image.ASSET_CACHE_DIR / f"arte_{c}.webp")
+                   or not _ja_tem(e7_image.ASSET_CACHE_DIR / f"portrait_{c}_su.png")]
 
     # Carta de artefato que nenhuma das três fontes de cima tem. O e7codex
     # publica no anúncio, e grava no mesmo lugar de reserva que o
@@ -2416,7 +2431,7 @@ async def baixar_imagens():
         await _cartas_de_artefato_do_e7codex(session, cartas_do_codex)
     await _icones_de_artefato(icones_artefato)
     if contagem["erro"]:
-        print("Alguns falharam por rede. Rode de novo: o que já baixou não é refeito.")
+        print("Alguns falharam por rede; o que já baixou não é refeito na próxima passada.")
 
 
 def _chave_de_nome(t: str) -> str:
@@ -2460,7 +2475,7 @@ async def _cartas_do_epic7db(session, faltantes: dict) -> int:
         if not slug:
             continue
         destino = e7_image.ASSET_CACHE_DIR / f"arti_db_{codigo}.webp"
-        if destino.exists():
+        if _ja_tem(destino):
             continue
         if await _baixar_webp(session, f"{EPIC7DB}/images/artifacts/{slug}.webp",
                               destino) == "ok":
@@ -2484,7 +2499,7 @@ async def _icones_de_artefato(alvos):
     async with aiohttp.ClientSession() as sessao:
         async def um(cod, destino):
             nonlocal baixados, tinha
-            if destino.exists():
+            if _ja_tem(destino):
                 tinha += 1
                 return
             incerto = False

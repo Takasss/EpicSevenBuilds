@@ -1,16 +1,13 @@
 """
 Estado da live na Twitch, para o cartão da tela inicial do painel.
 
-Fonte preferida é a API oficial (Helix). Para usá-la, crie um aplicativo em
-https://dev.twitch.tv/console/apps e exporte:
+Fonte preferida é a API oficial (Helix), usada quando o painel tem as
+credenciais de um aplicativo da Twitch (TWITCH_CLIENT_ID e
+TWITCH_CLIENT_SECRET). O painel troca isso por um token de aplicativo sozinho
+(client_credentials) e renova quando expira — não há login de usuário nem
+OAuth na tela.
 
-    set TWITCH_CLIENT_ID=...
-    set TWITCH_CLIENT_SECRET=...
-
-O painel troca isso por um token de aplicativo sozinho (client_credentials) e
-renova quando expira — não precisa de login de usuário nem de OAuth na tela.
-
-Sem essas variáveis o painel cai no decapi.me, que responde às mesmas
+Sem essas credenciais o painel cai no decapi.me, que responde às mesmas
 perguntas sem chave nenhuma (é o serviço que boa parte dos bots de chat usa).
 É plano B mesmo: quatro requisições de texto em vez de uma de JSON e dependendo
 de um terceiro para continuar de pé.
@@ -48,6 +45,11 @@ CACHE_AVATAR_SEGUNDOS = 6 * 3600
 # não para sempre: passado esse tempo, "ao vivo" com relógio correndo vira
 # chute. Depois disso o cartão some até a fonte voltar.
 VALIDADE_MAXIMA = 10 * 60
+
+# Com um resultado ainda válido guardado, quem chega durante uma consulta lenta
+# espera no máximo isto e leva o guardado. Sem resultado nenhum, espera a
+# consulta inteira (não há o que mostrar no lugar).
+ESPERA_COM_GUARDADO = 2.0
 
 _cache = {"ts": 0.0, "dados": None}
 _avatar = {"ts": 0.0, "url": None}
@@ -309,7 +311,15 @@ async def estado(session):
     if tarefa is None or tarefa.done() or tarefa.get_loop() is not laco:
         tarefa = laco.create_task(_consultar(session))
         _em_voo["tarefa"] = tarefa
-    dados = await asyncio.shield(tarefa)
+    if _cache["dados"] and agora - _cache["ts"] < VALIDADE_MAXIMA:
+        # Twitch ou decapi pendurados não seguram a página de ninguém: a
+        # consulta continua por trás e grava o cache quando terminar.
+        try:
+            dados = await asyncio.wait_for(asyncio.shield(tarefa), ESPERA_COM_GUARDADO)
+        except asyncio.TimeoutError:
+            return _guardado(time.time())
+    else:
+        dados = await asyncio.shield(tarefa)
     return dados if dados is not None else _guardado(time.time())
 
 

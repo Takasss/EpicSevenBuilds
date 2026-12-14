@@ -573,6 +573,29 @@ class BotoesDeVariacao(unittest.IsolatedAsyncioTestCase):
             view = self.bot.VariacoesView("Krau")
         self.assertEqual([b.custom_id for b in view.children], ["variacao:Krau"])
 
+    def _componente(self, custom_id, tipo=None):
+        interacao = MagicMock()
+        interacao.type = tipo or discord.InteractionType.component
+        interacao.data = {"custom_id": custom_id, "component_type": 2}
+        interacao.response.is_done = MagicMock(return_value=False)
+        interacao.response.send_message = AsyncMock()
+        return interacao
+
+    async def test_botao_antigo_recebe_aviso_so_para_quem_clicou(self):
+        # id aleatório, como o discord.py gerava para os botões de antes
+        interacao = self._componente("3f2a9c1e0b7d4e8f9a6b5c4d3e2f1a0b")
+        self.assertTrue(self.bot.e_botao_antigo(interacao))
+        await self.bot.responder_botao_antigo(interacao)
+        interacao.response.send_message.assert_awaited_once_with(self.bot.AVISO_BOTAO_ANTIGO, ephemeral=True)
+
+    async def test_botao_de_variacao_e_comando_nao_recebem_aviso(self):
+        for interacao in (self._componente(self.bot.custom_id_variacao("Krau")),
+                          self._componente(None, tipo=discord.InteractionType.application_command)):
+            with self.subTest(tipo=interacao.type):
+                self.assertFalse(self.bot.e_botao_antigo(interacao))
+                await self.bot.responder_botao_antigo(interacao)
+                interacao.response.send_message.assert_not_awaited()
+
     async def test_clique_depois_de_reiniciar_remonta_o_botao_e_responde(self):
         # Depois do reinício só existe o custom_id que veio do Discord: o
         # discord.py casa o molde e pede o botão de volta ao from_custom_id.
