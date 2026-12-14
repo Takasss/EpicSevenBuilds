@@ -131,9 +131,37 @@ def _sal_de_hoje(dados: dict) -> str:
     return dados["sal"]
 
 
+def _juntar_conta(alvo: dict, conta: dict) -> None:
+    alvo["aberturas"] = alvo.get("aberturas", 0) + int(conta.get("aberturas") or 0)
+    alvo["unicos"] = alvo.get("unicos", 0) + _quantos(conta.get("unicos"))
+    alvo["dias"] = alvo.get("dias", 0) + 1
+
+
+def _guardar_no_acumulado(dados: dict, chave: str, dia: dict) -> None:
+    """Soma as aberturas de abas e de fichas de um dia que vai sair do disco.
+
+    É o que sustenta o período "Todos" do painel: o dia some depois de
+    RETENCAO_DIAS, mas o que ele contou fica no acumulado. Únicos de dias
+    diferentes não se somam (sal diário); guarda-se a soma dos únicos de cada
+    dia e quantos dias entraram, para a média de pessoas por dia."""
+    if not isinstance(dia, dict):
+        return
+    acumulado = dados.setdefault("acumulado", {"desde": chave, "abas": {}, "herois": {}})
+    if chave < acumulado.get("desde", chave):
+        acumulado["desde"] = chave
+    for nome, conta in (dia.get("abas") or {}).items():
+        _juntar_conta(acumulado.setdefault("abas", {}).setdefault(nome, {}), conta)
+    for aba, por_heroi in (dia.get("herois") or {}).items():
+        destino = acumulado.setdefault("herois", {}).setdefault(aba, {})
+        for nome, conta in por_heroi.items():
+            _juntar_conta(destino.setdefault(nome, {}), conta)
+
+
 def _podar(dados: dict) -> None:
     limite = (datetime.now(FUSO) - timedelta(days=RETENCAO_DIAS)).strftime("%Y-%m-%d")
-    for dia in [d for d in dados["dias"] if d < limite]:
+    for dia in sorted(d for d in dados["dias"] if d < limite):
+        # antes de sair do disco, o dia entra no acumulado do período "Todos"
+        _guardar_no_acumulado(dados, dia, dados["dias"][dia])
         del dados["dias"][dia]
     # Os únicos por aba de um dia que já passou viram só o número: o sal
     # daquele dia foi jogado fora, então as marcas não servem para mais nada,
@@ -451,17 +479,25 @@ def resumo(janela_dias: int = 30) -> dict:
     # cada dia, por causa do sal). O que dá para dizer é a média por dia.
     dias_com_movimento = [d for d in por_dia if d["visitas"]]
 
-    def somar_em(n, contas_do_dia, campo):
+    acumulado = dados.get("acumulado") if isinstance(dados.get("acumulado"), dict) else {}
+    todos_os_dias = sorted(dados["dias"])
+
+    def somar_em(n, contas_do_dia, campo, base=None):
         """Aberturas e média de únicos por dia de cada aba (ou herói) nos
-        últimos `n` dias. Únicos de dias diferentes não se somam (sal
-        diário): vira média sobre os dias em que ela foi aberta."""
+        últimos `n` dias (`None`: todos os dias guardados, mais o `base`, que
+        é o acumulado dos dias que já saíram do disco). Únicos de dias
+        diferentes não se somam (sal diário): vira média sobre os dias em que
+        ela foi aberta."""
         soma = {}
-        for chave in chaves[-n:]:
+        for nome, conta in (base or {}).items():
+            if isinstance(conta, dict):
+                soma[nome] = {campo: nome, "aberturas": int(conta.get("aberturas") or 0),
+                              "unicos": int(conta.get("unicos") or 0), "dias": int(conta.get("dias") or 0)}
+        for chave in (todos_os_dias if n is None else chaves[-n:]):
             for nome, conta in contas_do_dia(dados["dias"].get(chave) or {}).items():
                 linha = soma.setdefault(nome, {campo: nome, "aberturas": 0, "unicos": 0, "dias": 0})
                 linha["aberturas"] += conta.get("aberturas", 0)
-                u = conta.get("unicos", 0)
-                linha["unicos"] += len(u) if isinstance(u, (set, list)) else int(u or 0)
+                linha["unicos"] += _quantos(conta.get("unicos", 0))
                 linha["dias"] += 1
         linhas = []
         for linha in soma.values():
@@ -471,23 +507,35 @@ def resumo(janela_dias: int = 30) -> dict:
         return sorted(linhas, key=lambda l: (-l["aberturas"], l[campo]))
 
     def abas_em(n):
-        return somar_em(n, lambda dia: dia.get("abas") or {}, "aba")
+        base = acumulado.get("abas") if n is None else None
+        return somar_em(n, lambda dia: dia.get("abas") or {}, "aba", base)
 
     def herois_em(aba, n):
         # Só o topo: o ranking inteiro de 30 dias passa de 300 linhas, e o
         # painel o busca a cada minuto.
+        base = (acumulado.get("herois") or {}).get(aba) if n is None else None
         return somar_em(n, lambda dia: (dia.get("herois") or {}).get(aba) or {},
-                        "nome")[:TAMANHO_RANKING_HEROIS]
+                        "nome", base)[:TAMANHO_RANKING_HEROIS]
+
+    def desde_todos(campo):
+        """Primeiro dia contado no período "Todos": o do acumulado, se houver."""
+        if acumulado.get(campo) and acumulado.get("desde"):
+            return acumulado["desde"]
+        dias = [c for c in todos_os_dias if (dados["dias"].get(c) or {}).get(campo)]
+        return dias[0] if dias else None
 
     dias_com_abas = [c for c in chaves if (dados["dias"].get(c) or {}).get("abas")]
     dias_com_herois = [c for c in chaves if (dados["dias"].get(c) or {}).get("herois")]
     return {
-        "abas": {"hoje": abas_em(1), "7d": abas_em(7), "30d": abas_em(janela_dias)},
+        "abas": {"hoje": abas_em(1), "7d": abas_em(7), "30d": abas_em(janela_dias),
+                 "todos": abas_em(None)},
         "abas_desde": dias_com_abas[0] if dias_com_abas else None,
+        "abas_desde_todos": desde_todos("abas"),
         "herois": {aba: {"hoje": herois_em(aba, 1), "7d": herois_em(aba, 7),
-                         "30d": herois_em(aba, janela_dias)}
+                         "30d": herois_em(aba, janela_dias), "todos": herois_em(aba, None)}
                    for aba in sorted(ABAS_COM_HEROI)},
         "herois_desde": dias_com_herois[0] if dias_com_herois else None,
+        "herois_desde_todos": desde_todos("herois"),
         "janela_dias": janela_dias,
         "por_dia": por_dia,
         "hoje": por_dia[-1] if por_dia else {"unicos": 0, "visitas": 0},

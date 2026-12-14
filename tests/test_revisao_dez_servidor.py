@@ -722,6 +722,38 @@ class VisitasPorDia(unittest.TestCase):
         self.assertEqual(gravado[self.ontem], {"unicos": 12, "visitas": 30})
         self.assertEqual(self._por_dia()[self.hoje], (2, 4))
 
+    def test_periodo_todos_soma_o_que_ja_saiu_do_disco(self):
+        hoje = datetime.now(e7_visits.FUSO)
+        velho = (hoje - timedelta(days=e7_visits.RETENCAO_DIAS + 5)).strftime("%Y-%m-%d")
+        recente = (hoje - timedelta(days=40)).strftime("%Y-%m-%d")      # fora dos 30 dias, ainda no disco
+        self.caminho.write_text(json.dumps({
+            "sal_dia": self.hoje, "sal": "abc",
+            "dias": {
+                velho: {"unicos": 5, "visitas": 9,
+                        "abas": {"inicio": {"aberturas": 7, "unicos": 4}},
+                        "herois": {"personagens": {"Ravi": {"aberturas": 3, "unicos": 2}}}},
+                recente: {"unicos": ["a"], "visitas": 2,
+                          "abas": {"inicio": {"aberturas": 2, "unicos": 1}, "notas": {"aberturas": 1, "unicos": 1}}},
+                self.hoje: {"unicos": ["c1"], "visitas": 1, "abas": {"inicio": {"aberturas": 1, "unicos": ["c1"]}}},
+            },
+        }), encoding="utf-8")
+        e7_visits.registrar("203.0.113.9", NAVEGADOR)       # grava: o dia velho sai do disco
+        gravado = json.loads(self.caminho.read_text(encoding="utf-8"))
+        self.assertNotIn(velho, gravado["dias"])
+        self.assertEqual(gravado["acumulado"]["desde"], velho)
+        self.assertEqual(gravado["acumulado"]["abas"]["inicio"], {"aberturas": 7, "unicos": 4, "dias": 1})
+
+        self._recarregar()
+        r = e7_visits.resumo()
+        todos = {l["aba"]: (l["aberturas"], l["unicos_dia"]) for l in r["abas"]["todos"]}
+        self.assertEqual(todos["inicio"], (7 + 2 + 1, round((4 + 1 + 1) / 3, 1)))
+        self.assertEqual(todos["notas"], (1, 1.0))
+        # 30 dias não alcança nem o dia de 40 dias atrás
+        self.assertEqual({l["aba"]: l["aberturas"] for l in r["abas"]["30d"]}, {"inicio": 1})
+        self.assertEqual([(l["nome"], l["aberturas"]) for l in r["herois"]["personagens"]["todos"]], [("Ravi", 3)])
+        self.assertEqual(r["abas_desde_todos"], velho)
+        self.assertEqual(r["herois_desde_todos"], velho)
+
     def test_conjunto_de_hoje_tem_teto(self):
         with patch.object(e7_visits, "TETO_UNICOS_DO_DIA", 3):
             for n in range(6):

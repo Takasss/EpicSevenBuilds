@@ -199,11 +199,13 @@ function artMostrarGrade(substituir) {
   // redesenhada lá. Sem mudança, `artCarregarIndice` não refaz nada.
   artCarregarIndice();
   gravarEndereco(substituir === true);
-  expAoTopo();
+  voltarPosicaoDaLista("artefatos");
 }
 
 async function artAbrir(codigo, semGravar) {
   const meu = ++artPedidoItem;
+  // saindo da grade à vista: guarda onde a pessoa estava nela
+  if (!artAtual && !$("art-grade").classList.contains("oculto")) guardarPosicaoDaLista("artefatos");
   artAtual = codigo;
   $("art-grade").classList.add("oculto");
   sincronizarImagensDeGrade();

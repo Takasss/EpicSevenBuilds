@@ -35,6 +35,15 @@ Jogador / Notas). Aba nova no site precisa entrar em `ABAS_DO_SITE` e em
 `NOMES_ABAS` do `admin_page.html`, senão não é contada. Testes em
 `tests/test_abas_mais_acessadas.py`.
 
+**Período "Todos" (14/12/2026):** as tabelas de abas e de personagens mais
+procurados do painel ganharam o botão "Todos", além de Hoje, 7 e 30 dias. O
+arquivo de visitas guarda só os últimos 60 dias (`RETENCAO_DIAS`); antes de um
+dia sair, `_podar` soma as aberturas dele em `acumulado` (aberturas, soma dos
+únicos de cada dia e quantos dias entraram, por aba e por herói). "Todos" é o
+acumulado mais os dias ainda no disco, e "Pessoas/dia" segue sendo média por
+dia, porque únicos de dias diferentes não se somam. O acumulado começa a
+crescer a partir desta versão: os dias já podados antes dela não voltam.
+
 **O que isso significa para quem lê o dashboard:** a partir de 05/09/2026 o
 número reflete só tráfego que veio de fora pelo túnel — comando meu (Claude)
 batendo na página local, teste seu no `localhost`, nada disso conta. O

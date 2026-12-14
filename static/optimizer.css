@@ -316,3 +316,8 @@
 #painel-otimizador .otim-modo-opcao span { display: block; text-align: center; padding: 6px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 600; color: #b2a8c3; transition: background .15s, color .15s; }
 #painel-otimizador .otim-modo-opcao input:checked + span { background: rgba(167,139,250,.22); color: #efe9ff; }
 #painel-otimizador .otim-modo-opcao input:focus-visible + span { outline: 2px solid #a78bfa; outline-offset: 1px; }
+
+/* Toque com o dedo: títulos de seção que abrem e fecham ganham altura. */
+@media (pointer: coarse) {
+  #painel-otimizador summary.otim-secao-titulo { padding-block: 8px; }
+}

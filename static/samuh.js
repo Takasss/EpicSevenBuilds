@@ -1176,5 +1176,12 @@ window.Samuh = (() => {
   }
   return {mostrar, inventario, endereco:()=>selecionado?`#samuh/${encodeURIComponent(selecionado)}`:"#samuh",
     // link direto ou voltar/avançar do navegador também abrem a ficha
-    restaurar:nome=>{if(nome&&nome!==selecionado)contarHeroi(nome);selecionado=nome||"";copiaAtual=0;return mostrar();}};
+    // voltar/avançar do navegador: a mesma memória de rolagem do `abrir`/`voltar`
+    restaurar:async nome=>{
+      const saindoDaFicha=!nome&&!!selecionado;
+      if(nome&&!selecionado){scrollGrade=document.querySelector("main").scrollTop;focoGrade=nome;}
+      if(nome&&nome!==selecionado)contarHeroi(nome);selecionado=nome||"";copiaAtual=0;
+      await mostrar();
+      if(saindoDaFicha&&!selecionado)document.querySelector("main").scrollTo({top:scrollGrade,behavior:"instant"});
+    }};
 })();

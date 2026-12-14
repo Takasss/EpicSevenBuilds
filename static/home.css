@@ -2040,3 +2040,9 @@ main:has(> #boas-vindas.home:not(.oculto)) { background:#0e1017; }
 }
 /* o retrato entra com um esmaecer curto quando já está no recorte final */
 #boas-vindas.home .tile-portrait { transition: transform 0.35s, opacity 0.25s; }
+
+/* Toque com o dedo: área clicável maior nos links de texto da tela inicial,
+   sem mexer no desenho (o enchimento aumenta a área, a margem devolve o espaço). */
+@media (pointer: coarse) {
+  #boas-vindas.home .text-link { padding-block: 10px; margin-block: -10px; }
+}

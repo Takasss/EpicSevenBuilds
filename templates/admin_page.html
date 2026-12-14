@@ -603,6 +603,7 @@
             <button data-p="hoje" aria-pressed="true">Hoje</button>
             <button data-p="7d" aria-pressed="false">7 dias</button>
             <button data-p="30d" aria-pressed="false">30 dias</button>
+            <button data-p="todos" aria-pressed="false" title="Desde o começo da contagem">Todos</button>
           </div>
         </header>
         <div class="corpo">
@@ -652,6 +653,7 @@
             <button data-p="hoje" aria-pressed="true">Hoje</button>
             <button data-p="7d" aria-pressed="false">7 dias</button>
             <button data-p="30d" aria-pressed="false">30 dias</button>
+            <button data-p="todos" aria-pressed="false" title="Desde o começo da contagem">Todos</button>
           </div>
         </header>
         <div class="corpo"></div>
@@ -663,6 +665,7 @@
             <button data-p="hoje" aria-pressed="true">Hoje</button>
             <button data-p="7d" aria-pressed="false">7 dias</button>
             <button data-p="30d" aria-pressed="false">30 dias</button>
+            <button data-p="todos" aria-pressed="false" title="Desde o começo da contagem">Todos</button>
           </div>
         </header>
         <div class="corpo"></div>
@@ -1488,7 +1491,8 @@ const NOMES_ABAS = {
   "garo": ["Ferramentas", "Loja do Garo"],
   "sobre": ["", "Sobre"],
 };
-const PERIODOS_ABAS = { "hoje": "hoje", "7d": "nos últimos 7 dias", "30d": "nos últimos 30 dias" };
+const PERIODOS_ABAS = { "hoje": "hoje", "7d": "nos últimos 7 dias", "30d": "nos últimos 30 dias",
+                        "todos": "desde o começo da contagem" };
 
 let ultimasVisitas = null, ultimoOnline = null, ultimoUso = null;
 let periodoAbas = "hoje";
@@ -1725,8 +1729,10 @@ function desenharAbas() {
     tr.append(tdNome, tdAb, tdParte, tdPessoas, tdAgora);
     corpo.appendChild(tr);
   }
+  // "Todos" vai além da janela de 30 dias: a data é a do primeiro dia contado
+  const desdeAbas = periodoAbas === "todos" ? (s.abas_desde_todos || s.abas_desde) : s.abas_desde;
   nota.textContent = `${fmt(total)} aberturas de aba ${PERIODOS_ABAS[periodoAbas]}` +
-    (s.abas_desde ? `, contadas desde ${dataCurta(s.abas_desde)}.` : ".") +
+    (desdeAbas ? `, contadas desde ${dataCurta(desdeAbas)}.` : ".") +
     " Trocar de aba conta uma abertura; recarregar a mesma aba, não.";
 }
 
@@ -1837,7 +1843,8 @@ function desenharProcurados() {
     const nota = document.createElement("p");
     nota.className = "nota-rodape";
     nota.textContent = "Cada vez que alguém abre a ficha conta uma abertura; trocar o idioma com ela aberta, não." +
-      (s.herois_desde ? ` Contado desde ${dataCurta(s.herois_desde)}.` : "");
+      ((periodo === "todos" ? (s.herois_desde_todos || s.herois_desde) : s.herois_desde)
+        ? ` Contado desde ${dataCurta(periodo === "todos" ? (s.herois_desde_todos || s.herois_desde) : s.herois_desde)}.` : "");
     corpo.append(nota);
   }
 }

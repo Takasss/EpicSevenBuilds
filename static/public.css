@@ -5946,3 +5946,18 @@
    IntersectionObserver nunca a via na tela. A arte de fundo do Explorador
    ficou sem carregar por isso. 1 px basta para ela ser vista. */
 img[data-src] { min-width: 1px; min-height: 1px; }
+
+/* Toque com o dedo: área clicável maior nos alvos que eram pequenos demais
+   (estrela de favorito, X do otimizador, links de texto, "ver mais"), sem
+   mudar o desenho. Links: o enchimento vertical aumenta a área e a margem
+   negativa devolve o espaço, então o texto em volta não se mexe. */
+@media (pointer: coarse) {
+  .item .btn-fav::after,
+  .otim-busca-clear::after {
+    content: ""; position: absolute; inset: -8px;
+  }
+  main p a, a.text-link, a.pve-link, a.builds-fonte, a.externo {
+    padding-block: 8px; margin-block: -8px;
+  }
+  main details > summary { padding-block: 6px; }
+}

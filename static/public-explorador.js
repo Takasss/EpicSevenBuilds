@@ -1581,7 +1581,7 @@ function expMostrarGrade(substituir) {
   $("exp-detalhe").classList.add("oculto");
   $("exp-conteudo").textContent = "";
   gravarEndereco(substituir === true);
-  expAoTopo();
+  voltarPosicaoDaLista("explorador");
 }
 
 /* Textos montados a partir do índice: as temporadas do seletor e a linha da
@@ -1649,6 +1649,8 @@ async function expCarregarIndice() {
 }
 
 async function expAbrir(codigo, semGravar) {
+  // saindo da grade à vista: guarda onde a pessoa estava nela
+  if (!expHeroi && !$("exp-grade").classList.contains("oculto")) guardarPosicaoDaLista("explorador");
   const params = new URLSearchParams({ liga: expLiga, periodo: expPeriodo });
   if (expTemporada) params.set("temporada", expTemporada);
   const meu = ++expPedidoHeroi;

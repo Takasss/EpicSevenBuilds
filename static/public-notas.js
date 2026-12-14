@@ -101,15 +101,28 @@ function cardDeNota(n) {
 
 // O aviso acima da lista é texto montado: guarda os números da última resposta
 // e reescreve aqui, senão ele ficava no idioma de quando a lista chegou.
+// Idade da lista em palavras: minutos até 1 h, horas até 2 dias, depois dias.
+// Só em minutos, uma lista de 4 dias aparecia como "5912 min atrás".
+function notasIdadeTexto(segundos) {
+  const min = Math.round((segundos || 0) / 60);
+  const en = idioma === "en";
+  if (min < 1) return en ? "just now" : "agora";
+  if (min < 60) return en ? `${min} min ago` : `${min} min atrás`;
+  const horas = Math.round(min / 60);
+  if (horas < 48) return en ? `${horas} h ago` : `${horas} h atrás`;
+  const dias = Math.round(horas / 24);
+  return en ? `${dias} days ago` : `${dias} dias atrás`;
+}
+
 function notasDesenharAviso() {
   const d = notasAvisoDados;
   if (!d) return;
-  const idade = Math.round((d.cache_idade || 0) / 60);
+  const idade = notasIdadeTexto(d.cache_idade);
   $("notas-aviso").textContent = d.cache_idade < 0
     ? (idioma === "en" ? "Forum unavailable — showing last saved list." : "Fórum fora do ar — mostrando a última lista salva.")
     : (idioma === "en"
-        ? `${numero(d.total)} forum posts. List updated ${idade < 1 ? "just now" : idade + " min ago"}.`
-        : `${numero(d.total)} publicações no fórum. Lista de ${idade < 1 ? "agora" : idade + " min atrás"}.`);
+        ? `${numero(d.total)} forum posts. List updated ${idade}.`
+        : `${numero(d.total)} publicações no fórum. Lista de ${idade}.`);
 }
 
 function desenharNotas() {

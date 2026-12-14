@@ -7,6 +7,16 @@
    TIER MAKER (Estilo CeciliaBot: Linhas e Gráfico de Alinhamento XY)
    ========================================================================== */
 
+// Foto reserva de herói sem ícone (lançamento anunciado antes da arte, falha
+// de rede). Vai embutida: a reserva antiga era um arquivo que não existia, e o
+// onerror que a punha no lugar disparava de novo a cada falha, num laço de
+// centenas de pedidos por segundo enquanto a aba ficava aberta.
+const TM_RESERVA = "data:image/svg+xml," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+  '<rect width="64" height="64" rx="10" fill="#232730"/>' +
+  '<circle cx="32" cy="32" r="20" fill="none" stroke="#6b7280" stroke-width="4"/>' +
+  '<text x="32" y="41" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="700" fill="#9ca3af">?</text></svg>');
+
 const TM_CORES = [
   "#ff7f7f", // S - Vermelho coral
   "#ffbf7f", // A - Laranja âmbar
@@ -929,11 +939,12 @@ function tmCriarCardHeroi(h, origem, tierId, index) {
 
   // Imagem do herói. Na bandeja (até 391 heróis) ela só desce perto da área
   // visível da própria bandeja: o lazy nativo pedia ~150 de uma vez.
-  const fonte = h.icone || h.arte || "/assets/icons/question_circle.png";
+  const fonte = h.icone || h.arte || TM_RESERVA;
   const img = origem === "pool"
     ? imagemDeGrade(fonte, nomeHeroi(h.nome), null, "tm-card-foto", $("tm-grade-pool"))
     : imagem(fonte, nomeHeroi(h.nome), null, "tm-card-foto");
-  img.onerror = () => { img.src = "/assets/icons/question_circle.png"; };
+  // uma troca só: se até a reserva falhar, fica como está
+  img.onerror = () => { img.onerror = null; img.src = TM_RESERVA; };
   card.appendChild(img);
 
   // Elemento e Raridade
@@ -1175,7 +1186,9 @@ function tmAbrirModalHeroi(nome, tierId, origem) {
   $("tm-modal-heroi-nome").textContent = nomeHeroi(h.nome);
   $("tm-modal-heroi-titulo").textContent = nomeHeroi(h.nome);
   $("tm-modal-heroi-sub").textContent = `${h.raridade}★ • ${ELEMENTO_ROTULO[h.elemento] || h.elemento} • ${(h.classe || '').toUpperCase()}`;
-  $("tm-modal-heroi-img").src = h.icone || h.arte || "/assets/icons/question_circle.png";
+  const fotoModal = $("tm-modal-heroi-img");
+  fotoModal.onerror = () => { fotoModal.onerror = null; fotoModal.src = TM_RESERVA; };
+  fotoModal.src = h.icone || h.arte || TM_RESERVA;
 
   $("tm-input-heroi-nota").value = tmEstado.comentarios[nome] || "";
 
@@ -1310,7 +1323,7 @@ function tmCarregarImagem(src) {
 }
 
 function tmFotoHeroi(h) {
-  return (h && (h.icone || h.arte)) || "/assets/icons/question_circle.png";
+  return (h && (h.icone || h.arte)) || TM_RESERVA;
 }
 
 function tmDesenharTagEixo(ctx, texto, cx, cy) {
@@ -1455,7 +1468,7 @@ async function tmExportarImagem() {
         ctx.beginPath();
         ctx.arc(cx, cy, tam / 2, 0, Math.PI * 2);
         ctx.fill();
-        const img = await imagem(tmFotoHeroi(h)) || await imagem("/assets/icons/question_circle.png");
+        const img = await imagem(tmFotoHeroi(h)) || await imagem(TM_RESERVA);
         if (img) {
           ctx.save();
           ctx.beginPath();

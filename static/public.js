@@ -3274,6 +3274,10 @@ async function abrirHeroi(nome, suave = false, manter = false) {
   // `manter` é a mesma ficha sendo redesenhada (troca de idioma), não uma
   // nova visita a ela
   if (!manter) contarAberturaDeHeroi("personagens", nome);
+  // saindo do catálogo à vista: guarda onde a pessoa estava nele
+  if (!manter && guia === "personagens" && !atual && !$("painel-personagens").classList.contains("oculto")) {
+    guardarPosicaoDaLista("personagens");
+  }
   // a ponte do herói anterior não fica à vista enquanto o novo carrega
   if (!manter) $("ir-samuh").hidden = true;
   const filtroAntes = manter ? { set: filtroSet, art: filtroArtefato } : null;
@@ -3399,6 +3403,7 @@ function mostrarCatalogo() {
   $("painel-personagens").classList.remove("oculto");
   sincronizarImagensDeGrade();
   desenharLista();
+  voltarPosicaoDaLista("personagens");
   gravarEndereco();
 }
 
@@ -3481,6 +3486,23 @@ let notas = [];
 let notaAberta = null;      // id da nota aberta, ou null na lista
 
 function areaPrincipal() { return document.querySelector("main"); }
+
+/* Onde a pessoa estava na lista de cada aba (Personagens, Artefatos,
+   Explorador) quando abriu um item dela. Voltar, pelo botão da página ou pelo
+   do navegador, devolve a lista nesse ponto em vez do topo. Vale uma vez: quem
+   chega à lista por outro caminho depois começa do topo. */
+const posicaoDasListas = {};
+function guardarPosicaoDaLista(chave) {
+  posicaoDasListas[chave] = areaPrincipal().scrollTop;
+}
+function voltarPosicaoDaLista(chave) {
+  const area = areaPrincipal();
+  const y = posicaoDasListas[chave];
+  delete posicaoDasListas[chave];
+  area.scrollTop = y || 0;
+  // a grade pode ganhar altura no quadro seguinte (cartões recém-montados)
+  if (y) requestAnimationFrame(() => { area.scrollTop = y; });
+}
 
 let expIndice = null;      // índice do recorte atual (lista de heróis)
 let expHeroi = null;       // código do herói aberto
