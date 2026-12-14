@@ -1,6 +1,6 @@
 """
 Script de Teste Completo do Ecossistema de Ferramentas:
-- e7_optimizer (Cálculo de builds nv. 60 e sugestão de Mod Stones)
+- e7_optimizer (Cálculo de builds nv. 60)
 - e7_gvg (Consultas de counters e registro de batalhas)
 - e7_garo (Analytics e filtros de períodos)
 - sniffer (Normalização e parsing de equipamentos)
@@ -34,19 +34,6 @@ def testar_otimizador():
     assert len(inv) >= 6, "Inventário de exemplo incompleto"
     print(f"Inventário carregado: {len(inv)} peças")
 
-    resultado = e7_optimizer.run_optimizer(
-        hero_name="Ran",
-        inventory=inv,
-        targets={"spd": 250, "atk": 3200, "chc": 100, "chd": 280},
-        use_mod_stones=True,
-        max_results=3,
-    )
-    assert len(resultado.get("builds", [])) > 0, "Nenhuma combinação encontrada"
-    top1 = resultado["builds"][0]
-    print(f"Build Top #1: Rank={top1['rank']}, Score={top1['score']}")
-    print(f"Stats finais: Spd={top1['stats']['spd']}, Atk={top1['stats']['atk']}, Sets={top1['stats']['active_sets']}")
-    if top1.get("mod_suggestion"):
-        print(f"Sugestão de Mod Stone: {top1['mod_suggestion']['motivo']}")
 
     # Bônus de Impressão/EE: sem ele o cálculo fica abaixo do que o jogo mostra.
     base_r = e7_optimizer.get_hero_base_stats("Ran")

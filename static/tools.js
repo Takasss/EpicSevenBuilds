@@ -2,7 +2,7 @@
 
 /**
  * Módulo de Ferramentas do EpicSevenBuilds:
- * 1. Otimizador de Builds com Gemas de Modificação (Mod Stones Nv. 90)
+ * 1. Otimizador de Builds (filtros de atributo e conjunto, no modelo do Fribbels)
  *    - Busca de Personagens por Digitação (Autocomplete sincronizado com o Builds)
  *    - Importação de Equipamentos via Drag & Drop ou Seleção (.JSON ou .TXT)
  *    - Isolamento 100% Privado por Usuário via LocalStorage (Multi-Tenant Seguro)

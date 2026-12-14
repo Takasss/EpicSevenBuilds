@@ -17,15 +17,12 @@ Sem rede e sem tocar em cache/ nem data/ de verdade.
 """
 import asyncio
 import calendar
-import copy
-import itertools
 import json
 import os
 import sys
 import tempfile
 import threading
 import time
-import tracemalloc
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -396,97 +393,6 @@ class InventarioSync(_Painel):
         with self.assertRaises(ValueError):
             admin.e7_atomico.gravar_json(self.dir / "x.json", [float("nan")], allow_nan=False)
         self.assertEqual(list(self.dir.iterdir()), [])
-
-
-# ------------------------------------------------------ 6: otimizador antigo
-BASE_FALSA = {"name": "Teste", "code": "c0000", "role": "warrior", "attribute": "fire", "rarity": 5,
-              "atk": 1000, "hp": 5000, "def": 600, "spd": 110, "chc": 15.0, "chd": 150.0,
-              "eff": 0.0, "efr": 0.0, "dac": 5.0}
-
-
-def _inventario(copias: int) -> list:
-    """O inventário de demonstração (2 peças por slot) com cada peça repetida:
-    peças iguais dão combinações empatadas, que é onde a ordem pode escapar."""
-    itens = []
-    for item in e7_optimizer.get_sample_inventory():
-        for k in range(copias):
-            copia = copy.deepcopy(item)
-            copia["id"] = f"{item['id']}_{k}"
-            itens.append(copia)
-    return itens
-
-
-def _referencia(inventario, metas, quantos, heroi_bonus=None):
-    """O jeito antigo: todas as combinações numa lista, ordena, corta."""
-    por_slot = {s: [] for s in e7_optimizer.SLOTS}
-    for bruto in inventario:
-        item = e7_optimizer.normalize_gear_item(bruto)
-        por_slot[item["slot"]].append(item)
-    pesos = e7_optimizer.montar_pesos_poda(metas)
-    for slot in e7_optimizer.SLOTS:
-        por_slot[slot].sort(key=lambda it: e7_optimizer.pontuar_item(it, pesos), reverse=True)
-        por_slot[slot] = por_slot[slot][:8]
-    todas = []
-    for itens in itertools.product(*(por_slot[s] for s in e7_optimizer.SLOTS)):
-        stats = e7_optimizer.calculate_build_stats(BASE_FALSA, list(itens), heroi_bonus)
-        score, _ = e7_optimizer.calculate_target_score(stats, metas)
-        todas.append({"score": score, "stats": stats, "ids": [it["id"] for it in itens]})
-    todas.sort(key=lambda x: x["score"])
-    return todas[:quantos]
-
-
-class OtimizadorAntigo(unittest.TestCase):
-    def setUp(self):
-        p = patch.object(e7_optimizer, "get_hero_base_stats", lambda nome: dict(BASE_FALSA))
-        p.start()
-        self.addCleanup(p.stop)
-
-    def _conferir(self, inventario, metas, quantos, heroi_bonus=None):
-        esperado = _referencia(inventario, metas, quantos, heroi_bonus)
-        saida = e7_optimizer.run_optimizer("Teste", inventario, metas, max_results=quantos,
-                                           heroi_bonus=heroi_bonus)
-        builds = saida["builds"]
-        self.assertEqual([[i["id"] for i in b["items"]] for b in builds], [e["ids"] for e in esperado])
-        self.assertEqual([b["score"] for b in builds], [round(e["score"], 1) for e in esperado])
-        self.assertEqual([b["stats"] for b in builds], [e["stats"] for e in esperado])
-        self.assertEqual([b["rank"] for b in builds], list(range(1, len(esperado) + 1)))
-        return builds
-
-    def test_mesmo_resultado_e_mesmo_desempate_da_ordenacao_completa(self):
-        inventario = _inventario(2)                 # 4 por slot: 4096 combinações
-        for metas in ({"spd": 200, "atk": 2500}, {"hp": 12000, "def": 1200, "efr": 60},
-                      {"chc": 100, "chd": 250, "spd": 180}, {}):
-            with self.subTest(metas=metas):
-                builds = self._conferir(inventario, metas, 5)
-                self.assertEqual(len(builds), 5)
-        # o caso tem empate de verdade: sem ele o teste não provaria a ordem
-        topo = _referencia(inventario, {"spd": 200, "atk": 2500}, 5)
-        self.assertEqual(len({e["score"] for e in topo}), 1)
-
-    def test_outros_tamanhos_de_topo_e_bonus_do_heroi(self):
-        inventario = _inventario(1)                 # 2 por slot: 64 combinações
-        metas = {"spd": 190, "atk": 3000, "chc": 90}
-        for quantos in (1, 3, 64, 200):
-            with self.subTest(quantos=quantos):
-                self.assertEqual(len(self._conferir(inventario, metas, quantos)), min(quantos, 64))
-        self._conferir(inventario, metas, 5, heroi_bonus={"atk": 120.0, "hp": 1809.0})
-
-    def test_nao_guarda_todas_as_combinacoes(self):
-        inventario = _inventario(2)
-        tracemalloc.start()
-        try:
-            e7_optimizer.run_optimizer("Teste", inventario, {"spd": 200, "atk": 2500}, max_results=5)
-            _, pico = tracemalloc.get_traced_memory()
-        finally:
-            tracemalloc.stop()
-        # guardando as 4096 combinações o pico passava de 5 MB; com o topo
-        # limitado fica em dezenas de KB
-        self.assertLess(pico, 1024 * 1024)
-
-    def test_erros_continuam_iguais(self):
-        self.assertIn("erro", e7_optimizer.run_optimizer("Teste", [], {"spd": 200}))
-        with patch.object(e7_optimizer, "get_hero_base_stats", lambda nome: None):
-            self.assertIn("erro", e7_optimizer.run_optimizer("Ninguem", _inventario(1), {}))
 
 
 # ------------------------------------------------------------ 7: live (Twitch)

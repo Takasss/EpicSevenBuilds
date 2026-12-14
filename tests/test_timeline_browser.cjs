@@ -1,6 +1,8 @@
 // Runs against the isolated test server. Only local read-only requests.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
 const base=process.env.SITE_TEST_URL || 'http://127.0.0.1:18711';
 (async()=>{
  const browser=await chromium.launch({headless:true,channel:process.env.TEST_BROWSER || 'msedge'});
@@ -18,7 +20,16 @@ const base=process.env.SITE_TEST_URL || 'http://127.0.0.1:18711';
   for(const item of data.itens) for(const u of [...(item.herois||[]),...(item.artefatos||[])])
    (item.inicio<=agoraMs?jaNoAr:soFuturo).add(u.id);
   const anunciado=id=>soFuturo.has(id)&&!jaNoAr.has(id);
-  const catalog=[...Object.entries(data.herois),...Object.entries(data.artefatos)].filter(([id])=>!anunciado(id)).map(([,x])=>x);
+  // A arte dos heróis fica no servidor; este PC pode não ter o rosto de um
+  // lançamento recente. Herói com código e sem rosto NESTE disco é falta de
+  // arquivo local, não defeito da linha do tempo: fica de fora e é contado.
+  // Sem código, ou com o rosto aqui e mesmo assim sem ícone, continua falha.
+  const pastaDeArte=path.join(__dirname,'..','cache','assets');
+  const semRostoAqui=([,x])=>x.codigo && !x.icone && !fs.existsSync(path.join(pastaDeArte,`rosto_${x.codigo}.webp`));
+  const herois=Object.entries(data.herois).filter(([id])=>!anunciado(id));
+  const ignorados=herois.filter(semRostoAqui).map(([,x])=>x.nome);
+  if(ignorados.length) console.log(`aviso: ${ignorados.length} herói(s) sem rosto neste PC, fora da conferência: ${ignorados.join(', ')}`);
+  const catalog=[...herois.filter(h=>!semRostoAqui(h)),...Object.entries(data.artefatos).filter(([id])=>!anunciado(id))].map(([,x])=>x);
   assert(catalog.length>400,'requires the local compendium snapshot');
   assert.deepEqual(catalog.filter(x=>!x.codigo || !x.icone),[],'every timeline unit already on the air has its own image');
   const pending=[...new Set(catalog.map(x=>x.icone))];

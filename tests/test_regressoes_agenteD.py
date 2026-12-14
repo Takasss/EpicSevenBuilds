@@ -94,26 +94,6 @@ class NomesDeAtributo(unittest.TestCase):
         self.assertEqual([s["type"] for s in item["substats"]], ["cri_dmg", "max_hp_rate", "max_hp"])
 
 
-class GemaDeModificacao(unittest.TestCase):
-    def test_deficit_de_escalas_diferentes_nao_decide_pelo_numero_cru(self):
-        base = o.get_hero_base_stats("Abigail")
-        itens = [dict(slot=s, set="set_speed", main_stat=dict(type="att", value=1),
-                      substats=[dict(type="def", value=10), dict(type="max_hp", value=100)])
-                 for s in o.SLOTS]
-        atual = o.calculate_build_stats(base, itens)
-        metas = {"spd": atual["spd"] + 10, "hp": atual["hp"] + 3000}
-        sugestao = o.suggest_mod_stone(itens, base, metas)
-        self.assertEqual(sugestao["substat_sugerido"], "+4 Velocidade")
-
-    def test_meta_unica_de_vida_segue_sugerindo_vida(self):
-        base = o.get_hero_base_stats("Abigail")
-        itens = [dict(slot=s, set="set_speed", main_stat=dict(type="att", value=1),
-                      substats=[dict(type="def", value=10)]) for s in o.SLOTS]
-        atual = o.calculate_build_stats(base, itens)
-        sugestao = o.suggest_mod_stone(itens, base, {"hp": atual["hp"] + 3000})
-        self.assertEqual(sugestao["substat_sugerido"], "+8% Vida")
-
-
 def _inventario_minimo(**extra):
     principal = {"Weapon": ("att", 525), "Helm": ("max_hp", 2835), "Armor": ("def", 310),
                  "Necklace": ("cri_dmg", 70), "Ring": ("att_rate", 65), "Boot": ("speed", 45)}

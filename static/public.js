@@ -625,7 +625,7 @@ const ESTATICO_EN = {
   "Ferramentas": "Tools",
   "Central de Ferramentas": "Tools Hub",
   "Otimizador de Builds": "Build Optimizer",
-  "Metas e gemas de modificação": "Target stats & modification gems",
+  "Filtros de atributos e conjuntos": "Stat filters & sets",
   "GvG — Estratégias e Confrontos": "GvG Meta & Counters",
   "Trios de ataque e ordem das skills": "Offense trios & skill priority",
   "Loja do Garo": "Garo's Secret Shop",
