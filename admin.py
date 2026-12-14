@@ -936,7 +936,6 @@ def _tem_surrogate(texto: str) -> bool:
 CORPO_POST_PADRAO = 64 * 1024
 CORPO_POST_POR_ROTA = {
     "api_inventario_sync": 8 * 1024 * 1024,
-    "api_otimizador_calcular": 8 * 1024 * 1024,
     "api_otimizador_buscar": 8 * 1024 * 1024,
     "api_salvar": 512 * 1024,
     "api_preview": 512 * 1024,
@@ -3450,68 +3449,6 @@ def _otimizador_ocupado():
     return jsonify({"erro": "o otimizador está ocupado — tente de novo em instantes"}), 429
 
 
-@app.post("/api/otimizador/calcular")
-def api_otimizador_calcular():
-    """Calcula as melhores combinações de itens com base nas metas do jogador."""
-    dados = request.get_json(silent=True) or {}
-    _validar_otimizador(dados)
-    heroi = str(dados.get("heroi", "")).strip()
-    if not heroi:
-        return jsonify({"erro": "selecione um herói para otimizar"}), 400
-
-    metas = dados.get("metas") or {}
-    sets_desejados = dados.get("sets") or None
-    use_mod_stones = bool(dados.get("use_mod_stones", True))
-
-    # Impressão de Memória / Equipamento Exclusivo do personagem. Vem junto do
-    # arquivo do Fribbels (lista "heroes") e é o que faz o Ataque e a Vida
-    # calculados baterem com o que o jogo mostra.
-    bonus_bruto = dados.get("heroi_bonus")
-    heroi_bonus = None
-    if isinstance(bonus_bruto, dict):
-        heroi_bonus = {}
-        for chave in ("atk", "hp", "def", "spd", "chc", "chd", "eff", "efr"):
-            try:
-                heroi_bonus[chave] = float(bonus_bruto.get(chave) or 0)
-            except (TypeError, ValueError):
-                heroi_bonus[chave] = 0.0
-
-    # Visitante otimiza com o que ele mesmo mandar, ou com o inventário de
-    # demonstração. Cair no arquivo do dono devolveria o equipamento dele a
-    # quem só chamou a rota sem mandar itens — era o mesmo vazamento do
-    # `/api/inventario/meu`, entrando por outra porta.
-    itens_payload = dados.get("itens")
-    if isinstance(itens_payload, list) and len(itens_payload) > 0:
-        inventario = itens_payload
-    elif (session.get("autenticado") or _e_companion()) and ARQUIVO_MEU_INVENTARIO.is_file():
-        try:
-            with open(ARQUIVO_MEU_INVENTARIO, "r", encoding="utf-8") as f:
-                inventario = json.load(f)
-        except Exception:
-            inventario = e7_optimizer.get_sample_inventory()
-    else:
-        inventario = e7_optimizer.get_sample_inventory()
-
-    if not _otimizador_sincrono.acquire(blocking=False):
-        return _otimizador_ocupado()
-    try:
-        resultado = e7_optimizer.run_optimizer(
-            hero_name=heroi,
-            inventory=inventario,
-            targets=metas,
-            allowed_sets=sets_desejados,
-            use_mod_stones=use_mod_stones,
-            max_results=5,
-            heroi_bonus=heroi_bonus,
-        )
-    finally:
-        _otimizador_sincrono.release()
-    if "erro" in resultado:
-        return jsonify({"erro": resultado["erro"]}), 400
-
-    return jsonify({"ok": True, "resultado": resultado})
-
-
 @app.get("/api/otimizador/opcoes")
 def api_otimizador_opcoes():
     """Vocabulário do otimizador: conjuntos, métricas e atributos principais.
@@ -3545,9 +3482,10 @@ def api_otimizador_opcoes():
 def api_otimizador_buscar():
     """Busca no modelo do Fribbels: filtra por mínimo/máximo e ordena por métrica.
 
-    Diferente de `/api/otimizador/calcular`, que pontua distância até a meta,
-    aqui a build passa ou não passa, e o que sobra é ordenado. É o que permite
-    varrer todas as combinações sem descartar peça por heurística.
+    A build passa ou não passa, e o que sobra é ordenado. É o que permite
+    varrer todas as combinações sem descartar peça por heurística. (A rota
+    antiga, `/api/otimizador/calcular`, pontuava distância até a meta; saiu em
+    12/2026, quando a tela já não a usava.)
     """
     dados = request.get_json(silent=True) or {}
     _validar_otimizador(dados)

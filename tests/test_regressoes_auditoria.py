@@ -74,17 +74,15 @@ class RotasTests(unittest.TestCase):
         cheio.acquire()
         with patch.object(admin, "_otimizador_sincrono", cheio):
             self.assertEqual(self.client.post("/api/otimizador/buscar", json={"heroi": "Ran"}).status_code, 429)
-            self.assertEqual(self.client.post("/api/otimizador/calcular", json={"heroi": "Ran"}).status_code, 429)
 
     def test_otimizador_sincrono_devolve_a_vaga_mesmo_com_erro(self):
         vagas = threading.BoundedSemaphore(2)
         with patch.object(admin, "_otimizador_sincrono", vagas), \
-                patch.object(admin.e7_optimizer, "otimizar", side_effect=RuntimeError("falhou")), \
-                patch.object(admin.e7_optimizer, "run_optimizer", side_effect=RuntimeError("falhou")):
+                patch.object(admin.e7_optimizer, "otimizar", side_effect=RuntimeError("falhou")):
             client = admin.app.test_client()
             with patch.dict(admin.app.config, PROPAGATE_EXCEPTIONS=False):
                 client.post("/api/otimizador/buscar", json={"heroi": "Ran"})
-                client.post("/api/otimizador/calcular", json={"heroi": "Ran"})
+                client.post("/api/otimizador/buscar", json={"heroi": "Ran"})
         self.assertTrue(vagas.acquire(blocking=False))
         self.assertTrue(vagas.acquire(blocking=False))
 

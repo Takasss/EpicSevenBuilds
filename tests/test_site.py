@@ -442,10 +442,14 @@ class SiteTests(unittest.TestCase):
                         {"heroi_bonus": {"atk": "Infinity"}}, {"filtros": {"spd": {"min": "NaN"}}},
                         {"itens": [{"main_stat": {"value": "erro"}}]},
                         {"itens": [{"level": "noventa"}]}, {"mains_por_slot": {"Ring": 3}}):
-            for route in ("calcular", "buscar"):
-                with self.subTest(route=route, changes=changes):
-                    r = self.client.post("/api/otimizador/" + route, json={"heroi": "Ran", **changes})
-                    self.assertEqual(r.status_code, 400)
+            with self.subTest(changes=changes):
+                r = self.client.post("/api/otimizador/buscar", json={"heroi": "Ran", **changes})
+                self.assertEqual(r.status_code, 400)
+
+    def test_old_optimizer_route_is_gone(self):
+        # o modelo antigo (distância até a meta) saiu em 12/2026; a tela usa só o buscar
+        r = self.client.post("/api/otimizador/calcular", json={"heroi": "Ran"})
+        self.assertIn(r.status_code, (404, 405))
 
     def test_optimizer_valid_build_is_strict_json(self):
         with ficha_se_faltar():

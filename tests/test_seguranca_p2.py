@@ -182,7 +182,7 @@ class CorpoDoPost(_Rotas):
         self.assertNotEqual(self._post("/api/presenca", 1000).status_code, 413)
 
     def test_rotas_do_inventario_aceitam_megabytes(self):
-        for rota in ("/api/otimizador/calcular", "/api/inventario/sync"):
+        for rota in ("/api/otimizador/buscar", "/api/inventario/sync"):
             with self.subTest(rota=rota):
                 self.assertNotEqual(self._post(rota, 2 * 1024 * 1024).status_code, 413)
                 self.assertEqual(self._post(rota, 9 * 1024 * 1024).status_code, 413)

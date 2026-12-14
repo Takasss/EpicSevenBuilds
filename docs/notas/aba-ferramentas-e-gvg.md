@@ -68,9 +68,10 @@ sobrescrevia o inventário com um POST. Agora:
   hora somando todo mundo, clientes lembrados na memória e defesas/counters
   guardados em `e7_gvg` (`TETO_DEFESAS`, `TETO_COUNTERS_POR_DEFESA`; acima
   disso a rota responde 507). Os números ficam no código.
-* `/api/otimizador/calcular` continua público, mas **não cai mais** no
-  inventário do dono quando o visitante não manda itens: usa o de demonstração.
-  Era o mesmo vazamento entrando por outra porta.
+* `/api/otimizador/calcular` (o modelo antigo, por distância até a meta) saiu
+  do servidor em 12/2026: a tela já não a usava, e cada chamada direta fazia
+  uma busca pesada. Antes disso ela já não caía no inventário do dono quando o
+  visitante não mandava itens.
 
 Relacionado: [fontes-dados-pvp-e7](fontes-dados-pvp-e7.md), [explorador-acervo-proprio](explorador-acervo-proprio.md).
 

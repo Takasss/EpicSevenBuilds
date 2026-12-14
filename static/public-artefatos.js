@@ -195,6 +195,9 @@ function artMostrarGrade(substituir) {
   sincronizarImagensDeGrade();
   $("lateral-artefatos").classList.remove("oculto");
   $("art-detalhe").classList.add("oculto");
+  // o idioma pode ter mudado com o artefato aberto: a grade não foi
+  // redesenhada lá. Sem mudança, `artCarregarIndice` não refaz nada.
+  artCarregarIndice();
   gravarEndereco(substituir === true);
   expAoTopo();
 }

@@ -883,13 +883,15 @@ async function redesenharAbaAtual() {
     if (!atual && !fichaEmAbertura) desenharLista();
     if (atual) await abrirHeroi(atual, true, true);
   } else if (guia === "artefatos") {
-    if (typeof artIndiceCache !== "undefined" && artIndiceCache[idioma]) {
+    if (artAtual) {
+      // com um artefato aberto a grade está escondida: `artMostrarGrade`
+      // desenha (ou busca) no idioma certo quando a pessoa voltar
+      await artAbrir(artAtual, true);
+    } else if (typeof artIndiceCache !== "undefined" && artIndiceCache[idioma]) {
       artIndice = artIndiceCache[idioma];
       artDesenharLista();
-      if (artAtual) await artAbrir(artAtual, true);
     } else {
       await artCarregarIndice();
-      if (artAtual) await artAbrir(artAtual, true);
     }
   } else if (guia === "explorador") {
     if (expIndice) {

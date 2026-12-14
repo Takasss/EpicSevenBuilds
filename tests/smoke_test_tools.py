@@ -237,16 +237,10 @@ def testar_endpoints_api():
     assert r.status_code == 401, f"a rota do inventário vazou para visitante ({r.status_code})"
     print("GET /api/inventario/meu: OK (401 para visitante, como esperado)")
 
-    # 2. POST /api/otimizador/calcular
-    r = client.post("/api/otimizador/calcular", json={
-        "heroi": "Ran",
-        "metas": {"spd": 250, "atk": 3000, "chc": 100},
-        "use_mod_stones": True
-    })
-    assert r.status_code == 200
-    res_otim = r.get_json()
-    assert res_otim.get("ok") and len(res_otim["resultado"]["builds"]) > 0
-    print(f"POST /api/otimizador/calcular: OK (Retornou {len(res_otim['resultado']['builds'])} builds)")
+    # 2. POST /api/otimizador/calcular saiu em 12/2026: não responde mais
+    r = client.post("/api/otimizador/calcular", json={"heroi": "Ran"})
+    assert r.status_code in (404, 405), r.status_code
+    print("POST /api/otimizador/calcular: OK (rota antiga fora do ar)")
 
     # 3. GET /api/gvg/counters
     r = client.get("/api/gvg/counters?h1=Ran&h2=Senya&h3=Choux")

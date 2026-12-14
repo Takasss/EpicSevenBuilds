@@ -18,7 +18,7 @@ Decisões tomadas no caminho:
 
 - **Visitas (`data/visitas.json`) continuam no formato de lista por dia.** Resumir os dias passados em número economizava quase nada e impediria voltar o código atrás sem restaurar o arquivo. A leitura já aceita o número.
 - **Arquivo do Samuh com `?v=` não é pedido de novo a cada minuto.** Com versão o endereço aponta sempre para o mesmo arquivo; o pedido repetido só relia 4 MB e derrubava as listas montadas. Sem versão, continua conferindo.
-- **A rota antiga do otimizador (`/api/otimizador/calcular`) continua no ar**, agora guardando só as melhores combinações enquanto percorre, em vez de todas.
+- **A rota antiga do otimizador (`/api/otimizador/calcular`) saiu** logo depois da revisão (versão 1.2.12): a tela já não a usava e cada chamada direta fazia uma busca pesada no servidor.
 
 **Why:** pedido do Taka ("verifica se o código tem alguma falha e se está bem otimizado").
 

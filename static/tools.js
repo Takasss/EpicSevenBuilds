@@ -1554,7 +1554,7 @@ function processarArquivoEquipamentos(arquivo) {
 // junto com o modelo de metas: ele lia campos (`meta-atk`, `meta-spd`…) que já
 // não existem no HTML, então mandava meta zerada em toda chamada. Quem responde
 // pelo botão agora é `executarBusca`, no fim deste arquivo. A rota antiga
-// (`/api/otimizador/calcular`) continua no ar para quem chamar a API direto.
+// (`/api/otimizador/calcular`) saiu do servidor em 12/2026.
 
 // ---------------------------------------------------------------------------
 // 2. CENTRAL DE GUERRA DE GUILDAS (GVG META)

@@ -316,6 +316,27 @@ const notasDaPagina = (pagina, quantas=40) => ({
       assert.match(await p.locator('#art-fonte').innerText(), /artifacts$/);
     });
 
+    await test('Artefatos: trocar de idioma com um artefato aberto não refaz a grade escondida', async p => {
+      await abrir(p, '#artefatos');
+      await p.waitForFunction(() => document.querySelectorAll('#art-lista .carta').length > 50);
+      const total = await p.locator('#art-lista .carta').count();
+      await p.evaluate(() => { document.querySelector('#art-lista .carta').__marca = 1; });
+      const marcado = () => p.evaluate(() => document.querySelector('#art-lista .carta')?.__marca === 1);
+      await p.locator('#art-lista .carta').first().click();
+      await p.waitForFunction(() => document.querySelector('#art-conteudo').childElementCount > 0);
+      await p.evaluate(() => trocarIdioma('en'));
+      await p.waitForFunction(() => document.querySelector('#art-conteudo').childElementCount > 0 && idioma === 'en');
+      await p.waitForTimeout(300);
+      assert(await marcado(), 'a grade escondida ficou como estava');
+      assert.match(await p.locator('#art-fonte').innerText(), /artefatos$/);
+      // ao voltar, a grade aparece no idioma novo
+      await p.locator('#art-voltar').click();
+      await p.waitForFunction(() => /artifacts$/.test(document.getElementById('art-fonte').innerText));
+      assert(!(await marcado()));
+      assert.equal(await p.locator('#art-lista .carta').count(), total);
+      await p.evaluate(() => trocarIdioma('pt'));
+    });
+
     /* ---------------- 7. troca de idioma na ficha mantém o palco e o traje ---------------- */
     await test('trocar de idioma na ficha mantém o personagem animado e o traje escolhido', async p => {
       const rigsPedidos = [];

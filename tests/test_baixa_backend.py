@@ -70,14 +70,14 @@ class JsonDeEntrada(_Base):
             with self.subTest(corpo=corpo[:12]):
                 # rota com teto de megabytes: na /api/presenca (64 KB) estes
                 # 100 KB já param no 413, antes de chegar ao decodificador
-                r = self.client.post("/api/otimizador/calcular", data=corpo, content_type="application/json")
+                r = self.client.post("/api/otimizador/buscar", data=corpo, content_type="application/json")
                 self.assertEqual(r.status_code, 400)
                 self.assertEqual(r.mimetype, "application/json")
                 self.assertIn("erro", r.get_json())
 
     def test_surrogate_em_qualquer_campo_vira_400(self):
         corpos = ('{"x": "\\ud800"}', '{"x": ["ok", {"y": "a\\udfffb"}]}', '{"\\ud800": 1}')
-        for rota in ("/api/presenca", "/api/otimizador/calcular", "/api/inventario/sync"):
+        for rota in ("/api/presenca", "/api/otimizador/buscar", "/api/inventario/sync"):
             for corpo in corpos:
                 with self.subTest(rota=rota, corpo=corpo):
                     r = self.client.post(rota, data=corpo, content_type="application/json")
