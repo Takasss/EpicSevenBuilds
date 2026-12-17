@@ -1,4 +1,5 @@
 import tempfile
+import time
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -19,6 +20,9 @@ class PveTests(unittest.TestCase):
         self.save([{'hero_code':'c1','specific_gravity':10}])
         pve.enqueue('abismo','51','0','world_global',period='20261028',path=self.db)
         def counts():
+            # o teste é das contas, não da memória: no Windows 10 duas gravações
+            # no mesmo tique de 15 ms deixam o carimbo do arquivo igual
+            pve._query.cache_clear()
             result=pve.query('abismo','51','0',path=self.db)
             return result['pending'],result['unavailable']
         self.assertEqual(counts(),(1,0))
@@ -145,6 +149,9 @@ class PveTests(unittest.TestCase):
     def test_query_sees_new_collection_despite_cache(self):
         self.save([{'hero_code':'c1','specific_gravity':10}])
         self.assertEqual(len(pve.query('abismo','51','0',path=self.db)['items']),1)
+        # a coleta nunca grava duas vezes no mesmo tique do relógio do Windows
+        # (15 ms), que é a resolução do carimbo do arquivo
+        time.sleep(0.1)
         self.save([{'hero_code':'c2','specific_gravity':10}],'20261104')
         self.assertEqual(len(pve.query('abismo','51','0',path=self.db)['items']),2)
 
