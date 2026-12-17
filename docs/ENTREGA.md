@@ -136,28 +136,27 @@ código até lá é o `scripts/publicar.py`:
   próprio servidor e nunca são enviados. A cópia do git serve de ponto de
   partida e pode ficar atrás da que está no ar.
 
-**Deploy automático (desde 16/12/2026).** O que entra no `main` do GitHub vai
-para o ar sozinho. Uma tarefa no servidor confere o GitHub a cada 2 minutos;
-quando o `main` tem um commit que não é o do `.publicado`, ela roda o
-`scripts/deploy_auto.py`, que deixa um clone do repositório nesse commit e chama
-o `publicar.py` em modo local (o mesmo envio, backup e reinício descritos
-acima). O resultado, com conflitos e avisos, sai num canal do Discord. Uma
-publicação que falhou só é tentada de novo com um commit novo ou depois de uma
-hora.
+**Dois repositórios (desde 16/12/2026).** O trabalho acontece num repositório
+privado, que tem o projeto inteiro: o código do site e as partes que não podem
+ser públicas (o decodificador do extrator, a arte e os textos extraídos do
+jogo, as ferramentas de extração e o guia de operação). O repositório público
+é uma cópia automática dele: a cada commit no `main` do privado, o workflow
+`espelho` copia tudo, menos os caminhos listados em `.publico-fora`, e confere
+que nenhum deles escapou antes de enviar.
 
-Por isso o `main` é protegido: toda mudança entra por pull request, e o
-pull request só pode ser juntado com os testes Python passando no GitHub
-(`.github/workflows/testes.yml`). A regra vale para todos, inclusive o dono.
-Juntar um pull request no `main` **é** publicar.
+**Deploy automático.** O que entra no `main` do privado vai para o ar sozinho.
+Uma tarefa no servidor confere o GitHub a cada 2 minutos; quando o `main` tem
+um commit que não é o do `.publicado`, ela roda o `scripts/deploy_auto.py`, que
+deixa um clone nesse commit, **roda os testes Python** e, com eles passando,
+chama o `publicar.py` em modo local (o mesmo envio, backup e reinício descritos
+acima). A pasta `privado/` nunca vai para o servidor. O resultado sai num canal
+do Discord. Uma publicação que falhou, nos testes ou no envio, só é tentada de
+novo com um commit novo ou depois de uma hora.
 
-**Repositório privado.** O `EpicSevenBuilds-privado` guarda o que não pode ser
-público: o decodificador do extrator, a arte e os textos extraídos do jogo, as
-ferramentas de extração e o guia de operação. Ele divide a pasta com o público
-por um segundo `.git`, e todos os caminhos dele estão no `.gitignore` do
-público. O deploy automático acompanha os dois: o `main` do privado também vai
-para o ar sozinho, com marca própria no servidor (`.publicado-privado`) e sem a
-pasta `privado/` dele, que é só guia e ferramenta. Mudança no decodificador
-reinicia o painel.
+Os testes também rodam no GitHub a cada pull request
+(`.github/workflows/testes.yml`). O GitHub gratuito não protege o `main` de
+repositório privado, por isso a barreira de verdade é o teste no servidor:
+commit com teste vermelho não vai para o ar.
 
 **Histórico do repositório.** O repositório público começa num commit único,
 de dezembro de 2026. O histórico anterior (de setembro até a abertura) fica no

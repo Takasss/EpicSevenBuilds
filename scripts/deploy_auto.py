@@ -4,18 +4,20 @@ Roda no servidor de produção, por uma tarefa agendada a cada poucos minutos,
 dentro de um clone do repositório público que serve só para isso. A cada
 rodada:
 
-1. busca o `main` no GitHub;
+1. busca o `main` no GitHub (o repositório privado, que tem o projeto inteiro);
 2. se o commit de lá já é o que está no ar (o `.publicado` da pasta do site),
    não faz nada;
-3. senão, deixa o clone exatamente nesse commit e roda o
+3. senão, deixa o clone exatamente nesse commit, roda os testes Python (o
+   GitHub gratuito não protege o `main` de repositório privado, então é aqui
+   que um commit quebrado é barrado) e, com eles passando, roda o
    `scripts/publicar.py --enviar` em modo local (`"host": "local"` no
    `.publicar.json` do clone), que faz backup, envia e reinicia o painel;
 4. avisa o resultado num canal do Discord, por webhook.
 
-Se o `.publicar.json` tiver `"privado"`, o mesmo vale para o repositório
-privado (EpicSevenBuilds-privado): um segundo clone, só leitura, com a marca
-própria no servidor (`.publicado-privado`). A pasta `privado/` dele (guias e
-ferramentas de extração) nunca vai para o servidor.
+A pasta `privado/` (guias e ferramentas de extração) nunca vai para o
+servidor. Com `"privado"` no `.publicar.json`, um segundo clone é acompanhado
+do mesmo jeito, com marca própria (`.publicado-privado`): era o arranjo de
+antes de o privado virar o projeto completo.
 
 Uma publicação que falhou não é repetida a cada rodada: ela espera um commit
 novo no `main` ou uma hora, para não encher o canal de avisos iguais.
@@ -43,7 +45,8 @@ TRAVA = RAIZ / ".deploy_auto.trava"
 LOG = RAIZ / "logs" / "deploy_auto.log"
 RAMO = "main"
 ESPERA_DEPOIS_DE_FALHA = 3600  # segundos
-TRAVA_VELHA = 1800  # uma trava mais velha que isto é de uma rodada que morreu
+TRAVA_VELHA = 3600  # uma trava mais velha que isto é de uma rodada que morreu
+TEMPO_DOS_TESTES = 900  # segundos
 
 
 def git(*args, repo=RAIZ):
@@ -130,9 +133,27 @@ def pegar_trava():
         return False
 
 
+def rodar_testes(repo, tentativas=2):
+    """Roda os testes Python do clone. Devolve "" se passaram, ou o fim da
+    saída se falharam nas duas tentativas (a segunda cobre teste instável)."""
+    for _ in range(tentativas):
+        try:
+            r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
+                               cwd=repo, capture_output=True, timeout=TEMPO_DOS_TESTES,
+                               env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        except subprocess.TimeoutExpired:
+            saida = f"os testes passaram de {TEMPO_DOS_TESTES // 60} min"
+            continue
+        saida = (r.stdout + r.stderr).decode("utf-8", "replace")
+        if r.returncode == 0:
+            return ""
+    linhas = [l for l in saida.splitlines() if l.startswith(("ERROR:", "FAIL:", "Ran ", "FAILED"))]
+    return "\n".join(linhas[-12:]) or saida[-1500:]
+
+
 def alvos(cfg):
     """Repositórios que esta rodada acompanha: o público e, se configurado, o privado."""
-    lista = [{"nome": "", "repo": RAIZ, "marca": ".publicado", "extra": []}]
+    lista = [{"nome": "", "repo": RAIZ, "marca": ".publicado", "extra": ["--fora", "privado/"]}]
     if cfg.get("privado"):
         lista.append({"nome": "privado", "repo": Path(cfg["privado"]), "marca": ".publicado-privado",
                       "extra": ["--repo", str(cfg["privado"]), "--fora", "privado/"]})
@@ -156,6 +177,15 @@ def publicar_alvo(cfg, alvo, estados):
     versao = ""
     if not alvo["nome"] and (RAIZ / "VERSION").exists():
         versao = (RAIZ / "VERSION").read_text(encoding="utf-8-sig").strip()
+    registrar(f"{chave}: testando {remoto[:10]}")
+    falhou = rodar_testes(repo)
+    if falhou:
+        registrar(f"{chave}: TESTES FALHARAM em {remoto[:10]}; nada publicado\n{falhou}")
+        estados[chave] = {"commit": remoto, "resultado": "falhou", "quando": time.time()}
+        ESTADO.write_text(json.dumps(estados), encoding="utf-8")
+        avisar(cfg.get("webhook"), mensagem(False, remoto, titulo, autor, versao,
+                                            "os testes falharam:\n" + falhou, alvo["nome"]))
+        return "testes falharam"
     registrar(f"{chave}: publicando {remoto[:10]} ({no_ar and no_ar[:10]} no ar)")
     r = subprocess.run([sys.executable, str(RAIZ / "scripts" / "publicar.py"), "--enviar", "--commit", remoto,
                         "--marca", alvo["marca"], *alvo["extra"]],

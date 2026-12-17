@@ -5,7 +5,9 @@
 .env.*
 .flask_secret
 .publicar.json
-# Documentos que descrevem o servidor (endereço, usuário, auditoria): só no PC do dono
+# Documentos que descrevem o servidor (endereço, usuário, auditoria): só no PC do
+# dono. Os guias de privado/ que o repositório rastreia continuam rastreados;
+# arquivo novo ali precisa de git add -f.
 privado/
 # Commit no ar, gravado no servidor pelo scripts/publicar.py
 .publicado
@@ -30,35 +32,8 @@ acesso.json
 # ==========================================
 # Arquivos que só existem no PC do dono e no servidor
 # ==========================================
-# Moram no repositório privado (EpicSevenBuilds-privado), que divide esta pasta
-# com o público por um segundo .git (.privado.git). Listados aqui para nunca
-# entrarem no público por engano. O publicar.py não apaga no servidor um
-# arquivo ignorado.
-.privado.git/
-app_desktop/extractor.py
-app_desktop/extractor_decoder.py
-app_desktop/extractor_metadata.py
-app_desktop/extractor_images.py
-app_desktop/stove_text.py
-app_desktop/stove_tables.py
-app_desktop/EXTRACTOR.md
-scripts/import_stove_portuguese.py
-scripts/import_stove_imprints.py
-scripts/import_stove_skill_icons.py
-tests/test_extractor.py
-tests/test_extractor_exclusive.py
-tests/test_extractor_images.py
-tests/test_extractor_progression.py
-tests/test_extractor_remote.py
-tests/test_extractor_safety.py
-tests/test_stove_imprints.py
-tests/test_stove_localization.py
-docs/seguranca-extrator.md
-docs/traducoes-stove.md
-docs/notas/trafego-do-jogo-e-extrator.md
-docs/notas/pr-externa-sem-claude.md
-app_desktop/extractor_servidor.py
-AGENTS.md
+# O decodificador do extrator e a arte do jogo são rastreados aqui, no
+# repositório privado; a lista do que não vai para o público é o .publico-fora.
 # Pacotes de migração e exports de conta: levam segredos ou dados pessoais
 *.zip
 *.7z
@@ -111,11 +86,6 @@ estatisticas.json
 guilds_limpas.json
 data/pve.sqlite3*
 data/pve.last-run
-# Arte de heróis recém-anunciados (rosto, retrato, habilidades, animação e
-# carta de artefato): mora só no servidor, como a arte dos outros heróis, que
-# fica no cache de lá. Veja docs/timeline-oficial.md.
-static/jogo/
-static/artefatos/
 
 # ==========================================
 # IDEs, Editores e Assistentes de IA

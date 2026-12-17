@@ -33,31 +33,34 @@ atualização traduzidas. Projeto de fã, sem fins lucrativos. Dono: Taka.
 - `tests/`: `test_*.py` (unittest) e `test_*_browser.cjs` (Playwright).
 - `app_desktop/`: cliente do extrator de conta (captura e envio). Foi feito por
   outra IA: não mexer sem pedido. O decodificador do extrator não faz parte do
-  repositório público: fica no repositório privado (`EpicSevenBuilds-privado`,
-  na mesma pasta por um segundo `.git`, o `.privado.git`) e no servidor.
+  repositório público: ele e a arte extraída do jogo ficam só no repositório
+  privado, que é onde se trabalha (veja "Repositórios").
 
 ## Comandos e operação
 
 O repositório não traz instruções de instalação, execução nem publicação (pedido
 do Taka em 11/12/2026: só explicações sobre o projeto). Os comandos do dia a
 dia, o fluxo de publicação e a cópia dos guias antigos ficam em
-`privado/operacao.md`, que está no repositório privado; leia esse arquivo
+`privado/operacao.md`, que só existe no repositório privado; leia esse arquivo
 antes de rodar, testar ou publicar. Os testes de navegador rodam contra o servidor isolado de testes,
 nunca contra o site no ar.
 
 ## Regras de trabalho
 
-- **O repositório é público:** nada de dado do servidor, nome real ou segredo
-  em arquivo rastreado.
-- **Juntar no `main` é publicar.** Desde 16/12/2026 o deploy automático põe no
-  ar todo commit que entra no `main` (veja `docs/ENTREGA.md` §3). O `main` é
-  protegido: tudo entra por pull request com os testes passando, inclusive o
-  que é do Taka. Os colaboradores do repositório juntam os próprios pull
-  requests; eu, IA, trabalho em ramo e pull request e só junto com o OK
-  explícito do Taka. Não publicar mais do PC com o `publicar.py`: o deploy
-  automático e uma publicação manual se atropelariam.
-- O `origin` é o repositório público, cujo histórico começa em dezembro de
-  2026; o histórico anterior fica no ramo `historico-antigo` do repositório
+- **Tudo fora do `.publico-fora` vira público:** nada de dado do servidor, nome
+  real ou segredo nesses arquivos. O que for privado entra em `privado/` ou na
+  lista.
+- **Repositórios.** Trabalha-se no privado (`EpicSevenBuilds-privado`), que
+  tem o projeto inteiro. O público (`EpicSevenBuilds`) é cópia automática dele,
+  sem os caminhos de `.publico-fora`: não se faz commit no público. Caminho
+  novo que não pode ser público entra no `.publico-fora` no mesmo commit.
+- **Juntar no `main` do privado é publicar.** Desde 16/12/2026 o deploy
+  automático põe no ar todo commit do `main` que passa nos testes (veja
+  `docs/ENTREGA.md` §3). Os colaboradores juntam os próprios pull requests; eu,
+  IA, trabalho em ramo e pull request e só junto com o OK explícito do Taka.
+  Não publicar do PC com o `publicar.py --enviar`: o deploy automático e uma
+  publicação manual se atropelariam.
+- O histórico anterior a dezembro de 2026 fica no ramo `historico-antigo` do
   privado e nunca vai para o público.
 - Arquivo que sai do git e entra no `.gitignore` ou no `.git/info/exclude`
   continua no servidor: o `publicar.py` mostra `só fora` e não o apaga.
