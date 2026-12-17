@@ -46,6 +46,16 @@ def fica_fora(caminho, lista):
     return False
 
 
+def autoria(privado):
+    """(nome, e-mail, título, data) do commit que vai para o público. Num commit
+    de junção de pull request, vale o último commit do pull request: a junção
+    feita pelo site do GitHub leva o nome e o e-mail do perfil da conta."""
+    pais = git(privado, "log", "-1", "--format=%P").decode().split()
+    ref = "HEAD^2" if len(pais) > 1 else "HEAD"
+    nome, email, titulo, data = git(privado, "log", "-1", "--format=%an%n%ae%n%s%n%aI", ref).decode().strip().split("\n")
+    return nome, email, titulo, data
+
+
 def espelhar(privado, publico):
     privado, publico = Path(privado), Path(publico)
     lista = ler_lista((privado / ".publico-fora").read_text(encoding="utf-8"))
@@ -71,13 +81,13 @@ def espelhar(privado, publico):
         print("o público já está igual; nada a enviar")
         return False
     sha = git(privado, "rev-parse", "HEAD").decode().strip()
-    nome, email = git(privado, "log", "-1", "--format=%an%n%ae").decode().strip().split("\n")
-    # o e-mail do autor só aparece no público se for o noreply do GitHub
+    nome, email, titulo, data = autoria(privado)
+    # nome e e-mail do autor só aparecem no público se o e-mail for o noreply do
+    # GitHub; senão vale a identidade do espelho (o nome pode ser o nome real)
     if not email.endswith("@users.noreply.github.com"):
+        nome = git(publico, "config", "user.name").decode().strip()
         email = git(publico, "config", "user.email").decode().strip()
     autor = f"{nome} <{email}>"
-    titulo = git(privado, "log", "-1", "--format=%s").decode().strip()
-    data = git(privado, "log", "-1", "--format=%aI").decode().strip()
     git(publico, "commit", "-q", "--author", autor, "--date", data, "-F", "-",
         entrada=f"{titulo}\n\nCópia do repositório privado ({sha[:10]}).\n".encode("utf-8"))
     print(f"commit no público: {titulo}")

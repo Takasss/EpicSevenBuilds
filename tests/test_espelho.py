@@ -65,14 +65,24 @@ class Espelho(unittest.TestCase):
                             autor="Renan <renan@exemplo.invalid>", titulo="Aba nova")
         espelho.espelhar(self.privado, self.publico)
         nome, email, titulo = git(self.publico, "log", "-1", "--format=%an%n%ae%n%s").split("\n")[:3]
-        self.assertEqual((nome, titulo), ("Renan", "Aba nova"))
-        self.assertEqual(email, "espelho@users.noreply.github.com")
+        self.assertEqual((nome, email, titulo), ("espelho", "espelho@users.noreply.github.com", "Aba nova"))
 
     def test_e_mail_noreply_do_autor_e_mantido(self):
         self.commit_privado({".publico-fora": b"privado/\n", "a.txt": b"1\n"},
                             autor="Taka <1+Taka@users.noreply.github.com>")
         espelho.espelhar(self.privado, self.publico)
         self.assertEqual(git(self.publico, "log", "-1", "--format=%ae").strip(), "1+Taka@users.noreply.github.com")
+
+    def test_juncao_de_pull_request_usa_o_commit_do_pull_request(self):
+        self.commit_privado({".publico-fora": b"privado/\n", "a.txt": b"1\n"})
+        git(self.privado, "checkout", "-q", "-b", "ramo")
+        self.commit_privado({"b.txt": b"2\n"}, autor="Taka <1+Taka@users.noreply.github.com>", titulo="Aba nova")
+        git(self.privado, "checkout", "-q", "-")
+        git(self.privado, "-c", "user.name=Nome Real", "-c", "user.email=pessoal@exemplo.invalid",
+            "merge", "-q", "--no-ff", "ramo", "-m", "Merge pull request #9 from x/ramo")
+        espelho.espelhar(self.privado, self.publico)
+        nome, email, titulo = git(self.publico, "log", "-1", "--format=%an%n%ae%n%s").split("\n")[:3]
+        self.assertEqual((nome, email, titulo), ("Taka", "1+Taka@users.noreply.github.com", "Aba nova"))
 
     def test_commit_que_so_mexe_no_privado_nao_gera_commit_no_publico(self):
         self.commit_privado({".publico-fora": b"privado/\n", "a.txt": b"1\n"})
