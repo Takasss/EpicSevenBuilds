@@ -150,5 +150,29 @@ class PublicarOutroRepositorio(unittest.TestCase):
             self.assertEqual((site / ".publicado").read_text(encoding="utf-8"), '{"commit": "do-publico"}')
 
 
+class TestesAntesDePublicar(unittest.TestCase):
+    def test_le_quais_testes_falharam_por_arquivo(self):
+        saida = ("FAIL: test_a (test_pve.PveTests.test_a)\n"
+                 "ERROR: test_b (test_pve.PveTests.test_b)\n"
+                 "FAIL: test_c (test_otim.X.test_c)\n"
+                 "ERROR: test_x (unittest.loader._FailedTest.test_x)\n")
+        self.assertEqual(deploy.testes_que_falharam(saida),
+                         {"test_pve": ["test_a", "test_b"], "test_otim": ["test_c"]})
+
+    def test_falha_que_some_na_repeticao_nao_barra(self):
+        respostas = iter([(False, "FAIL: test_a (test_pve.PveTests.test_a)"), (False, "FAIL: test_a (...)"), (True, "OK")])
+        with mock.patch.object(deploy, "_unittest", lambda *a: next(respostas)):
+            self.assertEqual(deploy.rodar_testes("x"), "")
+
+    def test_falha_que_se_repete_barra(self):
+        sempre = (False, "FAIL: test_a (test_pve.PveTests.test_a)")
+        with mock.patch.object(deploy, "_unittest", lambda *a: sempre):
+            self.assertIn("test_a", deploy.rodar_testes("x"))
+
+    def test_erro_geral_sem_lista_de_falhas_barra(self):
+        with mock.patch.object(deploy, "_unittest", lambda *a: (False, "os testes passaram de 15 min")):
+            self.assertIn("15 min", deploy.rodar_testes("x"))
+
+
 if __name__ == "__main__":
     unittest.main()

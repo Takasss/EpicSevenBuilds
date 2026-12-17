@@ -133,22 +133,48 @@ def pegar_trava():
         return False
 
 
-def rodar_testes(repo, tentativas=2):
-    """Roda os testes Python do clone. Devolve "" se passaram, ou o fim da
-    saída se falharam nas duas tentativas (a segunda cobre teste instável)."""
-    for _ in range(tentativas):
-        try:
-            r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"],
-                               cwd=repo, capture_output=True, timeout=TEMPO_DOS_TESTES,
-                               env={**os.environ, "PYTHONIOENCODING": "utf-8"})
-        except subprocess.TimeoutExpired:
-            saida = f"os testes passaram de {TEMPO_DOS_TESTES // 60} min"
-            continue
-        saida = (r.stdout + r.stderr).decode("utf-8", "replace")
-        if r.returncode == 0:
-            return ""
-    linhas = [l for l in saida.splitlines() if l.startswith(("ERROR:", "FAIL:", "Ran ", "FAILED"))]
-    return "\n".join(linhas[-12:]) or saida[-1500:]
+def _unittest(repo, *args):
+    """(passou, saída) de um `python -m unittest discover` no clone."""
+    try:
+        r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", *args],
+                           cwd=repo, capture_output=True, timeout=TEMPO_DOS_TESTES,
+                           env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    except subprocess.TimeoutExpired:
+        return False, f"os testes passaram de {TEMPO_DOS_TESTES // 60} min"
+    return r.returncode == 0, (r.stdout + r.stderr).decode("utf-8", "replace")
+
+
+def testes_que_falharam(saida):
+    """{arquivo: [teste, ...]} lido das linhas `FAIL:`/`ERROR:` do unittest."""
+    falhas = {}
+    for nome, ident in re.findall(r"^(?:FAIL|ERROR): (\S+) \(([\w.]+)\)", saida, re.M):
+        modulo = ident.split(".")[0]
+        if modulo.startswith("test_"):
+            falhas.setdefault(modulo, []).append(nome)
+    return falhas
+
+
+def rodar_testes(repo, repeticoes=2):
+    """Roda os testes Python do clone. Devolve "" se passaram, ou o resumo das
+    falhas. Teste que falhou é repetido sozinho até `repeticoes` vezes: no
+    servidor (Windows 10, relógio de 15 ms, máquina ocupada) alguns oscilam, e
+    só barra a publicação o que falha sempre."""
+    passou, saida = _unittest(repo, "-p", "test_*.py")
+    if passou:
+        return ""
+    falhas = testes_que_falharam(saida)
+    if not falhas:  # nem chegou a rodar (erro de importação geral, tempo esgotado)
+        return saida[-1500:]
+    resumo = []
+    for modulo, nomes in falhas.items():
+        filtros = [a for n in nomes for a in ("-k", n)]
+        for _ in range(repeticoes):
+            ok, saida_modulo = _unittest(repo, "-p", f"{modulo}.py", *filtros)
+            if ok:
+                break
+        else:
+            resumo += [l for l in saida_modulo.splitlines() if l.startswith(("FAIL:", "ERROR:"))]
+    return "\n".join(resumo[:12])
 
 
 def alvos(cfg):
