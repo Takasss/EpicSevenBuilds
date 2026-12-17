@@ -32,8 +32,36 @@ acesso.json
 # ==========================================
 # Arquivos que só existem no PC do dono e no servidor
 # ==========================================
-# O decodificador do extrator e a arte do jogo são rastreados aqui, no
-# repositório privado; a lista do que não vai para o público é o .publico-fora.
+# Partes que só existem no repositório de testes (EpicSevenBuilds-privado) e
+# no servidor: arte extraída do jogo, o decodificador do extrator e o que
+# depende dele. Neste repositório elas nunca são rastreadas; o teste
+# tests/test_sem_partes_privadas.py barra pull request que as traga.
+static/jogo/
+static/artefatos/
+app_desktop/extractor.py
+app_desktop/extractor_decoder.py
+app_desktop/extractor_metadata.py
+app_desktop/extractor_images.py
+app_desktop/stove_text.py
+app_desktop/stove_tables.py
+app_desktop/EXTRACTOR.md
+scripts/import_stove_portuguese.py
+scripts/import_stove_imprints.py
+scripts/import_stove_skill_icons.py
+tests/test_extractor.py
+tests/test_extractor_exclusive.py
+tests/test_extractor_images.py
+tests/test_extractor_progression.py
+tests/test_extractor_remote.py
+tests/test_extractor_safety.py
+tests/test_stove_imprints.py
+tests/test_stove_localization.py
+docs/seguranca-extrator.md
+docs/traducoes-stove.md
+docs/notas/trafego-do-jogo-e-extrator.md
+docs/notas/pr-externa-sem-claude.md
+app_desktop/extractor_servidor.py
+AGENTS.md
 # Pacotes de migração e exports de conta: levam segredos ou dados pessoais
 *.zip
 *.7z
