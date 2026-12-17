@@ -18,9 +18,8 @@ lucrativos, feito para a comunidade de Epic Seven em português.
    perde tempo com algo que não vai entrar.
 2. Faça um fork, crie um branch a partir do `main` e mande a PR.
 3. Uma PR por assunto, com uma descrição do que mudou e de como testou.
-4. Este repositório é uma cópia automática do repositório de trabalho, que é
-   privado. Uma PR aceita aqui é levada para lá pelos mantenedores e volta
-   para cá na próxima cópia.
+4. Uma PR juntada no `main` vai para o site sozinha, depois de os testes
+   passarem de novo no servidor. Só os mantenedores juntam.
 
 ### Testes
 

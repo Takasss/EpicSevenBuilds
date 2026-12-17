@@ -4,20 +4,20 @@ Roda no servidor de produção, por uma tarefa agendada a cada poucos minutos,
 dentro de um clone do repositório público que serve só para isso. A cada
 rodada:
 
-1. busca o `main` no GitHub (o repositório privado, que tem o projeto inteiro);
+1. busca o `main` no GitHub (o repositório público, que é a produção);
 2. se o commit de lá já é o que está no ar (o `.publicado` da pasta do site),
    não faz nada;
-3. senão, deixa o clone exatamente nesse commit, roda os testes Python (o
-   GitHub gratuito não protege o `main` de repositório privado, então é aqui
-   que um commit quebrado é barrado) e, com eles passando, roda o
+3. senão, deixa o clone exatamente nesse commit, roda os testes Python de
+   novo (segunda barreira, além do check do pull request) e, com eles
+   passando, roda o
    `scripts/publicar.py --enviar` em modo local (`"host": "local"` no
    `.publicar.json` do clone), que faz backup, envia e reinicia o painel;
 4. avisa o resultado num canal do Discord, por webhook.
 
-A pasta `privado/` (guias e ferramentas de extração) nunca vai para o
-servidor. Com `"privado"` no `.publicar.json`, um segundo clone é acompanhado
-do mesmo jeito, com marca própria (`.publicado-privado`): era o arranjo de
-antes de o privado virar o projeto completo.
+A pasta `privado/` nunca vai para o servidor. Com `"privado"` no
+`.publicar.json`, um segundo clone é acompanhado do mesmo jeito, com marca
+própria (`.publicado-privado`); hoje isso fica desligado, porque o repositório
+privado é só de testes.
 
 Uma publicação que falhou não é repetida a cada rodada: ela espera um commit
 novo no `main` ou uma hora, para não encher o canal de avisos iguais.

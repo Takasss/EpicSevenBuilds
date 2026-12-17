@@ -34,7 +34,7 @@ atualização traduzidas. Projeto de fã, sem fins lucrativos. Dono: Taka.
 - `app_desktop/`: cliente do extrator de conta (captura e envio). Foi feito por
   outra IA: não mexer sem pedido. O decodificador do extrator não faz parte do
   repositório público: ele e a arte extraída do jogo ficam só no repositório
-  privado, que é onde se trabalha (veja "Repositórios").
+  de testes e no servidor (veja "Repositórios").
 
 ## Comandos e operação
 
@@ -47,16 +47,18 @@ nunca contra o site no ar.
 
 ## Regras de trabalho
 
-- **Tudo fora do `.publico-fora` vira público:** nada de dado do servidor, nome
-  real ou segredo nesses arquivos. O que for privado entra em `privado/` ou na
-  lista.
-- **Repositórios.** Trabalha-se no privado (`EpicSevenBuilds-privado`), que
-  tem o projeto inteiro. O público (`EpicSevenBuilds`) é cópia automática dele,
-  sem os caminhos de `.publico-fora`: não se faz commit no público. Caminho
-  novo que não pode ser público entra no `.publico-fora` no mesmo commit.
-- **Juntar no `main` do privado é publicar.** Desde 16/12/2026 o deploy
+- **O repositório é público:** nada de dado do servidor, nome real ou segredo
+  em arquivo rastreado.
+- **Repositórios.** `EpicSevenBuilds` (este, público) é a produção.
+  `EpicSevenBuilds-privado` é o repositório de testes, com tudo, inclusive as
+  partes privadas; nada dele vai para o site nem para cá sozinho. Mudança
+  testada lá vem para cá num pull request próprio, uma de cada vez, sem as
+  partes privadas (listadas no `.gitignore`; `tests/test_sem_partes_privadas.py`
+  barra quem as traga).
+- **Juntar no `main` deste repositório é publicar.** Desde 16/12/2026 o deploy
   automático põe no ar todo commit do `main` que passa nos testes (veja
-  `docs/ENTREGA.md` §3). Os colaboradores juntam os próprios pull requests; eu,
+  `docs/ENTREGA.md` §3). O `main` é protegido: tudo entra por pull request com
+  os testes passando. Os colaboradores juntam os próprios pull requests; eu,
   IA, trabalho em ramo e pull request e só junto com o OK explícito do Taka.
   Não publicar do PC com o `publicar.py --enviar`: o deploy automático e uma
   publicação manual se atropelariam.
