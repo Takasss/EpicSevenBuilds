@@ -4,11 +4,14 @@ Execute da raiz do projeto:
 python -m unittest tests.test_deploy_auto -v
 """
 import importlib.util
+import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -97,6 +100,54 @@ class PublicarLocal(unittest.TestCase):
             local.write_text('{"commit": "x"}', encoding="utf-8")
             srv.subir(local, ".publicado")
             self.assertEqual(srv.rodar("type .publicado").strip(), '{"commit": "x"}')
+
+
+class Alvos(unittest.TestCase):
+    def test_so_o_publico_quando_nao_ha_privado(self):
+        self.assertEqual([a["marca"] for a in deploy.alvos({"host": "local"})], [".publicado"])
+
+    def test_privado_tem_marca_propria_e_nunca_envia_a_pasta_privado(self):
+        alvos = deploy.alvos({"host": "local", "privado": "C:/deploy/privado"})
+        self.assertEqual([a["marca"] for a in alvos], [".publicado", ".publicado-privado"])
+        extra = alvos[1]["extra"]
+        self.assertIn("--repo", extra)
+        self.assertEqual(extra[extra.index("--fora") + 1], "privado/")
+
+    def test_aviso_do_privado_diz_de_qual_repositorio_e(self):
+        texto = deploy.mensagem(True, "d" * 40, "Decodificador novo", "Renan", "", "", "privado")
+        self.assertIn("privado ddddddd", texto)
+
+
+@unittest.skipUnless(sys.platform == "win32", "o modo local usa o cmd do Windows")
+class PublicarOutroRepositorio(unittest.TestCase):
+    def _git(self, repo, *args):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@exemplo.invalid", "-c",
+                        "core.autocrlf=false", "-c", "commit.gpgsign=false", *args],
+                       cwd=repo, check=True, capture_output=True)
+
+    def test_publica_do_repo_privado_com_marca_propria_e_sem_a_pasta_privado(self):
+        with tempfile.TemporaryDirectory() as base:
+            base = Path(base)
+            raiz, repo, site = base / "publico", base / "privado", base / "site"
+            for d in (raiz, repo, site):
+                d.mkdir()
+            (raiz / ".publicar.json").write_text(json.dumps(
+                {"host": "local", "pasta": str(site), "backups": str(base / "backups")}), encoding="utf-8")
+            (site / ".publicado").write_text('{"commit": "do-publico"}', encoding="utf-8")
+            (repo / "app_desktop").mkdir(); (repo / "privado").mkdir()
+            (repo / "app_desktop" / "dec.txt").write_text("decodificador\n", encoding="utf-8")
+            (repo / "privado" / "guia.md").write_text("guia\n", encoding="utf-8")
+            self._git(repo, "init", "-q"); self._git(repo, "add", "-A"); self._git(repo, "commit", "-q", "-m", "x")
+            saida = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+            argv = ["publicar.py", "--enviar", "--repo", str(repo), "--marca", ".publicado-privado",
+                    "--fora", "privado/", "--reiniciar", "nao"]
+            with mock.patch.object(publicar, "RAIZ", raiz), mock.patch.object(sys, "argv", argv), \
+                    mock.patch.object(sys, "stdout", saida):
+                publicar.main()
+            self.assertEqual((site / "app_desktop" / "dec.txt").read_text(encoding="utf-8").strip(), "decodificador")
+            self.assertFalse((site / "privado").exists())
+            self.assertIn("commit", json.loads((site / ".publicado-privado").read_text(encoding="utf-8")))
+            self.assertEqual((site / ".publicado").read_text(encoding="utf-8"), '{"commit": "do-publico"}')
 
 
 if __name__ == "__main__":

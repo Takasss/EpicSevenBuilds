@@ -154,7 +154,10 @@ Juntar um pull request no `main` **é** publicar.
 público: o decodificador do extrator, a arte e os textos extraídos do jogo, as
 ferramentas de extração e o guia de operação. Ele divide a pasta com o público
 por um segundo `.git`, e todos os caminhos dele estão no `.gitignore` do
-público. O deploy automático não envia esses arquivos.
+público. O deploy automático acompanha os dois: o `main` do privado também vai
+para o ar sozinho, com marca própria no servidor (`.publicado-privado`) e sem a
+pasta `privado/` dele, que é só guia e ferramenta. Mudança no decodificador
+reinicia o painel.
 
 **Histórico do repositório.** O repositório público começa num commit único,
 de dezembro de 2026. O histórico anterior (de setembro até a abertura) fica no

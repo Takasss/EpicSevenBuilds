@@ -12,12 +12,20 @@ rodada:
    `.publicar.json` do clone), que faz backup, envia e reinicia o painel;
 4. avisa o resultado num canal do Discord, por webhook.
 
+Se o `.publicar.json` tiver `"privado"`, o mesmo vale para o repositório
+privado (EpicSevenBuilds-privado): um segundo clone, só leitura, com a marca
+própria no servidor (`.publicado-privado`). A pasta `privado/` dele (guias e
+ferramentas de extração) nunca vai para o servidor.
+
 Uma publicação que falhou não é repetida a cada rodada: ela espera um commit
 novo no `main` ou uma hora, para não encher o canal de avisos iguais.
 
 Configuração, no `.publicar.json` do clone (fora do git), além do que o
-`publicar.py` já lê: `"webhook"` com o endereço do webhook do Discord
-(opcional; sem ele o aviso fica só no log).
+`publicar.py` já lê:
+
+- `"webhook"`: endereço do webhook do Discord (opcional; sem ele o aviso fica
+  só no log);
+- `"privado"`: pasta do clone do repositório privado (opcional).
 """
 import json
 import os
@@ -38,8 +46,8 @@ ESPERA_DEPOIS_DE_FALHA = 3600  # segundos
 TRAVA_VELHA = 1800  # uma trava mais velha que isto é de uma rodada que morreu
 
 
-def git(*args):
-    r = subprocess.run(["git", "-c", "core.quotepath=off", *args], cwd=RAIZ, capture_output=True)
+def git(*args, repo=RAIZ):
+    r = subprocess.run(["git", "-c", "core.quotepath=off", *args], cwd=repo, capture_output=True)
     if r.returncode:
         raise RuntimeError(f"git {' '.join(args)}: {r.stderr.decode('utf-8', 'replace').strip()}")
     return r.stdout.decode("utf-8", "replace").strip()
@@ -58,9 +66,9 @@ def ler_json(caminho, padrao):
         return padrao
 
 
-def commit_no_ar(pasta):
-    """Commit gravado no `.publicado` da pasta do site (None se não houver)."""
-    return ler_json(Path(pasta) / ".publicado", {}).get("commit")
+def commit_no_ar(pasta, marca=".publicado"):
+    """Commit gravado na marca da pasta do site (None se não houver)."""
+    return ler_json(Path(pasta) / marca, {}).get("commit")
 
 
 def decidir(remoto, no_ar, estado, agora):
@@ -81,9 +89,11 @@ def resumo_da_saida(saida):
     return marcantes, linhas[-6:]
 
 
-def mensagem(ok, commit, titulo, autor, versao, saida):
+def mensagem(ok, commit, titulo, autor, versao, saida, nome=""):
     marcantes, fim = resumo_da_saida(saida)
     curto = commit[:7]
+    if nome:
+        curto = f"{nome} {curto}"
     if ok:
         texto = f"✅ **No ar:** `{curto}` {titulo} ({autor})"
         if versao:
@@ -120,33 +130,61 @@ def pegar_trava():
         return False
 
 
-def rodada():
-    cfg = ler_json(RAIZ / ".publicar.json", None)
-    if not cfg or cfg.get("host") != "local":
-        raise SystemExit('o .publicar.json deste clone precisa ter "host": "local"')
-    git("fetch", "--quiet", "origin", RAMO)
-    remoto = git("rev-parse", f"origin/{RAMO}")
-    no_ar = commit_no_ar(cfg["pasta"])
-    estado = ler_json(ESTADO, {})
-    o_que = decidir(remoto, no_ar, estado, time.time())
+def alvos(cfg):
+    """Repositórios que esta rodada acompanha: o público e, se configurado, o privado."""
+    lista = [{"nome": "", "repo": RAIZ, "marca": ".publicado", "extra": []}]
+    if cfg.get("privado"):
+        lista.append({"nome": "privado", "repo": Path(cfg["privado"]), "marca": ".publicado-privado",
+                      "extra": ["--repo", str(cfg["privado"]), "--fora", "privado/"]})
+    return lista
+
+
+def publicar_alvo(cfg, alvo, estados):
+    repo, chave = alvo["repo"], alvo["nome"] or "publico"
+    git("fetch", "--quiet", "origin", RAMO, repo=repo)
+    remoto = git("rev-parse", f"origin/{RAMO}", repo=repo)
+    no_ar = commit_no_ar(cfg["pasta"], alvo["marca"])
+    o_que = decidir(remoto, no_ar, estados.get(chave, {}), time.time())
     if o_que != "publicar":
         return o_que
 
-    git("reset", "--quiet", "--hard", remoto)
-    titulo = git("log", "-1", "--format=%s", remoto)[:120]
-    autor = git("log", "-1", "--format=%an", remoto)
-    versao = (RAIZ / "VERSION").read_text(encoding="utf-8-sig").strip() if (RAIZ / "VERSION").exists() else ""
-    registrar(f"publicando {remoto[:10]} ({no_ar and no_ar[:10]} no ar)")
-    r = subprocess.run([sys.executable, str(RAIZ / "scripts" / "publicar.py"), "--enviar", "--commit", remoto],
+    # O publicar.py roda sempre do clone público (é ele que tem o script e o
+    # .publicar.json); o privado só entra com --repo.
+    git("reset", "--quiet", "--hard", remoto, repo=repo)
+    titulo = git("log", "-1", "--format=%s", remoto, repo=repo)[:120]
+    autor = git("log", "-1", "--format=%an", remoto, repo=repo)
+    versao = ""
+    if not alvo["nome"] and (RAIZ / "VERSION").exists():
+        versao = (RAIZ / "VERSION").read_text(encoding="utf-8-sig").strip()
+    registrar(f"{chave}: publicando {remoto[:10]} ({no_ar and no_ar[:10]} no ar)")
+    r = subprocess.run([sys.executable, str(RAIZ / "scripts" / "publicar.py"), "--enviar", "--commit", remoto,
+                        "--marca", alvo["marca"], *alvo["extra"]],
                        cwd=RAIZ, capture_output=True, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     saida = (r.stdout + r.stderr).decode("utf-8", "replace")
     ok = r.returncode == 0
     registrar(saida.strip())
-    registrar(f"{'publicado' if ok else 'FALHOU'}: {remoto[:10]}")
-    ESTADO.write_text(json.dumps({"commit": remoto, "resultado": "ok" if ok else "falhou",
-                                  "quando": time.time()}), encoding="utf-8")
-    avisar(cfg.get("webhook"), mensagem(ok, remoto, titulo, autor, versao, saida))
+    registrar(f"{chave}: {'publicado' if ok else 'FALHOU'}: {remoto[:10]}")
+    estados[chave] = {"commit": remoto, "resultado": "ok" if ok else "falhou", "quando": time.time()}
+    ESTADO.write_text(json.dumps(estados), encoding="utf-8")
+    avisar(cfg.get("webhook"), mensagem(ok, remoto, titulo, autor, versao, saida, alvo["nome"]))
     return "publicado" if ok else "falhou"
+
+
+def rodada():
+    cfg = ler_json(RAIZ / ".publicar.json", None)
+    if not cfg or cfg.get("host") != "local":
+        raise SystemExit('o .publicar.json deste clone precisa ter "host": "local"')
+    estados = ler_json(ESTADO, {})
+    if "commit" in estados:  # formato antigo, de antes do repositório privado
+        estados = {"publico": estados}
+    resultados = []
+    for alvo in alvos(cfg):
+        try:
+            resultados.append(publicar_alvo(cfg, alvo, estados))
+        except Exception as erro:  # um repositório com problema não trava o outro
+            registrar(f"{alvo['nome'] or 'publico'}: erro: {erro}")
+            resultados.append("erro")
+    return ",".join(resultados)
 
 
 def main():
@@ -155,7 +193,7 @@ def main():
         return  # a rodada anterior ainda está publicando
     try:
         resultado = rodada()
-        if resultado not in ("nada", "esperar"):
+        if any(r not in ("nada", "esperar") for r in resultado.split(",")):
             print(resultado)
     except Exception as erro:
         registrar(f"erro: {erro}")
