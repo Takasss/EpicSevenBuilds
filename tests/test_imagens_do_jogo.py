@@ -47,15 +47,13 @@ class ImagensDoJogo(unittest.TestCase):
             self.assertIsNone(e7_image.local_icon_url("rosto_c2188.webp"))
 
     def test_pasta_fora_do_repositorio_publico(self):
-        # A arte extraída do jogo fica só no repositório privado: o espelho
-        # para o público tira tudo o que está no .publico-fora.
+        # A arte extraída do jogo fica só no servidor e no repositório de
+        # testes; o .gitignore a mantém fora da produção
+        import subprocess
         raiz = Path(__file__).resolve().parent.parent
-        lista = raiz / ".publico-fora"
-        if not lista.exists():
-            self.skipTest("a lista só existe no repositório privado")
-        linhas = [l.strip() for l in lista.read_text(encoding="utf-8").splitlines()]
-        self.assertIn("static/jogo/", linhas, "static/jogo/ não pode ir para o público")
-        self.assertIn("static/artefatos/", linhas, "static/artefatos/ não pode ir para o público")
+        for caminho in ("static/jogo/rosto_c2188.webp", "static/artefatos/x.png"):
+            r = subprocess.run(["git", "check-ignore", "-q", "--no-index", caminho], cwd=raiz)
+            self.assertEqual(r.returncode, 0, f"{caminho} tem de ficar fora do repositório público")
 
     def test_toda_imagem_tem_nome_de_cache(self):
         if not e7_image.PASTA_IMAGENS_DO_JOGO.is_dir():
