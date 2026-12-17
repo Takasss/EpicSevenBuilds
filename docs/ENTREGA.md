@@ -136,9 +136,29 @@ código até lá é o `scripts/publicar.py`:
   próprio servidor e nunca são enviados. A cópia do git serve de ponto de
   partida e pode ficar atrás da que está no ar.
 
+**Deploy automático (desde 16/12/2026).** O que entra no `main` do GitHub vai
+para o ar sozinho. Uma tarefa no servidor confere o GitHub a cada 2 minutos;
+quando o `main` tem um commit que não é o do `.publicado`, ela roda o
+`scripts/deploy_auto.py`, que deixa um clone do repositório nesse commit e chama
+o `publicar.py` em modo local (o mesmo envio, backup e reinício descritos
+acima). O resultado, com conflitos e avisos, sai num canal do Discord. Uma
+publicação que falhou só é tentada de novo com um commit novo ou depois de uma
+hora.
+
+Por isso o `main` é protegido: toda mudança entra por pull request, e o
+pull request só pode ser juntado com os testes Python passando no GitHub
+(`.github/workflows/testes.yml`). A regra vale para todos, inclusive o dono.
+Juntar um pull request no `main` **é** publicar.
+
+**Repositório privado.** O `EpicSevenBuilds-privado` guarda o que não pode ser
+público: o decodificador do extrator, a arte e os textos extraídos do jogo, as
+ferramentas de extração e o guia de operação. Ele divide a pasta com o público
+por um segundo `.git`, e todos os caminhos dele estão no `.gitignore` do
+público. O deploy automático não envia esses arquivos.
+
 **Histórico do repositório.** O repositório público começa num commit único,
-de dezembro de 2026. O histórico anterior (de setembro até a abertura) fica num
-repositório privado de arquivo, com o dono, e nunca vai para o público. Por
+de dezembro de 2026. O histórico anterior (de setembro até a abertura) fica no
+ramo `historico-antigo` do repositório privado e nunca vai para o público. Por
 isso, hashes de commit citados em notas antigas são desse histórico e não
 existem aqui. Na troca, o `.publicado` do servidor foi regravado com o commit
 novo, que tem exatamente o mesmo conteúdo do último commit do histórico
@@ -309,7 +329,7 @@ um "palpite" derivado do RTA, sempre em faixas separadas e identificadas.
   foi feito por outra IA e o dono pediu para não mexer. O repositório público
   tem só o cliente (captura e envio). O decodificador do extrator e o
   adaptador do servidor (`app_desktop/extractor_servidor.py`) não fazem parte
-  do repositório público: ficam no PC do dono e no servidor, fora do git, e o
+  do repositório público: ficam no repositório privado e no servidor, e o
   `publicar.py` não mexe neles. As rotas de inventário do dono só respondem ao
   app desktop com um token próprio.
 - **A demo de cutscene foi removida** (03/11/2026). Os endereços dela dão 404

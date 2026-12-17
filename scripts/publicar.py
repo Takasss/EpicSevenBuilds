@@ -17,6 +17,10 @@ Onde fica o servidor vem de `.publicar.json` na raiz (fora do git):
 
     {"host": "usuario@endereco", "chave": "~/.ssh/arquivo", "pasta": "<pasta do site no servidor>",
      "url": "https://site/", "backups": "<pasta de backups neste PC>"}
+
+Com `"host": "local"` (sem `chave`), o script roda no próprio servidor e
+escreve direto na pasta, sem SSH. É o modo do deploy automático
+(`scripts/deploy_auto.py`), que roda num clone do repositório no servidor.
 """
 import argparse
 import io
@@ -135,24 +139,53 @@ class Servidor:
         subprocess.run(["scp", "-q", *self.base, self._remoto(nome), str(local)], check=True, capture_output=True)
 
     def copias(self, caminhos, tmp):
-        """{caminho: bytes} do que existe no servidor entre os caminhos pedidos."""
-        if not caminhos:
-            return {}
-        lista = tmp / "lista.txt"
-        lista.write_text("\n".join(caminhos) + "\n", encoding="utf-8", newline="\n")
-        self.rodar("if not exist scratch mkdir scratch")
-        self.subir(lista, "scratch/_pub_lista.txt")
-        # arquivo que não existe lá faz o tar sair com erro; o pacote sai mesmo assim
-        self.rodar("tar -czf scratch\\_pub_srv.tgz -T scratch\\_pub_lista.txt 2>nul", tolerar=True)
-        pacote = tmp / "srv.tgz"
-        self.baixar("scratch/_pub_srv.tgz", pacote)
-        achados = {}
-        with tarfile.open(pacote) as tar:
-            for m in tar:
-                if m.isfile():
-                    achados[m.name.replace("\\", "/")] = tar.extractfile(m).read()
-        self.rodar("del /q scratch\\_pub_srv.tgz scratch\\_pub_lista.txt", tolerar=True)
-        return achados
+        return copias_por_tar(self, caminhos, tmp)
+
+
+class Local:
+    """O mesmo que Servidor, para quando o script roda na máquina de produção."""
+
+    def __init__(self, cfg):
+        self.pasta = cfg["pasta"].rstrip("\\/")
+
+    def rodar(self, comando, tolerar=False):
+        r = subprocess.run(f'cd /d "{self.pasta}" && {comando}', shell=True, capture_output=True)
+        if r.returncode and not tolerar:
+            raise SystemExit(f"servidor: {comando}\n{r.stderr.decode('utf-8', 'replace')}")
+        return r.stdout.decode("utf-8", "replace")
+
+    def subir(self, local, nome):
+        destino = Path(self.pasta) / nome
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(local, destino)
+
+    def baixar(self, nome, local):
+        shutil.copyfile(Path(self.pasta) / nome, local)
+
+    def copias(self, caminhos, tmp):
+        return copias_por_tar(self, caminhos, tmp)
+
+
+def copias_por_tar(srv, caminhos, tmp):
+    """{caminho: bytes} do que existe no servidor entre os caminhos pedidos
+    (um tar feito lá e trazido de uma vez)."""
+    if not caminhos:
+        return {}
+    lista = tmp / "lista.txt"
+    lista.write_text("\n".join(caminhos) + "\n", encoding="utf-8", newline="\n")
+    srv.rodar("if not exist scratch mkdir scratch")
+    srv.subir(lista, "scratch/_pub_lista.txt")
+    # arquivo que não existe lá faz o tar sair com erro; o pacote sai mesmo assim
+    srv.rodar("tar -czf scratch\\_pub_srv.tgz -T scratch\\_pub_lista.txt 2>nul", tolerar=True)
+    pacote = tmp / "srv.tgz"
+    srv.baixar("scratch/_pub_srv.tgz", pacote)
+    achados = {}
+    with tarfile.open(pacote) as tar:
+        for m in tar:
+            if m.isfile():
+                achados[m.name.replace("\\", "/")] = tar.extractfile(m).read()
+    srv.rodar("del /q scratch\\_pub_srv.tgz scratch\\_pub_lista.txt", tolerar=True)
+    return achados
 
 
 def main():
@@ -172,7 +205,7 @@ def main():
     if not arq_cfg.exists():
         raise SystemExit("falta o .publicar.json na raiz (veja o começo deste arquivo)")
     cfg = json.loads(arq_cfg.read_text(encoding="utf-8"))
-    srv = Servidor(cfg)
+    srv = Local(cfg) if cfg.get("host") == "local" else Servidor(cfg)
     alvo = git("rev-parse", args.commit).strip()
     versao = versao_do_commit(alvo)
     conferir_versao(versao)

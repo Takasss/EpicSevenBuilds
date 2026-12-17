@@ -9,6 +9,9 @@
 privado/
 # Commit no ar, gravado no servidor pelo scripts/publicar.py
 .publicado
+# Estado e trava do deploy automático (scripts/deploy_auto.py)
+.deploy_auto.json
+.deploy_auto.trava
 # Chaves e certificados
 *.pem
 *.key
@@ -27,8 +30,35 @@ acesso.json
 # ==========================================
 # Arquivos que só existem no PC do dono e no servidor
 # ==========================================
-# A lista fica no .git/info/exclude do PC do dono. O publicar.py não apaga no
-# servidor um arquivo que saiu do git e está ignorado (aqui ou no exclude).
+# Moram no repositório privado (EpicSevenBuilds-privado), que divide esta pasta
+# com o público por um segundo .git (.privado.git). Listados aqui para nunca
+# entrarem no público por engano. O publicar.py não apaga no servidor um
+# arquivo ignorado.
+.privado.git/
+app_desktop/extractor.py
+app_desktop/extractor_decoder.py
+app_desktop/extractor_metadata.py
+app_desktop/extractor_images.py
+app_desktop/stove_text.py
+app_desktop/stove_tables.py
+app_desktop/EXTRACTOR.md
+scripts/import_stove_portuguese.py
+scripts/import_stove_imprints.py
+scripts/import_stove_skill_icons.py
+tests/test_extractor.py
+tests/test_extractor_exclusive.py
+tests/test_extractor_images.py
+tests/test_extractor_progression.py
+tests/test_extractor_remote.py
+tests/test_extractor_safety.py
+tests/test_stove_imprints.py
+tests/test_stove_localization.py
+docs/seguranca-extrator.md
+docs/traducoes-stove.md
+docs/notas/trafego-do-jogo-e-extrator.md
+docs/notas/pr-externa-sem-claude.md
+app_desktop/extractor_servidor.py
+AGENTS.md
 # Pacotes de migração e exports de conta: levam segredos ou dados pessoais
 *.zip
 *.7z
