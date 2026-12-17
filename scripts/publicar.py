@@ -37,6 +37,9 @@ from datetime import datetime
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
+# repositório de onde sai o que é publicado (--repo; padrão: este)
+REPO = RAIZ
+# arquivo do servidor com o commit no ar (--marca; o repositório privado usa outro)
 MARCA = ".publicado"
 
 # Rastreados no git, mas regravados por rotinas do próprio servidor: a cópia de
@@ -53,7 +56,7 @@ TEXTO = {".py", ".js", ".cjs", ".css", ".html", ".json", ".md", ".txt", ".cmd", 
 
 
 def git(*args, binario=False):
-    r = subprocess.run(["git", "-c", "core.quotepath=off", *args], cwd=RAIZ, capture_output=True)
+    r = subprocess.run(["git", "-c", "core.quotepath=off", *args], cwd=REPO, capture_output=True)
     if r.returncode:
         raise SystemExit(f"git {' '.join(args)}: {r.stderr.decode('utf-8', 'replace').strip()}")
     return r.stdout if binario else r.stdout.decode("utf-8")
@@ -61,7 +64,7 @@ def git(*args, binario=False):
 
 def no_commit(commit, caminho):
     """Conteúdo do arquivo no commit, ou None se ele não existe lá."""
-    r = subprocess.run(["git", "cat-file", "blob", f"{commit}:{caminho}"], cwd=RAIZ, capture_output=True)
+    r = subprocess.run(["git", "cat-file", "blob", f"{commit}:{caminho}"], cwd=REPO, capture_output=True)
     return None if r.returncode else r.stdout
 
 
@@ -86,7 +89,7 @@ def texto_de_versao(bruto):
 def versao_do_commit(commit):
     """Número do arquivo VERSION naquele commit (None se o commit não o tiver,
     como os anteriores a 10/12/2026)."""
-    r = subprocess.run(["git", "show", f"{commit}:VERSION"], cwd=RAIZ, capture_output=True)
+    r = subprocess.run(["git", "show", f"{commit}:VERSION"], cwd=REPO, capture_output=True)
     return texto_de_versao(r.stdout) if r.returncode == 0 else None
 
 
@@ -107,7 +110,7 @@ def conferir_versao(versao):
 
 def fora_do_git(caminho):
     """True se o caminho está no .gitignore (arquivo que só existe fora do git)."""
-    return subprocess.run(["git", "check-ignore", "-q", "--no-index", caminho], cwd=RAIZ).returncode == 0
+    return subprocess.run(["git", "check-ignore", "-q", "--no-index", caminho], cwd=REPO).returncode == 0
 
 
 def para_envio(caminho, dados):
@@ -197,8 +200,17 @@ def main():
     ap.add_argument("--forcar", action="append", default=[], metavar="CAMINHO",
                     help="sobrescrever mesmo com a cópia do servidor alterada")
     ap.add_argument("--reiniciar", choices=("auto", "sim", "nao"), default="auto",
-                    help="reiniciar o painel (auto: só se mudou admin.py ou e7/)")
+                    help="reiniciar o painel (auto: só se mudou admin.py, e7/ ou app_desktop/)")
+    ap.add_argument("--repo", metavar="PASTA",
+                    help="publicar de outro repositório (o privado), com o .publicar.json deste")
+    ap.add_argument("--marca", default=".publicado",
+                    help="arquivo do servidor que guarda o commit no ar (um por repositório)")
+    ap.add_argument("--fora", action="append", default=[], metavar="PREFIXO",
+                    help="nunca enviar caminhos que começam assim (ex.: privado/)")
     args = ap.parse_args()
+    global REPO, MARCA
+    REPO = Path(args.repo).resolve() if args.repo else RAIZ
+    MARCA = args.marca
     sys.stdout.reconfigure(encoding="utf-8")
 
     arq_cfg = RAIZ / ".publicar.json"
@@ -218,7 +230,7 @@ def main():
         except ValueError:
             raise SystemExit(f"{MARCA} do servidor ilegível: {bruto[:80]!r}")
     base = marca.get("commit")
-    if base and subprocess.run(["git", "cat-file", "-e", base + "^{commit}"], cwd=RAIZ,
+    if base and subprocess.run(["git", "cat-file", "-e", base + "^{commit}"], cwd=REPO,
                                capture_output=True).returncode:
         raise SystemExit(f"o commit publicado ({base[:10]}) não existe neste repositório; faça git fetch")
 
@@ -242,6 +254,8 @@ def main():
         la = srv.copias(sorted(candidatos), tmp)
         enviar, apagar, pendentes = {}, [], []
         for c in sorted(candidatos):
+            if any(c.startswith(prefixo) for prefixo in args.fora):
+                continue
             novo, atual = no_commit(alvo, c), la.get(c)
             if igual(novo, atual):
                 continue
@@ -274,7 +288,7 @@ def main():
         reinicio_incerto = False
         nao_apagados = []
         reiniciar = args.reiniciar == "sim" or (args.reiniciar == "auto" and any(
-            c == "admin.py" or (c.startswith("e7/") and c.endswith(".py")) for c in mudam))
+            c == "admin.py" or (c.startswith(("e7/", "app_desktop/")) and c.endswith(".py")) for c in mudam))
         if any(c in ("bot.py", "teste.py") for c in mudam):
             print("  aviso: o código do bot mudou; o bot só usa depois de reiniciado (este script não reinicia o bot)")
         print(f"{len(enviar)} para enviar, {len(apagar)} para apagar, {len(pendentes)} de fora; "
