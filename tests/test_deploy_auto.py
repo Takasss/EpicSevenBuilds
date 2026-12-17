@@ -157,7 +157,7 @@ class TestesAntesDePublicar(unittest.TestCase):
                  "FAIL: test_c (test_otim.X.test_c)\n"
                  "ERROR: test_x (unittest.loader._FailedTest.test_x)\n")
         self.assertEqual(deploy.testes_que_falharam(saida),
-                         {"test_pve": ["test_a", "test_b"], "test_otim": ["test_c"]})
+                         {"test_pve": ["test_a", "test_b"], "test_otim": ["test_c"], "test_x": [""]})
 
     def test_falha_que_some_na_repeticao_nao_barra(self):
         respostas = iter([(False, "FAIL: test_a (test_pve.PveTests.test_a)"), (False, "FAIL: test_a (...)"), (True, "OK")])

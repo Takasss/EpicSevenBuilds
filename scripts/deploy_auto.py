@@ -149,6 +149,8 @@ def testes_que_falharam(saida):
     falhas = {}
     for nome, ident in re.findall(r"^(?:FAIL|ERROR): (\S+) \(([\w.]+)\)", saida, re.M):
         modulo = ident.split(".")[0]
+        if modulo == "unittest":  # arquivo que nem importou: o nome é o do arquivo
+            modulo, nome = nome, ""
         if modulo.startswith("test_"):
             falhas.setdefault(modulo, []).append(nome)
     return falhas
@@ -167,7 +169,7 @@ def rodar_testes(repo, repeticoes=2):
         return saida[-1500:]
     resumo = []
     for modulo, nomes in falhas.items():
-        filtros = [a for n in nomes for a in ("-k", n)]
+        filtros = [a for n in nomes if n for a in ("-k", n)]
         for _ in range(repeticoes):
             ok, saida_modulo = _unittest(repo, "-p", f"{modulo}.py", *filtros)
             if ok:

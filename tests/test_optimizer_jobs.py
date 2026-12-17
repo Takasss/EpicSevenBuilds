@@ -1,8 +1,12 @@
+import os
 import threading
 import time
 import unittest
 from unittest.mock import patch
 
+# rodando sozinho (sem outro teste ter preparado o login do painel antes)
+os.environ.setdefault("EPIC7_ADMIN_USER", "audit")
+os.environ.setdefault("EPIC7_ADMIN_SENHA", "audit-local-only")
 import admin
 from e7 import e7_optimizer
 from e7.e7_optimizer_jobs import Buscas
