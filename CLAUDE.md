@@ -33,26 +33,32 @@ atualização traduzidas. Projeto de fã, sem fins lucrativos. Dono: Taka.
 - `tests/`: `test_*.py` (unittest) e `test_*_browser.cjs` (Playwright).
 - `app_desktop/`: cliente do extrator de conta (captura e envio). Foi feito por
   outra IA: não mexer sem pedido. O decodificador do extrator não faz parte do
-  repositório público: fica no PC do dono e no servidor, fora do git.
+  repositório público: fica no repositório privado (`EpicSevenBuilds-privado`,
+  na mesma pasta por um segundo `.git`, o `.privado.git`) e no servidor.
 
 ## Comandos e operação
 
 O repositório não traz instruções de instalação, execução nem publicação (pedido
 do Taka em 11/12/2026: só explicações sobre o projeto). Os comandos do dia a
 dia, o fluxo de publicação e a cópia dos guias antigos ficam em
-`privado/operacao.md`, fora do git; leia esse arquivo antes de rodar, testar ou
-publicar. Os testes de navegador rodam contra o servidor isolado de testes,
+`privado/operacao.md`, que está no repositório privado; leia esse arquivo
+antes de rodar, testar ou publicar. Os testes de navegador rodam contra o servidor isolado de testes,
 nunca contra o site no ar.
 
 ## Regras de trabalho
 
 - **O repositório é público:** nada de dado do servidor, nome real ou segredo
   em arquivo rastreado.
-- **Publicar só com o OK explícito do Taka.** O `scripts/publicar.py` envia o
-  que está no commit, não a cópia de trabalho (fluxo em `privado/operacao.md`).
-  O `origin` é o repositório público,
-  cujo histórico começa em dezembro de 2026; o histórico anterior fica num
-  repositório privado de arquivo e nunca vai para o público.
+- **Juntar no `main` é publicar.** Desde 16/12/2026 o deploy automático põe no
+  ar todo commit que entra no `main` (veja `docs/ENTREGA.md` §3). O `main` é
+  protegido: tudo entra por pull request com os testes passando, inclusive o
+  que é do Taka. Os colaboradores do repositório juntam os próprios pull
+  requests; eu, IA, trabalho em ramo e pull request e só junto com o OK
+  explícito do Taka. Não publicar mais do PC com o `publicar.py`: o deploy
+  automático e uma publicação manual se atropelariam.
+- O `origin` é o repositório público, cujo histórico começa em dezembro de
+  2026; o histórico anterior fica no ramo `historico-antigo` do repositório
+  privado e nunca vai para o público.
 - Arquivo que sai do git e entra no `.gitignore` ou no `.git/info/exclude`
   continua no servidor: o `publicar.py` mostra `só fora` e não o apaga.
 - **Versão do site no arquivo `VERSION`** (aparece na aba Sobre). Correção
