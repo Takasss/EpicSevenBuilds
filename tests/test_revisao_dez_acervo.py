@@ -69,8 +69,10 @@ class VarreduraQueCaiNoMeio(unittest.TestCase):
 
     def _passada(self):
         self.pedidas = []
+        # -1, não 0: no Windows 10 o relógio anda de 15 em 15 ms, e com 0 o
+        # jogador varrido agora mesmo empata com o limiar e sai da fila
         with patch.object(e7_gg, "_chamar", self._chamar), \
-                patch.object(e7_corpus, "INTERVALO_VARREDURA", 0):
+                patch.object(e7_corpus, "INTERVALO_VARREDURA", -1):
             return _rodar(e7_corpus.varredura(None, self.con, 10))
 
     def _no_acervo(self):

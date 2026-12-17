@@ -30,10 +30,13 @@ class OptimizerJobsTests(unittest.TestCase):
         url='/api/otimizador/buscas/'+ident
         self.assertEqual(self.b.get(url).status_code,404)
         self.assertEqual(self.b.delete(url).status_code,404)
-        for _ in range(100):
+        # prazo em tempo, não em voltas: num servidor ocupado (ou com o núcleo
+        # compilado aquecendo) a busca leva mais que 100 voltas de 1 ms
+        prazo=time.monotonic()+30
+        while time.monotonic()<prazo:
             r=self.a.get(url)
             if r.json.get('estado')!='executando':break
-            time.sleep(.001)
+            time.sleep(.01)
         self.assertEqual(r.json['estado'],'concluida')
         self.assertEqual(len(r.json['resultado']['builds']),3)
         self.assertEqual(r.headers['Cache-Control'],'no-store')
