@@ -20,7 +20,9 @@ def setUpModule():
 
 class OptimizerJobsTests(unittest.TestCase):
     def setUp(self):
-        self.jobs=Buscas(workers=1,ttl=.01)
+        # 1 s de guarda: com 10 ms o resultado sumia antes da leitura no
+        # servidor (tarefa agendada, relógio de 15 ms)
+        self.jobs=Buscas(workers=1,ttl=1)
         self.addCleanup(lambda:self.jobs.executor.shutdown(wait=True,cancel_futures=True))
         for mock in (patch.object(admin,'buscas_otimizador',self.jobs),patch.object(admin,'_indice_em_dia')):
             mock.start();self.addCleanup(mock.stop)
@@ -44,7 +46,7 @@ class OptimizerJobsTests(unittest.TestCase):
         self.assertEqual(r.json['estado'],'concluida')
         self.assertEqual(len(r.json['resultado']['builds']),3)
         self.assertEqual(r.headers['Cache-Control'],'no-store')
-        time.sleep(.03)
+        time.sleep(1.1)
         self.assertEqual(self.a.get(url).status_code,404)
 
     def test_cancelamento_cooperativo_e_limite_sem_fila_ilimitada(self):
