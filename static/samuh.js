@@ -832,8 +832,12 @@ window.Samuh = (() => {
     tile.setAttribute("aria-haspopup", "dialog");
     tile.setAttribute("aria-label", `${texto("Artefato","Artifact")} · ${nome}`);
     const imagem = imagemIcone(artefato.icone, "samuh-slot-artefato-icone");
-    if (imagem) { imagem.width = 72; imagem.height = 72; tile.append(imagem); }
-    else tile.append(el("span", "samuh-artefato-sem-icone", nome));
+    if (imagem) {
+      imagem.width = 72; imagem.height = 72;
+      // Ícone de artefato recém-lançado pode não existir ainda: fica o nome.
+      imagem.onerror = () => imagem.replaceWith(el("span", "samuh-artefato-sem-icone", nome));
+      tile.append(imagem);
+    } else tile.append(el("span", "samuh-artefato-sem-icone", nome));
     if (artefato.nivel !== null) tile.append(el("span", "samuh-slot-enhance", "+" + artefato.nivel));
     return comDica(tile, () => fichaArtefato(copia));
   }

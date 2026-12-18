@@ -175,6 +175,24 @@ class TakaBuildsTests(unittest.TestCase):
         self.assertEqual(sum(len(c["artefatos"]) for c in copies), 1)
         self.assertIsNone(copies[1]["artefatos"][0]["icone"])
 
+    def test_game_art_icon_is_accepted_but_path_tricks_are_not(self):
+        data = conta()
+        for icone, esperado in (("/static/jogo/artifact_efh31_ico.webp", "/static/jogo/artifact_efh31_ico.webp"),
+                                ("/static/jogo/../.env", None), ("/static/outra/x.webp", None)):
+            metadata = {"ef0001": {"icone": icone}}
+            copies = e7_taka_builds.montar_builds(data, CATALOGO, metadata)["personagens"]["c1"]["copias"]
+            self.assertEqual([a["icone"] for c in copies for a in c["artefatos"]], [esperado])
+
+    def test_new_artifact_without_mirror_icon_points_to_game_art(self):
+        dados = {"artifacts": [{"code": "efh31"}, {"code": "ef0001"}, {"code": "efzz9"}]}
+        with patch("e7.e7_image.icone_artefato_local", side_effect=lambda c: "/assets/icons/a.webp" if c == "ef0001" else None), \
+                patch("e7.e7_codex.nomes_en_artefatos", return_value={"efh31": "Dreamless Sleep", "ef0001": "X"}), \
+                patch("e7.e7_codex.nomes_pt", return_value={}), patch("e7.e7_codex.herois", return_value={}):
+            metadata, _, _ = e7_taka_builds.extras_de_catalogo(dados)
+        self.assertEqual(metadata["efh31"]["icone"], "/static/jogo/artifact_efh31_ico.webp")
+        self.assertEqual(metadata["ef0001"]["icone"], "/assets/icons/a.webp")
+        self.assertIsNone(metadata["efzz9"]["icone"])
+
     def test_retired_test_routes_never_expose_the_private_account(self):
         client = admin.app.test_client()
         with patch.object(admin, "_indice_em_dia"), patch.object(e7_taka_builds, "carregar_snapshot") as load:
