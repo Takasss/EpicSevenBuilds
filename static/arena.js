@@ -46,12 +46,12 @@ window.ArenaUI = (() => {
   const state = {player: "", hero: "", rta: "overview", explorer: "overview"};
   // These poses need extra lift in the short spotlight cards; other heroes
   // keep their existing framing, including Perfumer Byblis.
-  const centroVerticalDestaque = {c2185: .34, c1183: .37};
-  // Poses que são ilustração com cenário recortado em oval (a da Yul Ha
-  // Enfermeira é uma sala inteira): no tamanho padrão a borda do oval e o fundo
-  // claro aparecem no cartão como uma mancha. Mais perto, só o rosto e o
-  // cenário logo atrás ficam no quadro.
-  const escalaDestaque = {c2131: 2.4};
+  const centroVerticalDestaque = {c2185: .34, c1183: .37, c2131: .42, c2188: .42};
+  // Ajuste de tamanho para a figura ficar como as outras no cartão (a Yufina
+  // Coelhinha Mafiosa é a referência). A pose da Psyche tem asas enormes e a
+  // figura sai pequena; a da Yul Ha Enfermeira é uma ilustração com a sala
+  // atrás, e mais perto que 1,5 o rosto estourava o cartão.
+  const escalaDestaque = {c2131: 1.5, c2188: 1.6};
   let mediaRequest, focusRequest;
   // Sucesso fica em cache; falha não. Guardar o `null` de uma queda de rede
   // deixava as artes sem pose/enquadramento até recarregar a página — agora a
@@ -129,7 +129,7 @@ window.ArenaUI = (() => {
     if (!rta && !img.classList.contains("arte") && !img.classList.contains("arena-spotlight-art")) return;
     const alvo = rta ? 0.26 : 0.30;
     const source = img.src;
-    focusRequest ||= jsonSemGuardarFalha("/static/art-focus.json?v=20261123-rostos2", () => { focusRequest = null; });
+    focusRequest ||= jsonSemGuardarFalha("/static/art-focus.json?v=20261218-psyche", () => { focusRequest = null; });
     focusRequest.then(dados => {
       if (img.src !== source || !img.isConnected) return;
       const rosto = (!rta && dados?.enquadramentos?.[code]) || dados?.rostos?.[code];

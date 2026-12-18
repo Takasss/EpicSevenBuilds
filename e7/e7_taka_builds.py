@@ -22,6 +22,9 @@ from app_desktop.extractor_progression import calculate_base, progression, valid
 
 SNAPSHOT_PATH = Path(__file__).resolve().parent.parent / "cache" / "taka-builds.json"
 
+# Ícone só de pasta local do site: o cache espelhado ou a arte tirada do jogo.
+ICONE_LOCAL = re.compile(r"/(?:assets/icons|static/jogo)/[A-Za-z0-9_.-]+")
+
 
 def e_autosave_fribbels(dados):
     heroes = dados.get("heroes") if isinstance(dados, dict) else None
@@ -204,7 +207,7 @@ def montar_builds(dados, catalogo, artefatos_info=None, imprints_info=None, conf
             extra = metadata.get(acode, {})
             icon = extra.get("icone")
             # Only local catalog icons, never URLs supplied by the account file.
-            if not isinstance(icon, str) or not re.fullmatch(r"/assets/icons/[A-Za-z0-9_.-]+", icon):
+            if not isinstance(icon, str) or not ICONE_LOCAL.fullmatch(icon):
                 icon = None
             stats = [{"type": s["type"], "value": s["value"]} for s in artifact.get("stats", [])
                      if s.get("type") in ("Attack", "Health") and type(s.get("value")) in (int, float)
@@ -231,7 +234,7 @@ def montar_builds(dados, catalogo, artefatos_info=None, imprints_info=None, conf
             values = exclusive_values(item)
             extra = (exclusivos_info or {}).get(ecode, {})
             icon = extra.get("icone")
-            if not isinstance(icon, str) or not re.fullmatch(r"/assets/icons/[A-Za-z0-9_.-]+", icon):
+            if not isinstance(icon, str) or not ICONE_LOCAL.fullmatch(icon):
                 icon = None
             copy["exclusivo"] = {"nome": extra.get("nome"), "nome_pt": extra.get("nome_pt"), "icone": icon,
                 "atributos": [{"type": PUBLIC_TO_WIRE[s["type"]], "value": s["value"]} for s in values["stats"]],
@@ -284,8 +287,19 @@ def extras_de_catalogo(dados):
     from e7 import e7_codex
     from e7 import e7_image
     pt = e7_codex.nomes_pt().get("artefatos", {})
-    metadata = {a["code"]: {"nome_pt": pt.get(a["code"]),
-                "icone": e7_image.icone_artefato_local(a["code"])} for a in dados.get("artifacts", [])}
+    anunciados = e7_codex.nomes_en_artefatos()
+
+    def icone(code):
+        # Artefato recém-lançado ainda não tem ícone no espelho: o servidor usa
+        # a arte tirada do jogo (static/jogo), que não existe no PC onde este
+        # importador roda. Se o compêndio conhece o código, aponta para lá; sem
+        # o arquivo, a ficha mostra o nome no lugar da imagem.
+        local = e7_image.icone_artefato_local(code)
+        if local or code not in anunciados or not re.fullmatch(r"ef[A-Za-z0-9_]{1,40}", code):
+            return local
+        return f"/static/jogo/artifact_{code}_ico.webp"
+    metadata = {a["code"]: {"nome_pt": pt.get(a["code"]), "icone": icone(a["code"])}
+                for a in dados.get("artifacts", [])}
     imprint_catalog = {code: e7_codex.imprints(hero) for code, hero in e7_codex.herois().items()}
     exclusive_catalog = {}
     for item in dados.get("exclusiveEquipment", []):
