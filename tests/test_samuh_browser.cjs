@@ -156,13 +156,17 @@ const pausa = ms => new Promise(resolve=>setTimeout(resolve,ms));
       assert(await p.locator(selector('Ran')).isVisible());
       assert.equal(await p.inputValue('#samuh-busca'),'Ran');
     });
-    await test('cópias de Belian mantêm peças separadas',async p=>{
+    await test('cópias do mesmo personagem mantêm peças separadas',async p=>{
       // O principal da última peça de cada cópia, lido do arquivo; as duas
-      // precisam diferir para a troca de cópia ser observável.
-      const copias=heroiDoArquivo('Belian').copias;
+      // precisam diferir para a troca de cópia ser observável. O personagem
+      // sai do próprio arquivo: a conta muda a cada captura (a Belian deixou
+      // de ter duas cópias equipadas em 18/12/2026).
       const ultimoPrincipal=c=>valorStat(slotsOrdem.map(slot=>c.pecas.find(peca=>peca.slot===slot)).filter(Boolean).at(-1).main_stat);
-      assert(copias.length>=2&&ultimoPrincipal(copias[0])!==ultimoPrincipal(copias[1]),'Belian precisa de duas cópias com builds diferentes no arquivo');
-      await open(p,'#samuh/Belian');await detail(p,'Belian');await lista(p);
+      const heroi=Object.values(snapshot.personagens).find(h=>h.copias.length>=2&&h.copias.every(c=>c.pecas.length)
+        &&ultimoPrincipal(h.copias[0])!==ultimoPrincipal(h.copias[1]));
+      assert(heroi,'o arquivo precisa de um personagem com duas cópias de builds diferentes');
+      const nome=heroi.nome,copias=heroi.copias;
+      await open(p,'#samuh/'+encodeURIComponent(nome));await detail(p,nome);await lista(p);
       assert.equal(await p.locator('.samuh-copia').count(),copias.length);
       assert.equal(await p.locator('.samuh-principal strong').last().textContent(),ultimoPrincipal(copias[0]));
       await p.locator('.samuh-copia').nth(1).click();
