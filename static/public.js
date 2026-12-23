@@ -307,6 +307,7 @@ const UI_EN = {
   "Carregando ferramenta…": "Loading tool…",
   "Lista excluída.": "List deleted.",
   "Deseja realmente limpar todos os heróis da lista?": "Do you really want to clear all heroes from the list?",
+  "Trocar de modelo tira das linhas os heróis que você já colocou. Continuar?": "Switching templates removes the heroes you have already placed. Continue?",
   "Imagem exportada com sucesso!": "Image exported successfully!",
   "Exportar arquivo JSON": "Export JSON file",
   "Importar arquivo JSON": "Import JSON file",
@@ -964,6 +965,16 @@ function correspondeBusca(termoBusca, ...partesAlvo) {
   if (palavras.length === 0) return true;
   const chave = chaveDeBusca(...partesAlvo);
   return palavras.every(p => chave.includes(p));
+}
+
+/* Ordem dos achados de uma busca de herói: nome exato (2), nome que começa
+   pelo termo (1), o resto (0), valendo o inglês e o português. Sem isto o Enter
+   da tela inicial, que abre o primeiro da lista, levava "Ras" para a Nemunas. */
+function pesoNaBuscaDeHeroi(termo, h) {
+  const q = chaveDeBusca(termo);
+  if (!q) return 0;
+  const nomes = [chaveDeBusca(h.nome), chaveDeBusca(h.nome_pt)];
+  return nomes.includes(q) ? 2 : nomes.some(n => n.startsWith(q)) ? 1 : 0;
 }
 
 
@@ -3741,6 +3752,11 @@ function trocarGuia(g, semGravar) {
 
   if (!ehNotas && parteCarregada("notas")) fecharNota(true);
   fecharMenu();
+  // Quem rola é o <main>, um só para todas as abas: sem zerar, a aba nova abria
+  // no ponto em que a anterior estava. Vem depois do fecharNota, que põe ali a
+  // rolagem da lista de notas; quem volta de um item à lista recupera o lugar
+  // dele logo depois (voltarPosicaoDaLista).
+  areaPrincipal().scrollTop = 0;
 
   $("boas-vindas").classList.toggle("oculto", !ehInicio);
   $("painel-pve")?.classList.toggle("oculto", !g.startsWith("pve-"));
@@ -3798,6 +3814,16 @@ function trocarGuia(g, semGravar) {
   if (idiomaAntes !== idioma) redesenharAbaAtual();
   sincronizarImagensDeGrade();
 }
+/* Clique, no menu, na aba em que a pessoa já está: com uma ficha, um artefato,
+   um herói do Explorador ou uma nota aberta, volta à lista da aba, como o botão
+   Voltar de cada tela. Fica fora do trocarGuia porque ele também é chamado, com
+   a mesma aba, por quem está abrindo a ficha. */
+function voltarAListaDaAba() {
+  if (guia === "personagens" && atual) mostrarCatalogo();
+  else if (guia === "artefatos" && artAtual && parteCarregada("artefatos")) artMostrarGrade();
+  else if (guia === "explorador" && expHeroi && parteCarregada("explorador")) expMostrarGrade();
+  else if (guia === "notas" && notaAberta !== null && parteCarregada("notas")) fecharNota();
+}
 function fecharDropdownsNavegacao(excecao = null) {
   for (const drop of document.querySelectorAll("#nav-links .nav-dropdown")) {
     if (drop === excecao) continue;
@@ -3817,6 +3843,7 @@ for (const b of document.querySelectorAll(".guia")) b.onclick = (e) => {
       return;
     }
   }
+  if (b.dataset.g === guia) voltarAListaDaAba();
   trocarGuia(b.dataset.g);
 };
 
@@ -4131,8 +4158,9 @@ async function _restaurar() {
     return;
   }
   if (alvo.nota) {
+    const daLista = guia === "notas";
     trocarGuia("notas", true);
-    await abrirNota(alvo.nota, true);
+    await abrirNota(alvo.nota, true, daLista);
     return;
   }
   if (parteCarregada("notas")) fecharNota(true);

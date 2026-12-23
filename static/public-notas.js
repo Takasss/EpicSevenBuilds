@@ -206,10 +206,12 @@ async function carregarNotas(pagina = 1) {
   if (pagina > 1 && guia === "notas" && notaAberta === null) areaPrincipal().scrollTop = rolagem;
 }
 
-async function abrirNota(id, doHistorico = false) {
+// `daLista`: a lista de notas era a tela à vista. Vindo de outra aba, a rolagem
+// do momento não é a da lista e não pode apagar a que estava guardada.
+async function abrirNota(id, doHistorico = false, daLista = true) {
   const artigo = $("notas-artigo");
   const pedido = ++notaPedido;
-  if (notaAberta === null) notasRolagem = areaPrincipal().scrollTop;
+  if (notaAberta === null && daLista) notasRolagem = areaPrincipal().scrollTop;
   notaAberta = id;
 
   $("notas-lista").classList.add("oculto");

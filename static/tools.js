@@ -946,10 +946,6 @@ async function carregarHeroisNoSeletor() {
       otimCancelarBusca(false);
       feEstado.heroiFocoIndice = -1;
       const val = buscaIn.value;
-      if (!val.trim()) {
-        feEstado.heroiSelecionado = null;
-        atualizarHeroiBaseOtimizador();
-      }
       // a lista (até todos os heróis) espera a digitação parar um instante
       otimCancelarListaAgendada();
       otimListaHeroisTimer = setTimeout(() => {
@@ -957,16 +953,17 @@ async function carregarHeroisNoSeletor() {
         renderizarHeroisDropdown(buscaIn.value);
       }, 100);
 
-      // Se bater exatamente com um herói, já atualiza a foto e status
-      const lista = window.herois || [];
-      const exato = lista.find(h => 
-        normalizarTexto(h.nome) === normalizarTexto(val) || 
-        normalizarTexto(h.nome_pt) === normalizarTexto(val)
-      );
-      if (exato) {
-        selecionarHeroiNoOtimizador(exato);
-      } else if (val.trim() && !otimHeroisDaBusca(val).length) {
-        otimDesmarcarHeroi();
+      // Campo apagado: fica sem herói. Procurar um "exato" para o texto vazio
+      // achava quem não tem nome em português (nome_pt vazio) e o escolhia.
+      if (!val.trim()) { otimDesmarcarHeroi(); return; }
+      // Escolher regrava o campo, então no meio da digitação só vale quando o
+      // nome está completo E ninguém mais casa com ele: "Ras" ainda pode virar
+      // "Ras Aventureiro" (o campo perdia o espaço e o resto entrava colado).
+      // Nos outros casos quem escolhe é o Enter, o clique ou a saída do campo.
+      const achados = otimHeroisDaBusca(val);
+      if (!achados.length) otimDesmarcarHeroi();
+      else if (achados.length === 1 && [achados[0].nome, achados[0].nome_pt].some(n => normalizarTexto(n) === normalizarTexto(val))) {
+        selecionarHeroiNoOtimizador(achados[0]);
       }
     });
 
@@ -1011,19 +1008,32 @@ async function carregarHeroisNoSeletor() {
       }
     });
 
-    // Ao perder o foco (blur)
+    // Ao sair do campo, o herói digitado é escolhido. Se quem tirou o foco foi
+    // um clique, a hora certa é o soltar do botão: antes dele a página se mexe
+    // (o campo de cópia aparece ou some) e o clique erra o alvo; depois, o
+    // filtro clicado iria para a configuração do herói anterior.
+    // Nem todo apertar tem soltar (barra de rolagem, arrasto): a tecla seguinte
+    // ou o mouse andando já sem botão também encerram a espera.
+    const fimDoClique = ["mouseup", "dragend", "keydown", "mousemove"];
+    const pararDeEsperar = () => fimDoClique.forEach(t => document.removeEventListener(t, sairDoCampo, true));
+    function sairDoCampo(e) {
+      if (e?.type === "mousemove" && e.buttons) return;
+      pararDeEsperar();
+      autoResolverHeroi();
+      if (dropdown) dropdown.classList.add("oculto");
+    }
+    // o blur de um clique vem na mesma tarefa do mousedown; depois dela não vale
+    let apertado = null;
+    document.addEventListener("mousedown", (e) => { apertado = e.target; setTimeout(() => { apertado = null; }); }, true);
+    buscaIn.addEventListener("focus", pararDeEsperar);
     buscaIn.addEventListener("blur", () => {
       otimCancelarListaAgendada();
-      setTimeout(() => {
-        if (!buscaIn.value.trim()) {
-          feEstado.heroiSelecionado = null;
-          atualizarHeroiBaseOtimizador();
-        } else {
-          autoResolverHeroi();
-        }
-        if (dropdown) dropdown.classList.add("oculto");
-      }, 250);
+      // <select> abre a lista nativa no apertar: ali o valor já tem de estar certo
+      if (apertado && !apertado.closest?.("select")) fimDoClique.forEach(t => document.addEventListener(t, sairDoCampo, true));
+      else sairDoCampo();
     });
+    // clicar na lista (itens, "Tentar de novo", barra de rolagem) não tira o foco
+    dropdown?.addEventListener("mousedown", (e) => e.preventDefault());
 
     if (btnLimpar) {
       btnLimpar.addEventListener("click", (e) => {
@@ -2927,22 +2937,57 @@ function otimCancelarBusca(avisar=false, restaurar=true) {
       // Espera a identificação mesmo se o usuário cancelou durante o POST;
       // abortar esse POST perderia a possibilidade de cancelar no servidor.
       const d=await exec.inicio;
-      if(!d?.id) return;
-      const url='/api/otimizador/buscas/'+encodeURIComponent(d.id);
-      await fetch(url,{method:'DELETE',keepalive:true,signal:AbortSignal.timeout(5000)});
-      for(let i=0;i<12;i++) {
-        const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(5000)}); const estado=await r.json();
-        if(estado.estado!=='executando') break;
-        await new Promise(resolve=>setTimeout(resolve,100));
-      }
+      if(d?.id) await otimEncerrarNoServidor(d.id);
     } catch { /* O limite de tempo também encerra buscas desconectadas. */ }
   })();
   return otimCancelamento;
+}
+
+/** Cancela a busca no servidor e espera ela parar de fato. Nunca lança. */
+async function otimEncerrarNoServidor(ident) {
+  try {
+    const url='/api/otimizador/buscas/'+encodeURIComponent(ident);
+    await fetch(url,{method:'DELETE',keepalive:true,signal:AbortSignal.timeout(5000)});
+    for(let i=0;i<12;i++) {
+      const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(5000)}); const estado=await r.json();
+      if(estado.estado!=='executando') break;
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+  } catch { /* O limite de tempo também encerra buscas desconectadas. */ }
 }
 window.otimCancelarBusca=otimCancelarBusca;
 window.addEventListener('pagehide',()=>{
   if(otimExecucao?.id) fetch('/api/otimizador/buscas/'+encodeURIComponent(otimExecucao.id),{method:'DELETE',keepalive:true}).catch(()=>{});
 });
+
+// Quanto tempo sem resposta a tela aguenta antes de desistir da busca. Sem
+// contato o servidor a cancela em ~30 s e guarda o que achou por mais 180 s:
+// insistir até perto disso recupera a busca ou, no mínimo, as builds parciais.
+const OTIM_SEM_RESPOSTA_MAX = 200000;
+
+/** Uma consulta de progresso. `null` é falha passageira (rede, prazo, 5xx,
+ *  página de erro no lugar do JSON): a busca segue no servidor. */
+async function otimConsultarBusca(ident) {
+  try {
+    const r = await fetch('/api/otimizador/buscas/' + encodeURIComponent(ident), { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (r.status === 404) return { estado: 'sumiu' };
+    const estado = await r.json();
+    return r.ok && estado?.estado ? estado : null;
+  } catch { return null; }
+}
+
+/** Segura a tela acesa durante a busca completa (até 10 min): celular que apaga
+ *  a tela suspende a página, e sem consulta o servidor cancela a busca. Quem não
+ *  tem o recurso, ou está com ele bloqueado, segue sem. */
+async function otimManterTelaAcesa(exec) {
+  if (exec.pedindoTela || (exec.tela && !exec.tela.released) || document.visibilityState !== 'visible' || !navigator.wakeLock) return;
+  exec.pedindoTela = true;
+  try {
+    exec.tela = await navigator.wakeLock.request('screen');
+    if (exec.encerrada) exec.tela.release().catch(() => {});
+    exec.pedindoTela = false;
+  } catch { /* recusado (economia de bateria): não insiste a cada consulta */ }
+}
 
 async function executarBusca() {
   const btn = $("otim-btn-calcular");
@@ -3025,6 +3070,9 @@ async function executarBusca() {
   otimSalvarConfiguracao();
 
   try {
+    // Antes do envio: o Safari só aceita o pedido logo depois do toque, e um
+    // inventário grande em rede lenta demora mais do que isso para subir.
+    if(payload.modo==='completa') otimManterTelaAcesa(exec);
     exec.inicio = fetch("/api/otimizador/buscar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -3035,17 +3083,35 @@ async function executarBusca() {
     if(!atual()) return;
     if(d.id) {
       exec.id=d.id;
+      let semResposta=0;
       while(atual()) {
-        const r=await fetch('/api/otimizador/buscas/'+encodeURIComponent(d.id),{cache:'no-store',signal:AbortSignal.timeout(10000)});
-        const estado=await r.json();
+        if(payload.modo==='completa') otimManterTelaAcesa(exec);
+        const inicioDaVolta=Date.now();
+        const estado=await otimConsultarBusca(d.id);
         if(!atual()) return;
-        if(!r.ok) throw new Error(estado.erro || 'Busca indisponível');
+        const progresso=$("otim-progresso");
+        if(!estado) {
+          if(progresso) progresso.textContent=en?'Connection dropped. Reconnecting to recover the search…':'A conexão caiu. Reconectando para recuperar a busca…';
+          await new Promise(resolve=>setTimeout(resolve,1500));
+          // página suspensa: a volta "dura" o tempo em que ela dormiu, e isso
+          // não é tempo tentando falar com o servidor
+          semResposta+=Math.min(Date.now()-inicioDaVolta,12000);
+          if(semResposta>OTIM_SEM_RESPOSTA_MAX) throw new Error('Sem resposta do servidor');
+          continue;
+        }
+        semResposta=0;
+        if(estado.estado==='sumiu') {
+          d={ok:false,httpOk:true,erro:en?'The server no longer has this search (the page lost contact for too long or the site restarted). Run it again.':'O servidor não tem mais esta busca (a página ficou tempo demais sem contato ou o site reiniciou). Rode de novo.'};
+          break;
+        }
         if(estado.estado!=='executando') {
-          d={ok:estado.estado==='concluida',httpOk:true,resultado:estado.resultado,erro:estado.resultado?.erro};
+          // Cancelada aqui é sempre por falta de contato (quem cancela pelo botão
+          // já saiu do laço): o servidor guarda as builds achadas até ali.
+          const parcial=estado.estado==='cancelada' && Array.isArray(estado.resultado?.builds);
+          d={ok:estado.estado==='concluida'||parcial,httpOk:true,resultado:estado.resultado,erro:estado.resultado?.erro};
           break;
         }
         const p=estado.progresso || {};
-        const progresso=$("otim-progresso");
         if(progresso) {
           const passaram = p.aprovadas ? ` · ${otimNum(p.aprovadas)} ${en?'passed the filters':'passaram nos filtros'}` : '';
           const completa = payload.modo === 'completa'
@@ -3070,6 +3136,10 @@ async function executarBusca() {
   } catch (err) {
     if(!atual()) return;
     console.error("Erro na busca do otimizador:", err);
+    // Desistiu de uma busca que segue no servidor: encerra lá, e a próxima
+    // espera esse encerramento em vez de ouvir "a anterior está encerrando".
+    // Só um instante: com a rede pendurada, o clique ficaria 5 s sem reação.
+    if(exec.id) otimCancelamento=Promise.race([otimEncerrarNoServidor(exec.id),new Promise(resolve=>setTimeout(resolve,1500))]);
     resBox.innerHTML = `
       <div class="aviso-vazio-card" style="border-color:#ef444466;">
         <div class="vazio-icon">⚠️</div>
@@ -3077,6 +3147,8 @@ async function executarBusca() {
         <p>${en?'Could not complete the request. Try again.':'Não foi possível concluir a solicitação. Tente novamente.'}</p>
       </div>`;
   } finally {
+    exec.encerrada=true;
+    exec.tela?.release().catch(()=>{});
     if(atual()) { otimExecucao=null; otimEstadoBotoes(false); }
   }
 }
@@ -3186,7 +3258,7 @@ function renderizarBusca(resultado, dadosHeroi) {
   const motivoParada = busca.motivo_interrupcao === 'memoria'
     ? (en ? 'memory limit' : 'limite de memória')
     : busca.motivo_interrupcao === 'cancelada'
-      ? (en ? 'cancellation' : 'cancelamento')
+      ? (en ? 'loss of contact with this page (screen off or connection dropped)' : 'falta de contato com esta página (tela apagada ou conexão perdida)')
       : (en ? 'time limit' : 'limite de tempo');
   const atual = resultado.build_atual || null;
   const ordenarPor = resultado.ordenar_por || "cp";

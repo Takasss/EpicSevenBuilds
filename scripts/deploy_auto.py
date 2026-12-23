@@ -20,7 +20,9 @@ própria (`.publicado-privado`); hoje isso fica desligado, porque o repositório
 privado é só de testes.
 
 Uma publicação que falhou não é repetida a cada rodada: ela espera um commit
-novo no `main` ou uma hora, para não encher o canal de avisos iguais.
+novo no `main` ou uma hora, para não encher o canal de avisos iguais. Se os
+arquivos chegaram e só o site não respondeu no fim, o aviso diz isso, nada é
+republicado e as rodadas seguintes avisam quando ele voltar.
 
 Configuração, no `.publicar.json` do clone (fora do git), além do que o
 `publicar.py` já lê:
@@ -76,9 +78,15 @@ def commit_no_ar(pasta, marca=".publicado"):
 
 def decidir(remoto, no_ar, estado, agora):
     """O que fazer nesta rodada: "nada", "esperar" (falhou há pouco com este
-    mesmo commit) ou "publicar"."""
+    mesmo commit, ou ele já esteve no servidor e foi tirado de lá) ou
+    "publicar"."""
     if not remoto or remoto == no_ar:
         return "nada"
+    # Este commit chegou ao servidor e a conferência não passou. Se a marca
+    # recuou, alguém voltou o backup: publicar de novo derrubaria o site outra
+    # vez. Só um commit novo sai daqui.
+    if estado.get("commit") == remoto and estado.get("resultado") in ("sem resposta", "sem confirmação"):
+        return "esperar"
     if (estado.get("commit") == remoto and estado.get("resultado") == "falhou"
             and agora - estado.get("quando", 0) < ESPERA_DEPOIS_DE_FALHA):
         return "esperar"
@@ -92,7 +100,44 @@ def resumo_da_saida(saida):
     return marcantes, linhas[-6:]
 
 
-def mensagem(ok, commit, titulo, autor, versao, saida, nome=""):
+def resultado_da_publicacao(ok, chegou, saida):
+    """"ok"; "falhou" (o site segue na versão anterior); ou, quando os arquivos
+    novos já chegaram e só a conferência do fim não passou, "sem resposta" (o
+    endereço não respondeu) ou "sem confirmação" (o resto, como o painel que não
+    foi derrubado)."""
+    if ok:
+        return "ok"
+    if not chegou:
+        return "falhou"
+    return "sem resposta" if "o site não respondeu" in saida else "sem confirmação"
+
+
+def site_responde(url):
+    try:
+        pedido = urllib.request.Request(url, headers={"User-Agent": "deploy_auto.py"})
+        with urllib.request.urlopen(pedido, timeout=10) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def guardar(estados, chave, commit, resultado):
+    """Grava o resultado da rodada. `fora` marca que o site ficou sem responder:
+    continua lá se a tentativa seguinte falhar (ela não mexeu no site) e some
+    quando uma publicação passa pela conferência do endereço."""
+    novo = {"commit": commit, "resultado": resultado, "quando": time.time()}
+    if resultado == "sem resposta" or (resultado == "falhou" and estados.get(chave, {}).get("fora")):
+        novo["fora"] = True
+    estados[chave] = novo
+    ESTADO.write_text(json.dumps(estados), encoding="utf-8")
+
+
+def site_fora(estados):
+    """O site é um só: vale a marca de qualquer um dos repositórios."""
+    return any(e.get("fora") for e in estados.values())
+
+
+def mensagem(ok, commit, titulo, autor, versao, saida, nome="", chegou=False, fora=False):
     marcantes, fim = resumo_da_saida(saida)
     curto = commit[:7]
     if nome:
@@ -104,7 +149,12 @@ def mensagem(ok, commit, titulo, autor, versao, saida, nome=""):
         if marcantes:
             texto += "\n" + "\n".join(f"• {l}" for l in marcantes[:10])
     else:
-        texto = f"❌ **A publicação de `{curto}` falhou** ({titulo}, {autor}). O site continua na versão anterior."
+        if chegou:
+            texto = (f"🚨 **Os arquivos de `{curto}` já estão no servidor, mas a conferência não passou** ({titulo}, {autor}). "
+                     "O site pode estar fora do ar ou ainda com o código antigo; confira.")
+        else:
+            texto = f"❌ **A publicação de `{curto}` falhou** ({titulo}, {autor}). "
+            texto += "O site segue com o código de antes, que não estava respondendo." if fora else "O site continua na versão anterior."
         texto += "\n```\n" + "\n".join(fim)[-1500:] + "\n```"
     return texto[:1900]
 
@@ -188,14 +238,32 @@ def alvos(cfg):
     return lista
 
 
+def conferir_volta(cfg, alvo, chave, estados):
+    """Depois de um deploy em que o site não respondeu, avisa quando ele volta,
+    haja ou não commit novo. O resultado guardado não muda: é ele que impede o
+    `decidir` de republicar por cima de um backup restaurado. O aviso diz quais
+    arquivos estão no servidor, não qual código está rodando, que daqui não dá
+    para saber."""
+    if not estados.get(chave, {}).get("fora") or not site_responde(cfg.get("url")):
+        return False
+    no_ar = f"{alvo['nome']} {(commit_no_ar(cfg['pasta'], alvo['marca']) or '?')[:7]}".strip()
+    registrar(f"{chave}: o site voltou a responder; arquivos de {no_ar}")
+    del estados[chave]["fora"]
+    ESTADO.write_text(json.dumps(estados), encoding="utf-8")
+    avisar(cfg.get("webhook"), f"✅ O site voltou a responder. Arquivos no servidor: `{no_ar}`. Se a mudança era em "
+           "Python, confira se o painel reiniciou: a aba Sobre mostra os arquivos, não o código em execução.")
+    return True
+
+
 def publicar_alvo(cfg, alvo, estados):
     repo, chave = alvo["repo"], alvo["nome"] or "publico"
+    voltou = conferir_volta(cfg, alvo, chave, estados)
     git("fetch", "--quiet", "origin", RAMO, repo=repo)
     remoto = git("rev-parse", f"origin/{RAMO}", repo=repo)
     no_ar = commit_no_ar(cfg["pasta"], alvo["marca"])
     o_que = decidir(remoto, no_ar, estados.get(chave, {}), time.time())
     if o_que != "publicar":
-        return o_que
+        return "voltou" if voltou else o_que
 
     # O publicar.py roda sempre do clone público (é ele que tem o script e o
     # .publicar.json); o privado só entra com --repo.
@@ -209,10 +277,9 @@ def publicar_alvo(cfg, alvo, estados):
     falhou = rodar_testes(repo)
     if falhou:
         registrar(f"{chave}: TESTES FALHARAM em {remoto[:10]}; nada publicado\n{falhou}")
-        estados[chave] = {"commit": remoto, "resultado": "falhou", "quando": time.time()}
-        ESTADO.write_text(json.dumps(estados), encoding="utf-8")
-        avisar(cfg.get("webhook"), mensagem(False, remoto, titulo, autor, versao,
-                                            "os testes falharam:\n" + falhou, alvo["nome"]))
+        guardar(estados, chave, remoto, "falhou")
+        avisar(cfg.get("webhook"), mensagem(False, remoto, titulo, autor, versao, "os testes falharam:\n" + falhou,
+                                            alvo["nome"], fora=site_fora(estados)))
         return "testes falharam"
     registrar(f"{chave}: publicando {remoto[:10]} ({no_ar and no_ar[:10]} no ar)")
     r = subprocess.run([sys.executable, str(RAIZ / "scripts" / "publicar.py"), "--enviar", "--commit", remoto,
@@ -220,12 +287,16 @@ def publicar_alvo(cfg, alvo, estados):
                        cwd=RAIZ, capture_output=True, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     saida = (r.stdout + r.stderr).decode("utf-8", "replace")
     ok = r.returncode == 0
+    # O publicar.py grava a marca antes de conferir o endereço e o reinício.
+    # Falha com a marca já no commit novo é código novo no servidor: dizer que o
+    # site "continua na versão anterior" atrasava o conserto com ele fora do ar.
+    chegou = not ok and commit_no_ar(cfg["pasta"], alvo["marca"]) == remoto
+    resultado = resultado_da_publicacao(ok, chegou, saida)
     registrar(saida.strip())
-    registrar(f"{chave}: {'publicado' if ok else 'FALHOU'}: {remoto[:10]}")
-    estados[chave] = {"commit": remoto, "resultado": "ok" if ok else "falhou", "quando": time.time()}
-    ESTADO.write_text(json.dumps(estados), encoding="utf-8")
-    avisar(cfg.get("webhook"), mensagem(ok, remoto, titulo, autor, versao, saida, alvo["nome"]))
-    return "publicado" if ok else "falhou"
+    registrar(f"{chave}: {'publicado' if ok else resultado.upper()}: {remoto[:10]}")
+    guardar(estados, chave, remoto, resultado)
+    avisar(cfg.get("webhook"), mensagem(ok, remoto, titulo, autor, versao, saida, alvo["nome"], chegou, site_fora(estados)))
+    return "publicado" if ok else resultado
 
 
 def rodada():

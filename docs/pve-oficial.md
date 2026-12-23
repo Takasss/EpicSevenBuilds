@@ -18,7 +18,7 @@ temporada da origem.
 ## Coleta
 
 A coleta é feita pelo `scripts/collect_pve.py`, com um orçamento de requisições
-por execução (800 na rotina). A rotina `windows/atualizar_dados.py` o chama por
+por execução (1.800 na rotina). A rotina `windows/atualizar_dados.py` o chama por
 último, respeitando intervalo mínimo de 7 horas (ela roda às 05h, 13h e 21h).
 O período é descoberto na fonte (`last-update-time`), sem supor que a atualização
 aconteça na terça ou quinta. A Expedição não tem esse endpoint (404) e usa o
