@@ -85,6 +85,8 @@ function otimCarregarConfiguracao() {
   try {salvo=JSON.parse(localStorage.getItem(key)||'null');} catch {}
   const bonus=$('otim-bonus-grid');
   if(bonus) {
+    // os campos são refeitos: quem acabou de clicar num deles continua nele
+    const focado=bonus.contains(document.activeElement)?document.activeElement.id:'';
     bonus.replaceChildren(...OTIM_BONUS.map(([k,pt,en,campo])=>{
       const label=document.createElement('label');label.textContent=ehIngles()?en:pt;
       const input=document.createElement('input');input.id='otim-bonus-'+k;input.type='number';input.step='any';
@@ -94,6 +96,7 @@ function otimCarregarConfiguracao() {
       input.onchange=()=>{input.dataset.editado='1';otimAgendarBusca();};
       label.append(input);return label;
     }));
+    if(focado) { $(focado)?.focus(); $(focado)?.select(); }
   }
   const proteger=$('otim-proteger-herois');
   if(proteger) {

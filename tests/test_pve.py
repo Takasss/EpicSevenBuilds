@@ -1,3 +1,4 @@
+import re
 import tempfile
 import time
 from pathlib import Path
@@ -278,3 +279,13 @@ class PveTests(unittest.TestCase):
         with patch.object(pve,'compact') as compact:
             self.assertEqual(collect(max_requests=0,path=self.db,seed_tasks=False)['pruned_team_snapshots'],0)
         compact.assert_not_called()
+
+
+class OrcamentoDaRotinaTests(unittest.TestCase):
+    def test_as_passadas_da_semana_cobrem_uma_publicacao_inteira(self):
+        """A Stove publica toda semana e a fila recomeça: com 800 consultas por
+        passada, os times do Abismo nunca terminavam."""
+        texto=(Path(__file__).resolve().parent.parent/'windows'/'atualizar_dados.py').read_text(encoding='utf-8')
+        teto=int(re.search(r"'scripts\.collect_pve', '--max-requests=(\d+)'",texto)[1])
+        consultas_por_publicacao=32633   # medido na publicação de 28/10/2026
+        self.assertGreater(teto*3*7,consultas_por_publicacao*1.1)

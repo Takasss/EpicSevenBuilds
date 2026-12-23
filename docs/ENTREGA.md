@@ -157,7 +157,11 @@ sozinho. Uma tarefa no servidor confere o GitHub a cada 2 minutos; quando o
 Python** de novo e, com eles passando, chama o `publicar.py` em modo local (o
 mesmo envio, backup e reinício descritos acima). O resultado sai num canal do
 Discord. Uma publicação que falhou, nos testes ou no envio, só é tentada de
-novo com um commit novo ou depois de uma hora.
+novo com um commit novo ou depois de uma hora. Quando os arquivos novos chegam e
+só o site não responde no fim, o aviso diz isso (não é a versão anterior que está
+no servidor): nada é republicado, e outro aviso sai quando o site voltar. Esse
+commit não vai de novo para o ar nem se alguém voltar os arquivos do backup; só
+um commit novo publica.
 
 Por isso o `main` é protegido: toda mudança entra por pull request, e o pull
 request só pode ser juntado com os testes passando no GitHub

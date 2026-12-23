@@ -49,10 +49,12 @@
       results.append(el('p', 'search-empty', tr('Carregando personagens…', 'Loading heroes…'))); return;
     }
     if (state === 'error') { retryMessage(results); return; }
-    // Ordena pelo nome que aparece na tela: o catálogo vem no alfabeto do inglês,
-    // e em português os sete primeiros sairiam fora de ordem.
+    // Nome exato primeiro, depois quem começa pelo termo; o resto vai pelo nome
+    // que aparece na tela (o catálogo vem no alfabeto do inglês). O Enter abre o
+    // primeiro, então a ordem decide para onde ele leva.
     const matches = heroes.filter(h => correspondeBusca(query, h.nome, h.nome_pt, h.apelidos))
-      .sort((a, b) => nomeHeroi(a.nome).localeCompare(nomeHeroi(b.nome), 'pt-BR')).slice(0, 7);
+      .sort((a, b) => (pesoNaBuscaDeHeroi(query, b) - pesoNaBuscaDeHeroi(query, a))
+        || nomeHeroi(a.nome).localeCompare(nomeHeroi(b.nome), 'pt-BR')).slice(0, 7);
     if (!matches.length) {
       results.append(el('p', 'search-empty', tr('Nenhum personagem encontrado. Tente outro nome.', 'No heroes found. Try another name.'))); return;
     }

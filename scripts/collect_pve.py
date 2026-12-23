@@ -120,6 +120,8 @@ def main():
     result=collect(args.max_requests,rankings_only=args.rankings_only,modes=args.modes)
     marker.write_text(datetime.now(timezone.utc).isoformat(),encoding='utf-8')
     print(json.dumps(result,ensure_ascii=True))
+    if 'pending' in result:
+        print(f"PvE: {result['pending']} tarefas ainda na fila depois desta passada (cada uma pode custar várias consultas).")
     # A coleta das outras modalidades valeu, mas a rotina precisa saber que
     # alguma ficou sem preparo: a saída diferente de zero vai para o log dela.
     if result.get('seed_failed'):

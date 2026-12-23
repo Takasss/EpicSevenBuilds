@@ -46,6 +46,12 @@ class Decisao(unittest.TestCase):
         agora = 1000 + deploy.ESPERA_DEPOIS_DE_FALHA + 1
         self.assertEqual(deploy.decidir("def", "abc", estado, agora), "publicar")
 
+    def test_commit_que_ja_chegou_nao_volta_por_cima_do_backup_restaurado(self):
+        for resultado in ("sem resposta", "sem confirmação"):
+            estado = {"commit": "def", "resultado": resultado, "quando": 0}
+            self.assertEqual(deploy.decidir("def", "abc", estado, 10**9), "esperar", resultado)
+            self.assertEqual(deploy.decidir("ghi", "abc", estado, 1), "publicar", resultado)
+
     def test_commit_novo_depois_de_falha_nao_espera(self):
         estado = {"commit": "def", "resultado": "falhou", "quando": 1000}
         self.assertEqual(deploy.decidir("ghi", "abc", estado, 1060), "publicar")
@@ -70,6 +76,101 @@ class Mensagem(unittest.TestCase):
     def test_mensagem_cabe_no_limite_do_discord(self):
         texto = deploy.mensagem(False, "c" * 40, "x" * 500, "y", "", "z" * 10000)
         self.assertLessEqual(len(texto), 2000)
+
+
+class SiteQueNaoSobe(unittest.TestCase):
+    """O publicar.py troca os arquivos e grava a marca antes de conferir o
+    endereço: se o site não sobe, dizer que ele "continua na versão anterior"
+    é falso, e nada avisava quando ele voltava."""
+
+    def setUp(self):
+        pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(pasta.cleanup)
+        self.site = Path(pasta.name)
+        self.cfg = {"host": "local", "pasta": str(self.site), "url": "http://site.invalid/", "webhook": "x"}
+        self.alvo = {"nome": "", "repo": self.site, "marca": ".publicado", "extra": []}
+        self.estados, self.avisos, self.chamadas = {}, [], 0
+        self.marcar("velho")
+        self.saida, self.troca_marca, self.remoto, self.testes = "", True, "novo", ""
+        for nome, valor in {"git": lambda *a, **k: self.remoto if a[0] == "rev-parse" else "texto",
+                            "rodar_testes": lambda repo: self.testes, "registrar": lambda t: None,
+                            "ESTADO": self.site / "estado.json",
+                            "avisar": lambda w, t: self.avisos.append(t)}.items():
+            p = mock.patch.object(deploy, nome, valor); p.start(); self.addCleanup(p.stop)
+        p = mock.patch.object(deploy.subprocess, "run", self.publicar); p.start(); self.addCleanup(p.stop)
+
+    def marcar(self, commit):
+        (self.site / ".publicado").write_text(json.dumps({"commit": commit}), encoding="utf-8")
+
+    def publicar(self, *args, **kwargs):
+        self.chamadas += 1
+        if self.troca_marca:
+            self.marcar(self.remoto)
+        return subprocess.CompletedProcess(args, 1, self.saida.encode("utf-8"), b"")
+
+    def rodada(self, responde=False):
+        with mock.patch.object(deploy, "site_responde", lambda url: responde):
+            return deploy.publicar_alvo(self.cfg, self.alvo, self.estados)
+
+    def test_avisa_que_o_codigo_novo_ja_esta_la_e_depois_que_voltou(self):
+        self.saida = "o site não respondeu em http://site.invalid/: confira o servidor; o backup está em X"
+        self.assertEqual(self.rodada(), "sem resposta")
+        self.assertNotIn("versão anterior", self.avisos[0])
+        self.assertIn("já estão no servidor", self.avisos[0])
+        self.assertIn("o backup está em X", self.avisos[0])
+        self.assertEqual(self.rodada(), "nada")            # segue fora: não repete o aviso
+        self.assertEqual(len(self.avisos), 1)
+        self.assertEqual(self.rodada(responde=True), "voltou")
+        self.assertIn("voltou a responder", self.avisos[1])
+        self.assertEqual(self.rodada(responde=True), "nada")
+        self.assertEqual((len(self.avisos), self.chamadas), (2, 1))   # e nunca republica
+
+    def test_backup_restaurado_nao_e_desfeito_pelo_deploy(self):
+        self.saida = "o site não respondeu em http://site.invalid/"
+        self.rodada()
+        self.marcar("velho")                                # o backup traz a marca antiga junto
+        self.assertEqual(self.rodada(responde=True), "voltou")
+        self.assertIn("`velho`", self.avisos[1])            # diz o que está lá, não o commit que caiu
+        self.assertEqual(self.rodada(responde=True), "esperar")
+        self.assertEqual(self.chamadas, 1)
+        self.remoto = "conserto"
+        self.rodada()
+        self.assertEqual(self.chamadas, 2)
+
+    def test_conserto_que_falha_nos_testes_nao_apaga_o_acompanhamento(self):
+        self.saida = "o site não respondeu em http://site.invalid/"
+        self.rodada()
+        self.remoto, self.testes = "conserto", "test_x: a"
+        self.assertEqual(self.rodada(), "testes falharam")
+        self.assertIn("não estava respondendo", self.avisos[1])
+        self.assertNotIn("versão anterior", self.avisos[1])
+        self.assertEqual(self.rodada(responde=True), "voltou")
+        self.assertIn("voltou a responder", self.avisos[2])
+        self.assertEqual(self.rodada(responde=True), "esperar")
+        self.assertEqual(len(self.avisos), 3)
+
+    def test_aviso_do_privado_diz_de_quem_e_e_sabe_que_o_publico_derrubou_o_site(self):
+        self.saida = "o site não respondeu em http://site.invalid/"
+        self.rodada()
+        self.alvo, self.testes = {**self.alvo, "nome": "privado", "marca": ".publicado-privado"}, "test_x: a"
+        self.assertEqual(self.rodada(), "testes falharam")
+        self.assertIn("não estava respondendo", self.avisos[1])
+        self.estados["privado"]["fora"] = True
+        (self.site / ".publicado-privado").write_text('{"commit": "abc1234def"}', encoding="utf-8")
+        self.rodada(responde=True)
+        self.assertIn("`privado abc1234`", self.avisos[2])
+
+    def test_reinicio_nao_confirmado_nao_vira_aviso_de_que_voltou(self):
+        self.saida = "site respondendo\narquivos de novo no servidor, mas o reinício do painel não foi confirmado"
+        self.assertEqual(self.rodada(), "sem confirmação")
+        self.assertIn("já estão no servidor", self.avisos[0])
+        self.assertEqual(self.rodada(responde=True), "nada")
+
+    def test_falha_antes_da_marca_continua_dizendo_versao_anterior(self):
+        self.saida, self.troca_marca = "erro: tar falhou", False
+        self.assertEqual(self.rodada(), "falhou")
+        self.assertIn("versão anterior", self.avisos[0])
+        self.assertEqual(self.rodada(), "esperar")
 
 
 class MarcaDoServidor(unittest.TestCase):

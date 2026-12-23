@@ -296,7 +296,10 @@ function tmMontarEventosFixos() {
   for (const item of menuModelos.querySelectorAll("[data-modelo]")) {
     item.onclick = () => {
       const mod = TM_MODELOS[item.dataset.modelo];
-      if (mod) {
+      // o rascunho é regravado na hora: sem perguntar, um clique para "ver" o
+      // modelo apagava a lista montada, e nem o F5 a trazia de volta
+      const temHeroi = tmEstado.tiers.some(t => (t.itens || []).length);
+      if (mod && (!temHeroi || confirm(T("Trocar de modelo tira das linhas os heróis que você já colocou. Continuar?")))) {
         tmEstado.tiers = JSON.parse(JSON.stringify(mod.tiers));
         tmSalvarRascunho();
         tmRenderizar();

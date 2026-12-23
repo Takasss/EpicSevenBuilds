@@ -18,8 +18,11 @@ STEPS = [
     ('scripts.download_animations',),
     ('scripts.update_builds_media', '--artes', '--miniaturas'),
     ('scripts.check_languages',),
-    # Por último: um 429 da Stove não atrasa as etapas do site.
-    ('scripts.collect_pve', '--max-requests=800', '--min-hours=7'),
+    # Por último: um 429 da Stove não atrasa as etapas do site. Uma publicação
+    # inteira passa de 32 mil consultas e a Stove publica toda semana: 1.800 em
+    # três passadas por dia dão 37.800 (800 davam 16.800, e os times do Abismo
+    # nunca terminavam). Com a fila vazia, a passada quase não consulta.
+    ('scripts.collect_pve', '--max-requests=1800', '--min-hours=7'),
 ]
 
 
