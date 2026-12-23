@@ -639,8 +639,10 @@ async def _nomes_do_jogo(session: aiohttp.ClientSession) -> list:
 
     nomes = set(GLOSSARIO_PT)
     try:
-        nomes.update(await e7_api.get_hero_catalog(session))
-        nomes.update(await e7_api.get_artifact_catalog(session))
+        # espera a lista nova: ela é montada uma vez só por execução, e a cópia
+        # vencida deixaria de fora justo o herói que a nota está lançando
+        nomes.update(await e7_api.get_hero_catalog(session, esperar=True))
+        nomes.update(await e7_api.get_artifact_catalog(session, esperar=True))
     except Exception:
         pass
 

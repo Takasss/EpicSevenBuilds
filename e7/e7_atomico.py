@@ -45,9 +45,14 @@ def codificar_json(dados, **kwargs) -> bytes:
 
 def gravar_json(destino, dados, **kwargs) -> None:
     """Grava `dados` em `destino` de forma atômica (tmp único + replace)."""
+    gravar_bytes(destino, codificar_json(dados, **kwargs))
+
+
+def gravar_bytes(destino, conteudo: bytes) -> None:
+    """A parte do disco de `gravar_json`, para quem precisa codificar com uma
+    trava na mão e gravar já sem ela."""
     destino = Path(destino)
     destino.parent.mkdir(parents=True, exist_ok=True)
-    conteudo = codificar_json(dados, **kwargs)
     tmp = destino.with_name(f"{destino.name}.{secrets.token_hex(4)}.tmp")
     try:
         with open(tmp, "wb") as f:

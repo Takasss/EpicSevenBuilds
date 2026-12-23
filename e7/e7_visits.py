@@ -50,8 +50,13 @@ _sujo = False
 # O waitress atende com várias threads e tudo aqui mexe no mesmo dicionário: o
 # `json.dump` de uma percorria o conjunto de únicos enquanto outra acrescentava
 # uma marca, e o "Set changed size during iteration" subia até a abertura da
-# página, que respondia 500. Reentrante porque `registrar` chama `_gravar`.
+# página, que respondia 500. Só protege a memória: ninguém vai ao disco com ela
+# na mão (fora a primeira leitura), porque a abertura do site e o pulso de
+# presença esperam por ela.
 _trava = threading.RLock()
+# Uma gravação por vez. Quem precisa das duas pega esta primeiro: na ordem
+# contrária, uma gravação antiga e lenta terminaria por cima de uma mais nova.
+_trava_gravacao = threading.Lock()
 
 
 def _sob_trava(f):
@@ -194,23 +199,44 @@ def _para_json(obj):
     raise TypeError(f"{type(obj).__name__} não é serializável em JSON")
 
 
-@_sob_trava
-def _gravar(forcar: bool = False) -> None:
-    global _ultima_gravacao, _sujo
-    if not _sujo:
-        return
-    agora = time.time()
-    if not forcar and agora - _ultima_gravacao < INTERVALO_GRAVACAO:
-        return
+def _deve_gravar(forcar: bool) -> bool:
+    return _sujo and (forcar or time.time() - _ultima_gravacao >= INTERVALO_GRAVACAO)
 
-    dados = _carregar()
-    _podar(dados)
+
+def _gravar(forcar: bool = False) -> None:
+    """Grava o que estiver pendente. Chamar sem a `_trava` na mão.
+
+    Com a gravação dentro da `_trava`, um disco lento segurava a abertura do
+    site e o pulso de todo mundo até o arquivo sair."""
+    global _ultima_gravacao, _sujo
+    # Quem força (a saída do processo) espera a gravação em curso mesmo sem
+    # nada pendente: a pendência é baixada antes do disco, e sair no meio
+    # perderia o que está sendo gravado.
+    if not forcar and not _deve_gravar(forcar):
+        return
+    # O visitante não espera a gravação de outro: o que ele contou fica
+    # pendente e sai na próxima, no máximo 10 s depois (ver `_gravador`).
+    if not _trava_gravacao.acquire(blocking=forcar):
+        return
     try:
-        e7_atomico.gravar_json(VISITAS_PATH, dados, default=_para_json)
-        _ultima_gravacao = agora
-        _sujo = False
-    except OSError:
-        pass
+        with _trava:
+            if not _deve_gravar(forcar):
+                return          # outra thread gravou enquanto esta chegava
+            dados = _carregar()
+            _podar(dados)
+            conteudo = e7_atomico.codificar_json(dados, default=_para_json)
+            # visita contada daqui em diante volta a marcar pendência
+            _sujo = False
+            _ultima_gravacao = time.time()
+        try:
+            e7_atomico.gravar_bytes(VISITAS_PATH, conteudo)
+        except BaseException as e:
+            with _trava:
+                _sujo = True
+            if not isinstance(e, OSError):
+                raise
+    finally:
+        _trava_gravacao.release()
 
 
 def eh_robo(user_agent: str) -> bool:
@@ -287,7 +313,6 @@ def _aba_valida(aba) -> str:
     return aba if isinstance(aba, str) and aba in ABAS_DO_SITE else ""
 
 
-@_sob_trava
 def presenca(ip: str, user_agent: str, aba=None, aberturas=None, saindo=False,
              herois=None, heroi_valido=None) -> None:
     """Pulso de uma aba aberta no site público.
@@ -303,12 +328,19 @@ def presenca(ip: str, user_agent: str, aba=None, aberturas=None, saindo=False,
     visitante, é o painel sendo mexido."""
     if eh_robo(user_agent) or eh_local(ip):
         return
-    if isinstance(aberturas, dict) and aberturas:
-        _registrar_aberturas(ip, user_agent, aberturas)
-    if isinstance(herois, dict) and herois and heroi_valido:
-        _registrar_herois(ip, user_agent, herois, heroi_valido)
-    if saindo:
-        return
+    contou = False
+    with _trava:
+        if isinstance(aberturas, dict) and aberturas:
+            contou = _registrar_aberturas(ip, user_agent, aberturas)
+        if isinstance(herois, dict) and herois and heroi_valido:
+            contou = _registrar_herois(ip, user_agent, herois, heroi_valido) or contou
+        if not saindo:
+            _marcar_presente(ip, user_agent, aba)
+    if contou:
+        _gravar_pendente()
+
+
+def _marcar_presente(ip: str, user_agent: str, aba) -> None:
     agora = time.time()
     _expirar_presentes(agora)
     marca = hashlib.sha256(f"{_sal_presenca}|{ip}|{user_agent}".encode("utf-8")).hexdigest()[:16]
@@ -317,10 +349,17 @@ def presenca(ip: str, user_agent: str, aba=None, aberturas=None, saindo=False,
     _presentes[marca] = (agora, _aba_valida(aba))
 
 
-def _registrar_aberturas(ip: str, user_agent: str, aberturas: dict) -> None:
-    """Soma as aberturas de aba do dia. Os únicos por aba usam a mesma marca
-    do dia de `registrar` (sal do dia + IP + navegador), com as mesmas
-    garantias: dá para dizer quantas pessoas abriram a aba, não quem."""
+def _gravar_pendente() -> None:
+    """Grava se já deu o intervalo; o que sobrar fica com o `_gravador`."""
+    _gravar()
+    if _sujo:
+        _gravador.garantir()
+
+
+def _registrar_aberturas(ip: str, user_agent: str, aberturas: dict) -> bool:
+    """Soma as aberturas de aba do dia; diz se contou alguma. Os únicos por aba
+    usam a mesma marca do dia de `registrar` (sal do dia + IP + navegador), com
+    as mesmas garantias: dá para dizer quantas pessoas abriram a aba, não quem."""
     global _sujo
     validas = {}
     for aba, n in aberturas.items():
@@ -328,7 +367,7 @@ def _registrar_aberturas(ip: str, user_agent: str, aberturas: dict) -> None:
             continue
         validas[aba] = min(n, TETO_ABERTURAS_POR_PULSO)
     if not validas:
-        return
+        return False
     dados = _carregar()
     marca = hashlib.sha256(f"{_sal_de_hoje(dados)}|{ip}|{user_agent}".encode("utf-8")).hexdigest()[:16]
     dia = dados["dias"].setdefault(_hoje(), {"unicos": set(), "visitas": 0})
@@ -336,9 +375,7 @@ def _registrar_aberturas(ip: str, user_agent: str, aberturas: dict) -> None:
     for aba, n in validas.items():
         _somar(abas.setdefault(aba, {"aberturas": 0, "unicos": set()}), n, marca)
     _sujo = True
-    _gravar()
-    if _sujo:
-        _gravador.garantir()
+    return True
 
 
 def _somar(conta: dict, n: int, marca: str) -> None:
@@ -347,10 +384,10 @@ def _somar(conta: dict, n: int, marca: str) -> None:
         conta["unicos"].add(marca)
 
 
-def _registrar_herois(ip: str, user_agent: str, herois: dict, heroi_valido) -> None:
-    """Soma as fichas de herói abertas no dia, por aba. Mesma marca do dia e
-    mesmas garantias de `_registrar_aberturas`; o teto vale para o pulso
-    inteiro, somando as abas."""
+def _registrar_herois(ip: str, user_agent: str, herois: dict, heroi_valido) -> bool:
+    """Soma as fichas de herói abertas no dia, por aba; diz se contou alguma.
+    Mesma marca do dia e mesmas garantias de `_registrar_aberturas`; o teto
+    vale para o pulso inteiro, somando as abas."""
     global _sujo
     validas, restante = [], TETO_HEROIS_POR_PULSO
     for aba, por_nome in herois.items():
@@ -367,7 +404,7 @@ def _registrar_herois(ip: str, user_agent: str, herois: dict, heroi_valido) -> N
             restante -= n
             validas.append((aba, nome, n))
     if not validas:
-        return
+        return False
     dados = _carregar()
     marca = hashlib.sha256(f"{_sal_de_hoje(dados)}|{ip}|{user_agent}".encode("utf-8")).hexdigest()[:16]
     dia = dados["dias"].setdefault(_hoje(), {"unicos": set(), "visitas": 0})
@@ -375,9 +412,7 @@ def _registrar_herois(ip: str, user_agent: str, herois: dict, heroi_valido) -> N
     for aba, nome, n in validas:
         _somar(por_aba.setdefault(aba, {}).setdefault(nome, {"aberturas": 0, "unicos": set()}), n, marca)
     _sujo = True
-    _gravar()
-    if _sujo:
-        _gravador.garantir()
+    return True
 
 
 @_sob_trava
@@ -391,15 +426,19 @@ def online() -> dict:
     return {"agora": len(_presentes), "janela_segundos": JANELA_ONLINE, "por_aba": por_aba}
 
 
-@_sob_trava
 def registrar(ip: str, user_agent: str) -> None:
     """Uma abertura da página pública feita por alguém de fora.
 
     Robô conhecido e acesso local (sem vir do túnel) não entram na conta."""
-    global _sujo
     if eh_robo(user_agent) or eh_local(ip):
         return
+    _contar_visita(ip, user_agent)
+    _gravar_pendente()
 
+
+@_sob_trava
+def _contar_visita(ip: str, user_agent: str) -> None:
+    global _sujo
     dados = _carregar()
     sal = _sal_de_hoje(dados)
     marca = hashlib.sha256(f"{sal}|{ip}|{user_agent}".encode("utf-8")).hexdigest()[:16]
@@ -411,11 +450,7 @@ def registrar(ip: str, user_agent: str) -> None:
     unicos = dia.get("unicos")
     if isinstance(unicos, set) and len(unicos) < TETO_UNICOS_DO_DIA:
         unicos.add(marca)
-
     _sujo = True
-    _gravar()
-    if _sujo:
-        _gravador.garantir()
 
 
 def encerrar() -> None:
@@ -426,7 +461,7 @@ def encerrar() -> None:
 # trecho antes de um restart) sai daqui: a cada 10 s, só se houver algo, e no
 # atexit. A thread nasce na primeira visita, não no import.
 _gravador = e7_atomico.GravadorPeriodico(
-    "visitas", lambda: _sujo, lambda: _gravar(forcar=True), intervalo=10.0)
+    "visitas", lambda: _sujo or _trava_gravacao.locked(), lambda: _gravar(forcar=True), intervalo=10.0)
 
 
 @_sob_trava

@@ -181,7 +181,7 @@ class CatalogoDeArtefatos(unittest.TestCase):
         catalogo = {"Sword": {"code": "ef1"}}
         atual = {"c": catalogo}
 
-        async def get(_session):
+        async def get(_session, **_k):
             return atual["c"]
 
         async def cenario():

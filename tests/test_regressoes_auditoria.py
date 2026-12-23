@@ -166,7 +166,7 @@ class ModulosTests(unittest.TestCase):
                     await e7_gg.resolver(Sessao(), "Mais Um")
             return achado
 
-        with tempfile.TemporaryDirectory() as pasta,                 patch.object(e7_gg, "NICKS_FILE", Path(pasta) / "nicks.json"),                 patch.object(busca, "_arquivo", lambda m: Path(pasta) / f"busca_{m}.json"),                 patch.dict(e7_gg._NAO_ENCONTRADOS, clear=True),                 patch.dict(busca._cache, clear=True), patch.dict(busca._indices, clear=True),                 patch.dict(busca._falhou_em, clear=True), patch.dict(busca._tarefas, clear=True),                 patch.dict(os.environ, {"EPIC7_JOGADOR_NICKNO": "", "EPIC7_JOGADOR_WORLD": ""}):
+        with tempfile.TemporaryDirectory() as pasta,                 patch.object(e7_gg, "NICKS_FILE", Path(pasta) / "nicks.json"),                 patch.object(busca, "_arquivo", lambda m: Path(pasta) / f"busca_{m}.json"),                 patch.dict(e7_gg._NAO_ENCONTRADOS, clear=True),                 patch.dict(busca._cache, clear=True),                 patch.dict(busca._falhou_em, clear=True), patch.dict(busca._tarefas, clear=True),                 patch.dict(os.environ, {"EPIC7_JOGADOR_NICKNO": "", "EPIC7_JOGADOR_WORLD": ""}):
             achado = asyncio.run(cenario())
         self.assertEqual(len(chamadas), len(e7_gg.MUNDOS))      # um download por mundo, no total
         self.assertEqual((achado["nome"], achado["nick_no"]), ("Fulano", "7"))

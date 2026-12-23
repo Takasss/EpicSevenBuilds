@@ -58,6 +58,7 @@ from e7 import e7_player
 from e7 import e7_stats
 from e7 import e7_trabalhos
 from e7 import e7_twitch
+from e7 import e7_vigia
 from e7 import e7_visits
 from e7 import e7_optimizer
 from e7.e7_optimizer_jobs import buscas as buscas_otimizador, BuscaOcupada
@@ -655,7 +656,8 @@ def _requer_dono(f):
 
 # ---- ponte para o código assíncrono (e7_api usa aiohttp) ----
 _loop = asyncio.new_event_loop()
-threading.Thread(target=_loop.run_forever, daemon=True, name="admin-loop").start()
+_thread_do_laco = threading.Thread(target=_loop.run_forever, daemon=True, name="admin-loop")
+_thread_do_laco.start()
 _session = None
 
 
@@ -808,7 +810,8 @@ def preparar():
         session = await _get_session()
         return await e7_api.get_hero_catalog(session)
 
-    _montar_indice(rodar(_prep()))
+    carimbo = _mtime_herodata()
+    _montar_indice(rodar(_prep()), carimbo)
     print(f"📚 Índice pronto: {len(indice.herois)} personagens")
 
 
@@ -878,17 +881,28 @@ def _completar_com_o_compendio(catalogo: dict) -> dict:
     return juntos
 
 
-def _montar_indice(catalogo: dict) -> None:
+def _mtime_herodata() -> float:
+    try:
+        return e7_api.HERO_CACHE_FILE.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def _montar_indice(catalogo: dict, carimbo: float = None) -> None:
+    """`carimbo` é a data do herodata olhada ANTES de ler o catálogo. Olhada
+    depois, um arquivo renovado por trás enquanto o índice se monta ficava com
+    a data nova e o conteúdo velho, e o herói novo só entrava na rotina
+    seguinte."""
     global _indice_carimbo, _compendio_carimbo
+    if carimbo is None:
+        carimbo = _mtime_herodata()
+    compendio = _mtime_compendio()
     indice.construir(_completar_com_o_compendio(catalogo))
     _por_codigo.cache_clear()
     _invalidar_cache_herois()
     _invalidar_catalogo_codigos()
-    try:
-        _indice_carimbo = e7_api.HERO_CACHE_FILE.stat().st_mtime
-    except OSError:
-        _indice_carimbo = 0.0
-    _compendio_carimbo = _mtime_compendio()
+    _indice_carimbo = carimbo
+    _compendio_carimbo = compendio
 
 
 def _indice_em_dia() -> None:
@@ -916,7 +930,7 @@ def _indice_em_dia() -> None:
     if not dados:
         return
     antes = len(indice.herois)
-    _montar_indice(dados)
+    _montar_indice(dados, carimbo)
     print(f"📚 Índice refeito: {antes} → {len(indice.herois)} personagens")
 
 
@@ -1722,11 +1736,13 @@ def api_codex_artefato(codigo):
     if not cod:
         return jsonify({"erro": "artefato desconhecido"}), 404
 
-    async def _buscar():
-        return await e7_api.get_artifact_catalog(await _get_session())
-
-    catalogo = rodar(_buscar())
-    do_catalogo = next((v for v in catalogo.values() if v.get("code") == codigo), {})
+    # A raridade vem com a ficha. O catálogo do fribbels é só a reserva, e lido
+    # de onde já estiver: esta é a rota mais pedida do site (uma por artefato
+    # apontado com o mouse), e passar pelo laço em todas a fazia esperar por
+    # qualquer coisa lenta que estivesse nele.
+    raridade = cod.get("rarity") or next(
+        (v.get("rarity") for v in (e7_api._artifact_catalog["data"] or {}).values()
+         if v.get("code") == codigo), 0)
 
     # o jogo multiplica o status base por 13 no nível 30 (conferido em
     # artefatos de 3★ e 5★, a razão é a mesma nos dois)
@@ -1745,11 +1761,11 @@ def api_codex_artefato(codigo):
 
     # o texto sai traduzido conforme `?idioma=` — query, que faz parte da
     # chave da borda; nada aqui depende de sessão ou cabeçalho
-    return _na_borda(jsonify({
+    return _revalidavel(jsonify({
         "codigo": codigo,
         "nome": e7_codex.nomes_en_artefatos().get(codigo) or cod.get("name") or "",
         "nome_pt": e7_codex.nomes_pt().get("artefatos", {}).get(codigo, ""),
-        "raridade": cod.get("rarity") or do_catalogo.get("rarity") or 0,
+        "raridade": raridade or 0,
         "classe": cod.get("role") or "",
         "arte": e7_codex.arte_por_codigo(codigo, cod.get("id") or ""),
         "moldura": e7_codex.moldura_artefato(),
@@ -1775,7 +1791,7 @@ def api_codex_artefato(codigo):
             ],
         },
         "novo": codigo in _estado_de_artefato()[0],
-    }), BORDA_CATALOGO)
+    }), borda=BORDA_CATALOGO)
 
 
 def _artefato_so_no_codex(codigo: str) -> dict:
@@ -2918,6 +2934,15 @@ def _resumo_automatico(nome, com_falha=False):
     return (resumo, falhou) if com_falha else resumo
 
 
+def _heroi_na_memoria(nome):
+    """(arte, resumo) de um herói que já está na memória e em dia, sem passar
+    pelo laço; None quando falta alguma das duas partes. Herói já aberto não
+    pode esperar porque outro pedido está lento."""
+    tem_arte, arte = e7_api.retrato_em_dia(nome)
+    builds = e7_api.builds_em_dia(nome) if tem_arte else None
+    return None if builds is None else (arte, builds["summary"])
+
+
 @app.get("/api/heroi/<path:nome>")
 def api_heroi(nome):
     if nome not in indice.herois:
@@ -2937,8 +2962,21 @@ def api_heroi(nome):
             _no_prazo(_portrait(), BUILDS_PRAZO_PAINEL, None),
             _no_prazo(_resumo_automatico_async(nome), BUILDS_PRAZO_PAINEL, (None, True)))
 
-    arte, (automatico, falhou) = rodar(_ambas(), timeout=BUILDS_PRAZO_PAINEL + 3)
-    _avisar_falha(nome, falhou)
+    pronto = _heroi_na_memoria(nome)
+    if pronto:
+        arte, automatico = pronto
+        falhou = False
+    else:
+        try:
+            arte, (automatico, falhou) = rodar(_ambas(), timeout=BUILDS_PRAZO_PAINEL + 3)
+        except TimeoutError:
+            # Os prazos de `_ambas` também dependem do laço: com ele parado
+            # nenhum vence, e a rota respondia 500.
+            arte, automatico, falhou = None, None, True
+        _avisar_falha(nome, falhou)
+        copia = e7_api.builds_na_memoria(nome) if falhou else None
+        if copia:       # vencida ainda é melhor que a ficha sem builds
+            automatico, falhou = copia["summary"], False
     if not arte:
         # `get_hero_portrait_url` procura o código no catálogo do fribbels, que
         # não tem o herói recém-lançado. O índice tem (veio do compêndio), e o
@@ -3182,13 +3220,30 @@ def api_heroi_builds(nome):
 
     async def _buscar():
         try:
-            return await e7_api.get_build_rows(await _get_session(), nome)
+            return await e7_api.get_build_rows(await _get_session(), nome), False
         except e7_api.FalhaAoBuscar:
-            return None
+            return None, True
 
-    # mesmo prazo da ficha (BUILDS_PRAZO_PAINEL); estourado, cai no mesmo 404
-    # de "sem builds" que a falha de rede já dava, e a busca segue por trás
-    linhas = rodar(_no_prazo(_buscar(), BUILDS_PRAZO_PAINEL, None), timeout=BUILDS_PRAZO_PAINEL + 3)
+    copia = e7_api.builds_em_dia(nome)
+    if copia is not None:
+        linhas, falhou = copia["rows"], False
+    else:
+        # mesmo prazo da ficha (BUILDS_PRAZO_PAINEL); estourado, a busca segue
+        # por trás, e vale a cópia da memória se houver, como na ficha
+        try:
+            linhas, falhou = rodar(_no_prazo(_buscar(), BUILDS_PRAZO_PAINEL, (None, True)),
+                                   timeout=BUILDS_PRAZO_PAINEL + 3)
+        except TimeoutError:
+            linhas, falhou = None, True
+        copia = e7_api.builds_na_memoria(nome) if falhou else None
+        if copia:
+            linhas, falhou = copia["rows"], False
+    if linhas is None and falhou:
+        # "não consegui buscar agora" não é "não há builds": a página tenta de
+        # novo no próximo clique em vez de dar o herói por vazio
+        resposta = jsonify({"erro": "não consegui buscar as builds agora, tente de novo"})
+        resposta.headers["Retry-After"] = "10"
+        return resposta, 503
     if linhas is None:
         return jsonify({"erro": "sem builds suficientes para filtrar"}), 404
     return _revalidavel(jsonify({"rows": linhas}), borda=BORDA_BUILDS)
@@ -3945,6 +4000,15 @@ async def _verificar_notas():
     return await e7_patch_notes.verificar(await _get_session())
 
 
+def _aquecer_pve() -> None:
+    """Abre o banco do PvE na subida do painel, para que índice novo e
+    catálogo não fiquem por conta do primeiro visitante da aba."""
+    try:
+        e7_pve.catalog()
+    except Exception as e:
+        print(f"⚠️  não consegui preparar o banco do PvE: {e}")
+
+
 def _porta_livre() -> bool:
     """No Windows dois processos conseguem escutar a mesma porta e as chamadas
     se dividem entre eles — foi assim que sobrou um painel velho respondendo
@@ -3966,6 +4030,8 @@ if __name__ == "__main__":
         sys.exit(1)
 
     preparar()
+    e7_vigia.iniciar(_loop, _thread_do_laco)
+    threading.Thread(target=_aquecer_pve, daemon=True, name="aquece-pve").start()
     threading.Thread(target=_agendador, daemon=True, name="agendador").start()
     print(f"🛠️  Painel em http://{HOST}:{PORT}")
     try:

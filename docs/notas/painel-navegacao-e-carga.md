@@ -39,6 +39,17 @@ tools.js (o antigo duplicava buscas do GvG e foi removido).
 lista de notas (15 min) entregam a cópia do disco e renovam por trás no loop de
 fundo; falha na renovação segura a cópia velha por 30 min
 (`BUILDS_ESPERA_APOS_FALHA`), para não martelar a API que já está recusando.
+Desde 23/12/2026 os catálogos de heróis e de artefatos fazem o mesmo. Quem
+precisa da lista nova na hora (a rotina diária e o bot) pede `esperar=True`.
+
+**Nada lento no laço (23/12/2026).** Um laço asyncio só atende todas as rotas
+que passam por `rodar()`: um arquivo lido nele com o disco lento parava junto a
+ficha de outros heróis e a prévia de artefato. Leitura, gravação e conta pesada
+do `e7_api` vão por `_fora_do_laco`; herói em dia na memória responde na thread
+do pedido (`builds_em_dia`), sem passar pelo laço. Rota nova que use `rodar()`
+precisa tratar o `TimeoutError`, senão vira 500 quando ele para. Quando o laço
+não responde em 2 s, o `e7/e7_vigia.py` escreve no log do painel onde cada
+thread estava: é por ali que se procura a causa de uma travada.
 
 **Endereço sem # (24/11/2026, a pedido do Taka).** A aba vive no caminho
 (`/personagens`, `/personagem/Belian`, `/nota-123`), não mais no hash. Os scripts

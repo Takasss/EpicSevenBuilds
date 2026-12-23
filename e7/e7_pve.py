@@ -122,6 +122,7 @@ def connection(path=None):
           CREATE INDEX IF NOT EXISTS pve_snapshot_lookup
             ON snapshots(mode,target,level,kind,period,world,hero,season);
           CREATE INDEX IF NOT EXISTS pve_snapshot_period ON snapshots(mode,period DESC);
+          CREATE INDEX IF NOT EXISTS pve_snapshot_observed ON snapshots(observed);
           CREATE INDEX IF NOT EXISTS pve_pending_lookup ON tasks (
             json_extract(payload,'$.mode'),json_extract(payload,'$.target'),
             json_extract(payload,'$.level'),json_extract(payload,'$.hero'),

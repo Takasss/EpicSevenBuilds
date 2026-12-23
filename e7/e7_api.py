@@ -17,7 +17,9 @@ import asyncio
 import json
 import re
 import secrets
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -207,18 +209,55 @@ _builds_memory_cache = {}
 # o processo passava de 950 MB, e no bot bastava alguém pedir herói por herói.
 # Ficam os usados por último; o resto volta do disco quando for pedido.
 BUILDS_MEMORIA_MAX = 64
+# O painel lê a memória na própria thread do pedido (`builds_em_dia`), e quem
+# grava é o laço: trocar um herói de lugar na fila são duas operações.
+_builds_trava = threading.Lock()
 
 
 def _lembrar_builds(hero_name: str, ts: float, data) -> None:
     """Guarda na memória como o mais recente e solta os mais antigos."""
-    _builds_memory_cache.pop(hero_name, None)
-    _builds_memory_cache[hero_name] = (ts, data)
-    while len(_builds_memory_cache) > BUILDS_MEMORIA_MAX:
-        _builds_memory_cache.pop(next(iter(_builds_memory_cache)), None)
+    with _builds_trava:
+        _builds_memory_cache.pop(hero_name, None)
+        _builds_memory_cache[hero_name] = (ts, data)
+        while len(_builds_memory_cache) > BUILDS_MEMORIA_MAX:
+            _builds_memory_cache.pop(next(iter(_builds_memory_cache)), None)
 
 
-# heróis com a cópia vencida sendo renovada por trás (um por vez por herói)
+# heróis com a cópia sendo aberta do disco, e os que estão sendo buscados no
+# fribbels (um por vez por herói, nos dois casos)
+_builds_abrindo = {}
 _builds_renovando = {}
+
+
+# Disco e conta pesada saem do laço. O painel tem um laço só para todas as
+# rotas: um arquivo de builds (até 1,3 MB) lido nele com o disco lento parava
+# junto a ficha de outros heróis, a prévia de artefato e a live. O grupo de
+# threads é próprio porque o do `asyncio.to_thread` tem poucas vagas e é da
+# busca de jogador: um disco travado ocuparia todas.
+_oficina = ThreadPoolExecutor(max_workers=4, thread_name_prefix="e7-disco")
+
+
+async def _fora_do_laco(funcao, *args):
+    return await asyncio.get_running_loop().run_in_executor(_oficina, funcao, *args)
+
+
+def _tarefa_unica(em_curso: dict, chave, fabrica):
+    """A tarefa em andamento para `chave`, criando uma só se não houver.
+
+    Quem espera usa `asyncio.shield`: desistir pelo prazo do painel não pode
+    cancelar a tarefa que os outros também estão esperando."""
+    tarefa = em_curso.get(chave)
+    if tarefa is None or tarefa.done():
+        tarefa = asyncio.create_task(fabrica())
+        em_curso[chave] = tarefa
+
+        def _fim(t):
+            if em_curso.get(chave) is t:
+                del em_curso[chave]
+            if not t.cancelled():
+                t.exception()   # quem esperava já a recebeu; só não vira aviso de "never retrieved"
+        tarefa.add_done_callback(_fim)
+    return tarefa
 # Depois de uma falha, a cópia velha vale por mais este tempo: sem isso ela ia
 # para a memória com a data antiga, continuava vencida, e cada visita seguinte
 # voltava ao fribbels (que já estava recusando) pela fila de 1 s.
@@ -265,44 +304,103 @@ def _builds_cache_path(hero_name: str) -> Path:
     return BUILDS_CACHE_DIR / f"{safe_name}.json"
 
 
-async def _get_catalog(session: aiohttp.ClientSession, url: str, memory: dict, disk_path: Path):
-    now = time.time()
-    if memory["data"] is not None and now - memory["ts"] < CATALOG_TTL_SECONDS:
-        return memory["data"]
+# Catálogo (endereço) -> leitura do disco e renovação em andamento.
+_catalogos_lendo = {}
+_catalogos_renovando = {}
+# Catálogo que não baixou -> até quando nem quem espera a renovação tenta de
+# novo. A rotina pede o mesmo catálogo três vezes seguidas, e com o S3 fora
+# cada uma gastaria os 15 s do prazo.
+_catalogos_pausa_ate = {}
 
-    disk_data, disk_ts = _load_disk_json(disk_path)
-    if disk_data is not None and now - disk_ts < CATALOG_TTL_SECONDS:
-        memory["data"] = disk_data
-        memory["ts"] = disk_ts
-        return disk_data
+
+async def _get_catalog(session: aiohttp.ClientSession, url: str, memory: dict, disk_path: Path,
+                       esperar: bool = False, validade: float = CATALOG_TTL_SECONDS):
+    """O catálogo, da memória, do disco ou do S3 do fribbels.
+
+    Cópia vencida sai na hora e a renovação corre por trás, uma por catálogo:
+    vencidas as 24 h, todo pedido esperava o S3 (até 15 s) e cada um baixava o
+    arquivo de novo. Sem cópia nenhuma, quem pede junto espera o mesmo download.
+
+    `esperar=True` é para quem precisa da lista nova agora e não fica no ar
+    para vê-la chegar: a rotina diária (que ao terminar cancelaria a renovação)
+    e a lista de heróis do bot. `validade` diz a partir de que idade renovar."""
+    veio_do_disco = memory["data"] is None
+    if veio_do_disco:
+        await asyncio.shield(_tarefa_unica(
+            _catalogos_lendo, url, lambda: _copiar_catalogo_do_disco(memory, disk_path)))
+
+    agora = time.time()
+    em_dia = memory["data"] is not None and agora - memory["ts"] < validade
+    if memory["data"] is not None:
+        em_curso = _catalogos_renovando.get(url)
+        renovando = em_curso is not None and not em_curso.done()
+        if not esperar and (em_dia or renovando):
+            return memory["data"]
+        if esperar and not renovando and (em_dia or agora < _catalogos_pausa_ate.get(url, 0.0)):
+            return memory["data"]
+
+    tarefa = _tarefa_unica(_catalogos_renovando, url, lambda: _renovar_catalogo(
+        session, url, memory, disk_path, validade, reler=not veio_do_disco))
+    if memory["data"] is not None and not esperar:
+        # A cópia velha vale mais meia hora desde já: se a renovação falhar ou
+        # for cancelada, a próxima visita não volta ao S3 na hora.
+        memory["ts"] = max(memory["ts"], agora - CATALOG_TTL_SECONDS + BUILDS_ESPERA_APOS_FALHA)
+        return memory["data"]
+    return await asyncio.shield(tarefa)
+
+
+async def _copiar_catalogo_do_disco(memory: dict, disk_path: Path) -> None:
+    data, ts = await _fora_do_laco(_load_disk_json, disk_path)
+    if data is not None and memory["data"] is None:
+        memory["data"] = data
+        memory["ts"] = ts
+
+
+async def _renovar_catalogo(session: aiohttp.ClientSession, url: str, memory: dict, disk_path: Path,
+                            validade: float, reler: bool):
+    if reler:
+        # A rotina diária roda em outro processo e já pode ter trocado o arquivo.
+        disk_data, disk_ts = await _fora_do_laco(_load_disk_json, disk_path)
+        if disk_data is not None:
+            memory["data"] = disk_data
+            if time.time() - disk_ts < validade:
+                memory["ts"] = disk_ts
+                return disk_data
 
     try:
         async with session.get(url, timeout=REQUEST_TIMEOUT) as resp:
             resp.raise_for_status()
-            data = await resp.json(content_type=None)
-    except (aiohttp.ClientError, json.JSONDecodeError, asyncio.TimeoutError, TimeoutError):
+            data = await _fora_do_laco(json.loads, await resp.read())
+    except (aiohttp.ClientError, ValueError, asyncio.TimeoutError, TimeoutError):
         # Catálogo de ontem serve: sem isto, vencidas as 24 h, uma queda do S3
         # do fribbels virava 500 em Artefatos e na ficha de todo herói, com o
         # arquivo bom parado no disco. Vale por mais meia hora e tenta de novo.
-        if disk_data is None:
+        agora = time.time()
+        _catalogos_pausa_ate[url] = agora + BUILDS_ESPERA_APOS_FALHA
+        if memory["data"] is None:
             raise
-        memory["data"] = disk_data
-        memory["ts"] = max(disk_ts, now - CATALOG_TTL_SECONDS + BUILDS_ESPERA_APOS_FALHA)
-        return disk_data
+        memory["ts"] = max(memory["ts"], agora - CATALOG_TTL_SECONDS + BUILDS_ESPERA_APOS_FALHA)
+        return memory["data"]
 
+    agora = time.time()
     memory["data"] = data
-    memory["ts"] = now
-    _save_disk_json(disk_path, data, now)
+    memory["ts"] = agora
+    _catalogos_pausa_ate.pop(url, None)
+    await _fora_do_laco(_save_disk_json, disk_path, data, agora)
     return data
 
 
-async def get_artifact_catalog(session: aiohttp.ClientSession):
-    return await _get_catalog(session, ARTIFACT_CACHE_URL, _artifact_catalog, ARTIFACT_CACHE_FILE)
+async def get_artifact_catalog(session: aiohttp.ClientSession, esperar: bool = False,
+                               validade: float = CATALOG_TTL_SECONDS):
+    return await _get_catalog(session, ARTIFACT_CACHE_URL, _artifact_catalog, ARTIFACT_CACHE_FILE,
+                              esperar, validade)
 
 
 async def _get_artifacts_by_code(session: aiohttp.ClientSession):
     global _artifacts_by_code, _artifacts_by_code_de
-    catalog = await get_artifact_catalog(session)
+    # Espera a lista nova: o nome do artefato vai gravado no arquivo do herói,
+    # e com a cópia velha o recém-lançado ficava "Desconhecido" por 24 h.
+    catalog = await get_artifact_catalog(session, esperar=True)
     # Um artefato lançado depois de o processo subir aparecia como
     # "Desconhecido" no bot e no painel até o restart: o mapa era feito uma
     # única vez. Agora ele é refeito sempre que o catálogo for outro.
@@ -315,8 +413,10 @@ async def _get_artifacts_by_code(session: aiohttp.ClientSession):
     return _artifacts_by_code
 
 
-async def get_hero_catalog(session: aiohttp.ClientSession):
-    return await _get_catalog(session, HERO_CACHE_URL, _hero_catalog, HERO_CACHE_FILE)
+async def get_hero_catalog(session: aiohttp.ClientSession, esperar: bool = False,
+                           validade: float = CATALOG_TTL_SECONDS):
+    return await _get_catalog(session, HERO_CACHE_URL, _hero_catalog, HERO_CACHE_FILE,
+                              esperar, validade)
 
 
 async def get_hero_portrait_url(session: aiohttp.ClientSession, hero_name: str):
@@ -326,7 +426,19 @@ async def get_hero_portrait_url(session: aiohttp.ClientSession, hero_name: str):
     Prefere o banner "_su" (a arte larga, com fundo transparente, que o próprio
     site usa no topo da página do herói); cai para a thumbnail se não existir.
     """
-    catalog = await get_hero_catalog(session)
+    return _retrato(await get_hero_catalog(session), hero_name)
+
+
+def retrato_em_dia(hero_name: str):
+    """(True, URL da arte) quando o catálogo em memória está em dia, sem
+    passar pelo laço; (False, None) quando é preciso ir pelo caminho normal."""
+    catalogo = _hero_catalog["data"]
+    if catalogo is None or time.time() - _hero_catalog["ts"] >= CATALOG_TTL_SECONDS:
+        return False, None
+    return True, _retrato(catalogo, hero_name)
+
+
+def _retrato(catalog: dict, hero_name: str):
     hero = catalog.get(hero_name)
     if not hero:
         return None
@@ -509,24 +621,69 @@ def _validade(data) -> float:
     return BUILDS_TTL_SECONDS if data and data.get("rows") else BUILDS_TTL_VAZIO_SECONDS
 
 
+def builds_em_dia(hero_name: str):
+    """As builds do herói na memória, se ainda valem; senão None.
+
+    Não passa pelo laço nem pelo disco: o painel chama isto na thread do
+    pedido, e herói já aberto responde mesmo com o laço ocupado."""
+    with _builds_trava:
+        cached = _builds_memory_cache.get(hero_name)
+        if (not cached or not _is_current_schema(cached[1])
+                or time.time() - cached[0] >= _validade(cached[1])):
+            return None
+        # usado agora: vai para o fim da fila
+        _builds_memory_cache.pop(hero_name)
+        _builds_memory_cache[hero_name] = cached
+        return cached[1]
+
+
+def builds_na_memoria(hero_name: str):
+    """As builds em memória, de qualquer idade: é o que resta entregar quando
+    a busca falhou ou o prazo estourou. None se não há, ou se a cópia é a de um
+    herói sem builds: vencida, ela não diz se ele continua sem."""
+    with _builds_trava:
+        cached = _builds_memory_cache.get(hero_name)
+    if not cached or not _is_current_schema(cached[1]) or not cached[1].get("rows"):
+        return None
+    return cached[1]
+
+
 async def _get_rows_and_summary(session: aiohttp.ClientSession, hero_name: str) -> dict:
     """Busca (ou usa cache de) as builds cruas de um herói junto com o resumo
     agregado delas. Guardar as duas coisas juntas evita bater duas vezes na
     API do fribbels: o bot só quer o resumo (get_build_summary), o painel
     também quer as linhas cruas para o filtro clicável (get_build_rows)."""
-    now = time.time()
+    pronto = builds_em_dia(hero_name)
+    if pronto is not None:
+        return pronto
+    if hero_name in _builds_renovando:
+        # a cópia vencida já está na memória e a nova já foi pedida: não há
+        # por que reler o arquivo a cada visita enquanto ela não chega
+        copia = builds_na_memoria(hero_name)
+        if copia:
+            return copia
+    # Quem chega enquanto outro pedido já abre o mesmo herói espera aquele, em
+    # vez de ler o mesmo arquivo de 1 MB outra vez.
+    return await asyncio.shield(_tarefa_unica(
+        _builds_abrindo, hero_name, lambda: _abrir_builds(session, hero_name)))
 
-    cached = _builds_memory_cache.get(hero_name)
-    if cached and now - cached[0] < _validade(cached[1]) and _is_current_schema(cached[1]):
-        _lembrar_builds(hero_name, *cached)      # usado agora: vai para o fim da fila
-        return cached[1]
 
-    disk_path = _builds_cache_path(hero_name)
-    disk_data, disk_ts = _load_disk_json(disk_path)
+async def _abrir_builds(session: aiohttp.ClientSession, hero_name: str) -> dict:
+    """As builds de um herói que não está na memória: do disco ou do fribbels."""
+    disk_data, disk_ts = await _fora_do_laco(_load_disk_json, _builds_cache_path(hero_name))
+    # A busca nova pode ter terminado durante a leitura do arquivo velho.
+    pronto = builds_em_dia(hero_name)
+    if pronto is not None:
+        return pronto
     if disk_data is not None and _is_current_schema(disk_data):
-        if now - disk_ts < _validade(disk_data):
+        if time.time() - disk_ts < _validade(disk_data):
             _lembrar_builds(hero_name, disk_ts, disk_data)
             return disk_data
+
+    def renovar():
+        return _tarefa_unica(_builds_renovando, hero_name,
+                             lambda: _buscar_builds(session, hero_name, disk_data, disk_ts))
+
     # Vencida: entrega a de ontem na hora e renova por trás. A média de
     # milhares de builds mal se mexe num dia, e a ficha deixava a primeira
     # visita do dia a cada herói esperando 2–3 s pelo fribbels.
@@ -535,32 +692,16 @@ async def _get_rows_and_summary(session: aiohttp.ClientSession, hero_name: str) 
     # para a busca de baixo e espera a resposta nova (que, se falhar, devolve
     # a mesma cópia vazia).
     if disk_data is not None and _is_current_schema(disk_data) and disk_data.get("rows"):
-        if hero_name not in _builds_renovando:
-            tarefa = asyncio.create_task(_buscar_builds(session, hero_name, disk_data, disk_ts))
-            _builds_renovando[hero_name] = tarefa
-
-            def _fim(t, nome=hero_name):
-                _builds_renovando.pop(nome, None)
-                if not t.cancelled():
-                    t.exception()   # a falha já foi tratada lá dentro; só não vira aviso de "never retrieved"
-            tarefa.add_done_callback(_fim)
+        # com a data antiga: continua vencida, só não precisa ser relida
+        _lembrar_builds(hero_name, disk_ts, disk_data)
+        renovar()
         return disk_data
 
     # Sem cópia nenhuma: quem chega enquanto outro pedido já busca o mesmo
     # herói espera aquela busca em vez de entrar na fila de 1 pedido/s para
     # repetir a mesma ida ao fribbels. O shield deixa a busca terminar (e
     # gravar o cache) mesmo se quem esperava desistir pelo prazo do painel.
-    tarefa = _builds_renovando.get(hero_name)
-    if tarefa is None:
-        tarefa = asyncio.create_task(_buscar_builds(session, hero_name, disk_data, disk_ts))
-        _builds_renovando[hero_name] = tarefa
-
-        def _fim_frio(t, nome=hero_name):
-            _builds_renovando.pop(nome, None)
-            if not t.cancelled():
-                t.exception()   # quem esperava já recebeu a exceção; só não vira aviso
-        tarefa.add_done_callback(_fim_frio)
-    return await asyncio.shield(tarefa)
+    return await asyncio.shield(renovar())
 
 
 async def _buscar_builds(session: aiohttp.ClientSession, hero_name: str,
@@ -591,7 +732,7 @@ async def _buscar_builds(session: aiohttp.ClientSession, hero_name: str,
                     ) as resp:
                         resp.raise_for_status()
                         text = await resp.text()
-                        payload = json.loads(text)
+                        payload = await _fora_do_laco(json.loads, text)
                     break
                 except (aiohttp.ClientError, json.JSONDecodeError,
                         asyncio.TimeoutError, TimeoutError) as e:
@@ -630,19 +771,23 @@ async def _buscar_builds(session: aiohttp.ClientSession, hero_name: str,
         # nada em disco para preservar.
         if disk_data is not None and _is_current_schema(disk_data) and disk_data.get("rows"):
             _lembrar_builds(hero_name, now, disk_data)
-            _save_disk_json(disk_path, disk_data, now)
+            await _fora_do_laco(_save_disk_json, disk_path, disk_data, now)
             return disk_data
         data = {"schema_version": SUMMARY_SCHEMA_VERSION, "rows": None, "summary": None}
     else:
-        data = {
-            "schema_version": SUMMARY_SCHEMA_VERSION,
-            "rows": [_row_for_frontend(row, artifacts_by_code) for row in rows],
-            "summary": _aggregate(rows, artifacts_by_code),
-        }
+        data = await _fora_do_laco(_montar_builds, rows, artifacts_by_code)
 
     _lembrar_builds(hero_name, now, data)
-    _save_disk_json(disk_path, data, now)
+    await _fora_do_laco(_save_disk_json, disk_path, data, now)
     return data
+
+
+def _montar_builds(rows: list, artifacts_by_code: dict) -> dict:
+    return {
+        "schema_version": SUMMARY_SCHEMA_VERSION,
+        "rows": [_row_for_frontend(row, artifacts_by_code) for row in rows],
+        "summary": _aggregate(rows, artifacts_by_code),
+    }
 
 
 async def get_build_summary(session: aiohttp.ClientSession, hero_name: str):
