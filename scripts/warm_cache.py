@@ -32,6 +32,11 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
 # e ir rápido demais faz ele bloquear tudo por horas — devagar termina antes.
 PAUSA_ENTRE_DOWNLOADS = 1.5
 
+# A rotina roda a cada 8 h e é ela que mantém os dois catálogos em dia para o
+# painel, que assim quase nunca vai ao S3 com alguém esperando. Precisa esperar
+# a lista chegar: uma renovação por trás seria cancelada quando o script acaba.
+CATALOGO_NOVO = {"esperar": True, "validade": 6 * 3600}
+
 
 def _ja_tem(caminho) -> bool:
     """Existe *e* é uma imagem inteira. Só o `exists()` pulava para sempre um
@@ -52,7 +57,7 @@ def _salvar_webp(imagem, caminho, quality) -> None:
 
 
 async def baixar_portraits(session):
-    herois = await e7_api.get_hero_catalog(session)
+    herois = await e7_api.get_hero_catalog(session, **CATALOGO_NOVO)
     print(f"Arte de {len(herois)} heróis...")
 
     ok = ja_tinha = falhou = 0
@@ -115,7 +120,7 @@ async def baixar_artes_do_catalogo(session):
     """
     from PIL import Image
 
-    herois = await e7_api.get_hero_catalog(session)
+    herois = await e7_api.get_hero_catalog(session, **CATALOGO_NOVO)
     print(f"Arte de catálogo de {len(herois)} heróis...")
 
     ok = ja_tinha = falhou = 0
@@ -183,7 +188,7 @@ async def baixar_rostos_do_catalogo(session):
     """
     from PIL import Image
 
-    herois = await e7_api.get_hero_catalog(session)
+    herois = await e7_api.get_hero_catalog(session, **CATALOGO_NOVO)
     print(f"Ícones de rosto de {len(herois)} heróis...")
 
     ok = ja_tinha = falhou = 0
@@ -235,7 +240,7 @@ async def baixar_rostos_do_catalogo(session):
 
 
 async def baixar_artefatos(session):
-    artefatos = await e7_api.get_artifact_catalog(session)
+    artefatos = await e7_api.get_artifact_catalog(session, **CATALOGO_NOVO)
     codigos = [info["code"] for _, info in sorted(artefatos.items())]
     # Artefato anunciado entra no nome oficial (e na Linha do Tempo) dias antes
     # de o fribbels o catalogar: o Covert Service (efh30) ficou sem ícone no

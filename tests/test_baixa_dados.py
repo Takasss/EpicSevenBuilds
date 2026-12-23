@@ -471,14 +471,12 @@ class BuscaComStoveFora(_ComTemp):
     def setUp(self):
         super().setUp()
         velho = (time.time() - e7_player_search.TTL - 10,
-                 [{"nome": "Fulano", "nick_no": "1", "world_code": self.MUNDO,
-                   "servidor": "Global"}])
+                 e7_player_search.Catalogo(self.MUNDO, [("Fulano", "1")]))
         for p in (patch.object(e7_api, "CACHE_DIR", self.tmp),
                   patch.dict(e7_player_search._cache, {self.MUNDO: velho}, clear=True),
                   patch.dict(e7_player_search._locks, clear=True),
                   patch.dict(e7_player_search._falhou_em, clear=True),
-                  patch.dict(e7_player_search._tarefas, clear=True),
-                  patch.dict(e7_player_search._indices, clear=True)):
+                  patch.dict(e7_player_search._tarefas, clear=True)):
             p.start()
             self.addCleanup(p.stop)
 

@@ -56,14 +56,12 @@ class CatalogoSemBloquear(unittest.TestCase):
                   patch.dict(busca._locks, clear=True),
                   patch.dict(busca._falhou_em, clear=True),
                   patch.dict(busca._tarefas, clear=True),
-                  patch.dict(busca._indices, clear=True),
                   patch.dict(busca._resultados, clear=True)):
             p.start()
             self.addCleanup(p.stop)
 
     def _vencido(self):
-        velho = [{"nome": "Antigo", "nick_no": "9", "world_code": MUNDO, "servidor": "Global"}]
-        busca._cache[MUNDO] = (time.time() - busca.TTL - 10, velho)
+        busca._cache[MUNDO] = (time.time() - busca.TTL - 10, busca.Catalogo(MUNDO, [("Antigo", "9")]))
 
     def test_vencido_responde_na_hora_e_renova_uma_vez_so(self):
         self._vencido()
@@ -82,7 +80,7 @@ class CatalogoSemBloquear(unittest.TestCase):
             await asyncio.gather(busca._tarefas[MUNDO], return_exceptions=True)
             usuarios, antigo = await busca.catalogo(sessao, MUNDO)
             self.assertEqual([u["nome"] for u in usuarios], ["Novo"])
-            self.assertIs(busca._indices[MUNDO][0], usuarios, "o índice vem pronto da renovação")
+            self.assertEqual(usuarios.por_nome("NOVO")["nick_no"], "1", "a busca vem pronta da renovação")
             self.assertEqual(sessao.chamadas, 1)
             self.assertTrue((self.tmp / f"busca_{MUNDO}.json").is_file())
         asyncio.run(cenario())
@@ -120,11 +118,10 @@ class CatalogoSemBloquear(unittest.TestCase):
                 await busca.catalogo(_Sessao(["Fulano"]), MUNDO)
             # cópia do disco (depois de reiniciar o painel): leitura também fora
             busca._cache.clear()
-            busca._indices.clear()
             with patch.object(busca, "_ler_salvo", sonda_ler):
                 usuarios, _ = await busca.catalogo(_Sessao([]), MUNDO)
             self.assertEqual(usuarios[0]["nome"], "Fulano")
-            self.assertIn(MUNDO, busca._indices)
+            self.assertEqual(usuarios.por_nome("fulano")["nome"], "Fulano")
             return laco
         laco = asyncio.run(cenario())
         self.assertNotEqual(threads["converter"], laco)

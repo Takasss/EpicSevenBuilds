@@ -795,13 +795,11 @@ class BuscaForaDoLaco(unittest.TestCase):
                   patch.dict(busca._locks, clear=True),
                   patch.dict(busca._falhou_em, clear=True),
                   patch.dict(busca._tarefas, clear=True),
-                  patch.dict(busca._indices, clear=True),
                   patch.dict(busca._resultados, clear=True)):
             p.start()
             self.addCleanup(p.stop)
         nomes = ["Ana", "ANA2", "Banana", "Mariana", "Zed", "ana maria"] + [f"Outro{i}" for i in range(50)]
-        self.usuarios = [{"nome": n, "nick_no": str(i + 1), "world_code": MUNDO, "servidor": "Global"}
-                         for i, n in enumerate(nomes)]
+        self.usuarios = busca.Catalogo(MUNDO, [(n, str(i + 1)) for i, n in enumerate(nomes)])
         busca._cache[MUNDO] = (time.time(), self.usuarios)
 
     def test_varredura_roda_em_outra_thread_e_o_resultado_e_o_mesmo(self):
@@ -846,15 +844,14 @@ class BuscaForaDoLaco(unittest.TestCase):
         self.assertEqual(len(a["jogadores"]), 30)
 
     def test_varrer_e_pura_e_junta_os_mundos(self):
-        linhas_a = [("ana", {"nome": "Ana", "world_code": "world_kor"}),
-                    ("bia", {"nome": "Bia", "world_code": "world_kor"})]
-        linhas_b = [("ana", {"nome": "ANA", "world_code": "world_asia"}),
-                    ("diana", {"nome": "Diana", "world_code": "world_asia"})]
-        jogadores, total = busca._varrer("ana", [linhas_a, linhas_b])
+        coreia = busca.Catalogo("world_kor", [("Ana", "1"), ("Bia", "2")])
+        asia = busca.Catalogo("world_asia", [("ANA", "3"), ("Diana", "4")])
+        jogadores, total = busca._varrer("ana", [coreia, asia])
         self.assertEqual(total, 3)
         self.assertEqual([(u["nome"], u["world_code"]) for u in jogadores],
                          [("ANA", "world_asia"), ("Ana", "world_kor"), ("Diana", "world_asia")])
-        self.assertEqual(busca._varrer("xyz", [linhas_a, linhas_b]), ([], 0))
+        self.assertEqual([u["nick_no"] for u in jogadores], ["3", "1", "4"])
+        self.assertEqual(busca._varrer("xyz", [coreia, asia]), ([], 0))
 
 
 if __name__ == "__main__":

@@ -249,7 +249,7 @@ async def resolver(session: aiohttp.ClientSession, nome: str) -> dict:
                 continue
             if antigo:
                 completo = False
-            usuario = e7_player_search.indexar(mundo, usuarios)[2].get(nome.casefold())
+            usuario = usuarios.por_nome(nome)
             if usuario:
                 ident = {"nick_no": usuario["nick_no"], "world_code": mundo, "nome": usuario["nome"]}
                 _guardar_nick(nome, ident)

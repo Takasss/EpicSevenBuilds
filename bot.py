@@ -403,9 +403,11 @@ async def atualizar_indice():
 
     get_hero_catalog já tem cache de 24h por conta própria, então rodar isso
     a cada poucas horas é barato — na prática só busca de verdade no site uma
-    vez por dia, e nos demais ciclos só relê o que já está em cache."""
+    vez por dia, e nos demais ciclos só relê o que já está em cache. Espera a
+    lista nova quando a de ontem venceu: recebendo a cópia velha, o herói novo
+    só entraria na volta seguinte, três horas depois."""
     session = await get_http_session()
-    catalogo = await e7_api.get_hero_catalog(session)
+    catalogo = await e7_api.get_hero_catalog(session, esperar=True)
     antes = len(indice.herois)
     indice.construir(catalogo)
     depois = len(indice.herois)

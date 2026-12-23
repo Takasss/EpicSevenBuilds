@@ -58,6 +58,7 @@ O **EpicSevenBuilds** foi desenvolvido para centralizar consultas de builds, met
 │   ├── e7_optimizer*.py                                      # otimizador de builds
 │   ├── e7_patch_notes.py, e7_twitch.py, e7_player*.py        # notas, live, jogadores
 │   ├── e7_overrides.py, e7_visits.py, e7_stats.py, e7_atomico.py  # persistência
+│   ├── e7_trabalhos.py, e7_vigia.py                          # trabalho em segundo plano e vigia do laço
 │   └── e7_gvg.py, e7_garo.py, e7_taka_builds.py, e7_extractor_service.py
 │
 ├── scripts/            # Manutenção: warm_cache, translate_codex, check_languages,
