@@ -1,7 +1,6 @@
 """Regressões da revisão de dezembro/2026 nos módulos de dados e coleta:
 explorador (e7_explorer), compêndio (e7_codex), notas (e7_patch_notes), PvE
-(e7_pve), imagens (e7_image), busca do otimizador (e7_optimizer_search) e a
-matriz de GvG (e7_gvg_rta).
+(e7_pve), imagens (e7_image) e a matriz de GvG (e7_gvg_rta).
 
 Tudo sem rede (sessões falsas) e sem tocar em cache/ ou data/: cada teste usa
 pasta temporária ou SQLite em memória."""
@@ -29,9 +28,6 @@ from e7 import e7_corpus
 from e7 import e7_explorer
 from e7 import e7_gvg_rta
 from e7 import e7_image
-from e7 import e7_optimizer as o
-from e7 import e7_optimizer_kernel as nucleo
-from e7 import e7_optimizer_search as motor
 from e7 import e7_patch_notes as notas
 from e7 import e7_pve as pve
 from tests.herodata_minimo import usar_se_faltar
@@ -918,107 +914,6 @@ class CacheDeIconesComTeto(_ComTemp):
         self.assertEqual(de_volta.cache_key, "k0.png")
         for tamanho in (22, 30, 72):
             self.assertEqual(colar(de_volta, tamanho), referencia[tamanho])
-
-
-# ======================================================= e7_optimizer_search
-def _inventario(semente=9, n=6):
-    rng = random.Random(semente)
-    itens = []
-    main = {'Weapon': ('att', 525), 'Helm': ('max_hp', 2835), 'Armor': ('def', 310),
-            'Necklace': ('cri_dmg', 70), 'Ring': ('att_rate', 65), 'Boot': ('speed', 45)}
-    for slot in o.SLOTS:
-        for i in range(n):
-            tipo, valor = main[slot]
-            itens.append(dict(
-                id=f'{slot}-{i}', slot=slot,
-                set=rng.choice(['set_speed', 'set_max_hp', 'set_torrent', 'set_cri']),
-                level=90, enhance=15, main_stat=dict(type=tipo, value=valor), substats=[
-                    dict(type='speed', value=rng.randrange(3, 20)),
-                    dict(type='att_rate', value=rng.randrange(3, 30)),
-                    dict(type='max_hp_rate', value=rng.randrange(3, 30)),
-                    dict(type='cri', value=rng.randrange(3, 20))]))
-    return itens
-
-
-class BuscaNormalizaUmaVez(unittest.TestCase):
-    def _filtro_que_poda(self, itens):
-        melhor = motor.search('Ran', itens, ordenar_por='spd', max_results=1)['builds'][0]['stats']['spd']
-        # a dois pontos do máximo possível: várias peças lentas não cabem mais
-        return {'spd': {'min': melhor - 2}}
-
-    def test_vetor_de_cada_peca_e_calculado_uma_vez_so(self):
-        itens = _inventario()
-        filtros = self._filtro_que_poda(itens)
-        # no motor NumPy a conta é exata: uma vez por peça elegível, mais as
-        # seis de cada build que sai na resposta (calculate_build_stats)
-        with patch.object(nucleo, 'disponivel', return_value=False), \
-                patch.object(o, 'acumular_peca', wraps=o.acumular_peca) as acumular:
-            r = motor.search('Ran', itens, filtros=filtros, ordenar_por='dmg', max_results=3)
-        self.assertGreater(r['busca']['descartes']['fora_dos_limites'], 0)     # houve poda, e mais de uma volta
-        self.assertTrue(r['builds'])
-        elegiveis = sum(r['busca']['antes_da_poda'].values())
-        self.assertEqual(elegiveis, len(itens))
-        self.assertEqual(acumular.call_count, elegiveis + 6 * len(r['builds']))
-
-    def test_inventario_nao_e_normalizado_tres_vezes(self):
-        itens = _inventario()
-        for i, slot in enumerate(o.SLOTS):
-            itens[i * 6]['equipadoPor'] = 'Ran'                 # a build atual do herói
-        with patch.object(o, 'normalize_gear_item', wraps=o.normalize_gear_item) as normalizar:
-            r = motor.search('Ran', itens, max_results=3)
-        self.assertIsNotNone(r['build_atual'])
-        # uma vez no laço da busca, uma na montagem dos pools (e7_optimizer) e
-        # só as seis da build atual — antes eram três passadas inteiras
-        self.assertEqual(normalizar.call_count, 2 * len(itens) + 6)
-
-    def test_build_atual_igual_a_do_inventario_inteiro(self):
-        base = o.get_hero_base_stats('Ran')
-        bonus = {'atk': 100, 'hp_pct': 12, 'spd': 2}
-        # por dono, com o nome escrito de vários jeitos e peças de outro herói no meio
-        itens = _inventario(21, 5)
-        for i, (slot, dono) in enumerate(zip(o.SLOTS, ('Ran', 'ran', ' RAN ', 'Ran', 'rAN', 'Ran'))):
-            itens[i * 5 + 2]['equipadoPor'] = dono
-            itens[i * 5 + 3]['equipadoPor'] = 'Outro'
-            itens[i * 5 + 4]['equippedByName'] = 'Achates'
-        random.Random(1).shuffle(itens)
-        r = motor.search('Ran', itens, heroi_bonus=bonus, max_results=2)
-        self.assertIsNotNone(r['build_atual'])
-        self.assertEqual(r['build_atual'], o.build_equipada(base, itens, None, bonus))
-        # por id (pecas_atuais), com o dono apontando para outras peças
-        ids = [f'{slot}-0' for slot in o.SLOTS]
-        r = motor.search('Ran', itens, pecas_atuais=ids, heroi_bonus=bonus, max_results=2)
-        self.assertEqual([p['id'] for p in r['build_atual']['items']], ids)
-        self.assertEqual(r['build_atual'], o.build_equipada(base, itens, ids, bonus))
-        # build incompleta continua sem linha de comparação
-        r = motor.search('Ran', itens, pecas_atuais=ids[:4], max_results=2)
-        self.assertIsNone(r['build_atual'])
-        self.assertIsNone(o.build_equipada(base, itens, ids[:4]))
-        # peça sem id (vira "item-N" só dentro da busca) e peça inválida
-        sem_id = [dict(i) for i in _inventario(21, 3)]
-        del sem_id[0]['id']
-        sem_id[1]['substats'] = [dict(type='speed', value=None)]
-        for pecas in (None, ['item-0', 'Helm-0', 'Armor-0', 'Necklace-0', 'Ring-0', 'Boot-0']):
-            r = motor.search('Ran', sem_id, pecas_atuais=pecas, max_results=2)
-            self.assertEqual(r['build_atual'], o.build_equipada(base, sem_id, pecas))
-
-    def test_resultado_igual_ao_da_enumeracao_completa_com_poda(self):
-        # o mesmo oráculo do test_optimizer, mas com filtro que faz a poda
-        # iterativa rodar (é ela que agora reaproveita as matrizes)
-        import itertools
-        itens = _inventario(5, 3)
-        base = o.get_hero_base_stats('Ran')
-        pools = [[i for i in itens if i['slot'] == s] for s in o.SLOTS]
-        todas = [o.calculate_build_stats(base, p) for p in itertools.product(*pools)]
-        corte = sorted(r['spd'] for r in todas)[len(todas) * 3 // 4]
-        for campo in ('dmg', 'spd', 'ehp', 'cp'):
-            with self.subTest(campo=campo):
-                esperado = sorted((r[campo] for r in todas if r['spd'] >= corte), reverse=True)[:6]
-                for com_nucleo in (True, False):
-                    with patch.object(nucleo, 'disponivel',
-                                      return_value=com_nucleo and nucleo.disponivel()):
-                        r = motor.search('Ran', itens, ordenar_por=campo,
-                                         filtros={'spd': {'min': corte}}, max_results=6)
-                    self.assertEqual([b['stats'][campo] for b in r['builds']], esperado)
 
 
 # ================================================================ e7_gvg_rta

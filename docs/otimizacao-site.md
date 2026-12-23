@@ -4,7 +4,8 @@ Aplicada ao painel em produção, preservando o JSON público do Samuh.
 
 ## Mudanças
 
-- `optimizer-config.js` e `tools.js` são carregados ao abrir Otimizador,
+- `optimizer-config.js` (desde 12/2026, `otimizador*.js`) e `tools.js` são
+  carregados ao abrir Otimizador,
   GvG ou Linha do Tempo. A dependência é carregada primeiro e reutilizada
   nas próximas visitas. Se o download falhar, a interface permite tentar
   novamente, sem executar a dependência duas vezes.

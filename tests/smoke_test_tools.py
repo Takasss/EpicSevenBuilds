@@ -17,7 +17,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 sys.path.insert(0, str(BASE_DIR / "app_desktop"))
 
-import json
 from e7 import e7_optimizer
 from e7 import e7_gvg
 from e7 import e7_garo
@@ -48,9 +47,9 @@ def testar_otimizador():
     print(f"Bônus de Impressão/EE aplicado: +1809 Vida, +120 Ataque")
     print("✅ e7_optimizer OK!")
 
-def testar_motor_fribbels():
-    """Motor no modelo do Fribbels: filtro mín/máx, métricas derivadas, 24 conjuntos."""
-    print("\n--- Testando o motor de paridade com o Fribbels ---")
+def testar_calculo():
+    """Atributos, métricas derivadas e os 24 conjuntos."""
+    print("\n--- Testando o cálculo de atributos ---")
 
     assert len(e7_optimizer.CONJUNTOS) == 24, "faltam conjuntos na tabela"
     for chave in ("set_riposte", "set_warfare", "set_pursuit", "set_weakening", "set_fervor"):
@@ -80,78 +79,7 @@ def testar_motor_fribbels():
     atk4 = com_conjunto("set_att", 4)["atk"]
     assert abs(atk4 - (base["atk"] * 1.45)) <= 2, "conjunto de Ataque deveria dar 45%"
 
-    # Busca exaustiva com filtro.
-    r = e7_optimizer.otimizar("Ran", inv, filtros={"spd": {"min": 200}},
-                              ordenar_por="dmgps", max_results=3)
-    assert "erro" not in r, r.get("erro")
-    assert r["busca"]["exaustiva"], "a busca precisa varrer tudo que passou pelos filtros"
-    assert len(r["builds"]) > 0, "nenhuma build passou no filtro de velocidade"
-    for b in r["builds"]:
-        assert b["stats"]["spd"] >= 200, "build abaixo do mínimo passou pelo filtro"
-    ordem = [b["valor_ordenacao"] for b in r["builds"]]
-    assert ordem == sorted(ordem, reverse=True), "resultados fora de ordem"
-    print(f"Busca: {r['busca']['combinacoes']} combinações, {r['busca']['aprovadas']} aprovadas")
-    print(f"Top #1 por Dano por Velocidade: {r['builds'][0]['valor_ordenacao']}")
-
-    # Filtro impossível tem que devolver zero build, não a build menos ruim.
-    vazio = e7_optimizer.otimizar("Ran", inv, filtros={"spd": {"min": 9999}}, max_results=3)
-    assert vazio.get("builds") == [], "filtro impossível deveria devolver lista vazia"
-
-    # Um espaço grande pode ser resolvido por limites; se o prazo terminar,
-    # a resposta deve identificar a busca parcial sem anunciar confirmação.
-    grande = []
-    for slot in e7_optimizer.SLOTS:
-        for i in range(200):
-            grande.append({"id": f"{slot}{i}", "slot": slot, "set": "set_speed", "level": 90,
-                           "main_stat": {"type": "att", "value": 500}, "substats": []})
-    ampla = e7_optimizer.otimizar("Ran", grande, ordenar_por="cp", segundos=0.1)
-    assert ampla['busca']['combinacoes'] > e7_optimizer.LIMITE_COMBINACOES
-    assert ampla['busca']['exaustiva'] != ampla['busca']['incompleta']
-    if ampla['busca']['incompleta']:
-        assert ampla['busca']['motivo_interrupcao'] == 'tempo'
-    print("Busca ampla identifica corretamente conclusão ou interrupção: OK")
-
-    # Conjunto exigido tem que SE FORMAR na build. O bug que isto cobre: pedir
-    # Crítico devolvia builds sem nenhuma peça de Crítico, porque o pedido só
-    # cortava a pool quando os conjuntos fechavam as 6 peças.
-    for pedido in (["set_cri"], ["set_speed"], ["set_speed", "set_cri"],
-                   ["set_cri", "set_penetrate"]):
-        r = e7_optimizer.otimizar("Ran", inv, conjuntos_exigidos=pedido,
-                                  ordenar_por="cp", max_results=5)
-        assert "erro" not in r, r.get("erro")
-        assert r["builds"], f"nenhuma build para {pedido}"
-        exigencia = e7_optimizer.exigencia_de_conjuntos(pedido)
-        for b in r["builds"]:
-            contagem = {}
-            for it in b["items"]:
-                i = e7_optimizer.SET_INDICE.get(it["set"])
-                if i is not None:
-                    contagem[i] = contagem.get(i, 0) + 1
-            for indice, precisa in exigencia.items():
-                assert contagem.get(indice, 0) >= precisa, (
-                    f"build de rank {b['rank']} não forma o conjunto pedido {pedido}")
-    print("Conjunto exigido se forma de verdade na build: OK")
-
-    # Mesmo conjunto duas vezes soma as peças (Vida + Vida = 4 de Vida).
-    assert e7_optimizer.exigencia_de_conjuntos(["set_max_hp", "set_max_hp"]) == {0: 4}
-    # Pedido impossível recusa dizendo o motivo, em vez de devolver zero build.
-    impossivel = e7_optimizer.otimizar(
-        "Ran", inv, conjuntos_exigidos=["set_speed", "set_cri", "set_penetrate"])
-    assert "erro" in impossivel and "8 peças" in impossivel["erro"], impossivel
-    print("Pedido de conjunto impossível recusa explicando: OK")
-
-    # A resposta precisa ser JSON que o NAVEGADOR aceita. O `json` do Python
-    # engole `Infinity`, o `JSON.parse` recusa — então o filtro de ponta aberta
-    # devolvia uma resposta completa que matava a tela ao ser lida, e nenhum
-    # teste em Python via o problema. `allow_nan=False` é o que reproduz o
-    # navegador aqui.
-    r = e7_optimizer.otimizar("Ran", inv, filtros={"spd": {"min": 200}, "cp": {"max": 200000}},
-                              ordenar_por="dmgps", max_results=3)
-    json.dumps(r, allow_nan=False)
-    assert r["filtros"]["spd"]["max"] is None, "ponta aberta deveria ir como null"
-    assert r["filtros"]["cp"]["min"] is None, "ponta aberta deveria ir como null"
-    print("Resposta é JSON válido para o navegador (sem Infinity/NaN): OK")
-    print("✅ motor de paridade OK!")
+    print("✅ cálculo OK!")
 
 
 def testar_gvg():
@@ -247,7 +175,7 @@ def testar_endpoints_api():
 
 if __name__ == "__main__":
     testar_otimizador()
-    testar_motor_fribbels()
+    testar_calculo()
     testar_gvg()
     testar_garo()
     testar_sniffer_parsing()

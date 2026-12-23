@@ -61,12 +61,6 @@ from e7 import e7_twitch
 from e7 import e7_vigia
 from e7 import e7_visits
 from e7 import e7_optimizer
-from e7.e7_optimizer_jobs import buscas as buscas_otimizador, BuscaOcupada
-from e7 import e7_optimizer_kernel
-
-# Compila (ou carrega do cache em disco) o núcleo do otimizador em segundo
-# plano; até ficar pronto, a busca usa o motor NumPy antigo.
-e7_optimizer_kernel.preparar()
 from e7 import e7_atomico
 from e7 import e7_gvg
 from e7 import e7_gvg_rta
@@ -591,10 +585,7 @@ def api_login():
         return jsonify({"erro": "usuário ou senha incorretos"}), 401
 
     _tentativas_login.pop(chave, None)
-    dono_busca = session.get("otimizador_dono")   # a busca em curso não pode ficar órfã
     session.clear()
-    if dono_busca:
-        session["otimizador_dono"] = dono_busca
     session["autenticado"] = True
     session.permanent = True
     return jsonify({"ok": True})
@@ -602,10 +593,7 @@ def api_login():
 
 @app.post("/api/logout")
 def api_logout():
-    dono_busca = session.get("otimizador_dono")
     session.clear()
-    if dono_busca:
-        session["otimizador_dono"] = dono_busca
     return jsonify({"ok": True})
 
 
@@ -950,6 +938,7 @@ def _tem_surrogate(texto: str) -> bool:
 CORPO_POST_PADRAO = 64 * 1024
 CORPO_POST_POR_ROTA = {
     "api_inventario_sync": 8 * 1024 * 1024,
+    # só para a página antiga, ainda aberta, receber o aviso e não um 413
     "api_otimizador_buscar": 8 * 1024 * 1024,
     "api_salvar": 512 * 1024,
     "api_preview": 512 * 1024,
@@ -1071,8 +1060,7 @@ def _conferir_borda(resp):
     """Última trava antes de a resposta sair, para as regras do `_na_borda`
     não dependerem de cada rota lembrar delas.
 
-    Quem traz o cookie de sessão (o admin logado, ou quem já usou o
-    otimizador) recebe a resposta com `Set-Cookie`: a sessão permanente do
+    Quem traz o cookie de sessão (o admin logado) recebe a resposta com `Set-Cookie`: a sessão permanente do
     Flask é renovada a cada pedido, e o cookie é gravado DEPOIS dos
     after_request, então não dá para vê-lo aqui. Uma resposta pública com o
     cookie de alguém dentro, guardada na borda, entregaria a sessão do admin
@@ -3428,32 +3416,6 @@ def _validar_itens(itens):
             raise BadRequest("equipamento com atributos inválidos") from None
 
 
-def _validar_otimizador(dados):
-    for chave in ("metas", "heroi_bonus", "filtros", "mains_por_slot"):
-        valor = dados.get(chave)
-        if valor is not None and not isinstance(valor, dict):
-            raise BadRequest(f"'{chave}' deve ser um objeto")
-    for chave in ("sets", "conjuntos_exigidos", "conjuntos_excluidos", "itens_excluidos", "pecas_atuais", "herois_excluidos"):
-        valor = dados.get(chave)
-        if valor is not None and (not isinstance(valor, list) or any(not isinstance(v, str) for v in valor)):
-            raise BadRequest(f"'{chave}' deve ser uma lista de textos")
-    for valor in (dados.get("mains_por_slot") or {}).values():
-        if not isinstance(valor, list) or any(not isinstance(v, str) for v in valor):
-            raise BadRequest("atributos principais devem ser listas de textos")
-    for chave in ("metas", "heroi_bonus", "filtros"):
-        for valor in (dados.get(chave) or {}).values():
-            valores = valor.values() if chave == "filtros" and isinstance(valor, dict) else [valor]
-            for numero in valores:
-                if numero not in (None, ""):
-                    _numero_finito(numero)
-    if "max_resultados" in dados:
-        _numero_finito(dados["max_resultados"])
-    for chave in ("incluir_equipados", "manter_atuais", "incluir_travados", "apenas_nivel_maximo", "assincrono"):
-        if chave in dados and not isinstance(dados[chave], bool):
-            raise BadRequest(f"'{chave}' deve ser verdadeiro ou falso")
-    if "itens" in dados:
-        _validar_itens(dados["itens"])
-
 @app.get("/api/inventario/meu")
 @_requer_dono
 def api_inventario_meu():
@@ -3487,35 +3449,40 @@ def api_inventario_sync():
     return jsonify({"ok": True, "total": len(itens)})
 
 
-# O caminho síncrono do otimizador é CPU puro (8^6 combinações levam ~6 s) e roda
-# na própria thread da requisição; umas oito chamadas juntas ocupavam todas as
-# threads do servidor e congelavam o site inteiro, estáticos incluídos. Duas de
-# cada vez bastam: a busca assíncrona tem o próprio limite (`BuscaOcupada`).
-_otimizador_sincrono = threading.BoundedSemaphore(2)
-# A busca completa roda até provar o top-K enquanto a página acompanha, com
-# teto de 10 min; fechada a página, a fila a cancela (e7_optimizer_jobs). Era
-# sem limite, e o otimizador é aberto a quem não tem login: duas sessões que
-# seguissem perguntando seguravam as duas vagas de busca completa para sempre.
-# No prazo ela devolve o melhor que achou, marcado como busca incompleta.
-SEGUNDOS_BUSCA_COMPLETA = 600.0
+def _retratos_do_otimizador() -> dict:
+    """{código: {url, x}}: a arte larga de cada herói e onde está o rosto nela.
 
-
-def _otimizador_ocupado():
-    return jsonify({"erro": "o otimizador está ocupado — tente de novo em instantes"}), 429
+    `x` vai de 0 a 1 e vem de `data/rosto_no_retrato.json`, medido por
+    `scripts/centralizar_retratos.py`; sem ele a tela centraliza a imagem.
+    """
+    try:
+        rostos = json.loads((Path(__file__).parent / "data" / "rosto_no_retrato.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        rostos = {}
+    saida = {}
+    for info in indice.herois.values():
+        codigo = info.get("code")
+        url = e7_image.local_icon_url(f"portrait_{codigo}_su.png") if codigo else None
+        if url:
+            saida[codigo] = {"url": url, "x": rostos.get(codigo, 0.5)}
+    return saida
 
 
 @app.get("/api/otimizador/opcoes")
 def api_otimizador_opcoes():
-    """Vocabulário do otimizador: conjuntos, métricas e atributos principais.
+    """Vocabulário e regras do otimizador: conjuntos, métricas, atributos
+    principais e a arte dos heróis.
 
-    A tela monta os seletores a partir daqui em vez de repetir as listas em
-    JavaScript — assim conjunto novo do jogo entra num lugar só.
+    A busca roda no navegador de quem usa (static/otimizador-motor.js) e nenhuma
+    peça passa por aqui. O bônus de cada conjunto sai de
+    `e7_optimizer.CONJUNTOS`; os nomes que ele tem nos arquivos de peças ficam
+    em `SET_MAP` e no leitor do navegador (docs/OPTIMIZER.md).
     """
-    return jsonify({
+    return _revalidavel(jsonify({
         "ok": True,
         "conjuntos": [
-            {"chave": chave, "nome": nome, "pecas": pecas}
-            for _, chave, nome, pecas, _, _, _ in e7_optimizer.CONJUNTOS
+            {"chave": chave, "nome": nome, "pecas": pecas, "pct_base": pct_base, "flat": fixo, "dano": dano}
+            for _, chave, nome, pecas, pct_base, fixo, dano in e7_optimizer.CONJUNTOS
         ],
         "metricas": [
             {"chave": k, "nome": e7_optimizer.ROTULOS_METRICAS[k]}
@@ -3529,119 +3496,19 @@ def api_otimizador_opcoes():
             for slot, tipos in e7_optimizer.MAIN_POSSIVEL.items()
         },
         "nomes_slot": e7_optimizer.NOMES_SLOT,
-        "limite_combinacoes": e7_optimizer.LIMITE_COMBINACOES,
-    })
+        "retratos": _retratos_do_otimizador(),
+        "classes": {c: e7_codex.icone_img(f"cm_icon_role_{c}")
+                    for c in sorted({h.get("role") for h in indice.herois.values()} - {None, ""})},
+    }), borda=BORDA_CATALOGO)
 
 
 @app.post("/api/otimizador/buscar")
 def api_otimizador_buscar():
-    """Busca no modelo do Fribbels: filtra por mínimo/máximo e ordena por métrica.
-
-    A build passa ou não passa, e o que sobra é ordenado. É o que permite
-    varrer todas as combinações sem descartar peça por heurística. (A rota
-    antiga, `/api/otimizador/calcular`, pontuava distância até a meta; saiu em
-    12/2026, quando a tela já não a usava.)
-    """
-    dados = request.get_json(silent=True) or {}
-    _validar_otimizador(dados)
-    heroi = str(dados.get("heroi", "")).strip()
-    if not heroi:
-        return jsonify({"erro": "selecione um herói para otimizar"}), 400
-
-    itens = dados.get("itens")
-    if isinstance(itens, list) and itens:
-        inventario = itens
-    elif (session.get("autenticado") or _e_companion()) and ARQUIVO_MEU_INVENTARIO.is_file():
-        try:
-            with open(ARQUIVO_MEU_INVENTARIO, "r", encoding="utf-8") as f:
-                inventario = json.load(f)
-        except Exception:
-            inventario = e7_optimizer.get_sample_inventory()
-    else:
-        inventario = e7_optimizer.get_sample_inventory()
-
-    def _lista(chave):
-        v = dados.get(chave)
-        return [str(x) for x in v] if isinstance(v, list) else None
-
-    mains = dados.get("mains_por_slot")
-    if not isinstance(mains, dict):
-        mains = None
-
-    bonus = dados.get("heroi_bonus")
-    heroi_bonus = None
-    if isinstance(bonus, dict):
-        heroi_bonus = {}
-        for chave in e7_optimizer.BONUS_CAMPOS:
-            try:
-                heroi_bonus[chave] = float(bonus.get(chave) or 0)
-            except (TypeError, ValueError):
-                heroi_bonus[chave] = 0.0
-
-    try:
-        maximo = int(dados.get("max_resultados", 25))
-    except (TypeError, ValueError):
-        maximo = 25
-    maximo = max(1, min(maximo, 100))
-
-    opcoes = dict(
-        filtros=dados.get("filtros") or {},
-        ordenar_por=str(dados.get("ordenar_por") or "cp"),
-        conjuntos_exigidos=_lista("conjuntos_exigidos"),
-        conjuntos_excluidos=_lista("conjuntos_excluidos"),
-        mains_por_slot=mains,
-        itens_excluidos=_lista("itens_excluidos"),
-        incluir_travados=bool(dados.get("incluir_travados", False)),
-        apenas_nivel_maximo=bool(dados.get("apenas_nivel_maximo", False)),
-        heroi_bonus=heroi_bonus,
-        pecas_atuais=_lista("pecas_atuais"),
-        incluir_equipados=dados.get("incluir_equipados", True),
-        manter_atuais=dados.get("manter_atuais", False),
-        herois_excluidos=_lista("herois_excluidos"),
-        max_results=maximo,
-    )
-    # Busca completa: sem o prazo de 12 s, até provar o top-K ou dar o teto
-    # de SEGUNDOS_BUSCA_COMPLETA. Mesma prioridade baixa e mesma fila de
-    # threads da rápida.
-    # Só com o núcleo compilado: o motor NumPy seguraria o GIL por minutos.
-    completa = (dados.get("modo") == "completa" and bool(dados.get("assincrono"))
-                and e7_optimizer_kernel.disponivel())
-    if completa:
-        opcoes["segundos"] = SEGUNDOS_BUSCA_COMPLETA
-    if dados.get("assincrono"):
-        dono=session.get("otimizador_dono")
-        if not dono:
-            dono=secrets.token_urlsafe(24)
-            session["otimizador_dono"]=dono
-        try:
-            ident=buscas_otimizador.iniciar(dono,heroi,inventario,opcoes,completa=completa)
-        except BuscaOcupada as exc:
-            return jsonify({"erro":str(exc)}),429
-        return jsonify({"ok":True,"id":ident,"estado":"executando"}),202
-    if not _otimizador_sincrono.acquire(blocking=False):
-        return _otimizador_ocupado()
-    try:
-        resultado = e7_optimizer.otimizar(heroi,inventario,**opcoes)
-    finally:
-        _otimizador_sincrono.release()
-    if "erro" in resultado:
-        return jsonify(resultado), 400
-    return jsonify({"ok": True, "resultado": resultado})
-
-
-@app.route("/api/otimizador/buscas/<ident>", methods=["GET", "DELETE"])
-def api_otimizador_execucao(ident):
-    dono=session.get("otimizador_dono")
-    if request.method=="DELETE":
-        if not buscas_otimizador.cancelar(dono,ident):
-            return jsonify({"erro":"Busca não encontrada."}),404
-        return jsonify({"ok":True})
-    resultado=buscas_otimizador.obter(dono,ident)
-    if resultado is None:
-        return jsonify({"erro":"Busca encerrada ou não encontrada. Faça uma nova busca."}),404
-    response=jsonify({"ok":True,**resultado})
-    response.headers["Cache-Control"]="no-store"
-    return response
+    """A busca saiu do servidor em 12/2026. Página aberta desde antes disso
+    ainda chama esta rota: ela explica o que fazer em vez de dar erro seco."""
+    en = _idioma() == "en"
+    return jsonify({"erro": "The optimizer now runs on your own device. Reload the page to use it." if en else
+                    "O otimizador agora roda no seu aparelho. Recarregue a página para usar."}), 410
 
 
 @app.get("/api/gvg/defesas")

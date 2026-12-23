@@ -1,32 +1,14 @@
 // Regressões de prioridade baixa em static/tools.js, static/arena.js e
 // static/spine-stage.js: HTML sem escape, rótulos de elemento, respostas
-// antigas sobrescrevendo novas (GvG e Garo), estimativa do otimizador que
-// ignorava os filtros de dono, descarte por valor inválido sem rótulo, falha
-// de rede guardada para sempre na Arena, hora da partida em UTC e palco que
-// saía pelo teto preso em "Carregando animação…".
+// antigas sobrescrevendo novas (GvG e Garo), falha de rede guardada para
+// sempre na Arena, hora da partida em UTC e palco que saía pelo teto preso em
+// "Carregando animação…".
 // Usa Playwright contra o servidor isolado de testes (SITE_TEST_URL).
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const base=process.env.SITE_TEST_URL || 'http://127.0.0.1:18711';
 const json=(r,d,status=200)=>r.fulfill({status,contentType:'application/json',body:JSON.stringify(d)});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-const slots=['Weapon','Helm','Armor','Necklace','Ring','Boot'];
-const mains=['Attack','Health','Defense','CriticalHitDamagePercent','AttackPercent','Speed'];
-
-// Ran sem Bota; Achates com as seis. A Bota de Achates é a única do inventário.
-function inventarioSemBotaDoRan() {
-  const a={heroes:[{name:'Ran',id:'ran-1'},{name:'Achates',id:'achates-1'}],items:[]};
-  for(const [owner,lista] of [['ran-1',slots.slice(0,5)],['achates-1',slots]]) {
-    lista.forEach(gear=>{
-      const i=slots.indexOf(gear);
-      a.items.push({id:`${owner}-${gear}`,gear,ingameEquippedId:owner,set:'SpeedSet',level:90,enhance:15,
-        main:{type:mains[i],value:[525,2835,310,70,65,45][i]},
-        substats:[{type:'Speed',value:12},{type:'HealthPercent',value:15}]});
-    });
-  }
-  return a;
-}
-
 (async()=>{
  const browser=await chromium.launch({headless:true,channel:process.env.TEST_BROWSER||'msedge'});
  let passed=0;
@@ -60,31 +42,6 @@ function inventarioSemBotaDoRan() {
     assert.equal(await p.locator('.ordem-skill-motivo').textContent(),'<img id="xss-motivo" src="x">');
     assert.equal(await p.locator('.chip.buff').textContent(),'+ <img id="xss-buff" src="x">');
     assert.match(await p.locator('.gvg-faixa-origem').textContent(),/<i id="xss-temporada">S<\/i>/);
-  });
-  // 2 ---------------------------------------------------------------------
-  await test('Otimizador: conjunto, retrato de origem e descarte inválido',async p=>{
-    await abrir(p,'#otimizador');await p.locator('#otim-resultados').waitFor({state:'attached'});
-    // retrato de quem perde a peça: o ícone vai escapado no src
-    const retrato=await p.evaluate(()=>{
-      window.herois.push({nome:'Zz Teste Escape',icone:'x.png" data-xss="1',codigo:'zz'});
-      const caixa=document.createElement('div');
-      caixa.innerHTML=otimOrigemDaPecaHTML({equipadoPor:'Zz Teste Escape'},false,false);
-      window.herois.pop();
-      const img=caixa.querySelector('img');
-      return {xss:img.getAttribute('data-xss'),src:img.getAttribute('src')};
-    });
-    assert.deepEqual(retrato,{xss:null,src:'x.png" data-xss="1'});
-    // nome de conjunto e o motivo novo de descarte
-    await p.evaluate(()=>renderizarBusca({ordenar_por:'cp',
-      builds:[{rank:1,stats:{cp:1000,active_sets:['<img id="xss-set" src="x">']},items:[]}],
-      busca:{exaustiva:true,segundos:1,avaliadas:1,descartes:{invalido:3,travado:2}}},null));
-    await p.locator('.tag-set').first().waitFor();
-    assert.equal(await p.locator('#xss-set').count(),0);
-    assert.equal(await p.locator('.tag-set').first().textContent(),'<img id="xss-set" src="x">');
-    assert.match(await p.locator('#otim-resultados').textContent(),/3 com valores inválidos no arquivo/);
-    await p.evaluate(()=>trocarIdioma('en'));
-    await p.evaluate(()=>renderizarBusca(otimUltimaBusca.resultado,null));
-    assert.match(await p.locator('#otim-resultados').textContent(),/3 with invalid values in the file/);
   });
   // 3 ---------------------------------------------------------------------
   await test('Ferramentas: gelo e terra têm os mesmos nomes do resto do site',async p=>{
@@ -130,32 +87,6 @@ function inventarioSemBotaDoRan() {
     corrida=true;
     await p.evaluate(()=>Promise.all([carregarGaroAnalytics('7d'),carregarGaroAnalytics('30d')]));
     assert.equal(await p.locator('#garo-kpi-ss').textContent(),'222');
-  });
-  // 6 ---------------------------------------------------------------------
-  await test('Otimizador: a estimativa respeita heróis protegidos e peças equipadas',async p=>{
-    await abrir(p,'#otimizador');
-    await p.evaluate(()=>{document.querySelector('#app-toast').textContent='';});
-    await p.locator('#otim-input-arquivo').setInputFiles({name:'inv.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(inventarioSemBotaDoRan()))});
-    await p.waitForFunction(()=>document.querySelector('#app-toast').textContent.length>0);
-    await p.locator('#otim-heroi-busca').fill('Ran');await p.locator('#otim-heroi-busca').press('Enter');
-    await p.waitForFunction(()=>document.querySelector('#otim-heroi-busca').value===(window.nomeHeroi?window.nomeHeroi('Ran'):'Ran'));
-    const aviso=p.locator('#otim-estimativa');
-    await p.waitForFunction(()=>/combina/.test(document.querySelector('#otim-estimativa').textContent));
-    // a única Bota é de Achates: protegê-lo esvazia o slot, como no servidor
-    await p.locator('details:has(#otim-proteger-herois) > summary').click();
-    await p.locator('#otim-proteger-herois').selectOption(['Achates']);
-    await p.waitForFunction(()=>document.querySelector('#otim-estimativa').classList.contains('ruim'));
-    assert.match(await aviso.textContent(),/Sem nenhuma peça para/);
-    await p.locator('#otim-proteger-herois').selectOption([]);
-    await p.waitForFunction(()=>!document.querySelector('#otim-estimativa').classList.contains('ruim'));
-    // sem usar peças equipadas em outros heróis, idem
-    await p.locator('#otim-check-equipados').uncheck();
-    await p.waitForFunction(()=>document.querySelector('#otim-estimativa').classList.contains('ruim'));
-    assert.match(await aviso.textContent(),/Sem nenhuma peça para/);
-    // "manter as atuais" com peças equipadas: o produto vira 1 em cada slot do Ran
-    await p.locator('#otim-check-equipados').check();
-    await p.locator('#otim-check-manter').check();
-    await p.waitForFunction(()=>/\(1 × 1 × 1 × 1 × 1 × 1\)/.test(document.querySelector('#otim-estimativa').textContent));
   });
   // 7 ---------------------------------------------------------------------
   await test('Arena: falha ao baixar as poses não fica guardada até recarregar',async p=>{

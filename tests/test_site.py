@@ -20,7 +20,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 os.environ.update(EPIC7_ADMIN_USER="audit", EPIC7_ADMIN_SENHA="audit-local-only")
 import admin
-from tests.herodata_minimo import ficha_se_faltar
 from scripts.converter_spine_webp import nomes_de_pagina
 
 
@@ -437,29 +436,19 @@ class SiteTests(unittest.TestCase):
             r = self.client.post("/api/otimizador/buscar", data='{"heroi":"Ran","heroi_bonus":{"atk":' + value + '}}', content_type="application/json")
             self.assertEqual(r.status_code, 400)
 
-    def test_optimizer_rejects_invalid_nested_data(self):
-        for changes in ({"filtros": [1]}, {"metas": "ruim"}, {"itens": [1]}, {"sets": [1]},
-                        {"heroi_bonus": {"atk": "Infinity"}}, {"filtros": {"spd": {"min": "NaN"}}},
-                        {"itens": [{"main_stat": {"value": "erro"}}]},
-                        {"itens": [{"level": "noventa"}]}, {"mains_por_slot": {"Ring": 3}}):
-            with self.subTest(changes=changes):
-                r = self.client.post("/api/otimizador/buscar", json={"heroi": "Ran", **changes})
-                self.assertEqual(r.status_code, 400)
+    def test_inventario_recusa_peca_com_dado_invalido(self):
+        with self.client.session_transaction() as sess:
+            sess["autenticado"] = True
+        with patch.object(admin.e7_atomico, "gravar_json") as gravar:
+            for itens in ("ruim", [1], [{"main_stat": {"value": "erro"}}], [{"level": "noventa"}]):
+                with self.subTest(itens=itens):
+                    self.assertEqual(self.client.post("/api/inventario/sync", json={"itens": itens}).status_code, 400)
+        gravar.assert_not_called()
 
     def test_old_optimizer_route_is_gone(self):
-        # o modelo antigo (distância até a meta) saiu em 12/2026; a tela usa só o buscar
+        # o modelo antigo (distância até a meta) saiu em 12/2026
         r = self.client.post("/api/otimizador/calcular", json={"heroi": "Ran"})
         self.assertIn(r.status_code, (404, 405))
-
-    def test_optimizer_valid_build_is_strict_json(self):
-        with ficha_se_faltar():
-            r = self.client.post("/api/otimizador/buscar", json={
-                "heroi": "Ran", "itens": admin.e7_optimizer.get_sample_inventory(),
-                "filtros": {"spd": {"min": 200}}, "max_resultados": 2,
-            })
-        self.assertEqual(r.status_code, 200)
-        self.assertTrue(r.json["resultado"]["builds"])
-        json.dumps(r.json, allow_nan=False)
 
     def test_owner_routes_require_auth(self):
         self.assertEqual(self.client.get("/api/inventario/meu").status_code, 401)

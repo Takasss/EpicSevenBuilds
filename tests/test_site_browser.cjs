@@ -183,18 +183,6 @@ const hero = stats => ({automatico:{avg_atk:1000}, edicao:{stats:{avg_atk:stats}
       assert.equal(await p.evaluate(()=>window.injected),undefined);
       assert((await p.locator('#otim-heroi-dropdown').textContent()).includes('<img'));
     });
-    await test('equipamentos importados não inserem marcação',async p=>{
-      await home(p,'#otimizador');
-      await p.locator('#filtro-spd-min').waitFor();
-      const result = await p.evaluate(()=>{
-        const text='<img src=x onerror="window.injected=1">';
-        const box=document.createElement('div');
-        box.innerHTML=otimDetalheBuildHTML({items:[{name:text,equipadoPor:text,slot:'Weapon',set:'set_speed',level:90,mainStat:{type:'att',value:500},substats:[]}]},null);
-        return {injected:!!box.querySelector('img[src="x"]'),text:box.textContent};
-      });
-      assert.equal(result.injected,false);
-      assert(result.text.includes('<img'));
-    });
     await test('armazenamento bloqueado não derruba ferramentas',async p=>{
       await p.addInitScript(()=>{for(const name of ['getItem','setItem','removeItem']) Storage.prototype[name]=()=>{throw new DOMException('blocked','SecurityError');};});
       await home(p);

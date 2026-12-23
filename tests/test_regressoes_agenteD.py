@@ -94,34 +94,7 @@ class NomesDeAtributo(unittest.TestCase):
         self.assertEqual([s["type"] for s in item["substats"]], ["cri_dmg", "max_hp_rate", "max_hp"])
 
 
-def _inventario_minimo(**extra):
-    principal = {"Weapon": ("att", 525), "Helm": ("max_hp", 2835), "Armor": ("def", 310),
-                 "Necklace": ("cri_dmg", 70), "Ring": ("att_rate", 65), "Boot": ("speed", 45)}
-    itens = []
-    for slot in o.SLOTS:
-        tipo, valor = principal[slot]
-        itens.append(dict(id=slot, slot=slot, set="set_speed", level=90, enhance=15,
-                          main_stat=dict(type=tipo, value=valor),
-                          substats=[dict(type="speed", value=10)], **extra))
-    return itens
-
-
 class EntradasRuins(unittest.TestCase):
-    def test_nivel_e_aprimoramento_em_texto_nao_derrubam_o_filtro(self):
-        itens = _inventario_minimo()
-        itens[0]["level"] = "90"
-        itens[1]["enhance"] = "15"
-        itens[2]["level"] = "abc"      # ilegível: peça não confirmada, sai
-        itens[3]["enhance"] = None
-        pools, descartes = o._preparar_pools(
-            {}, itens, conjuntos_exigidos=None, conjuntos_excluidos=None, mains_por_slot=None,
-            itens_excluidos=None, incluir_travados=True, apenas_nivel_maximo=True)
-        self.assertEqual(len(pools["Weapon"]), 1)
-        self.assertEqual(len(pools["Helm"]), 1)
-        self.assertEqual(len(pools["Armor"]), 0)
-        self.assertEqual(len(pools["Necklace"]), 0)
-        self.assertEqual(descartes["nao_maximizado"], 2)
-
     def test_valor_nulo_ou_nao_finito_e_valueerror_e_nao_typeerror(self):
         ruins = [
             {"slot": "Ring", "main_stat": {"type": "att_rate", "value": None}},
@@ -135,39 +108,6 @@ class EntradasRuins(unittest.TestCase):
         for cru in ruins:
             with self.subTest(cru=cru), self.assertRaises(ValueError):
                 o.normalize_gear_item(cru)
-
-    def test_busca_descarta_a_peca_invalida_e_segue(self):
-        itens = _inventario_minimo()
-        itens.append(dict(id="ruim", slot="Ring", set="set_speed", level=90, enhance=15,
-                          main_stat=dict(type="att_rate", value=None), substats=[]))
-        itens.append(dict(id="ruim2", slot="Boot", set="set_speed", level=90, enhance=15,
-                          main_stat=dict(type="speed", value=45), substats=[dict(type="speed", value=None)]))
-        r = o.otimizar("Ran", itens, incluir_travados=True)
-        self.assertNotIn("erro", r)
-        self.assertEqual(r["busca"]["descartes"]["invalido"], 2)
-        self.assertEqual(len(r["builds"]), 1)
-        json.dumps(r, allow_nan=False)
-
-    def test_filtro_infinito_e_recusado_e_o_eco_e_json_valido(self):
-        for minimo in (1e999, "1e999", "inf", float("inf")):
-            with self.subTest(minimo=minimo):
-                r = o.otimizar("Ran", _inventario_minimo(), filtros={"spd": {"min": minimo}})
-                self.assertIn("erro", r)
-                json.dumps(r, allow_nan=False)
-        r = o.otimizar("Ran", _inventario_minimo(), filtros={"spd": {"max": "-inf"}})
-        self.assertIn("erro", r)
-
-    def test_extremos_abertos_saem_como_null(self):
-        r = o.otimizar("Ran", _inventario_minimo(), filtros={"spd": {"min": 100, "max": "1e999"},
-                                                            "chd": {"min": "-inf", "max": 400}})
-        self.assertNotIn("erro", r)
-        self.assertEqual(r["filtros"]["spd"], {"min": 100.0, "max": None})
-        self.assertEqual(r["filtros"]["chd"], {"min": None, "max": 400.0})
-        json.dumps(r, allow_nan=False)
-
-    def test_saida_nunca_emite_nao_finito(self):
-        saida = o._filtros_para_saida({"spd": (float("inf"), float("inf")), "chc": (float("-inf"), 5.0)})
-        self.assertEqual(saida, {"spd": {"min": None, "max": None}, "chc": {"min": None, "max": 5.0}})
 
 
 class CatalogoDeArtefatos(unittest.TestCase):

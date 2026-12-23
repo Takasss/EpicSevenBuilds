@@ -467,33 +467,33 @@ const notasDaPagina = (pagina, quantas=40) => ({
       await p.waitForFunction(() => document.querySelector('#painel-otimizador').getAttribute('aria-busy') === 'false');
       const campo = p.locator('#otim-heroi-busca');
       await campo.focus();
-      await p.waitForFunction(() => document.querySelectorAll('#otim-heroi-dropdown .otim-dropdown-item').length > 300);
+      await p.waitForFunction(() => document.querySelectorAll('#otim-heroi-dropdown .ot-lista-item').length > 300);
       assert.equal(await p.evaluate(() => [...document.querySelectorAll('#otim-heroi-dropdown img')].every(i => i.loading === 'lazy')), true);
       // o clique no campo já aberto não refaz as linhas
-      await p.evaluate(() => { document.querySelector('#otim-heroi-dropdown .otim-dropdown-item').__marca = 1; });
+      await p.evaluate(() => { document.querySelector('#otim-heroi-dropdown .ot-lista-item').__marca = 1; });
       await campo.click();
-      assert.equal(await p.evaluate(() => document.querySelector('#otim-heroi-dropdown .otim-dropdown-item')?.__marca), 1);
+      assert.equal(await p.evaluate(() => document.querySelector('#otim-heroi-dropdown .ot-lista-item')?.__marca), 1);
       // três teclas seguidas: uma montagem só, depois da pausa
       const naHora = await p.evaluate(() => {
         window.__montagens = 0;
         new MutationObserver(rs => {
-          for (const r of rs) for (const n of r.addedNodes) if (n.classList?.contains('otim-drop-header')) window.__montagens++;
+          window.__montagens += rs.filter(r => r.addedNodes.length).length;
         }).observe(document.getElementById('otim-heroi-dropdown'), {childList:true});
         const c = document.getElementById('otim-heroi-busca');
         for (const v of ['a', 'ar', 'arb']) { c.value = v; c.dispatchEvent(new Event('input', {bubbles:true})); }
-        return document.querySelector('#otim-heroi-dropdown .otim-dropdown-item')?.__marca === 1;
+        return document.querySelector('#otim-heroi-dropdown .ot-lista-item')?.__marca === 1;
       });
       assert(naHora, 'a lista não é refeita a cada tecla');
       await p.waitForFunction(() => window.__montagens === 1);
       await p.waitForTimeout(250);
       assert.equal(await p.evaluate(() => window.__montagens), 1);
-      const achados = await p.locator('#otim-heroi-dropdown .otim-dropdown-item').count();
+      const achados = await p.locator('#otim-heroi-dropdown .ot-lista-item').count();
       assert(achados > 0 && achados < 300);
       // seta para baixo logo depois de digitar anda na lista do texto atual
       await campo.fill('ran');
       await campo.press('ArrowDown');
-      assert.equal(await p.evaluate(() => document.querySelectorAll('#otim-heroi-dropdown .otim-dropdown-item.selecionado').length >= 1
-        && document.querySelectorAll('#otim-heroi-dropdown .otim-dropdown-item').length < 300), true);
+      assert.equal(await p.evaluate(() => document.querySelectorAll('#otim-heroi-dropdown .ot-lista-item.foco').length >= 1
+        && document.querySelectorAll('#otim-heroi-dropdown .ot-lista-item').length < 300), true);
       // Enter logo depois de digitar escolhe o herói e a lista agendada não reabre
       await campo.fill('Ran');
       await campo.press('Enter');

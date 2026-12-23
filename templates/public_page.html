@@ -55,7 +55,7 @@ window.urlDaRota = function (rota) {
 <meta property="og:description" content="Estatísticas, builds recomendadas, dados de RTA e explorador de meta para Epic Seven.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="/static/public.css?v=20261214-rodada1">
+<link rel="stylesheet" href="/static/public.css?v=20261223-otimizador1">
 <!-- Estes quatro vestem aba que nasce escondida: medi quantas das regras de
      cada um pegam em algo da tela inicial e deu 3,5% (builds), 2,6% (samuh),
      0,7% (arena) e 0% (optimizer) — mas os 107 KB somados seguravam a primeira
@@ -69,7 +69,7 @@ window.urlDaRota = function (rota) {
 <link rel="stylesheet" href="/static/builds.css?v=20261210-jogo1" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/samuh.css?v=20261207-dica3" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/samuh-equipment.css?v=20261108-atributos1" media="print" data-css-adiado>
-<link rel="stylesheet" href="/static/optimizer.css?v=20261214-rodada1" media="print" data-css-adiado>
+<link rel="stylesheet" href="/static/optimizer.css?v=20261223-otimizador1" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/arena.css?v=20261022-arte1" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/home.css?v=20261214-rodada1">
 <link rel="stylesheet" href="/static/pve.css?v=20261102-pve9">
@@ -1248,189 +1248,165 @@ window.urlDaRota = function (rota) {
 
   <!-- ================================================================ -->
   <!-- 1. PAINEL DEDICADO: OTIMIZADOR DE BUILDS                         -->
+  <!-- A leitura do arquivo e a busca rodam no aparelho de quem usa:    -->
+  <!-- static/otimizador.js (tela), -trab.js (trabalhadores) e -motor.js -->
   <!-- ================================================================ -->
   <div id="painel-otimizador" class="oculto painel-ferramenta-pagina">
-    <div class="ferramenta-pagina-topo">
-      <div class="ferramenta-pagina-cabecalho">
-        <span class="otim-eyebrow" data-en="YOUR GEAR. NEW POSSIBILITIES.">SEUS EQUIPAMENTOS. NOVAS POSSIBILIDADES.</span>
-        <h2 class="ferramenta-pagina-titulo">
-          <span data-en="Build Optimizer">Otimizador de builds</span>
-          <span class="nav-tag-beta">BETA</span>
-        </h2>
-        <p class="ferramenta-pagina-desc" data-en="Find new combinations, reach your goals and bring out the best in every hero.">
-          Encontre novas combinações, alcance suas metas e extraia o melhor de cada personagem.
-        </p>
+    <div class="ot-topo">
+      <h2 class="ot-titulo" data-en="Build optimizer">Otimizador de builds</h2>
+      <p class="ot-chip ot-local" title="A leitura do seu arquivo e a busca acontecem aqui, no seu aparelho. Suas peças não são enviadas para o site." data-en="Reading your file and searching both happen here, on your device. Your gear is not sent to the site." data-en-alvo="titulo"><i aria-hidden="true"></i><span id="otim-nucleos"></span></p>
+      <div class="ot-topo-acoes">
+        <span class="ot-chip" id="otim-inv-badge"></span>
+        <button type="button" class="ot-chip" id="otim-btn-importar" data-en="Import">Importar</button>
+        <button type="button" class="ot-chip" id="otim-btn-limpar-inv" title="Remover suas peças deste navegador" data-en="Remove your gear from this browser" data-en-alvo="titulo" hidden><span data-en="Clear gear">Limpar peças</span></button>
+        <button type="button" class="ot-chip" id="otim-btn-salvas"><span data-en="Saved builds">Builds salvas</span> <b id="otim-salvas-qtd"></b></button>
       </div>
-      <div class="otim-cab-marca" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 4 40 13v22L24 44 8 35V13Z"/><path d="m28 12-13 15h10l-5 10 14-17H23Z"/></svg></div>
+      <input type="file" id="otim-input-arquivo" accept=".json,.txt,application/json,text/plain" hidden>
     </div>
 
-    <div class="otim-preparacao">
-        <!-- Seletor de Herói com Busca por Digitação -->
-        <div class="otim-bloco-heroi">
-          <div class="otim-etapa-cab"><span class="otim-etapa-num" aria-hidden="true">01</span><label class="otim-label" for="otim-heroi-busca" data-en="Choose your hero">Escolha seu personagem</label></div>
-          <div class="otim-heroi-search-wrap" id="otim-heroi-search-wrap">
-            <div class="otim-heroi-box">
-              <div class="otim-avatar-wrapper" id="otim-avatar-btn" role="button" tabindex="0" title="Clique para escolher um personagem da lista" data-en="Click to choose a hero from the list" data-en-alvo="titulo">
-                <img id="otim-heroi-portrait" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E" alt="Nenhum personagem selecionado" data-en="No hero selected" data-en-alvo="titulo" class="otim-avatar">
-              </div>
-              <div class="otim-heroi-info">
-                <div class="otim-busca-input-wrap">
-                  <input type="text" id="otim-heroi-busca" class="otim-busca-input" placeholder="Digite aqui o personagem..." data-en="Type hero name here..." data-en-alvo="placeholder" autocomplete="off" value="">
-                  <button type="button" id="otim-heroi-limpar" class="otim-busca-clear" title="Limpar personagem selecionado" data-en="Clear selected hero" data-en-alvo="titulo">&#10005;</button>
-                </div>
-                <div class="otim-heroi-meta-linha">
-                  <span id="otim-heroi-elemento" class="otim-subelemento otim-sem-heroi" data-en="Select a hero">Selecione um personagem</span>
-                </div>
-              </div>
-            </div>
-            <!-- Lista suspensa com os 388 heróis. -->
-            <div id="otim-heroi-dropdown" class="otim-dropdown-lista oculto" role="listbox"></div>
+    <div class="ot-faixa" id="otim-config">
+      <div class="ot-bloco ot-heroi" role="group" aria-labelledby="ot-t-heroi">
+        <h3 id="ot-t-heroi" data-en="Hero">Personagem</h3>
+        <div class="ot-corpo">
+          <div class="ot-heroi-campo" id="otim-heroi-search-wrap">
+            <input type="text" id="otim-heroi-busca" placeholder="Digite o personagem" data-en="Type a hero" data-en-alvo="placeholder" aria-labelledby="ot-t-heroi" role="combobox" aria-expanded="false" aria-controls="otim-heroi-dropdown" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+            <button type="button" id="otim-heroi-limpar" title="Tirar o personagem" data-en="Clear hero" data-en-alvo="titulo" hidden>&#10005;</button>
+            <div id="otim-heroi-dropdown" class="ot-lista oculto" role="listbox"></div>
           </div>
-          <label class="otim-copia-campo" hidden><span data-en="Imported copy">Cópia importada</span><select id="otim-copia" class="otim-select"></select></label>
-          <p class="otim-preparacao-dica" data-en="A build tailored to your hero and your inventory.">Uma build pensada para o seu herói e o seu inventário.</p>
+          <div class="ot-arte" id="otim-arte">
+            <img id="otim-heroi-portrait" alt="" hidden>
+            <span class="ot-arte-tags" id="otim-heroi-tags"></span>
+            <select id="otim-copia" aria-label="Cópia do personagem" data-en="Hero copy" data-en-alvo="aria-label" hidden></select>
+          </div>
+          <label class="ot-linha-campo" for="otim-ordenar"><span data-en="Best at">Melhor em</span><select id="otim-ordenar"></select></label>
+          <div class="ot-botoes">
+            <button type="button" id="otim-btn-calcular" class="ot-buscar" data-en="Search">Buscar</button>
+            <div class="ot-dois">
+              <button type="button" id="otim-btn-filtrar" title="Aplica os mínimos e máximos à lista que já está na tela, sem procurar de novo" data-en="Applies the minimums and maximums to the list on screen, without searching again" data-en-alvo="titulo"><span data-en="Filter">Filtrar</span></button>
+              <button type="button" id="otim-btn-cancelar" disabled data-en="Stop">Parar</button>
+            </div>
+            <div class="ot-dois">
+              <button type="button" id="otim-btn-medias" title="Preenche as metas com a média das builds que os jogadores usam neste personagem" data-en="Fills in the goals from the average builds players use on this hero" data-en-alvo="titulo"><span data-en="Averages">Médias</span></button>
+              <button type="button" id="otim-btn-limpar" title="Volta todas as escolhas deste personagem ao padrão" data-en="Resets every choice for this hero" data-en-alvo="titulo"><span data-en="Reset">Limpar</span></button>
+            </div>
+          </div>
         </div>
+      </div>
 
-        <!-- Bloco de Importação de Equipamentos (Drag & Drop .JSON ou .TXT) -->
-        <div class="otim-bloco-importacao">
-          <div class="otim-etapa-cab"><span class="otim-etapa-num" aria-hidden="true">02</span><label class="otim-label" id="otim-label-equipamentos" for="otim-input-arquivo" data-en="Add your gear">Adicione seus equipamentos</label><span class="otim-formato">JSON / TXT</span></div>
-          <input type="file" id="otim-input-arquivo" accept=".json,.txt,application/json,text/plain" style="display: none;">
-          <div class="otim-dropzone-wrap">
-            <div class="otim-dropzone" id="otim-dropzone" tabindex="0" role="button" title="Clique aqui para abrir seu arquivo ou arraste para cá" data-en="Click here to open your file or drag it here" data-en-alvo="titulo">
-              <div class="dropzone-conteudo">
-                <span class="dropzone-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-4 4 4-4 4 4M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg></span>
-                <div class="dropzone-textos">
-                  <strong class="dropzone-titulo" id="otim-drop-titulo" data-en="Drag your .json or .txt here">Arraste seu .json ou .txt aqui</strong>
-                  <span class="dropzone-sub" id="otim-drop-sub" data-en="or click anywhere in this box to open">ou clique em qualquer parte desta caixa para abrir</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div id="otim-inv-status" class="otim-inv-status-card">
-            <div class="inv-status-info">
-              <span id="otim-inv-badge" class="inv-badge"><span class="inv-vazio" data-en="No gear imported yet">Nenhum equipamento importado ainda</span></span>
-              <span class="inv-privado-tag" data-en="Saved in this browser">Salvo neste navegador</span>
-            </div>
-            <button type="button" id="otim-btn-limpar-inv" class="btn-limpar-inv oculto" title="Remover seus itens deste navegador" data-en="🗑️ Clear" data-en-alvo="texto">🗑️ Limpar</button>
-          </div>
-          <p class="otim-dica" data-en="Saved in this browser. Searches temporarily process your gear on the server without publishing or saving your inventory there.">Salvo neste navegador. As buscas processam suas peças temporariamente no servidor, sem publicar ou salvar seu inventário nele.</p>
+      <div class="ot-bloco ot-atributos" role="group" aria-labelledby="ot-t-atributos">
+        <h3 id="ot-t-atributos"><span id="ot-t-atributos-nome" data-en="Stats">Atributos</span><small id="otim-atributos-rotulo"></small></h3>
+        <div class="ot-corpo" id="otim-atributos"></div>
+      </div>
+
+      <div class="ot-bloco ot-dobra" role="group" aria-labelledby="ot-t-opcoes">
+        <h3><button type="button" class="ot-abre" id="ot-t-opcoes" data-en="Options">Opções</button></h3>
+        <div class="ot-corpo">
+          <label class="ot-check" title="Peça de nível 85 +15 entra na conta com os valores de depois da reforja (nível 90)" data-en="Level 85 +15 gear counts with its values after reforging (level 90)" data-en-alvo="titulo"><input type="checkbox" id="otim-check-reforjar" checked><span data-en="Use reforged values">Usar valores reforjados</span></label>
+          <label class="ot-check"><input type="checkbox" id="otim-check-travados" checked><span data-en="Locked gear">Peças travadas</span></label>
+          <label class="ot-check"><input type="checkbox" id="otim-check-equipados" checked><span data-en="Gear on other heroes">Peças de outros heróis</span></label>
+          <label class="ot-check" title="Só completa os espaços vazios: a peça que o personagem já usa fica" data-en="Only fills the empty slots: gear the hero already wears stays" data-en-alvo="titulo"><input type="checkbox" id="otim-check-manter"><span data-en="Keep current gear">Manter as atuais</span></label>
+          <label class="ot-rotulo" for="otim-aprimoramento" data-en="Enhancement">Aprimoramento</label>
+          <select id="otim-aprimoramento">
+            <option value="15" data-en="+15 only (lv. 85+)">Só +15 (nv. 85+)</option>
+            <option value="12" data-en="+12 or more">+12 ou mais</option>
+            <option value="9" data-en="+9 or more">+9 ou mais</option>
+            <option value="0" data-en="Any">Qualquer</option>
+          </select>
+          <span class="ot-rotulo" id="ot-r-proteger" data-en="Protect gear of">Proteger peças de</span>
+          <select id="otim-proteger-herois" multiple hidden aria-hidden="true" tabindex="-1"></select>
+          <div class="ot-multi" data-para="otim-proteger-herois" data-rotulo="ot-r-proteger" data-busca></div>
+          <button type="button" id="otim-btn-bonus"><span data-en="Hero bonuses">Bônus do herói</span> <b id="otim-bonus-qtd"></b></button>
+          <button type="button" class="ot-excluidas" id="otim-excluidas" title="Voltar a usar todas" data-en="Use all of them again" data-en-alvo="titulo" hidden></button>
         </div>
+      </div>
+
+      <div class="ot-bloco ot-dobra" role="group" aria-labelledby="ot-t-filtros">
+        <h3><button type="button" class="ot-abre" id="ot-t-filtros" data-en="Stat filter">Filtro de atributos</button><b class="ot-qtd" id="otim-qtd-atributos"></b><button type="button" class="ot-limpa" id="otim-limpar-filtros" data-en="clear">limpar</button></h3>
+        <div class="ot-corpo" id="otim-filtros-grid"></div>
+      </div>
+
+      <div class="ot-bloco ot-dobra" role="group" aria-labelledby="ot-t-metricas">
+        <h3><button type="button" class="ot-abre" id="ot-t-metricas" data-en="Rating filter">Filtro de pontuação</button><b class="ot-qtd" id="otim-qtd-metricas"></b><button type="button" class="ot-limpa" id="otim-limpar-metricas" data-en="clear">limpar</button></h3>
+        <div class="ot-corpo" id="otim-metricas-grid"></div>
+      </div>
+
+      <div class="ot-bloco ot-dobra" role="group" aria-labelledby="ot-t-prioridade">
+        <h3><button type="button" class="ot-abre" id="ot-t-prioridade" data-en="Substat priority">Prioridade dos substats</button></h3>
+        <div class="ot-corpo">
+          <div id="otim-prioridades"></div>
+          <label class="ot-prio ot-melhores" for="otim-melhores"><span data-en="Top">Melhores</span><input type="range" id="otim-melhores" min="5" max="100" step="5" value="100"><output for="otim-melhores" id="otim-melhores-valor">100%</output></label>
+          <p class="ot-dica" id="otim-prio-dica"></p>
+        </div>
+      </div>
+
+      <div class="ot-bloco ot-dobra ot-escolhas" role="group" aria-labelledby="ot-t-principal">
+        <h3><button type="button" class="ot-abre" id="ot-t-principal" data-en="Main stats and sets">Principais e conjuntos</button><button type="button" class="ot-limpa" id="otim-limpar-mains" data-en="clear">limpar</button></h3>
+        <div class="ot-corpo">
+          <span class="ot-rotulo" data-en="Main stat">Atributo principal</span>
+          <select id="otim-main-necklace" multiple hidden aria-hidden="true" tabindex="-1"></select>
+          <select id="otim-main-ring" multiple hidden aria-hidden="true" tabindex="-1"></select>
+          <select id="otim-main-boot" multiple hidden aria-hidden="true" tabindex="-1"></select>
+          <div class="ot-multi" data-para="otim-main-necklace" data-peca="Necklace"></div>
+          <div class="ot-multi" data-para="otim-main-ring" data-peca="Ring"></div>
+          <div class="ot-multi" data-para="otim-main-boot" data-peca="Boot"></div>
+          <span class="ot-rotulo" data-en="Sets">Conjuntos</span>
+          <label class="ot-conjunto"><img alt="" hidden><select id="otim-conjunto-1" aria-label="Primeiro conjunto" data-en="First set" data-en-alvo="aria-label"></select></label>
+          <label class="ot-conjunto"><img alt="" hidden><select id="otim-conjunto-2" aria-label="Segundo conjunto" data-en="Second set" data-en-alvo="aria-label"></select></label>
+          <label class="ot-conjunto" hidden><img alt="" hidden><select id="otim-conjunto-3" aria-label="Terceiro conjunto" data-en="Third set" data-en-alvo="aria-label"></select></label>
+          <span class="ot-rotulo" id="ot-r-banidos" data-en="Never use">Nunca usar</span>
+          <select id="otim-banidos" multiple hidden aria-hidden="true" tabindex="-1"></select>
+          <div class="ot-multi" data-para="otim-banidos" data-rotulo="ot-r-banidos"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="otim-grid-layout">
-      <aside class="otim-sidebar" aria-label="Configuração da busca">
-        <div class="otim-sidebar-cab"><span class="otim-etapa-num" aria-hidden="true">03</span><h3 data-en="Refine your build">Refine sua build</h3></div>
-        <div class="otim-sidebar-scroll">
-        <div class="otim-bloco-metas">
-          <div class="otim-secao-cab">
-            <h4 class="otim-secao-titulo" data-en="Stat Filters">Filtros de Atributo</h4>
-            <button type="button" id="otim-limpar-filtros" class="otim-mini-botao" data-en="clear">limpar</button>
-          </div>
-          <p class="otim-dica" data-en="Set your goals. Leave unused limits blank.">Defina suas metas. Deixe em branco os limites que não quiser usar.</p>
-          <div class="otim-filtros-grid" id="otim-filtros-grid"></div>
+    <div class="ot-meio">
+      <div class="ot-grade" id="otim-resultados">
+        <div class="ot-estado">
+          <p id="otim-estimativa" role="status"></p>
+          <button type="button" id="otim-btn-continuar" data-en="Keep searching" hidden>Continuar procurando</button>
         </div>
-
-        <details class="otim-bloco-metas otim-bloco-avancado">
-          <summary class="otim-secao-titulo" data-en="Combined Metric Filters">Filtros de Métrica Combinada</summary>
-          <p class="otim-dica" data-en="Request “at least 3,000 Damage / Speed” directly, without converting by hand to Attack and Crit.">Pedir “no mínimo 3.000 de Dano por Velocidade” direto, sem traduzir isso à mão para Ataque e Crítico.</p>
-          <div class="otim-filtros-grid" id="otim-metricas-grid"></div>
-        </details>
-
-        <div class="otim-bloco-metas">
-          <div class="otim-secao-cab">
-            <h4 class="otim-secao-titulo" data-en="Required Sets">Conjuntos Exigidos</h4>
-            <button type="button" id="otim-limpar-conjuntos" class="otim-mini-botao" data-en="clear">limpar</button>
-          </div>
-          <div class="otim-conjuntos-linha">
-            <select id="otim-conjunto-1" class="otim-select" aria-label="Primeiro conjunto exigido"></select>
-            <select id="otim-conjunto-2" class="otim-select" aria-label="Segundo conjunto exigido"></select>
-            <select id="otim-conjunto-3" class="otim-select" aria-label="Terceiro conjunto exigido"></select>
-          </div>
-          <p class="otim-dica" id="otim-conjuntos-dica" data-en="The requested set must &lt;b&gt;be completed&lt;/b&gt; in the build. Gear pieces add up: Speed (4) + Crit (2) completes the six; three 2-piece sets as well." data-en-alvo="html">O conjunto pedido tem que <b>se formar</b> na build. As peças somam: Velocidade (4) + Crítico (2) fecha as seis; três conjuntos de 2 também.</p>
+        <button type="button" class="ot-soltar" id="otim-dropzone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>
+          <strong data-en="Import your gear">Importe seus equipamentos</strong>
+          <span data-en="Drag the file here or click to choose it. It works with the Fribbels export (.json), the extractor's gear.txt or a text table.">Arraste o arquivo para cá ou clique para escolher. Vale o export do Fribbels (.json), o gear.txt do extrator ou uma tabela em texto.</span>
+          <small data-en="The file is read here, on your device, and is not sent to the site.">O arquivo é lido aqui, no seu aparelho, e não é enviado para o site.</small>
+        </button>
+        <div class="ot-rolagem" id="otim-rolagem" tabindex="0" role="region" aria-label="Builds encontradas" data-en="Builds found" data-en-alvo="aria-label" hidden><table class="ot-tabela"><thead id="otim-cabeca"></thead><tbody id="otim-linhas"></tbody></table></div>
+      </div>
+      <aside class="ot-lado">
+        <h3 data-en="Search details">Detalhes da busca</h3>
+        <dl id="otim-detalhes"></dl>
+        <div class="ot-prog" id="otim-progresso" role="progressbar" aria-label="Combinações resolvidas" data-en="Combinations settled" data-en-alvo="aria-label" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+        <p class="ot-ritmo" id="otim-ritmo"></p>
+        <label class="ot-linha-campo" for="otim-tempo"><span data-en="Time limit">Tempo máximo</span><select id="otim-tempo">
+          <option value="15" data-en="15 seconds">15 segundos</option><option value="60" data-en="1 minute">1 minuto</option><option value="600" data-en="10 minutes">10 minutos</option>
+        </select></label>
+        <h3 data-en="Chosen build">Build escolhida</h3>
+        <div class="ot-dois">
+          <button type="button" id="otim-btn-salvar" disabled data-en="Save">Salvar</button>
+          <button type="button" id="otim-btn-comparar" disabled aria-pressed="false" title="Usa esta build no lugar da atual na comparação de atributos" data-en="Uses this build instead of the current one in the stat comparison" data-en-alvo="titulo"><span data-en="Compare">Comparar</span></button>
         </div>
-
-        <div class="otim-bloco-metas">
-          <div class="otim-secao-cab">
-            <h4 class="otim-secao-titulo" data-en="Accessories Main Stat">Atributo Principal dos Acessórios</h4>
-            <button type="button" id="otim-limpar-mains" class="otim-mini-botao" data-en="clear">limpar</button>
-          </div>
-          <div class="otim-mains-grid">
-            <div class="meta-field">
-              <span class="otim-multi-rotulo" id="otim-main-necklace-rotulo" data-en="Necklace">Colar</span>
-              <select id="otim-main-necklace" class="otim-select" multiple hidden aria-hidden="true" tabindex="-1"></select>
-              <div class="otim-multi" data-para="otim-main-necklace">
-                <button type="button" class="otim-select otim-multi-botao" aria-haspopup="true" aria-expanded="false" aria-labelledby="otim-main-necklace-rotulo otim-main-necklace-resumo"><span class="otim-multi-resumo" id="otim-main-necklace-resumo"></span></button>
-                <div class="otim-multi-lista" role="group" aria-labelledby="otim-main-necklace-rotulo" hidden></div>
-              </div>
-            </div>
-            <div class="meta-field">
-              <span class="otim-multi-rotulo" id="otim-main-ring-rotulo" data-en="Ring">Anel</span>
-              <select id="otim-main-ring" class="otim-select" multiple hidden aria-hidden="true" tabindex="-1"></select>
-              <div class="otim-multi" data-para="otim-main-ring">
-                <button type="button" class="otim-select otim-multi-botao" aria-haspopup="true" aria-expanded="false" aria-labelledby="otim-main-ring-rotulo otim-main-ring-resumo"><span class="otim-multi-resumo" id="otim-main-ring-resumo"></span></button>
-                <div class="otim-multi-lista" role="group" aria-labelledby="otim-main-ring-rotulo" hidden></div>
-              </div>
-            </div>
-            <div class="meta-field">
-              <span class="otim-multi-rotulo" id="otim-main-boot-rotulo" data-en="Boots">Botas</span>
-              <select id="otim-main-boot" class="otim-select" multiple hidden aria-hidden="true" tabindex="-1"></select>
-              <div class="otim-multi" data-para="otim-main-boot">
-                <button type="button" class="otim-select otim-multi-botao" aria-haspopup="true" aria-expanded="false" aria-labelledby="otim-main-boot-rotulo otim-main-boot-resumo"><span class="otim-multi-resumo" id="otim-main-boot-resumo"></span></button>
-                <div class="otim-multi-lista" role="group" aria-labelledby="otim-main-boot-rotulo" hidden></div>
-              </div>
-            </div>
-          </div>
-          <p class="otim-dica" data-en="This filter eliminates the most candidates. You can pick more than one per piece.">É o filtro que mais corta candidatos. Dá para marcar mais de um por peça.</p>
-        </div>
-
-        <div class="otim-bloco-opcoes">
-          <label class="otim-checkbox-label">
-            <input type="checkbox" id="otim-check-maximo" checked>
-            <span data-en="Max level gear only (lv. 85+ and +15)">Só peças no nível máximo (nv. 85+ e +15)</span>
-          </label>
-          <label class="otim-checkbox-label">
-            <input type="checkbox" id="otim-check-travados">
-            <span data-en="Include locked gear">Incluir peças travadas no jogo</span>
-          </label>
-          <label class="otim-checkbox-label"><input type="checkbox" id="otim-check-equipados" checked><span data-en="Use gear equipped on other heroes">Usar peças equipadas em outros heróis</span></label>
-          <label class="otim-checkbox-label"><input type="checkbox" id="otim-check-manter"><span data-en="Keep this hero's equipped gear">Manter as peças atuais deste herói</span></label>
-        </div>
-
-        <details class="otim-bloco-metas">
-          <summary class="otim-secao-titulo" data-en="Hero bonuses">Bônus do herói</summary>
-          <p class="otim-dica" data-en="Check artifact, imprint, EE and passive bonuses. Percentages apply to base stats; final multipliers apply after gear and sets. Missing values start at zero.">Confira os bônus de artefato, imprint, exclusivo e passivas. Percentuais incidem sobre a base; multiplicadores finais entram após equipamentos e conjuntos. Valores ausentes começam em zero.</p>
-          <div id="otim-bonus-grid" class="otim-bonus-grid"></div>
-          <p class="otim-dica" data-en="Settings are saved per hero and imported copy.">As configurações são salvas por herói e cópia importada.</p>
-        </details>
-        <details class="otim-bloco-metas">
-          <summary class="otim-secao-titulo" data-en="Protect other heroes' gear">Proteger peças de outros heróis</summary>
-          <label for="otim-proteger-herois" class="otim-dica" data-en="Select heroes whose gear must not be used (Ctrl / Cmd for multiple).">Selecione os heróis cujas peças não podem ser usadas (Ctrl / Cmd para vários).</label>
-          <select id="otim-proteger-herois" class="otim-select" multiple size="4"></select>
-        </details>
-
+        <div class="ot-dois">
+          <button type="button" id="otim-btn-equipar" disabled title="Marca as peças como deste personagem aqui no site. No jogo nada muda." data-en="Marks the gear as worn by this hero here on the site. Nothing changes in the game." data-en-alvo="titulo"><span id="otim-equipar-texto"></span></button>
+          <button type="button" id="otim-btn-excluir" disabled title="Escolha abaixo a peça que não quer usar" data-en="Pick below the gear you don't want to use" data-en-alvo="titulo"><span data-en="Exclude gear">Excluir peça</span></button>
         </div>
       </aside>
-
-      <!-- Coluna de Resultados das Melhores Builds -->
-      <section class="otim-conteudo-principal">
-        <div class="otim-res-topo">
-          <div><span class="otim-eyebrow" data-en="COMPARE & CHOOSE">COMPARE E ESCOLHA</span><h3 class="otim-res-titulo" data-en="Your best combinations">Suas melhores combinações</h3></div>
-          <label class="otim-ordenacao" for="otim-ordenar"><span data-en="Prioritize">Priorizar</span><select id="otim-ordenar" class="otim-select"></select></label>
-        </div>
-        <div class="otim-rodape-acao">
-          <div id="otim-estimativa" class="otim-estimativa neutro" data-en="Import your gear to see the search size.">Importe seus equipamentos para ver o tamanho da busca.</div>
-          <div class="otim-acao-botoes"><div class="otim-modo" role="radiogroup" aria-label="Tipo de busca" data-en="Search type" data-en-alvo="aria-label"><label class="otim-modo-opcao" title="Até 12 segundos. Mostra o melhor que achar nesse tempo." data-en="Up to 12 seconds. Shows the best it finds in that time." data-en-alvo="titulo"><input type="radio" name="otim-modo" id="otim-modo-rapida" value="rapida" checked><span data-en="Quick">Rápida</span></label><label class="otim-modo-opcao" title="Até 10 minutos: vai até provar que achou as melhores. Para sozinha se você fechar a página. Filtros e conjuntos deixam bem mais rápido." data-en="Up to 10 minutes: runs until it proves it found the best ones. It stops by itself if you close the page. Filters and sets make it much faster." data-en-alvo="titulo"><input type="radio" name="otim-modo" id="otim-modo-completa" value="completa"><span data-en="Complete">Completa</span></label></div><button type="button" id="otim-btn-calcular" class="otim-btn-cta" data-en="⚡ Calculate Best Builds">⚡ Calcular Melhores Builds</button><button type="button" id="otim-btn-cancelar" class="otim-mini-botao" data-en="Cancel search" hidden>Cancelar busca</button></div>
-        </div>
-        <div id="otim-resultados" class="otim-resultados-lista">
-          <div class="otim-estado-inicial">
-            <div class="otim-constelacao" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 5 39 11v12c0 10-15 19-15 19S9 33 9 23V11Z"/><path d="m27 13-10 13h8l-4 10 12-16h-9Z"/></svg></div>
-            <span class="otim-eyebrow" data-en="SIX PIECES. ONE GREAT BUILD.">SEIS PEÇAS. UMA GRANDE BUILD.</span>
-            <h4 data-en="Your next build starts here">Sua próxima build começa aqui</h4>
-            <p data-en="Choose a hero, import your gear and set your goals. We'll find the combinations for you to compare.">Escolha um personagem, importe seus equipamentos e defina suas metas. Encontramos as combinações para você comparar.</p>
-            <div class="otim-estado-passo"><span aria-hidden="true">↖</span><span data-en="Ready? Click Calculate Best Builds.">Tudo pronto? Clique em Calcular Melhores Builds.</span></div>
-          </div>
-        </div>
-      </section>
     </div>
+
+    <div class="ot-pecas" id="otim-pecas"></div>
+    <div class="ot-barra"><button type="button" class="ot-buscar" id="otim-btn-barra" data-en="Search">Buscar</button></div>
+
+    <dialog class="ot-dialogo" id="otim-dialogo-bonus" aria-labelledby="ot-t-bonus">
+      <div class="ot-dialogo-topo"><h3 id="ot-t-bonus" data-en="Hero bonuses">Bônus do herói</h3><button type="button" class="ot-fechar" aria-label="Fechar" data-en="Close" data-en-alvo="aria-label">&#10005;</button></div>
+      <p class="ot-dica" data-en="What gear doesn't show: artifact, imprint, exclusive equipment and passives. Percentages apply to the base stat; “final” ones apply after gear and sets. Saved per hero.">O que as peças não mostram: artefato, imprint, equipamento exclusivo e passivas. Percentual vale sobre o atributo base; o “final” entra depois das peças e dos conjuntos. Fica salvo por personagem.</p>
+      <div id="otim-bonus-grid" class="ot-bonus"></div>
+    </dialog>
+    <dialog class="ot-dialogo ot-dialogo-salvas" id="otim-dialogo-salvas" aria-labelledby="ot-t-salvas">
+      <div class="ot-dialogo-topo"><h3 id="ot-t-salvas" data-en="Saved builds">Builds salvas</h3><button type="button" class="ot-fechar" aria-label="Fechar" data-en="Close" data-en-alvo="aria-label">&#10005;</button></div>
+      <p class="ot-dica" data-en="They stay in this browser only.">Ficam só neste navegador.</p>
+      <div id="otim-salvas-lista"></div>
+    </dialog>
   </div>
 
   <!-- ================================================================ -->
@@ -1800,7 +1776,7 @@ window.urlDaRota = function (rota) {
 <script src="/static/samuh-equipment.js?v=20261108-atributos1" defer></script>
 <script src="/static/builds.js?v=20261212-revisao1" defer></script>
 <script src="/static/arena.js?v=20261218-destaque2" defer></script>
-<script src="/static/public.js?v=20261223-bugs1" defer></script>
+<script src="/static/public.js?v=20261223-otimizador1" defer></script>
 <script src="/static/pve.js?v=20261126-fenda1" defer></script>
 <script src="/static/home.js?v=20261223-bugs1" defer></script>
 <!-- Partes do public.js: cada aba pede a sua ao abrir (garantirParte). -->
@@ -1812,8 +1788,9 @@ window.urlDaRota = function (rota) {
   <script data-parte="tiermaker" src="/static/public-tiermaker.js?v=20261223-bugs1"></script>
 </template>
 <template id="ferramentas-scripts">
-  <script src="/static/optimizer-config.js?v=20261223-bugs1"></script>
-  <script src="/static/tools.js?v=20261223-bugs1"></script>
+  <script src="/static/otimizador-motor.js?v=20261223-otimizador1"></script>
+  <script src="/static/otimizador.js?v=20261223-otimizador1"></script>
+  <script src="/static/tools.js?v=20261223-otimizador1"></script>
 </template>
 </body>
 </html>

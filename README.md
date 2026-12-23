@@ -28,7 +28,7 @@ O **EpicSevenBuilds** foi desenvolvido para centralizar consultas de builds, met
    - **Painel Administrativo (`templates/admin_page.html`):** Área autenticada para edição manual (*overrides*) de atributos, artefatos em destaque e recomendações de conjuntos.
 3. **Explorador de Dados RTA** (`e7/e7_corpus.py` / `e7/e7_explorer.py`): Rotina automatizada que extrai registros públicos de partidas de jogadores da Smilegate para alimentar análises de meta e taxas de vitória.
 4. **Compêndio & Localização** (`e7/e7_codex.py` / `translations/`): Compêndio de habilidades, histórias, artefatos e equipamentos exclusivos, montado com dados de fontes da comunidade e traduzido para o português (tradução automática revisada).
-5. **Otimizador de Builds** (`e7/e7_optimizer.py`): Busca exaustiva de equipamentos nível 60, com paridade conferida contra o Fribbels e execução assíncrona isolada por sessão.
+5. **Otimizador de Builds** (`static/otimizador*.js`): Lê o arquivo de equipamentos da pessoa e procura as melhores builds no próprio navegador, com um trabalhador por núcleo. Nenhuma peça é enviada ao servidor; [como funciona](docs/OPTIMIZER.md).
 6. **Extrator de conta** (`app_desktop/`): O cliente captura, via Npcap, as respostas que o jogo recebe no login e envia uma cópia ao servidor do site, que devolve um JSON com personagens, equipamentos, artefatos, exclusivos, imprints e inventário geral. O atalho **Extrair Conta E7.cmd** abre o cliente; [como funciona e limites](app_desktop/README.md). O decodificador do extrator não faz parte do repositório público: sem ele, a rota do extrator responde que está indisponível e o resto do site funciona igual.
 
 ---
@@ -55,7 +55,7 @@ O **EpicSevenBuilds** foi desenvolvido para centralizar consultas de builds, met
 ├── e7/                 # Pacote com toda a lógica (`from e7 import e7_api`)
 │   ├── e7_api.py, e7_codex.py, e7_index.py, e7_image.py      # builds, compêndio, busca, cards
 │   ├── e7_corpus.py, e7_explorer.py, e7_gg.py, e7_gvg_rta.py # acervo e análises de RTA
-│   ├── e7_optimizer*.py                                      # otimizador de builds
+│   ├── e7_optimizer.py                                       # conjuntos e cálculo de referência do otimizador
 │   ├── e7_patch_notes.py, e7_twitch.py, e7_player*.py        # notas, live, jogadores
 │   ├── e7_overrides.py, e7_visits.py, e7_stats.py, e7_atomico.py  # persistência
 │   ├── e7_trabalhos.py, e7_vigia.py                          # trabalho em segundo plano e vigia do laço

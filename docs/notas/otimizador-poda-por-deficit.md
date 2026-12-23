@@ -1,5 +1,8 @@
 # Otimizador: poda por déficit
 
+> **Histórico.** Este motor saiu do projeto em 23/12/2026, quando a busca passou
+> para o navegador: veja [otimizador-no-navegador](otimizador-no-navegador.md).
+
 > "O Fribbels varre 3,8e14 combinações numa GPU; o painel tem que podar antes. Como o filtro de atributo virou corte de combinação via déficit."
 
 Fechado em 10/09/2026, depois de o Taka reportar que a aba recusava tudo com o

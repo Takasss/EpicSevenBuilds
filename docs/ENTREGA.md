@@ -43,7 +43,7 @@ túnel da Cloudflare (`cloudflared`). Não há build de front-end: os `.js` e
 | Jogador `/jogador` | `public-jogador.js` | `e7_gg` (API oficial, um jogador fixo) |
 | Samuh `/samuh` | `samuh.js`, `samuh-equipment.js` | `static/samuh-builds.json`, `e7_taka_builds` |
 | Tier Maker `/tiermaker` | `public-tiermaker.js` | tudo no navegador |
-| Ferramentas: Otimizador, GvG, Loja do Garo, Linha do Tempo | `tools.js`, `optimizer-config.js` | `e7_optimizer*`, `e7_gvg`, `e7_gvg_rta`, `e7_garo`, `data/timeline_official.json` |
+| Ferramentas: Otimizador, GvG, Loja do Garo, Linha do Tempo | `tools.js`, `otimizador*.js` | `e7_optimizer`, `e7_gvg`, `e7_gvg_rta`, `e7_garo`, `data/timeline_official.json` |
 | PvE `/pve-cacadas`, `/pve-abismo`, `/pve-abismo-desafio`, `/pve-expedicoes`, `/pve-rift` | `pve.js`, `pve.css` | `e7_pve` + `scripts/collect_pve.py`, banco `data/pve.sqlite3` |
 | Notas `/notas`, `/nota-<id>` | `public-notas.js` | `e7_patch_notes` (fórum da Stove + tradução Google) |
 | Sobre `/sobre` | `public.js` | `_versao_do_site` no `admin.py` (versão no ar e link do código); problema vai por issue no GitHub |
@@ -60,8 +60,6 @@ demanda (`public-<aba>.js`): o núcleo só chama função de uma parte depois de
   Cloudflare. Os detalhes ficam fora do git, na documentação privada do dono.
 - **O servidor não tem git.** O commit que está no ar fica gravado no arquivo
   `.publicado`, na raiz do projeto lá.
-- O otimizador roda com prioridade de thread baixa, para não competir com os
-  outros processos do servidor.
 - **Cloudflare e regras de cache** são decisão do dono.
 
 ### Tarefas agendadas no servidor (sobem no boot)
@@ -285,13 +283,15 @@ um "palpite" derivado do RTA, sempre em faixas separadas e identificadas.
 - **Dados do Samuh** (`static/samuh-builds.json`, `static/samuh-pecas/` e o
   logo `static/bba-cup.webp` da Bebam Água Cup): são dados da conta dele,
   publicados com autorização dele e **fora** da licença MIT do código.
-- **Otimizador** (`e7_optimizer_kernel.py`, numba):
-  - faz ~200 milhões de builds/s no PC e 55 a 70 milhões no servidor;
-  - usa os núcleos do processador menos um, com teto de 8;
-  - sem o Visual C++ Redistributable o numba não carrega e cai no motor
-    NumPy, dezenas de vezes mais lento;
-  - busca truncada aparece como "busca incompleta" e nunca é apresentada como
-    a melhor build.
+- **Otimizador** (`static/otimizador*.js`, detalhes em `OPTIMIZER.md`):
+  - roda inteiro no navegador do visitante, com Web Workers: o servidor só
+    entrega o catálogo e nenhuma peça é enviada a ele;
+  - conjunto novo do jogo entra em `CONJUNTOS` e `SET_MAP` do
+    `e7_optimizer.py` (que também guarda o cálculo de referência dos testes),
+    em `NOMES_SET` do `static/otimizador-arquivo.js` e, para o nome em inglês,
+    em `SET_NOMES_EN` do `static/tools.js`;
+  - "busca completa" só aparece quando tudo foi resolvido; lista parcial diz
+    que é parcial e nunca é apresentada como a melhor build.
 - **Compêndio:** fração vem dividida por dez (`0.035` = 35%). Os marcadores
   `**efeito**`, `++buff++` e `--debuff--` entram como texto, nunca como HTML.
 - **Fenda (PvE):** a última temporada ("Pesadelo do Oceano") terminou em
@@ -329,9 +329,9 @@ um "palpite" derivado do RTA, sempre em faixas separadas e identificadas.
    nos avisos do waitress no log do painel. O caso foi resolvido com
    `connection_limit=400` e keepalive curto do túnel (32 conexões, 30 s). O limite fica abaixo de ~450 porque o `select()` do
    Windows trava perto de 512.
-8. **`limites_e_blocos` na resposta do otimizador** é o nome do motor NumPy:
-   quando aparece no servidor, o numba não carregou (o compilado responde
-   `nucleo_compilado`).
+8. **`/api/otimizador/buscar` responde 410 de propósito** desde a versão 1.4:
+   a busca saiu do servidor, e a rota só avisa quem ficou com a página antiga
+   aberta.
 
 ---
 

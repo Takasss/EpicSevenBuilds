@@ -1,5 +1,8 @@
 # Otimizador: núcleo compilado
 
+> **Histórico.** Este motor saiu do projeto em 23/12/2026, quando a busca passou
+> para o navegador: veja [otimizador-no-navegador](otimizador-no-navegador.md).
+
 > "Motor compilado (numba) do otimizador, de 22/10/2026; no Windows depende do Visual C++ Redistributable."
 
 Em 22/10/2026 o Taka pediu um otimizador "extremamente mais rápido" que o da
