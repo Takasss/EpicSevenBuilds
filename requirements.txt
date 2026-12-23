@@ -20,11 +20,6 @@ waitress>=3.0.0
 # Geração e processamento de imagens dinâmicas (cartas de status e heróis)
 # 12.3.0: falhas ao abrir formatos raros (EPS, JPEG2000, McIdas) em imagem de terceiros
 Pillow>=12.3.0
-numpy>=2.0.0
-
-# Núcleo compilado do otimizador (opcional: sem ele a busca usa o motor NumPy,
-# dezenas de vezes mais lento). No Windows exige o Visual C++ Redistributable.
-numba>=0.68.0
 
 # Parser HTML para extração e tradução de notas oficiais da Stove
 beautifulsoup4>=4.12.0

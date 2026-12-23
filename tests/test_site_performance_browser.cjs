@@ -20,7 +20,7 @@ const base=process.env.SITE_TEST_URL||'http://127.0.0.1:18711';
    await p.goto(base+'/#inicio',{waitUntil:'domcontentloaded'});
    await p.locator('#home-hero-grid .hero-tile').first().waitFor();
    await p.waitForFunction(()=>document.querySelector('.hero-art img').complete);
-   assert(!requests.some(url=>/tools\.js|optimizer-config\.js|otimizador\/opcoes/.test(url)));
+   assert(!requests.some(url=>/tools\.js|otimizador(-motor)?\.js|otimizador\/opcoes/.test(url)));
    assert((await p.locator('.hero-art img').evaluate(i=>i.currentSrc)).endsWith('_1x.webp'));
    await p.evaluate(()=>trocarGuia('otimizador'));
    await p.locator('#filtro-spd-min').waitFor();
@@ -28,7 +28,7 @@ const base=process.env.SITE_TEST_URL||'http://127.0.0.1:18711';
    await p.evaluate(()=>trocarGuia('otimizador'));
    await p.locator('#filtro-spd-min').waitFor();
    assert.equal(requests.filter(url=>url==='/static/tools.js').length,1);
-   assert.equal(requests.filter(url=>url==='/static/optimizer-config.js').length,1);
+   assert.equal(requests.filter(url=>url==='/static/otimizador.js').length,1);
    assert.equal(requests.filter(url=>url==='/api/otimizador/opcoes').length,1);
   });
   await check('failed script can retry without redeclaring its dependency',async(p,requests)=>{
@@ -38,7 +38,7 @@ const base=process.env.SITE_TEST_URL||'http://127.0.0.1:18711';
    await p.locator('.ferramenta-carregamento-erro button').click();
    await p.locator('#filtro-spd-min').waitFor();
    assert.equal(attempts,2);
-   assert.equal(requests.filter(url=>url==='/static/optimizer-config.js').length,1);
+   assert.equal(requests.filter(url=>url==='/static/otimizador.js').length,1);
   });
   await check('leaving during load does not fetch hidden optimizer options',async(p,requests)=>{
    let release,entered;

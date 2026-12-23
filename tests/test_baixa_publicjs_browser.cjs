@@ -184,22 +184,22 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
       const r = await p.evaluate(() => ({
         t: [T('Partidas'), T('Vitórias'), T('Derrotas'), T('Carregando…')],
         titulo: document.title,
-        otim: document.querySelector('.otim-sidebar')?.getAttribute('aria-label'),
+        otim: document.querySelector('#otim-copia')?.getAttribute('aria-label'),
         periodo: document.querySelector('.tl-janela-btns')?.getAttribute('aria-label'),
         hall: ESTATICO_EN['Hall da fama'],
         pct: [...document.querySelectorAll('#ficha-status .vl')].map(v => v.textContent).filter(v => v.endsWith('%')),
       }));
       assert.deepEqual(r.t, ['Matches', 'Wins', 'Losses', 'Loading…']);
       assert.equal(r.titulo, 'EpicSevenBuilds — builds, stats and RTA');
-      assert.equal(r.otim, 'Search settings');
+      assert.equal(r.otim, 'Hero copy');
       assert.equal(r.periodo, 'Period shown');
       assert.equal(r.hall, 'Hall of Fame');
       assert(r.pct.length && r.pct.every(v => /^\d+\.\d%$/.test(v)), 'percentual com vírgula em EN: ' + r.pct.join(' '));
       await p.evaluate(() => trocarIdioma('pt'));
-      const pt = await p.evaluate(() => ({titulo: document.title, otim: document.querySelector('.otim-sidebar')?.getAttribute('aria-label'),
+      const pt = await p.evaluate(() => ({titulo: document.title, otim: document.querySelector('#otim-copia')?.getAttribute('aria-label'),
         pct: [...document.querySelectorAll('#ficha-status .vl')].map(v => v.textContent).filter(v => v.endsWith('%'))}));
       assert.equal(pt.titulo, 'EpicSevenBuilds — builds, estatísticas e RTA');
-      assert.equal(pt.otim, 'Configuração da busca');
+      assert.equal(pt.otim, 'Cópia do personagem');
       assert(pt.pct.every(v => /^\d+,\d%$/.test(v)), pt.pct.join(' '));
     });
 

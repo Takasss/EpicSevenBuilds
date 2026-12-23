@@ -19,7 +19,7 @@ Antes de ler:
 | `teste_ferramentas.py` | `tests/smoke_test_tools.py` |
 | `estatico/` (e a rota `/estatico/`) | `static/` (rota `/static/`) |
 | `ferramentas.js` | `static/tools.js` |
-| `otimizador-config.js` | `static/optimizer-config.js` |
+| `otimizador-config.js` | `static/optimizer-config.js`, que saiu em 12/2026 (hoje `static/otimizador*.js`) |
 | `explorador_diario.bat` | `windows/daily_explorer.bat` (legado; a rotina de hoje é `windows/atualizar_dados.py`) |
 | `iniciar_oculto.vbs` | `iniciar.vbs`, na raiz |
 | `iniciar.bat` | as variáveis ficam no `.env` (modelo em `.env.example`); bot e painel sobem pelo `iniciar.vbs` |
@@ -39,14 +39,15 @@ Antes de ler:
 - [Aba de Ferramentas e GvG](aba-ferramentas-e-gvg.md) — semente de GvG inventada, sem API oficial, quem escreve nas rotas novas e a fonte da Linha do Tempo.
 - [Scripts do painel e escopo global](scripts-do-painel-escopo-global.md) — nome declarado duas vezes mata um .js inteiro sem erro visível.
 - [Infinity mata a tela](jsonify-infinity-mata-a-tela.md) — jsonify emite JSON inválido que só o navegador recusa; teste com allow_nan=False.
-- [Otimizador: poda por déficit](otimizador-poda-por-deficit.md) — o Fribbels varre tudo na GPU; aqui o filtro tem que cortar combinação antes.
+- [Otimizador no navegador](otimizador-no-navegador.md) — a busca saiu do servidor em 12/2026; o porquê das escolhas do motor e da tela.
+- [Otimizador: poda por déficit](otimizador-poda-por-deficit.md) — (motor antigo) o Fribbels varre tudo na GPU; aqui o filtro tem que cortar combinação antes.
 - [CSS global vaza em painel novo](css-global-vaza-em-painel-novo.md) — `section > header` do public.css reestiliza markup semântico de aba nova sem avisar.
 - [Versão de asset só no fim](versao-de-asset-so-no-fim.md) — subir o ?v= no meio do trabalho prende visitantes na versão intermediária por 30 dias.
 - [Testes de navegador (Playwright)](testes-de-navegador-playwright.md) — o pacote não faz parte do projeto; os testes rodam contra um servidor isolado na 18711, nunca contra o site no ar.
 - [Nomes de herói em PT](nomes-de-heroi-em-pt.md) — só a exibição traduz; o nome em inglês segue sendo a chave de URL, API e dado salvo.
 - [Não truncar arquivo ao editar](editar-arquivo-nao-truncar.md) — open('w') com surrogate zerou o admin.py; backup no file-history do Claude Code.
 - [Estrutura de pastas](estrutura-de-pastas.md) — desde 01/10/2026 os arquivos da raiz estão em e7/, scripts/, templates/, data/, windows/; notas antigas citam o caminho velho.
-- [Otimizador: núcleo compilado](otimizador-nucleo-compilado.md) — numba, ~200 M builds/s no PC; no ar no servidor (no Windows o numba precisa do Visual C++ Redistributable).
+- [Otimizador: núcleo compilado](otimizador-nucleo-compilado.md) — (motor antigo) numba no servidor, de 10 a 12/2026.
 - [Imagem adiada e arte que pula](imagem-adiada-e-arte-que-pula.md) — sem src a imagem tem 0 px e não carrega; arte que muda de tamanho fica escondida até enquadrar.
 - [Ficha sem fusão de pose](ficha-sem-fusao-de-pose.md) — herói com rig mostra só o animado; a pose parada como ponte foi recusada.
 - [Aba PvE e guia da Stove](aba-pve-guia-stove.md) — API pub-meta; só o topo do ranking ganha times, world_steam é inválido, Expedição sem PT.

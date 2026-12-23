@@ -201,20 +201,6 @@ class RotasDoAdmin(unittest.TestCase):
         self.assertEqual(r.status_code, 400)
         self.assertEqual([p.name for p in self.dir.iterdir() if p.suffix == ".tmp"], [])
 
-    # --- 4: dono da busca do otimizador ---
-    def test_login_e_logout_preservam_otimizador_dono(self):
-        with self.client.session_transaction() as s:
-            s["otimizador_dono"] = "dono-da-busca"
-        r = self.client.post("/api/login", json={"usuario": "audit", "senha": "audit-local-only"})
-        self.assertEqual(r.status_code, 200)
-        with self.client.session_transaction() as s:
-            self.assertTrue(s.get("autenticado"))
-            self.assertEqual(s.get("otimizador_dono"), "dono-da-busca")
-        self.assertEqual(self.client.post("/api/logout").status_code, 200)
-        with self.client.session_transaction() as s:
-            self.assertFalse(s.get("autenticado"))
-            self.assertEqual(s.get("otimizador_dono"), "dono-da-busca")
-
     # --- 2: proxy de imagem ---
     def test_chave_do_cache_ignora_fragmento_e_query_do_cloudfront(self):
         base = "https://d2x8kymwjom7h7.cloudfront.net/a/b.png"

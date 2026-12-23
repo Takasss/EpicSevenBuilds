@@ -1,24 +1,21 @@
 """
-Motor de Otimização de Equipamentos (Gear Optimizer) para Epic Seven.
+Regras de equipamento do Epic Seven: atributos, conjuntos e métricas.
 
 Responsável por:
 - Carregar status base oficiais de heróis nível 60 (totalmente despertos).
-- Simular combinações de 6 peças de equipamentos (Arma, Elmo, Armadura, Colar, Anel, Bota).
-- Calcular bônus de conjuntos (Speed, Attack, Destruction, Counter, etc.).
-- Buscar as combinações que passam nos filtros de atributo e conjunto escolhidos
-  pelo jogador e ordená-las pela métrica pedida (o modelo do Fribbels).
+- Ler peças em qualquer formato de export e uniformizar os nomes.
+- Calcular os atributos e as métricas de uma build de 6 peças, com bônus de
+  conjunto (Speed, Attack, Destruction, Counter, etc.).
 
-O modelo antigo (distância até metas, com sugestão de Gema de Modificação)
-saiu em 12/2026: a tela já não o usava.
+A busca de builds não mora mais aqui: desde 12/2026 ela roda no navegador de
+quem usa a página (static/otimizador-motor.js). Este módulo segue como a
+referência das contas, e os testes conferem o motor do navegador contra ele.
 """
 
 from __future__ import annotations
-import copy
 import json
 import math
-import time
-from pathlib import Path
-from typing import Dict, List, Optional, Tuple, Any
+from typing import Dict, List, Optional, Tuple
 
 from e7 import e7_api
 from e7.e7_localization import sets_pt
@@ -69,7 +66,6 @@ SET_INDICE = {chave: idx for idx, chave, _, _, _, _, _ in CONJUNTOS}
 SET_NOME = {chave: nome for _, chave, nome, _, _, _, _ in CONJUNTOS}
 SET_NOME.update({key: name for key, name in sets_pt().items() if key in SET_NOME})
 SET_PECAS = {chave: pecas for _, chave, _, pecas, _, _, _ in CONJUNTOS}
-CONJUNTO_POR_INDICE = {idx: chave for idx, chave, _, _, _, _, _ in CONJUNTOS}
 
 # Formato antigo, ainda consumido por quem só quer nome e nº de peças.
 SET_BONUSES = {
@@ -466,6 +462,12 @@ def multiplicador_penetracao() -> float:
     return (d / 300.0 + 1.0) / (0.00283333 * d + 1.0)
 
 
+def _piso(x: float) -> int:
+    """Parte inteira, com a mesma folga do motor do navegador: sem ela,
+    12567 calculado como 12566,9999999999 viraria 12566 só de um dos lados."""
+    return math.floor(x + 1e-8)
+
+
 def calcular_metricas(atk: float, hp: float, defesa: float, spd: float,
                       chc: float, chd: float, eff: float, efr: float,
                       dano_pct: float = 0.0, penetracao: bool = False) -> dict:
@@ -493,16 +495,16 @@ def calcular_metricas(atk: float, hp: float, defesa: float, spd: float,
           + hp + defesa * 9.3) * (1.0 + (efr / 100.0 + eff / 100.0) / 4.0)
 
     return {
-        "cp": int(cp),
-        "ehp": int(ehp),
-        "hpps": int(hp * spd_k),
-        "ehpps": int(int(ehp) * spd_k),
-        "dmg": int(dmg),
-        "dmgps": int(int(dmg) * spd_k),
-        "mcdmg": int(mcdmg),
-        "mcdmgps": int(int(mcdmg) * spd_k),
-        "dmgh": int((dano_crit * hp) / 10.0 * mult_pen * mult_dano),
-        "dmgd": int((dano_crit * defesa) * mult_pen * mult_dano),
+        "cp": _piso(cp),
+        "ehp": _piso(ehp),
+        "hpps": _piso(hp * spd_k),
+        "ehpps": _piso(_piso(ehp) * spd_k),
+        "dmg": _piso(dmg),
+        "dmgps": _piso(_piso(dmg) * spd_k),
+        "mcdmg": _piso(mcdmg),
+        "mcdmgps": _piso(_piso(mcdmg) * spd_k),
+        "dmgh": _piso((dano_crit * hp) / 10.0 * mult_pen * mult_dano),
+        "dmgd": _piso((dano_crit * defesa) * mult_pen * mult_dano),
     }
 
 
@@ -770,23 +772,9 @@ def get_sample_inventory() -> List[dict]:
 
 
 # ---------------------------------------------------------------------------
-# Busca combinatória — o modelo do Fribbels
+# Vocabulário da tela (/api/otimizador/opcoes)
 # ---------------------------------------------------------------------------
-# A busca aplica mínimos/máximos e ordena por uma métrica escolhida, como no
-# Fribbels. O motor em e7_optimizer_search confirma o top-K usando limites
-# conservadores: não precisa enumerar ramos incapazes de melhorar o resultado.
-#
-# O numpy NÃO é importado aqui em cima de propósito: ele custa ~0,38s no
-# startup do painel e só a aba do Otimizador precisa dele — a maioria dos
-# visitantes nunca abre essa aba. Neste módulo há um único ponto que usa numpy
-# (`_bonus_extremos_de_conjunto`), e ele importa na hora; o resto do motor mora
-# em e7_optimizer_search, que também só é importado quando a busca roda
-# (`buscar_builds`, lá embaixo). As anotações continuam escrevendo `np.ndarray`
-# porque o `from __future__ import annotations` do topo deixa tudo como texto,
-# sem avaliar nome nenhum em tempo de import.
-
 METRICAS = ("cp", "ehp", "hpps", "ehpps", "dmg", "dmgps", "mcdmg", "mcdmgps", "dmgh", "dmgd")
-CAMPOS_ORDENAVEIS = ORDEM_STATS + METRICAS
 
 ROTULOS_METRICAS = {
     "cp": "Poder de Combate",
@@ -801,17 +789,6 @@ ROTULOS_METRICAS = {
     "dmgd": "Dano Escalado em Defesa",
 }
 
-# Referência de tamanho para a interface. O motor atual usa limites do top-K
-# e pode concluir espaços maiores sem enumerar cada combinação.
-LIMITE_COMBINACOES = 150_000_000
-
-# Teto de tempo da varredura. A poda por prefixo (branch and bound) torna
-# possível atacar um espaço grande sem varrer tudo, mas "possível" não é
-# "rápido": há filtro que corta pouco e deixa a árvore enorme. Vencido o prazo,
-# a busca para e a resposta DIZ que está incompleta — devolver o topo de uma
-# varredura truncada como se fosse o melhor do inventário seria mentira.
-SEGUNDOS_MAXIMOS_DE_BUSCA = 12.0
-
 # Atributo principal que cada slot pode ter. Arma, Elmo e Armadura são fixos no
 # jogo; os três acessórios é que variam, e é neles que o filtro rende.
 MAIN_POSSIVEL = {
@@ -822,243 +799,3 @@ MAIN_POSSIVEL = {
     "Ring": ("max_hp", "max_hp_rate", "def", "def_rate", "att", "att_rate", "acc", "res"),
     "Boot": ("max_hp", "max_hp_rate", "def", "def_rate", "att", "att_rate", "speed"),
 }
-
-
-def _normalizar_filtros(filtros: Optional[dict]) -> Dict[str, Tuple[float, float]]:
-    """Aceita {"spd": 250} (só mínimo) ou {"spd": {"min": 250, "max": 280}}."""
-    saida: Dict[str, Tuple[float, float]] = {}
-    for campo, valor in (filtros or {}).items():
-        if campo not in CAMPOS_ORDENAVEIS:
-            continue
-        minimo, maximo = None, None
-        if isinstance(valor, dict):
-            minimo = valor.get("min", valor.get("minimo"))
-            maximo = valor.get("max", valor.get("maximo"))
-        else:
-            minimo = valor
-        try:
-            minimo = float(minimo) if minimo not in (None, "") else float("-inf")
-        except (TypeError, ValueError):
-            minimo = float("-inf")
-        try:
-            maximo = float(maximo) if maximo not in (None, "") else float("inf")
-        except (TypeError, ValueError):
-            maximo = float("inf")
-        if minimo == float("-inf") and maximo == float("inf"):
-            continue
-        saida[campo] = (minimo, maximo)
-    return saida
-
-
-def _preparar_pools(base_stats: dict, inventario: List[dict], *,
-                    conjuntos_exigidos: Optional[List[str]],
-                    conjuntos_excluidos: Optional[List[str]],
-                    mains_por_slot: Optional[Dict[str, List[str]]],
-                    itens_excluidos: Optional[List[str]],
-                    incluir_travados: bool,
-                    apenas_nivel_maximo: bool = False) -> Tuple[Dict[str, List[dict]], Dict[str, list]]:
-    """Aplica os filtros de candidato e devolve as peças elegíveis por slot."""
-    excluidos = set(itens_excluidos or [])
-    exigidos = [s for s in (conjuntos_exigidos or []) if s in SET_INDICE]
-    banidos = {s for s in (conjuntos_excluidos or []) if s in SET_INDICE}
-
-    # Quando os conjuntos exigidos já ocupam as 6 peças, nenhuma peça de outro
-    # conjunto pode entrar na build. Esse corte é exato, sem ranquear peças.
-    pecas_exigidas = sum(SET_PECAS[s] for s in exigidos)
-    fecha_a_build = pecas_exigidas >= len(SLOTS)
-
-    # Conjunto exigido que NÃO fecha a build ainda corta candidato: uma peça de
-    # conjunto banido está fora, e o resto continua elegível porque as peças
-    # sobrando podem ser de qualquer conjunto.
-
-    pools: Dict[str, List[dict]] = {s: [] for s in SLOTS}
-    descartes: Dict[str, list] = {"conjunto": 0, "atributo_principal": 0, "travado": 0,
-                                 "excluido": 0, "nao_maximizado": 0, "invalido": 0}
-
-    for cru in inventario:
-        try:
-            item = normalize_gear_item(cru)
-        except ValueError:
-            descartes["invalido"] += 1
-            continue
-        slot = item.get("slot")
-        if slot not in pools:
-            continue
-        if item.get("id") is not None and str(item.get("id")) in excluidos:
-            descartes["excluido"] += 1
-            continue
-        if item.get("locked") and not incluir_travados:
-            descartes["travado"] += 1
-            continue
-
-        # Só peças prontas: nível 85+ e +15. É o `inputOnlyMaxedGear` deles, e
-        # junto com o filtro de atributo principal é o que mais corta candidato.
-        if apenas_nivel_maximo:
-            # "90"/"15" em texto (JSON escrito à mão, CSV) também vale; o que não
-            # for número é peça não confirmada como pronta, e sai.
-            nivel = _como_numero(item.get("level")) or 0
-            aprimoramento = _como_numero(item.get("enhance"))
-            if nivel < 85 or aprimoramento != 15:
-                descartes["nao_maximizado"] += 1
-                continue
-
-        chave_set = item.get("set")
-        if chave_set in banidos or (fecha_a_build and chave_set not in exigidos):
-            descartes["conjunto"] += 1
-            continue
-
-        permitidos = (mains_por_slot or {}).get(slot)
-        if permitidos:
-            tipo_main = (item.get("main_stat") or {}).get("type")
-            if tipo_main not in permitidos:
-                descartes["atributo_principal"] += 1
-                continue
-
-        pools[slot].append(item)
-
-    return pools, descartes
-
-
-def _bonus_extremos_de_conjunto(base_stats: dict) -> Tuple[np.ndarray, np.ndarray]:
-    """Maior e menor bônus de conjunto que uma build de 6 peças pode ter, por atributo.
-
-    Serve de folga na poda: como não se sabe ainda qual composição de conjunto a
-    build vai ter, assume-se a mais generosa possível para o mínimo e a mais
-    avara para o máximo. O limite fica frouxo de propósito — poda só pode
-    descartar peça que NÃO cabe em build nenhuma que passe.
-
-    O menor costuma ser zero, com uma exceção que importa: Torrente tira 10% da
-    Vida base por par, então três pares tiram 30%.
-    """
-    # Único uso de numpy no módulo, e quem chama é o motor de busca (que já
-    # carregou numpy por conta própria). Importar aqui tira ~0,38s do startup
-    # do painel sem custo real: a partir da segunda chamada isso é só uma
-    # consulta ao sys.modules.
-    import numpy as np
-
-    maior = np.zeros(len(ORDEM_STATS), dtype=np.float64)
-    menor = np.zeros(len(ORDEM_STATS), dtype=np.float64)
-
-    for _, _chave, _nome, pecas, pct_base, flat, _dano in CONJUNTOS:
-        vezes = len(SLOTS) // pecas
-        for alvo, fracao in pct_base.items():
-            valor = fracao * float(base_stats[alvo]) * vezes
-            i = _IDX[alvo]
-            maior[i] = max(maior[i], valor)
-            menor[i] = min(menor[i], valor)
-        for alvo, bruto in flat.items():
-            valor = bruto * vezes
-            i = _IDX[alvo]
-            maior[i] = max(maior[i], valor)
-            menor[i] = min(menor[i], valor)
-
-    return maior, menor
-
-
-def _filtros_para_saida(limites: Dict[str, Tuple[float, float]]) -> dict:
-    """Ponta aberta vai como null: `jsonify` escreve `Infinity`, que é JSON
-    inválido e o `JSON.parse` do navegador recusa."""
-    return {
-        c: {"min": mi if math.isfinite(mi) else None,
-            "max": ma if math.isfinite(ma) else None}
-        for c, (mi, ma) in limites.items()
-    }
-
-
-def build_equipada(base_stats: dict, inventario: List[dict],
-                   pecas_atuais: Optional[List[str]] = None,
-                   heroi_bonus: Optional[dict] = None) -> Optional[dict]:
-    """A build que o herói já usa, para servir de linha de comparação.
-
-    É a linha fixada no topo da grade do Fribbels (`setPinnedHero`), e é ela que
-    dá sentido ao resultado: sem saber o que o herói tem hoje, "3.100 de Dano
-    por Velocidade" não diz se vale a pena trocar as seis peças.
-
-    As peças vêm por id (`pecas_atuais`) ou, na falta disso, do campo
-    `equipadoPor` que o export do Fribbels traz em cada peça. A busca do
-    inventário é feita ANTES dos filtros de propósito: o que está equipado
-    costuma ser justamente o que os filtros descartam (peça travada, por
-    exemplo), e mesmo assim é o que precisa aparecer na comparação.
-    """
-    alvo = {str(x) for x in (pecas_atuais or [])}
-    nome_heroi = str(base_stats.get("name") or "").strip().lower()
-
-    por_slot: Dict[str, dict] = {}
-    for cru in inventario:
-        try:
-            item = normalize_gear_item(cru)
-        except ValueError:
-            continue    # peça com valor inválido não entra na comparação
-        slot = item.get("slot")
-        if slot not in NOMES_SLOT:
-            continue
-        if alvo:
-            if str(item.get("id")) not in alvo:
-                continue
-        else:
-            dono = str(item.get("equipadoPor") or item.get("equippedByName") or "").strip().lower()
-            if not dono or dono != nome_heroi:
-                continue
-        por_slot.setdefault(slot, item)
-
-    # Build incompleta não vira linha de comparação: somar 4 peças e chamar de
-    # "atual" mostraria a build do jogador mais fraca do que ela é.
-    if len(por_slot) != len(SLOTS):
-        return None
-
-    ordenadas = [por_slot[s] for s in SLOTS]
-    return {
-        "stats": calculate_build_stats(base_stats, ordenadas, heroi_bonus),
-        "items": [_peca_para_saida(p) for p in ordenadas],
-    }
-
-
-def exigencia_de_conjuntos(exigidos: Optional[List[str]]) -> Dict[int, int]:
-    """Quantas peças de cada conjunto a build precisa ter para o pedido valer.
-
-    É o `setFormat` do Fribbels traduzido para contagem. Lá o jogador escolhe a
-    FORMA ([4][2][0], [2][2][2]…) e depois quais conjuntos cabem em cada vaga;
-    aqui ele escolhe os conjuntos e a forma sai das peças deles — pedir
-    Velocidade (4) + Crítico (2) é o [4][2][0], e pedir três conjuntos de 2 é o
-    [2][2][2]. O mesmo conjunto pedido duas vezes soma: Vida + Vida exige 4
-    peças de Vida, que é como o jogo empilha o bônus de 2 peças.
-
-    O retorno é indexado pelo índice do conjunto porque é assim que a contagem
-    vive dentro do laço vetorizado.
-    """
-    minimo: Dict[int, int] = {}
-    for chave in exigidos or []:
-        if chave not in SET_INDICE:
-            continue
-        indice = SET_INDICE[chave]
-        minimo[indice] = minimo.get(indice, 0) + SET_PECAS[chave]
-    return minimo
-
-
-ROTULO_ATRIBUTO = {
-    "atk": "Ataque", "def": "Defesa", "hp": "Vida", "spd": "Velocidade",
-    "chc": "Chance de Crítico", "chd": "Dano Crítico",
-    "efr": "Resistência", "eff": "Eficácia",
-}
-
-
-def _peca_para_saida(item: dict) -> dict:
-    return {
-        "id": item.get("id"),
-        "name": item.get("name", item.get("slot")),
-        "slot": item.get("slot"),
-        "set": item.get("set"),
-        "setName": SET_NOME.get(item.get("set", ""), item.get("set")),
-        "level": item.get("level", 90),
-        "enhance": item.get("enhance"),
-        "grade": item.get("grade", "Epic"),
-        "locked": bool(item.get("locked")),
-        "equipadoPor": item.get("equipadoPor") or item.get("equippedByName") or None,
-        "mainStat": item.get("main_stat") or item.get("mainStat"),
-        "substats": item.get("substats") or [],
-    }
-
-
-def otimizar(hero_name, inventario, **opcoes):
-    from e7.e7_optimizer_search import search
-    return search(hero_name, inventario, **opcoes)
