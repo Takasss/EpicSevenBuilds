@@ -1,6 +1,7 @@
 # Otimizador de builds
 
-Reescrito em 23/12/2026 (versão 1.4.0). Dado o inventário de uma conta de Epic
+Reescrito em 23/12/2026 (versão 1.4.0; dano por habilidade, gemas e vários
+personagens entraram na 1.5.0). Dado o inventário de uma conta de Epic
 Seven, procura as melhores combinações de seis peças para um herói, conforme as
 metas de quem usa. **Tudo roda no aparelho do visitante**: o servidor só entrega
 a página e o catálogo. Nenhuma peça é enviada.
@@ -27,10 +28,11 @@ não há fila, o servidor não sente a busca e o inventário não sai dali.
 | `static/otimizador-arquivo.js` | Lê o arquivo de peças, também dentro de um trabalhador |
 | `static/optimizer.css` | Estilos, todos com prefixo `ot-` |
 | `e7/e7_optimizer.py` | Tabela de conjuntos, nomes e o cálculo de referência em Python |
+| `e7/e7_habilidades.py` | Os números de S1, S2 e S3 de cada herói, tirados do catálogo e do compêndio |
 | `data/rosto_no_retrato.json` | Onde está o rosto em cada arte, para centralizar o herói |
 
 O servidor participa de duas rotas: `/api/otimizador/opcoes` (conjuntos com os
-bônus, atributos principais por peça, arte dos heróis) e `/api/herois/base`
+bônus, atributos principais por peça, arte dos heróis e números das habilidades) e `/api/herois/base`
 (atributos de nível 60, desperto).
 
 Conjunto novo do jogo entra em `CONJUNTOS` (bônus) e `SET_MAP` (nomes usados nos
@@ -82,10 +84,106 @@ resto do aparelho.
 - Os bônus vêm do arquivo quando ele os traz; o que a pessoa digita vence o
   arquivo, e só isso.
 
+## Dano por habilidade
+
+S1, S2 e S3 aparecem como coluna, meta e "Melhor em". A habilidade pode medir
+dano, cura ou barreira; quando faz mais de uma coisa, a pessoa escolhe qual
+olhar em "Habilidades: alvo e buffs".
+
+```
+golpe = (Ataque × rate + Vida × k + Defesa × k) × 1960 ÷ (1050 + 3,5 × defesa)
+        × pow × (1 + aprimoramentos)
+        × (1 + Velocidade × k + condição + Fúria + Torrent)
+        × crítico × elemento (1,1) × alvo marcado (1,15)
+```
+
+- `defesa` é a do alvo, já com Defesa quebrada (−70%), a penetração da habilidade
+  e a do conjunto. As duas penetrações multiplicam entre si, e o conjunto só vale
+  em golpe de um alvo.
+- O crítico para em 350% somando o buff (+70%). O bônus de dano crítico da
+  própria habilidade entra por fora desse teto.
+- Dano adicional entra à parte, sem crítico nem `pow`, e ignora 70% da defesa.
+- O alvo começa com 1.250 de Defesa: metade das builds do acervo tem mais que
+  isso, metade tem menos.
+- **Ficam de fora** equipamento exclusivo, artefato e o que muda durante a luta
+  (vida perdida, debuffs, atributos do alvo). A penetração que cresce durante a
+  luta é a exceção: conta no máximo, como vem no catálogo. É régua para comparar
+  builds, não promessa de abate, e a tela diz isso.
+
+Os multiplicadores vêm do catálogo do Fribbels e os aprimoramentos, do
+compêndio. O `pow` do catálogo não inclui os aprimoramentos. Herói que ainda não
+está no compêndio usa a estimativa `1,30 − pow`, que acerta nove de cada dez
+habilidades.
+
+As duas fontes têm buracos. `e7/e7_habilidades.py` lê o texto da habilidade para
+tapar estes:
+
+- **Golpe que sempre dá crítico** (Ravi, Estelle, Little Queen Charlotte…) usa o
+  crítico inteiro. Pela chance crítica, a busca gastaria peça com um atributo que
+  não muda nada nesse golpe.
+- **Golpe extra descrito junto** ("**Nome**: …" no fim do texto): "sempre" ou
+  "nunca dá crítico" escrito ali não vale para o golpe comum.
+- **Vida do alvo** não conta no dano: o catálogo a guarda no campo da Vida do
+  personagem.
+- **Passiva que ataca todos** vem do catálogo como golpe de um alvo, e aí o
+  conjunto Penetração entraria à toa.
+- **"Ataque extra do S1"** é como a tela chama o golpe que o S1 solta e que o
+  catálogo guarda como S2.
+- **Passiva que ataca com o próprio S1** (o contra-ataque do Ains, o golpe extra
+  da Zio) leva os aprimoramentos do S1. É dedução: nesses heróis os dois golpes
+  têm o mesmo `pow`, e nos golpes extras que não herdam ele já vem completo.
+- **Cura e barreira** contam os aprimoramentos. Quando dependem da Vida de quem
+  recebe, o número é o que o próprio personagem receberia, e a tela avisa.
+- Cura ou barreira que só existe com equipamento exclusivo fica de fora: o texto
+  do equipamento diz que a dá, e o da habilidade não fala dela.
+- O que nenhuma regra acerta está escrito à mão em `_A_MAO`, herói por herói. A
+  penetração que falta no catálogo é o caso mais comum: a mesma frase, em outros
+  heróis, fala de outro golpe.
+
+Mudar o alvo, um buff ou um bônus refaz na hora os números das builds à mostra. A
+lista ainda é a das escolhas de antes, então a tela continua pedindo nova busca.
+
+## Troca com gema
+
+Com "Trocar substat com gema" ligado, a busca também tenta mudar um substat por
+peça, até o número de peças escolhido. A peça mostra o que sai e o que entra.
+
+- Só peça +15 de nível 75 ou mais, e só se o arquivo diz quantas vezes cada
+  substat subiu: o valor novo depende disso.
+- O substat novo não repete outro da peça nem o principal. Arma não recebe
+  Defesa e armadura não recebe Ataque. Fixo e porcentagem são atributos
+  diferentes.
+- Peça que já levou gema só pode mudar o mesmo substat. No mesmo atributo, o jogo
+  fica com o maior entre o valor antigo e o novo.
+- O jogo sorteia o valor numa faixa. A pessoa escolhe contar com o mínimo, o meio
+  ou o máximo. A gema épica dá sempre o maior; o jogo não publica qual é, e aqui
+  vale o teto da gema maior.
+- As faixas (`GEMAS`, no motor) vieram do Fribbels e batem com 1.372 peças reais
+  que já levaram gema. Substat com quatro aumentos ou mais não apareceu nessas
+  peças: ali a tabela é a da comunidade, sem prova.
+- Equipar no site não aplica a gema: a build atual segue com o substat que a peça
+  tem hoje, até a pessoa trocar no jogo e importar de novo.
+
+## Vários personagens
+
+Uma fila monta um personagem por vez, de cima para baixo, cada um com as escolhas
+guardadas nele. Um inventário de mentira anda junto: quem já escolheu fica com as
+peças, e as que largou ficam livres para os seguintes. Por isso a ordem é a
+prioridade. Mexer na fila apaga os resultados, porque eles dependem da ordem.
+Mudar as metas de quem já ficou pronto apaga só o resultado dele. "Equipar todos"
+confere antes de vestir cada um: se uma peça passou para alguém de quem ele não
+pode tirar, ele fica de fora e a linha pede para montar de novo.
+
+Quem entra sem nenhuma escolha recebe as metas da média dos jogadores; sem isso
+até curandeiro seria montado para dano. A média entra uma vez só: quem apaga as
+metas depois quis ficar sem. Se ela não carregar, a linha dele diz isso, e montar
+de novo tenta outra vez. A fila segue com a janela fechada e para
+quando se faz uma busca comum, troca o inventário ou sai da aba.
+
 ## O que fica no navegador
 
-Inventário, heróis, escolhas por personagem e por cópia, builds salvas e o tempo
-de busca. Se não couber (ou o armazenamento estiver bloqueado), as peças valem
+Inventário, heróis, escolhas por personagem e por cópia, builds salvas, a fila de
+personagens e o tempo de busca. Se não couber (ou o armazenamento estiver bloqueado), as peças valem
 até fechar a aba, com aviso. Escolhas feitas na tela antiga continuam valendo.
 
 "Equipar" muda só o inventário guardado no navegador, para planejar várias
@@ -109,12 +207,14 @@ coluna de combinações é otimista. Falta medir em aparelho de verdade.
 ## Como é conferido
 
 - `tests/test_otimizador_motor.py`: 1.200 inventários sorteados contra a força
-  bruta (`tests/otimizador_oraculo.cjs`), 400 builds contra o cálculo em Python,
-  cada opção da tela e cada formato de arquivo.
+  bruta (`tests/otimizador_oraculo.cjs`) e outros 1.200 com todas as trocas de
+  gema possíveis, 400 builds contra o cálculo em Python, o dano por habilidade
+  contra a fórmula acima, cada opção da tela e cada formato de arquivo.
 - `tests/test_otimizador_browser.cjs`: a página inteira, no computador e no
   celular, nos dois idiomas, com armazenamento cheio ou bloqueado.
 
 ## Ainda não tem
 
-Dano por habilidade (S1, S2 e S3), sugestão de troca com gema, busca de vários
-heróis ao mesmo tempo, imagem real de cada equipamento e uso da placa de vídeo.
+Artefato e equipamento exclusivo no dano por habilidade, condições da luta e uso
+da placa de vídeo. A imagem real de cada equipamento ficou de fora por decisão do
+Taka: dependeria de tirar a arte dos arquivos do jogo.

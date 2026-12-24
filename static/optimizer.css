@@ -57,7 +57,7 @@
 #painel-otimizador .ot-abre:disabled { opacity: 1; }
 #painel-otimizador .ot-limpa { height: 20px; padding: 0 2px; border: 0; background: none; font: 500 11px "Segoe UI", system-ui, sans-serif; color: var(--i3); }
 #painel-otimizador .ot-limpa:hover { background: none; color: var(--ink); text-decoration: underline; }
-.ot-qtd:not(:empty), #otim-bonus-qtd:not(:empty), #otim-salvas-qtd:not(:empty) {
+.ot-qtd:not(:empty), #otim-bonus-qtd:not(:empty), #otim-salvas-qtd:not(:empty), #otim-varios-qtd:not(:empty), #otim-alvo-qtd:not(:empty) {
   display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
   background: var(--vf); color: #fff; font: 700 10.5px "Segoe UI", system-ui, sans-serif;
 }
@@ -118,6 +118,12 @@
 /* opções */
 .ot-check { display: flex; align-items: center; gap: 7px; min-height: 23px; cursor: pointer; }
 #painel-otimizador #otim-btn-bonus { width: 100%; margin-top: 8px; }
+#painel-otimizador #otim-btn-alvo { width: 100%; margin-top: 7px; padding: 0 4px; font-size: 12px; }
+#otim-gemas-mais { margin-top: 6px; }
+.ot-gema-fica { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 6px; }
+.ot-gema-fica .ot-rotulo { margin: 0; }
+#painel-otimizador #otim-gemas-dica { margin-top: 6px; }
+#painel-otimizador .ot-dica.ruim { color: #f0a598; }
 #painel-otimizador .ot-excluidas { width: 100%; margin-top: 6px; border-color: #7d4a42; color: #f0a598; font: 500 11.5px "Segoe UI", system-ui, sans-serif; }
 .ot-multi { position: relative; }
 .ot-multi + .ot-multi { margin-top: 5px; }
@@ -193,6 +199,7 @@
 .ot-tabela td:first-child { color: var(--i3); width: 40px; }
 .ot-tabela td:nth-child(2) { min-width: 62px; }
 .ot-tabela .ot-vao td { padding: 0; border: 0; }
+.ot-gemas { font: 700 10.5px "Segoe UI", system-ui, sans-serif; color: #6fd3e0; margin-left: 4px; vertical-align: middle; }
 .ot-atual td { background: #242235; font-weight: 600; border-bottom: 2px solid #4b4270; }
 .otim-linha-build { cursor: pointer; }
 .otim-linha-build:hover td { box-shadow: inset 0 0 0 99px #ffffff0d; }
@@ -234,6 +241,10 @@
 .ot-sub b { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
 .ot-sub i { font-style: normal; color: var(--v); font-size: 8px; letter-spacing: 1px; width: 44px; text-align: right; }
 .ot-sub i.gema { color: #6fd3e0; }
+/* troca sugerida: o que sai fica em cima, riscado, e o que entra vem na linha logo abaixo */
+.ot-troca { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; margin: 3px -6px 0; padding: 3px 6px 0; border-radius: 7px 7px 0 0; background: #6fd3e01f; color: var(--i3); font-size: 11px; }
+.ot-troca b { color: #6fd3e0; font-weight: 600; }
+.ot-sub.entra { margin: 0 -6px 3px; padding: 0 6px; border-radius: 0 0 7px 7px; background: #6fd3e01f; color: #d5f3f7; }
 .ot-peca-pe { display: flex; justify-content: space-between; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--b); color: var(--i3); font-size: 11.5px; }
 .ot-peca-pe b { color: #ffd27a; }
 .ot-peca-dono { display: flex; align-items: center; gap: 6px; height: 26px; margin-top: 3px; color: var(--i3); font-size: 11.5px; }
@@ -254,6 +265,45 @@
 .ot-bonus label { display: grid; grid-template-columns: 1fr 72px; align-items: center; gap: 8px; color: var(--i2); }
 #painel-otimizador .ot-bonus input { width: 100%; height: 28px; padding: 0 7px; text-align: right; }
 .ot-dialogo-salvas { width: min(680px, calc(100vw - 24px)); }
+/* dano por habilidade */
+.ot-habilidade { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 4px 8px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--b); border-radius: 9px; background: var(--p2); }
+.ot-habilidade strong { font: 700 14px 'Chakra Petch', sans-serif; color: var(--v); }
+.ot-habilidade select { justify-self: start; max-width: 260px; }
+.ot-habilidade p { grid-column: 2; color: var(--i2); }
+.ot-alvo-buffs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 3px 18px; margin-top: 12px; }
+.ot-bonus .ot-larga { grid-template-columns: auto minmax(0, 1fr); }
+/* vários personagens */
+.ot-dialogo-varios { width: min(900px, calc(100vw - 24px)); }
+.ot-varios-por { display: grid; grid-template-columns: minmax(0, 300px) auto; gap: 8px; margin: 12px 0; }
+#painel-otimizador .ot-varios-por input { height: 32px; padding: 0 10px; }
+#painel-otimizador .ot-varios-por button { height: 32px; justify-self: start; padding: 0 16px; }
+#otim-varios-fila { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ot-fila { display: grid; grid-template-columns: 18px 42px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 9px 11px; border: 1px solid var(--b); border-radius: 10px; background: var(--p2); }
+.ot-fila.pronta { border-color: #3d6b52; }
+.ot-fila.falhou { border-color: #7d4a42; }
+.ot-fila.rodando { border-color: #7c5ce0; }
+.ot-fila > b { font: 700 15px 'Chakra Petch', sans-serif; color: var(--v); text-align: center; }
+.ot-fila > img { border-radius: 50%; }
+.ot-fila-quem strong { font: 600 14px 'Chakra Petch', sans-serif; }
+#painel-otimizador .ot-fila-quem select { width: auto; height: 24px; margin-left: 8px; font-size: 11px; }
+.ot-fila-quem small { display: block; color: var(--i3); }
+.ot-fila-quem small img { width: 15px; height: 15px; margin-left: 5px; vertical-align: -3px; }
+.ot-fila-botoes { display: flex; gap: 4px; }
+.ot-fila > p { grid-column: 3 / -1; color: var(--i2); }
+.ot-fila.falhou > p { color: #f0a598; }
+.ot-fila.pronta > p { color: #8fdcb2; }
+.ot-fila-build { grid-column: 3 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ot-fila-build span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.ot-fila-build img { width: 15px; height: 15px; }
+.ot-fila-build i:not(.ot-gemas) { font-style: normal; font-size: 11px; }
+.ot-fila-build .mais { color: var(--ok); }
+.ot-fila-build .menos { color: var(--ruim); }
+#painel-otimizador .ot-fila-build button { margin-left: auto; height: 25px; border-color: #7c5ce0; }
+#painel-otimizador #otim-varios-estado { min-height: 18px; margin: 10px 0 8px; color: var(--i2); }
+.ot-varios-pe { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) auto auto; align-items: center; gap: 10px; }
+#painel-otimizador .ot-varios-pe .ot-buscar { margin: 0; height: 34px; }
+#painel-otimizador .ot-varios-pe button { height: 34px; padding: 0 14px; }
+#painel-otimizador .ot-varios-pe .rodando { background: #3a3f4d; }
 .ot-salva { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--b); }
 .ot-salva > img { border-radius: 50%; }
 .ot-salva strong { font: 600 14px 'Chakra Petch', sans-serif; }
@@ -342,6 +392,7 @@
   .ot-atributo.ot-nota small { font-size: 13px; }
   #otim-detalhes { columns: 1; }
   body:has(#painel-otimizador:not(.oculto)) .app-toast { bottom: 84px; }   /* acima da barra de Buscar */
+  body:has(#painel-otimizador:not(.oculto)) dialog .app-toast { top: 12px; bottom: auto; }   /* longe dos botões do pé da janela */
   .ot-estado { flex-wrap: wrap; }
   .ot-rolagem { max-height: 60vh; }
   #painel-otimizador .ot-tabela th button { height: 38px; padding: 0 8px; }
@@ -358,6 +409,18 @@
   #painel-otimizador .ot-bonus input { height: 38px; }
   .ot-salva { grid-template-columns: 42px minmax(0, 1fr); }
   .ot-salva button { width: 100%; }
+  .ot-varios-por { grid-template-columns: minmax(0, 1fr) auto; }
+  #painel-otimizador .ot-varios-por input, #painel-otimizador .ot-varios-por button { height: 42px; }
+  .ot-fila { grid-template-columns: 16px 42px minmax(0, 1fr); padding: 10px; }
+  .ot-fila-botoes { grid-column: 1 / -1; }
+  .ot-fila-botoes button { flex: 1; }
+  .ot-fila > p, .ot-fila-build { grid-column: 1 / -1; }
+  #painel-otimizador .ot-fila-build button { width: 100%; height: 38px; }
+  #painel-otimizador .ot-fila-quem select { height: 32px; font-size: 16px; }
+  .ot-varios-pe { grid-template-columns: 1fr 1fr; }
+  .ot-varios-pe .ot-linha-campo, .ot-varios-pe .ot-buscar { grid-column: 1 / -1; }
+  #painel-otimizador .ot-varios-pe button { height: 42px; }
+  .ot-habilidade select { max-width: 100%; }
   .ot-barra { display: block; position: sticky; bottom: 0; z-index: 20; margin: 12px -12px 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #15171cf2; border-top: 1px solid var(--b); }
   #painel-otimizador .ot-barra .ot-buscar { height: 44px; margin: 0; font-size: 16px; }
   #painel-otimizador .ot-barra .rodando { background: #3a3f4d; }

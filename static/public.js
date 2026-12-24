@@ -1109,6 +1109,13 @@ async function carregarCatalogoHerois() {
 function mostrarToast(mensagem, duracao = 3500) {
   const t = document.getElementById("app-toast");
   if (!t) return;
+  // com uma janela modal aberta, o que fica fora dela sai atrás do fundo escuro
+  const casa = document.querySelector("dialog[open]") || document.body;
+  if (t.parentElement !== casa) {
+    casa.append(t);
+    // a janela que fecha (ou que troca o conteúdo ao abrir de novo) não leva o aviso junto
+    if (casa !== document.body) casa.addEventListener("close", () => { if (t.parentElement === casa) document.body.append(t); }, { once: true });
+  }
   t.textContent = mensagem;
   t.classList.add("visivel");
   clearTimeout(t._timer);

@@ -18,7 +18,7 @@ const VOLTA_MS = 25;        // entre uma volta e outra o trabalhador ouve a pág
 const ENVIO_MS = 500;
 const LARGADA_MS = 350;
 const FATIAS = 6;           // por trabalhador: divide melhor a árvore entre eles
-const PEQUENA = 3e6;        // abaixo disto a varredura termina antes da largada
+const PEQUENA = 3e6;        // abaixo disto, e sem gemas, a varredura termina antes da largada
 
 let busca = null;
 const canal = new MessageChannel();
@@ -32,7 +32,7 @@ function iniciar(m) {
   for (let f = m.eu; f < m.n * FATIAS; f += m.n) fatias.push({ inicio: f, estado: M.novoEstado(P) });
   busca = {
     id: m.id, P, topo: M.novoTopo(m.k), caderno: M.novoCaderno(m.k), fatias, passo: m.n * FATIAS, vez: 0, volta: 0,
-    largada: total > PEQUENA ? M.novaLargada(P, m.eu) : null, usado: 0, resta: m.ms,
+    largada: total > PEQUENA || P.gemas ? M.novaLargada(P, m.eu) : null, usado: 0, resta: m.ms,
     enviado: 0, corteEnviado: -Infinity, parada: false,
   };
   seguir();
@@ -46,6 +46,7 @@ function volta() {
   // seguir melhorando a lista nas buscas que a varredura não consegue terminar.
   if (b.largada && (b.usado < LARGADA_MS || ++b.volta % 4 === 0)) {
     M.rodarLargada(b.P, b.largada, t0 + VOLTA_MS, b.caderno.guarda);
+    if (b.P.gemas) b.caderno.refazer(b.P, performance.now() + VOLTA_MS / 2);
     b.caderno.enxugar();
     if (b.caderno.corte > b.topo.corte) b.topo.corte = b.caderno.corte;
   } else {

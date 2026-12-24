@@ -27,6 +27,42 @@ para ver lendo o código.
 - **O rosto fica no meio da moldura.** Pedido do Taka: a arte larga tem o
   personagem fora do centro. `scripts/centralizar_retratos.py` mede cada uma e
   grava em `data/rosto_no_retrato.json`; herói sem medida usa o meio da imagem.
+- **A constante do dano é 1960/1050, não 1,871.** As calculadoras da comunidade
+  usam 1,871, uma aproximação 0,2% alta. Dos três golpes medidos no jogo
+  que achamos, a fração acerta dois na unidade e o outro por 0,2%.
+- **O bônus por Velocidade soma com Fúria e Torrent.** O Fribbels multiplica e
+  infla o número. Ele também não conta os aprimoramentos da habilidade; aqui
+  contam, então o dano daqui sai maior que o de lá.
+- **Procurar trocas de gema custa mais que testar a build.** Com seis gemas são
+  milhões de maneiras por build. Por isso esse trabalho conta no limite de cada
+  volta do trabalhador (`_passos`): sem contar, uma volta passava de dez segundos
+  e o Parar ficava mudo. Pelo mesmo motivo a largada roda até em conta pequena
+  quando há gemas.
+- **O teto das gemas é uma reta por atributo** (`medirTrocas`). Cada troca ganha o
+  máximo que poderia somar com os outros atributos no ponto mais alto, e perde o
+  mínimo com eles no mais baixo. Só vale porque a pontuação sem arredondar
+  (`pontuacaoLivre`) cresce em linha reta em cada atributo. Mudou a fórmula de uma
+  pontuação? Mude nas duas, e rode a força bruta com gemas.
+- **Essa medida é refeita no meio do caminho.** Feita uma vez só, ela supõe as seis
+  gemas em cada atributo ao mesmo tempo. No Poder, que multiplica quatro deles, o
+  teto ficava tão alto que nada era cortado e uma build sozinha levava até sete
+  segundos. Refeita com as peças e as gemas que restam, costuma levar até 0,3 s; na
+  varredura exata, com várias metas juntas, uma build rara ainda passa de 1 s.
+- **A largada desiste da build que dá trabalho demais** (`_limite`): ela só procura
+  um bom ponto de partida, e a varredura exata passa por essa build depois.
+- **Filtro de máximo é régua do avesso**, em pontuação e em atributo. Ela mede o
+  menor valor que as gemas ainda alcançam. Sem ela no atributo, um "Ataque até
+  1.500" fazia o Parar esperar até quatro segundos. Cuidado com a chance crítica acima de 100%: descer dali conta como
+  perda, senão o corte joga fora build que servia.
+- **"Não tirar: Velocidade" vem marcado nas gemas.** Sem isso a busca troca
+  velocidade por dano em qualquer peça, e quase ninguém quer isso.
+- **"Melhores %" olha a peça como ela é hoje.** A troca com gema só é tentada
+  depois, dentro da busca: quem corta muito pode perder peça que a gema salvaria.
+- **A fila é um de cada vez, não o melhor conjunto para todos.** Achar o ótimo
+  para vários ao mesmo tempo multiplicaria as combinações. Quem joga já pensa em
+  prioridade, e a ordem da fila diz qual é.
+- **A foto real das peças foi descartada em 23/12/2026** (decisão do Taka): só
+  viria dos arquivos do jogo.
 - **`numpy` e `numba` saíram do `requirements.txt`.** Só o motor antigo usava.
 
 **How to apply:** mudou conta ou conjunto no `e7_optimizer.py`, rode o teste do
