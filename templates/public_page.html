@@ -69,7 +69,7 @@ window.urlDaRota = function (rota) {
 <link rel="stylesheet" href="/static/builds.css?v=20261210-jogo1" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/samuh.css?v=20261207-dica3" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/samuh-equipment.css?v=20261108-atributos1" media="print" data-css-adiado>
-<link rel="stylesheet" href="/static/optimizer.css?v=20261223-otimizador1" media="print" data-css-adiado>
+<link rel="stylesheet" href="/static/optimizer.css?v=20261223-otimizador2" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/arena.css?v=20261022-arte1" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/home.css?v=20261214-rodada1">
 <link rel="stylesheet" href="/static/pve.css?v=20261102-pve9">
@@ -1259,6 +1259,7 @@ window.urlDaRota = function (rota) {
         <span class="ot-chip" id="otim-inv-badge"></span>
         <button type="button" class="ot-chip" id="otim-btn-importar" data-en="Import">Importar</button>
         <button type="button" class="ot-chip" id="otim-btn-limpar-inv" title="Remover suas peças deste navegador" data-en="Remove your gear from this browser" data-en-alvo="titulo" hidden><span data-en="Clear gear">Limpar peças</span></button>
+        <button type="button" class="ot-chip" id="otim-btn-varios" title="Monta builds para vários personagens de uma vez, sem repetir peça" data-en="Builds several heroes at once, without repeating gear" data-en-alvo="titulo"><span data-en="Several heroes">Vários personagens</span> <b id="otim-varios-qtd"></b></button>
         <button type="button" class="ot-chip" id="otim-btn-salvas"><span data-en="Saved builds">Builds salvas</span> <b id="otim-salvas-qtd"></b></button>
       </div>
       <input type="file" id="otim-input-arquivo" accept=".json,.txt,application/json,text/plain" hidden>
@@ -1327,7 +1328,11 @@ window.urlDaRota = function (rota) {
 
       <div class="ot-bloco ot-dobra" role="group" aria-labelledby="ot-t-metricas">
         <h3><button type="button" class="ot-abre" id="ot-t-metricas" data-en="Rating filter">Filtro de pontuação</button><b class="ot-qtd" id="otim-qtd-metricas"></b><button type="button" class="ot-limpa" id="otim-limpar-metricas" data-en="clear">limpar</button></h3>
-        <div class="ot-corpo" id="otim-metricas-grid"></div>
+        <div class="ot-corpo">
+          <div id="otim-metricas-grid"></div>
+          <div id="otim-habilidades-grid"></div>
+          <button type="button" id="otim-btn-alvo" title="Defesa do alvo e buffs usados no dano de S1, S2 e S3" data-en="Target Defense and buffs used for S1, S2 and S3 damage" data-en-alvo="titulo" hidden><span data-en="Skills: target and buffs">Habilidades: alvo e buffs</span> <b id="otim-alvo-qtd"></b></button>
+        </div>
       </div>
 
       <div class="ot-bloco ot-dobra" role="group" aria-labelledby="ot-t-prioridade">
@@ -1340,7 +1345,7 @@ window.urlDaRota = function (rota) {
       </div>
 
       <div class="ot-bloco ot-dobra ot-escolhas" role="group" aria-labelledby="ot-t-principal">
-        <h3><button type="button" class="ot-abre" id="ot-t-principal" data-en="Main stats and sets">Principais e conjuntos</button><button type="button" class="ot-limpa" id="otim-limpar-mains" data-en="clear">limpar</button></h3>
+        <h3><button type="button" class="ot-abre" id="ot-t-principal" data-en="Main stats, sets and gems">Principais, conjuntos e gemas</button><button type="button" class="ot-limpa" id="otim-limpar-mains" data-en="clear">limpar</button></h3>
         <div class="ot-corpo">
           <span class="ot-rotulo" data-en="Main stat">Atributo principal</span>
           <select id="otim-main-necklace" multiple hidden aria-hidden="true" tabindex="-1"></select>
@@ -1356,6 +1361,32 @@ window.urlDaRota = function (rota) {
           <span class="ot-rotulo" id="ot-r-banidos" data-en="Never use">Nunca usar</span>
           <select id="otim-banidos" multiple hidden aria-hidden="true" tabindex="-1"></select>
           <div class="ot-multi" data-para="otim-banidos" data-rotulo="ot-r-banidos"></div>
+          <label class="ot-rotulo" for="otim-gemas" data-en="Swap a substat with a gem">Trocar substat com gema</label>
+          <select id="otim-gemas">
+            <option value="0" data-en="Don't swap">Não trocar</option>
+            <option value="1" data-en="On 1 piece">Em 1 peça</option>
+            <option value="2" data-en="On up to 2 pieces">Em até 2 peças</option>
+            <option value="3" data-en="On up to 3 pieces">Em até 3 peças</option>
+            <option value="6" data-en="On every piece">Em todas as peças</option>
+          </select>
+          <div id="otim-gemas-mais" hidden>
+            <div class="ot-dois">
+              <select id="otim-gema-tipo" aria-label="Tipo da gema" data-en="Gem type" data-en-alvo="aria-label">
+                <option value="menor" data-en="Lesser gem">Gema menor</option>
+                <option value="maior" data-en="Greater gem">Gema maior</option>
+                <option value="epica" data-en="Epic gem">Gema épica</option>
+              </select>
+              <select id="otim-gema-valor" title="O jogo sorteia o valor dentro de uma faixa: aqui se escolhe com qual contar" data-en="The game rolls the value within a range: choose which one to count on" data-en-alvo="titulo">
+                <option value="0" data-en="Lowest value">Valor mínimo</option>
+                <option value="0.5" data-en="Middle value">Valor médio</option>
+                <option value="1" data-en="Highest value">Valor máximo</option>
+              </select>
+            </div>
+            <div class="ot-gema-fica"><span class="ot-rotulo" id="ot-r-gema" data-en="Never remove">Não tirar</span>
+              <select id="otim-gema-preservar" multiple hidden aria-hidden="true" tabindex="-1"></select>
+              <div class="ot-multi" data-para="otim-gema-preservar" data-rotulo="ot-r-gema"></div></div>
+            <p class="ot-dica" id="otim-gemas-dica" hidden></p>
+          </div>
         </div>
       </div>
     </div>
@@ -1401,6 +1432,46 @@ window.urlDaRota = function (rota) {
       <div class="ot-dialogo-topo"><h3 id="ot-t-bonus" data-en="Hero bonuses">Bônus do herói</h3><button type="button" class="ot-fechar" aria-label="Fechar" data-en="Close" data-en-alvo="aria-label">&#10005;</button></div>
       <p class="ot-dica" data-en="What gear doesn't show: artifact, imprint, exclusive equipment and passives. Percentages apply to the base stat; “final” ones apply after gear and sets. Saved per hero.">O que as peças não mostram: artefato, imprint, equipamento exclusivo e passivas. Percentual vale sobre o atributo base; o “final” entra depois das peças e dos conjuntos. Fica salvo por personagem.</p>
       <div id="otim-bonus-grid" class="ot-bonus"></div>
+    </dialog>
+    <dialog class="ot-dialogo" id="otim-dialogo-alvo" aria-labelledby="ot-t-alvo">
+      <div class="ot-dialogo-topo"><h3 id="ot-t-alvo" data-en="Skill damage">Dano por habilidade</h3><button type="button" class="ot-fechar" aria-label="Fechar" data-en="Close" data-en-alvo="aria-label">&#10005;</button></div>
+      <p class="ot-dica" data-en="Counts every skill enhancement. It leaves out exclusive equipment, the artifact and whatever depends on the fight (lost Health, debuffs). Use it to compare builds: in the game the number varies.">Conta a habilidade com todos os aprimoramentos. Ficam de fora o equipamento exclusivo, o artefato e o que depende da luta (vida perdida, debuffs). Serve para comparar builds: no jogo o número varia.</p>
+      <div class="ot-habilidade" id="otim-habilidade-1"><strong>S1</strong><select id="otim-efeito-1" aria-label="Medir na S1" data-en="Measure on S1" data-en-alvo="aria-label" hidden></select><p id="otim-efeito-texto-1"></p></div>
+      <div class="ot-habilidade" id="otim-habilidade-2"><strong>S2</strong><select id="otim-efeito-2" aria-label="Medir na S2" data-en="Measure on S2" data-en-alvo="aria-label" hidden></select><p id="otim-efeito-texto-2"></p></div>
+      <div class="ot-habilidade" id="otim-habilidade-3"><strong>S3</strong><select id="otim-efeito-3" aria-label="Medir na S3" data-en="Measure on S3" data-en-alvo="aria-label" hidden></select><p id="otim-efeito-texto-3"></p></div>
+      <div class="ot-bonus">
+        <label title="Metade das builds dos jogadores tem mais de 1.250 de Defesa" data-en="Half of the players' builds have more than 1,250 Defense" data-en-alvo="titulo"><span data-en="Target Defense">Defesa do alvo</span><input type="number" min="0" step="50" inputmode="numeric" id="otim-alvo-defesa"></label>
+        <label class="ot-larga"><span data-en="Critical hits">Golpe crítico</span><select id="otim-alvo-golpe">
+          <option value="medio" data-en="By crit chance">Pela chance crítica</option>
+          <option value="critico" data-en="Always">Sempre</option>
+        </select></label>
+      </div>
+      <div class="ot-alvo-buffs">
+        <label class="ot-check"><input type="checkbox" id="otim-alvo-ataque"><span data-en="Attack buff (+50%)">Buff de Ataque (+50%)</span></label>
+        <label class="ot-check"><input type="checkbox" id="otim-alvo-critico"><span data-en="Crit damage buff (+70%)">Buff de dano crítico (+70%)</span></label>
+        <label class="ot-check"><input type="checkbox" id="otim-alvo-quebrada"><span data-en="Target with Defense broken (−70%)">Alvo com Defesa quebrada (−70%)</span></label>
+        <label class="ot-check"><input type="checkbox" id="otim-alvo-marcado"><span data-en="Target marked (+15%)">Alvo marcado (+15%)</span></label>
+        <label class="ot-check"><input type="checkbox" id="otim-alvo-elemento"><span data-en="Elemental advantage (+10%)">Vantagem de elemento (+10%)</span></label>
+      </div>
+    </dialog>
+    <dialog class="ot-dialogo ot-dialogo-varios" id="otim-dialogo-varios" aria-labelledby="ot-t-varios">
+      <div class="ot-dialogo-topo"><h3 id="ot-t-varios" data-en="Several heroes at once">Vários personagens de uma vez</h3><button type="button" class="ot-fechar" aria-label="Fechar" data-en="Close" data-en-alvo="aria-label">&#10005;</button></div>
+      <p class="ot-dica" data-en="Goes from top to bottom: whoever is higher picks gear first, and no piece goes to two heroes. Each one uses the goals and options you left saved for them; with none, they get the average of what players use.">Vai de cima para baixo: quem está no alto escolhe as peças primeiro, e nenhuma peça vai para dois. Cada um usa as metas e as opções guardadas nele; quem não tem nenhuma entra com a média do que os jogadores usam.</p>
+      <div class="ot-varios-por">
+        <input type="text" id="otim-varios-nome" list="otim-varios-nomes" placeholder="Digite o personagem" data-en="Type a hero" data-en-alvo="placeholder" aria-labelledby="ot-t-varios" autocomplete="off" spellcheck="false">
+        <datalist id="otim-varios-nomes"></datalist>
+        <button type="button" id="otim-varios-por" data-en="Add">Adicionar</button>
+      </div>
+      <ol id="otim-varios-fila"></ol>
+      <p id="otim-varios-estado" role="status"></p>
+      <div class="ot-varios-pe">
+        <label class="ot-linha-campo" for="otim-varios-tempo"><span data-en="Time for each">Tempo para cada um</span><select id="otim-varios-tempo">
+          <option value="5" data-en="5 seconds">5 segundos</option><option value="15" selected data-en="15 seconds">15 segundos</option><option value="60" data-en="1 minute">1 minuto</option>
+        </select></label>
+        <button type="button" class="ot-buscar" id="otim-varios-buscar"></button>
+        <button type="button" id="otim-varios-equipar" disabled></button>
+        <button type="button" id="otim-varios-salvar" disabled data-en="Save all">Salvar todas</button>
+      </div>
     </dialog>
     <dialog class="ot-dialogo ot-dialogo-salvas" id="otim-dialogo-salvas" aria-labelledby="ot-t-salvas">
       <div class="ot-dialogo-topo"><h3 id="ot-t-salvas" data-en="Saved builds">Builds salvas</h3><button type="button" class="ot-fechar" aria-label="Fechar" data-en="Close" data-en-alvo="aria-label">&#10005;</button></div>
@@ -1776,7 +1847,7 @@ window.urlDaRota = function (rota) {
 <script src="/static/samuh-equipment.js?v=20261108-atributos1" defer></script>
 <script src="/static/builds.js?v=20261212-revisao1" defer></script>
 <script src="/static/arena.js?v=20261218-destaque2" defer></script>
-<script src="/static/public.js?v=20261223-otimizador1" defer></script>
+<script src="/static/public.js?v=20261223-otimizador2" defer></script>
 <script src="/static/pve.js?v=20261126-fenda1" defer></script>
 <script src="/static/home.js?v=20261223-bugs1" defer></script>
 <!-- Partes do public.js: cada aba pede a sua ao abrir (garantirParte). -->
@@ -1788,8 +1859,8 @@ window.urlDaRota = function (rota) {
   <script data-parte="tiermaker" src="/static/public-tiermaker.js?v=20261223-bugs1"></script>
 </template>
 <template id="ferramentas-scripts">
-  <script src="/static/otimizador-motor.js?v=20261223-otimizador1"></script>
-  <script src="/static/otimizador.js?v=20261223-otimizador1"></script>
+  <script src="/static/otimizador-motor.js?v=20261223-otimizador2"></script>
+  <script src="/static/otimizador.js?v=20261223-otimizador2"></script>
   <script src="/static/tools.js?v=20261223-otimizador1"></script>
 </template>
 </body>

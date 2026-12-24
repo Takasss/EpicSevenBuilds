@@ -657,6 +657,597 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
       assert.deepEqual([await p.locator('#otim-conjunto-1').inputValue(), await p.locator('#otim-conjunto-2').inputValue()], ['set_speed', 'set_cri']);
     });
 
+    /* ---------------- gemas, dano por habilidade e vários personagens ---------------- */
+    const dicaDeGemas = (p, trecho) => p.waitForFunction(t => document.querySelector('#otim-gemas-dica').textContent.includes(t), trecho);
+    test('troca com gema: a peça mostra o que sai e o que entra, salva junto e não mexe no inventário', async p => {
+      await comRan(p);
+      assert(await p.locator('#otim-gemas-mais').isHidden(), 'sem gema as opções dela nem aparecem');
+      await buscar(p);
+      const melhor = async () => (await coluna(p, 'dmg'))[0];
+      const semGema = await melhor();
+      assert.equal(await p.locator('.ot-troca').count(), 0);
+      await p.locator('#otim-gemas').selectOption('1');
+      await dicaDeGemas(p, '18 peças podem melhorar com gema');
+      await buscar(p);
+      assert(await melhor() > semGema, 'com uma gema dá para bater mais');
+      assert.equal(await p.locator('.ot-troca').count(), 1);
+      assert.equal(await p.locator('.ot-sub.entra').count(), 1);
+      assert.equal(await linhas(p).first().locator('.ot-gemas').textContent(), '◆1');
+      assert.doesNotMatch(await p.locator('.ot-troca s').textContent(), /Velocidade/, 'Velocidade começa protegida');
+      const numeros = () => p.locator('#otim-atributos b').allTextContents(), troca = await p.locator('.ot-troca').textContent();
+      const antes = await numeros(), pecas = () => p.evaluate(() => localStorage.getItem('e7_meu_inventario_local').match(/"substats":\[.*?\]/g).join());
+      const guardadas = await pecas();
+      await p.locator('#otim-btn-salvar').click();
+      await p.locator('#otim-btn-equipar').click();
+      assert.match(await aviso(p), /Falta aplicar a gema no jogo/);
+      assert.equal(await pecas(), guardadas, 'equipar não finge que a gema já foi usada');
+      await escolher(p, 'Achates');
+      await p.locator('#otim-btn-salvas').click();
+      assert.equal(await p.locator('.ot-salva .ot-gemas').textContent(), '◆1');
+      await p.locator('.ot-salva [data-ver]').click();
+      assert.equal(await p.locator('.ot-troca').textContent(), troca);
+      assert.deepEqual(await numeros(), antes);
+      // depois de usar a gema no jogo e importar de novo, a build salva mostra a peça como ela está
+      const id = await p.locator('.ot-peca:has(.ot-troca)').getAttribute('data-id'), nova = conta();
+      const [i, type, value] = await p.evaluate(() => { const {i, para} = JSON.parse(localStorage.getItem('e7-otim-builds-salvas')).flatMap(s => s.itens).find(x => x.troca).troca; return [i, para.type, para.value]; });
+      const nomes = {att:'Attack', att_rate:'AttackPercent', cri_dmg:'CriticalHitDamagePercent', cri:'CriticalHitChancePercent', speed:'Speed'};
+      nova.items.find(x => x.id === id).substats[i] = {type:nomes[type], value, rolls:2, modified:true};
+      await importar(p, nova);
+      await p.locator('#otim-btn-salvas').click();
+      await p.locator('.ot-salva [data-ver]').click();
+      assert.equal(await p.locator('.ot-troca').count(), 0);
+      assert.deepEqual(await numeros(), antes, 'a conta de antes era a da peça trocada');
+    });
+    test('gema: arquivo sem os aumentos é explicado, e a épica dispensa escolher o valor', async p => {
+      const c = conta(); c.items.forEach(i => i.substats.forEach(s => { delete s.rolls; }));
+      await comRan(p, c);
+      await p.locator('#otim-gemas').selectOption('3');
+      await dicaDeGemas(p, 'quantas vezes cada substat subiu');
+      assert(await p.locator('#otim-gema-valor').isEnabled());
+      await p.locator('#otim-gema-tipo').selectOption('epica');
+      assert(await p.locator('#otim-gema-valor').isDisabled());
+      await buscar(p);
+      assert.equal(await p.locator('.ot-troca').count(), 0);
+      assert(await linhas(p).count() > 0, 'a busca segue valendo com as peças como estão');
+    });
+    const COM_HABILIDADES = async p => {   // números fixos: os do jogo mudam com as atualizações
+      const golpe = {tipo:'dano', rate:1, pow:1, melhoria:0.3, alvos:1, critico:true};
+      await p.route('**/api/otimizador/opcoes', async r => {
+        const d = await (await r.fetch()).json(), codigo = n => p.evaluate(n => window.herois?.find(h => h.nome === n)?.codigo, n);
+        await p.waitForFunction(() => window.herois?.length > 0);
+        d.habilidades = {[await codigo('Ran')]:[[golpe], null, [{...golpe, rate:2, alvos:3}]], [await codigo('Achates')]:[[{...golpe, critico:false}], [{tipo:'cura', hp:0.15}, {tipo:'barreira', hp:0.3}], null]};
+        await json(r, d);
+      });
+    };
+    test('dano por habilidade: coluna, meta, objetivo, alvo e buffs seguem o personagem', async p => {
+      await COM_HABILIDADES(p);
+      await comRan(p);
+      const campos = () => p.locator('#otim-cabeca [data-campo]').evaluateAll(es => es.map(e => e.dataset.campo).filter(c => /^s\d$/.test(c)));
+      assert.deepEqual(await campos(), ['s1', 's3'], 'S2 sem número não ocupa coluna');
+      const atual = () => p.evaluate(() => { const i = [...document.querySelectorAll('#otim-cabeca th')].findIndex(th => th.querySelector('[data-campo="s3"]')); return Number(document.querySelector('.otim-linha-atual').cells[i].textContent.replace(/\D/g, '')); });
+      const cheio = await atual();
+      assert(cheio > 0);
+      await p.locator('#otim-btn-alvo').click();
+      assert.match(await p.locator('#otim-habilidade-3').textContent(), /200% do Ataque, todos os inimigos/);
+      assert(await p.locator('#otim-habilidade-2').isHidden());
+      await p.locator('#otim-alvo-quebrada').check();
+      await p.locator('#otim-alvo-ataque').check();
+      await p.locator('#otim-dialogo-alvo .ot-fechar').click();
+      await p.waitForTimeout(300);
+      // Defesa 1250 com 70% a menos vira 375, e o Ataque sobe 50%
+      assert(Math.abs(await atual() / cheio - 1.5 * (1250 / 300 + 1) / (375 / 300 + 1)) < 0.001);
+      assert.equal(await p.locator('#otim-alvo-qtd').textContent(), '2');
+      await p.locator('#otim-ordenar').selectOption('s3');
+      await buscar(p);
+      const s3 = await coluna(p, 's3');
+      assert.deepEqual(s3, [...s3].sort((a, b) => b - a));
+      const corte = s3[4];
+      await p.locator('#filtro-s3-min').fill(String(corte));
+      await buscar(p);
+      assert((await coluna(p, 's3')).every(v => v >= corte));
+
+      await escolher(p, 'Achates');
+      assert.deepEqual(await campos(), ['s1', 's2']);
+      assert.equal(await p.locator('#otim-ordenar').inputValue(), 'dmg', 'o objetivo do outro não vem junto');
+      assert.equal(await p.locator('#filtro-s3-min').count(), 0);
+      await p.locator('#otim-btn-alvo').click();
+      await p.locator('#otim-efeito-2').selectOption('barreira');
+      assert.match(await p.locator('#otim-efeito-texto-2').textContent(), /Barreira: 30% da Vida/);
+      await p.keyboard.press('Escape');
+      assert.match(await p.locator('#otim-ordenar').textContent(), /S2 barreira/);
+      await escolher(p, 'Ran');
+      assert.deepEqual([await p.locator('#otim-ordenar').inputValue(), await p.locator('#filtro-s3-min').inputValue()], ['s3', String(corte)]);
+    });
+    test('gemas em todas as peças: Parar responde logo e a lista já tem builds', async p => {
+      await comRan(p, contaGrande(12));
+      await p.locator('#otim-ordenar').selectOption('cp');
+      await p.locator('#otim-gemas').selectOption('6');
+      await p.locator('#otim-btn-calcular').click();
+      await linhas(p).first().waitFor();
+      const comeco = Date.now();
+      await p.locator('#otim-btn-cancelar').click(); await parada(p);
+      assert(Date.now() - comeco < 5000, 'parou em ' + (Date.now() - comeco) + ' ms');
+    });
+    test('mudar o alvo ou um bônus refaz a lista, a build escolhida e a comparada', async p => {
+      await COM_HABILIDADES(p);
+      await comRan(p);
+      await p.locator('#otim-ordenar').selectOption('s3');
+      await buscar(p);
+      await p.locator('#otim-btn-comparar').click();
+      const antes = await coluna(p, 's3'), nota = () => p.locator('.ot-nota').last().textContent();
+      assert.doesNotMatch(await nota(), /[+−]/, 'comparada com ela mesma não há diferença');
+      await p.locator('#otim-btn-alvo').click();
+      await p.locator('#otim-alvo-quebrada').check();
+      await p.keyboard.press('Escape');
+      await comEstado(p, 'Você mudou as escolhas');
+      const depois = await coluna(p, 's3'), vezes = (1250 / 300 + 1) / (375 / 300 + 1);
+      assert(depois.every((v, i) => Math.abs(v / antes[i] - vezes) < 0.001), `${antes} → ${depois}`);
+      assert.doesNotMatch(await nota(), /[+−]/, 'a comparada também foi refeita');
+      await p.locator('#otim-btn-bonus').click();
+      await p.locator('#otim-bonus-atk').fill('3000');
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(v => { const i = [...document.querySelectorAll('#otim-cabeca th')].findIndex(th => th.querySelector('[data-campo="s3"]')); return Number(document.querySelector('.otim-linha-build').cells[i].textContent.replace(/\D/g, '')) > v * 1.3; }, depois[0]);
+    });
+    test('mudar o alvo refaz a lista também depois de trocar de cópia', async p => {
+      await COM_HABILIDADES(p);
+      await comRan(p, conta(undefined, 0));
+      await p.evaluate(() => { for (const id of ['atk', 'atk_final_pct']) { const e = document.querySelector('#otim-bonus-' + id); e.value = 0; e.dispatchEvent(new Event('input', {bubbles:true})); } });
+      const alvo = async v => { await p.evaluate(v => { const e = document.querySelector('#otim-alvo-defesa'); e.value = v; e.dispatchEvent(new Event('input', {bubbles:true})); }, v); await p.waitForTimeout(300); };
+      await p.locator('#otim-copia').selectOption('ran-2'); await alvo('2500');
+      await p.locator('#otim-copia').selectOption('ran-1'); await alvo('1250');
+      await p.locator('#otim-copia').selectOption('ran-2');
+      await buscar(p);
+      const antes = await coluna(p, 's3');
+      await alvo('1250');   // o mesmo alvo da outra cópia: a lista desta ainda é a de 2.500
+      const vezes = (2500 / 300 + 1) / (1250 / 300 + 1), depois = await coluna(p, 's3');
+      assert(depois.every((v, i) => Math.abs(v / antes[i] - vezes) < 0.002), `${antes} → ${depois}`);
+    });
+    test('Defesa do alvo com ponto vale o número inteiro, digitada ou guardada', async p => {
+      await COM_HABILIDADES(p);
+      await comRan(p);
+      const atual = () => p.evaluate(() => { const i = [...document.querySelectorAll('#otim-cabeca th')].findIndex(th => th.querySelector('[data-campo="s3"]')); return Number(document.querySelector('.otim-linha-atual').cells[i].textContent.replace(/\D/g, '')); });
+      const certo = await atual();
+      await p.locator('#otim-btn-alvo').click();
+      for (const texto of ['1.250', '1,250']) {
+        await p.locator('#otim-alvo-defesa').fill('');
+        await p.locator('#otim-alvo-defesa').pressSequentially(texto);
+        assert.equal(await p.locator('#otim-alvo-defesa').inputValue(), '1250');
+      }
+      await p.locator('#otim-alvo-defesa').evaluate(e => { e.value = '1.250'; e.dispatchEvent(new Event('input', {bubbles:true})); });
+      await p.waitForTimeout(300);
+      assert.equal(await atual(), certo);
+    });
+    test('build salva com gema: outra troca na mesma peça também salva, e a reforja no jogo não perde a troca', async p => {
+      const c = conta(); c.items.forEach(i => { i.level = 85; });
+      await comRan(p, c);
+      await p.locator('#otim-gemas').selectOption('1');
+      for (const [tipo, valor] of [['menor', '0'], ['maior', '1']]) {
+        await p.locator('#otim-gema-tipo').selectOption(tipo);
+        await p.locator('#otim-gema-valor').selectOption(valor);
+        await dicaDeGemas(p, 'melhorar com gema');
+        await buscar(p);
+        await p.locator('#otim-btn-salvar').click();
+      }
+      assert.equal(await p.locator('#otim-salvas-qtd').textContent(), '2');
+      const ver = async () => { await p.locator('#otim-btn-salvas').click(); await p.locator('.ot-salva [data-ver]').first().click(); return [await p.locator('.ot-troca').allTextContents(), await p.locator('#otim-atributos b').allTextContents()]; };
+      const antes = await ver();
+      assert.equal(antes[0].length, 1);
+      // as mesmas peças, reforjadas no jogo antes de usar a gema
+      const prontas = await p.evaluate(() => JSON.parse(localStorage.getItem('e7_meu_inventario_local')).map(i => ({id:i.id, v:MotorOtim.valoresDaPeca(i, true)})));
+      const nova = conta();
+      for (const i of nova.items) { const {v} = prontas.find(x => x.id === i.id); i.main.value = v.principal.value; i.substats.forEach((s, n) => { s.value = v.substats[n].value; }); }
+      await importar(p, nova);
+      assert.deepEqual(await ver(), antes);
+    });
+    test('depois de equipar, a peça com troca também diz que já está com ele', async p => {
+      await comRan(p);
+      await p.locator('#otim-copia').selectOption('ran-2');
+      await p.locator('#otim-gemas').selectOption('6');
+      await buscar(p);
+      assert(await p.locator('.ot-troca').count() > 0);
+      await p.locator('#otim-btn-equipar').click();
+      assert.deepEqual([...new Set(await p.locator('.ot-peca-dono span').allTextContents())], ['já está com ele']);
+    });
+    const naFila = async (p, ...nomes) => { for (const n of nomes) { await p.locator('#otim-varios-nome').fill(n); await p.locator('#otim-varios-nome').press('Enter'); } };
+    const filaParada = p => p.waitForFunction(() => !document.querySelector('#otim-varios-buscar').classList.contains('rodando'));
+    const donos = p => p.evaluate(() => Object.fromEntries(JSON.parse(localStorage.getItem('e7_meu_inventario_local')).map(i => [i.id, i.equippedById])));
+    test('vários personagens: cada um com as suas peças, equipar todos, desfazer, salvar e ver', async p => {
+      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[]}));
+      await comRan(p);
+      const antes = await donos(p);
+      await p.locator('#otim-btn-varios').click();
+      assert.equal(await p.locator('#otim-varios-nome').inputValue(), 'Rhan', 'sugere quem está aberto');
+      await naFila(p, 'Ran', 'Ran', 'Achates');
+      const filas = p.locator('.ot-fila');
+      assert.equal(await filas.count(), 3, 'o mesmo personagem de novo entra com a outra cópia');
+      await naFila(p, 'Ran');
+      assert.equal(await filas.count(), 3);
+      assert.match(await aviso(p), /já está na fila/);
+      assert(await p.locator('#otim-varios-equipar').isDisabled());
+      await p.locator('#otim-varios-buscar').click(); await filaParada(p);
+      assert.deepEqual(await filas.evaluateAll(es => es.map(e => e.className)), Array(3).fill('ot-fila pronta'));
+      assert.match(await p.locator('#otim-varios-estado').textContent(), /3 de 3 com build/);
+
+      await p.locator('#otim-varios-equipar').click();
+      const agora = await donos(p), contagem = {};
+      for (const d of Object.values(agora)) contagem[d] = (contagem[d] || 0) + 1;
+      assert.deepEqual(contagem, {'ran-1':6, 'ran-2':6, 'achates-1':6}, 'nenhuma peça em dois, nenhum lugar vazio');
+      await p.locator('#otim-varios-equipar').click();
+      assert.deepEqual(await donos(p), antes);
+      await p.locator('#otim-varios-salvar').click();
+      assert.equal(await p.locator('#otim-salvas-qtd').textContent(), '3');
+      await p.locator('#otim-varios-salvar').click();
+      assert.match(await aviso(p), /já estão salvas/);
+      const ataque = (await filas.nth(1).locator('.ot-fila-build span').nth(1).evaluate(e => e.childNodes[1].textContent));
+      await filas.nth(1).locator('[data-ver]').click();
+      assert(await p.locator('#otim-dialogo-varios').isHidden());
+      assert.equal(await p.locator('#otim-copia').inputValue(), 'ran-2');
+      assert.equal(await p.locator('#otim-atributos b').first().textContent(), ataque);
+
+      // a ordem é a prioridade: subir alguém desfaz o resultado, e a fila volta no F5
+      await p.locator('#otim-btn-varios').click();
+      await filas.nth(2).locator('[data-sobe]').click();
+      assert.equal(await p.locator('.ot-fila-build').count(), 0);
+      const nomes = () => filas.locator('strong').allTextContents(), ordem = await nomes();
+      assert.equal(await p.evaluate(() => document.activeElement.dataset.sobe), '1', 'o foco acompanha quem subiu');
+      await p.reload({waitUntil:'domcontentloaded'}); await pronto(p);
+      await p.locator('#otim-btn-varios').click();
+      assert.deepEqual(await nomes(), ordem);
+      // com um arquivo que só tem uma cópia, a segunda sai da fila
+      await p.locator('#otim-dialogo-varios .ot-fechar').click();
+      await importar(p, conta(['ran-1', 'achates-1']));
+      await p.locator('#otim-btn-varios').click();
+      assert.equal(await filas.count(), 2);
+    });
+    test('vários personagens: quem não tem metas ganha as da média; quem não consegue é explicado', async p => {
+      await p.route('**/api/heroi/*/builds', async r => { await new Promise(ok => setTimeout(ok, 400)); await json(r, {rows:[{atk:1500, def:900, hp:14000, spd:180, chc:15, chd:150, eff:0, efr:60, sets:[{key:'set_speed', pieces:4}]}]}); });
+      await comRan(p);
+      await p.locator('#filtro-spd-min').fill('900');
+      await p.locator('#otim-btn-varios').click();
+      await naFila(p, 'Ran', 'Achates');
+      const texto = n => p.locator('.ot-fila').nth(n).locator('small').textContent();
+      await p.locator('#otim-varios-buscar').click();   // sem esperar a média: ela segura a vez dele
+      await filaParada(p);
+      assert.match(await texto(0), /Veloc\. 900\+/, 'quem já tinha metas fica com as dele');
+      assert.match(await texto(1), /V\. ef\.\/vel\..*Veloc\. 170\+/);
+      assert.match(await p.locator('.ot-fila.falhou p').textContent(), /Velocidade não passa de/);
+      assert.equal(await p.locator('.ot-fila.pronta').count(), 1);
+      await p.locator('.ot-fila').nth(1).locator('[data-metas]').click();
+      assert.equal(await heroi(p), 'Achates');
+      assert.equal(await p.locator('#otim-conjunto-1').inputValue(), 'set_speed');
+    });
+    test('vários personagens: a fila segue com a janela fechada, para, e a busca comum toma o lugar dela', async p => {
+      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[]}));
+      await comRan(p, contaGrande());
+      await p.locator('#otim-btn-varios').click();
+      await naFila(p, 'Ran', 'Achates', 'Abigail');
+      await p.locator('#otim-varios-tempo').selectOption('5');
+      await p.locator('#otim-varios-buscar').click();
+      await p.keyboard.press('Escape');
+      await escolher(p, 'Achates');      // trocar de personagem não derruba a fila
+      await p.waitForFunction(() => document.querySelector('#otim-varios-qtd').textContent === '1/3');
+      await p.locator('#otim-btn-varios').click();
+      assert.equal(await p.locator('.ot-fila.pronta').count(), 1);
+      await p.locator('#otim-varios-buscar').click();
+      assert.equal(await p.locator('#otim-varios-buscar').textContent(), 'Montar todos');
+      assert.equal(await p.locator('.ot-fila.rodando').count(), 0);
+      assert.equal(await p.locator('.ot-fila.pronta').count(), 1, 'parar guarda quem já ficou pronto');
+      await p.locator('#otim-varios-buscar').click();
+      await p.keyboard.press('Escape');
+      await p.locator('#otim-btn-calcular').click();
+      await linhas(p).first().waitFor();
+      assert.match(await aviso(p), /fila de vários personagens parou/);
+      assert.equal(await p.locator('#otim-varios-qtd').textContent(), '');
+      await p.locator('#otim-btn-cancelar').click(); await parada(p);
+      await p.locator('#otim-btn-varios').click();
+      await p.locator('#otim-varios-buscar').click();
+      await p.evaluate(() => trocarGuia('personagens'));
+      for (let i = 0; i < 40 && p.workers().length; i++) await p.waitForTimeout(50);
+      assert.equal(p.workers().length, 0, 'sair da aba encerra a fila');
+    });
+    test('voltar no navegador com uma janela aberta não trava o site', async p => {
+      await p.goto(base + '/personagens', {waitUntil:'domcontentloaded'});
+      await p.waitForFunction(() => window.herois?.length > 0);
+      await p.evaluate(() => trocarGuia('otimizador')); await pronto(p);
+      await importar(p, conta());
+      await p.locator('#otim-btn-varios').click();
+      assert(await p.locator('#otim-dialogo-varios').isVisible());
+      await p.goBack();
+      await p.waitForFunction(() => location.pathname === '/personagens');
+      assert.equal(await p.locator('dialog[open]').count(), 0);
+      await p.locator('#lista .card, #lista a, #lista button').first().click({timeout:3000});
+    });
+    test('vários personagens: metas mudadas depois pedem para montar de novo, e desfazer segue à mão', async p => {
+      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[]}));
+      await comRan(p);
+      await p.locator('#otim-btn-varios').click();
+      await naFila(p, 'Ran', 'Achates');
+      const filas = p.locator('.ot-fila');
+      await p.locator('#otim-varios-buscar').click(); await filaParada(p);
+      const antes = await donos(p);
+      await p.locator('#otim-varios-equipar').click();
+      // abrir as metas e voltar sem mexer em nada não invalida
+      const metas = async mexer => { await filas.first().locator('[data-metas]').click(); await mexer(); await p.waitForTimeout(250); await p.locator('#otim-btn-varios').click(); };
+      await metas(async () => {});
+      assert.equal(await p.locator('.ot-fila.pronta').count(), 2);
+      await metas(() => p.locator('#filtro-spd-min').fill('900'));
+      assert.equal(await p.locator('.ot-fila.pronta').count(), 1);
+      assert.match(await filas.first().locator('p').textContent(), /As escolhas mudaram/);
+      assert.equal(await p.locator('#otim-varios-equipar').textContent(), 'Desfazer');
+      await p.locator('#otim-varios-equipar').click();
+      assert.deepEqual(await donos(p), antes);
+    });
+    test('vários personagens: média que falhou é avisada e tentada de novo; trocar a cópia também traz a média', async p => {
+      let falhar = true;
+      await p.route('**/api/heroi/*/builds', async r => {
+        await new Promise(ok => setTimeout(ok, 500));
+        if (falhar) await json(r, {erro:'fora'}, 503); else await json(r, {rows:[{atk:1500, def:900, hp:14000, spd:180, chc:15, chd:150, eff:0, efr:60, sets:[]}]});
+      });
+      await comRan(p, conta(['achates-1', 'achates-2', 'ran-1']));
+      await p.locator('#otim-btn-varios').click();
+      await naFila(p, 'Achates');
+      const texto = () => p.locator('.ot-fila small').textContent(), botao = p.locator('#otim-varios-buscar');
+      await botao.click();
+      assert.equal(await botao.textContent(), 'Parar', 'responde ao clique mesmo com a média ainda vindo');
+      assert(await p.locator('.ot-fila [data-tira]').isDisabled());
+      await filaParada(p);
+      assert.match(await p.locator('.ot-fila p').textContent(), /média dos jogadores não veio/);
+      falhar = false;
+      await botao.click(); await filaParada(p);
+      assert.match(await texto(), /V\. ef\.\/vel\..*Veloc\. 170\+/);
+      assert.doesNotMatch(await p.locator('.ot-fila p').textContent(), /não veio/);
+      await p.locator('.ot-fila select').selectOption('achates-2');
+      await p.waitForFunction(() => /Veloc\. 170\+/.test(document.querySelector('.ot-fila small').textContent));
+    });
+    test('vários personagens: com o armazenamento bloqueado, valem as metas que estão na tela', async p => {
+      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[]}));
+      await comRan(p);
+      await p.locator('#filtro-spd-min').fill('900');
+      await p.locator('#otim-btn-varios').click();
+      await naFila(p, 'Ran');
+      assert.match(await p.locator('.ot-fila small').textContent(), /Veloc\. 900\+/);
+      await p.locator('#otim-dialogo-varios .ot-fechar').click();
+      await escolher(p, 'Achates'); await escolher(p, 'Ran');
+      assert.equal(await p.locator('#filtro-spd-min').inputValue(), '900');
+    }, {init:() => { Object.defineProperty(window, 'localStorage', {get() { throw new DOMException('bloqueado', 'SecurityError'); }}); }});
+    test('vários personagens: o erro de um não usa o nome da habilidade do outro, e a proteção volta com Desfazer', async p => {
+      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[]}));
+      await COM_HABILIDADES(p);
+      await comRan(p);
+      await escolher(p, 'Achates');
+      await p.locator('#otim-btn-alvo').click();
+      await p.locator('#otim-efeito-2').selectOption('barreira');
+      await p.keyboard.press('Escape');
+      await p.locator('#filtro-s2-min').fill('900');
+      await p.locator('#filtro-s2-max').fill('100');
+      await p.waitForTimeout(250);
+      await escolher(p, 'Ran');
+      await p.evaluate(() => { const o = [...document.querySelector('#otim-proteger-herois').options].find(o => o.value === 'Achates'); o.selected = true; document.querySelector('#otim-ordenar').dispatchEvent(new Event('input', {bubbles:true})); });
+      await p.waitForTimeout(250);
+      await p.locator('#otim-btn-varios').click();
+      await naFila(p, 'Achates', 'Abigail', 'Belian', 'Cecilia');
+      await p.locator('#otim-varios-buscar').click(); await filaParada(p);
+      assert.match(await p.locator('.ot-fila p').first().textContent(), /^Em S2, o mínimo está maior/);
+      await p.locator('#otim-varios-equipar').click();
+      await p.locator('#otim-varios-equipar').click();
+      assert.deepEqual(await p.evaluate(() => [...document.querySelector('#otim-proteger-herois').selectedOptions].map(o => o.value)), ['Achates']);
+    });
+    test('vários personagens: ver as metas da média e voltar não apaga os resultados, e metas apagadas não voltam sozinhas', async p => {
+      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[{atk:1500, def:1500, hp:15000, spd:150, chc:15, chd:150, eff:0, efr:0, sets:[]}]}));
+      const c = conta();
+      c.items.forEach(i => { i.substats[1].value = 20; i.substats[2] = {type:'DefensePercent', value:25, rolls:3}; });
+      await comRan(p, c);
+      // listas guardadas pela versão anterior vinham na ordem da tela, não na alfabética
+      await p.evaluate(() => localStorage.setItem('e7-otim-config-v2:Ran:ran-2', JSON.stringify({campos:{'otim-aprimoramento':'15', 'otim-banidos':['set_vampire', 'set_counter']}, bonus:{}, editados:[], excluidos:[]})));
+      await p.locator('#otim-btn-varios').click();
+      await naFila(p, 'Achates', 'Ran', 'Ran');
+      const filas = p.locator('.ot-fila'), texto = n => filas.nth(n).locator('small').textContent(), prontas = () => p.locator('.ot-fila.pronta').count();
+      await p.locator('#otim-varios-buscar').click(); await filaParada(p);
+      assert.match(await texto(0), /Vida .*Defesa /);
+      assert.equal(await prontas(), 3, (await filas.locator('p').allTextContents()).join());
+      for (const [n, botao] of [[0, 'ver'], [0, 'metas'], [1, 'metas'], [2, 'metas']]) {
+        await filas.nth(n).locator(`[data-${botao}]`).click();
+        await p.waitForTimeout(250);
+        await p.locator('#otim-btn-varios').click();
+        assert.equal(await prontas(), 3, `${botao} de ${n + 1}`);
+      }
+      await filas.nth(0).locator('[data-metas]').click();
+      await p.locator('#otim-btn-limpar').click();
+      await p.waitForTimeout(250);
+      await p.locator('#otim-btn-varios').click();
+      await p.locator('#otim-varios-buscar').click(); await filaParada(p);
+      assert.match(await texto(0), /Melhor em Dano · sem metas/);
+      assert.equal(await prontas(), 3);
+    });
+    test('vários personagens: Equipar todos não tira peça de quem é proibido, e o erro some quando a meta muda', async p => {
+      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[]}));
+      const c = conta(['achates-1', 'ran-1', 'livre']);   // as melhores peças estão sem dono
+      c.heroes.pop(); c.items.forEach(i => { if (i.ingameEquippedId === 'livre') delete i.ingameEquippedId; });
+      await comRan(p, c);
+      await p.locator('#otim-ordenar').selectOption('spd');
+      await escolher(p, 'Achates');
+      await p.locator('#otim-ordenar').selectOption('spd');
+      await p.locator('#otim-check-equipados').uncheck();
+      await p.waitForTimeout(250);
+      const antes = await donos(p), filas = p.locator('.ot-fila'), prontas = () => p.locator('.ot-fila.pronta').count();
+      await p.locator('#otim-btn-varios').click();
+      await naFila(p, 'Ran', 'Achates');
+      await p.locator('#otim-varios-buscar').click(); await filaParada(p);
+      assert.equal(await prontas(), 2);   // Ran foi para as livres, e Achates para as que ele largou
+      const meta = async v => { await filas.first().locator('[data-metas]').click(); await p.locator('#filtro-spd-min').fill(v); await p.waitForTimeout(250); await p.locator('#otim-btn-varios').click(); };
+      await meta('100');
+      assert.equal(await prontas(), 1);
+      await p.locator('#otim-varios-equipar').click();
+      assert.deepEqual(await donos(p), antes, 'sem a troca do Ran, as peças continuam com ele');
+      assert.match(await aviso(p), /Nada foi equipado/);
+      assert.match(await filas.nth(1).locator('p').textContent(), /mudaram de dono/);
+      assert(await p.locator('#otim-varios-equipar').isDisabled());
+
+      await meta('900');
+      await p.locator('#otim-varios-buscar').click(); await filaParada(p);
+      assert.match(await p.locator('.ot-fila.falhou p').textContent(), /você pediu 900/);
+      await meta('150');
+      assert.equal(await p.locator('.ot-fila.falhou').count(), 0);
+      assert.match(await filas.first().locator('p').textContent(), /As escolhas mudaram/);
+    });
+    test('vários personagens: a fila guarda a cópia ao tirar e importar as peças de novo', async p => {
+      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[]}));
+      await comRan(p);
+      await p.locator('#otim-btn-varios').click();
+      await naFila(p, 'Ran');
+      await p.locator('.ot-fila select').selectOption('ran-2');
+      await p.locator('#otim-dialogo-varios .ot-fechar').click();
+      await p.locator('#otim-btn-limpar-inv').click();
+      await p.locator('#otim-btn-varios').click();
+      await naFila(p, 'Ran');
+      assert.match(await aviso(p), /já está na fila/);
+      await p.locator('#otim-dialogo-varios .ot-fechar').click();
+      await importar(p, conta());
+      await p.locator('#otim-btn-varios').click();
+      assert.equal(await p.locator('.ot-fila select').inputValue(), 'ran-2');
+    });
+    test('vários personagens: sem a lista de personagens a fila guardada não se perde', async p => {
+      let falhar = true;
+      await p.route('**/api/herois', r => falhar ? json(r, {erro:'fora'}, 503) : r.continue());
+      await p.goto(base + '/otimizador', {waitUntil:'domcontentloaded'});
+      await p.waitForFunction(() => document.querySelector('#filtro-spd-min'));
+      await p.locator('#otim-btn-varios').click();
+      await p.waitForFunction(() => /carregar os personagens/.test(document.querySelector('#app-toast').textContent));
+      assert(await p.locator('#otim-dialogo-varios').isHidden());
+      falhar = false;
+      await p.locator('#otim-btn-varios').click();
+      await p.locator('.ot-fila').first().waitFor();
+      assert.equal(await p.locator('.ot-fila').count(), 2);
+    }, {init:() => localStorage.setItem('e7-otim-fila', JSON.stringify({fila:[{heroi:'Ran', copia:''}, {heroi:'Achates', copia:''}], tempo:'15'}))});
+    test('vários personagens: sair da aba enquanto a lista de personagens não chega não trava o site', async p => {
+      let falhar = true;
+      await p.route('**/api/herois', async r => {
+        if (falhar) return json(r, {erro:'fora'}, 503);
+        await new Promise(ok => setTimeout(ok, 1200)); await r.continue();
+      });
+      await p.goto(base + '/otimizador', {waitUntil:'domcontentloaded'});
+      await p.waitForFunction(() => document.querySelector('#filtro-spd-min'));
+      await p.waitForTimeout(300);
+      falhar = false;
+      const veio = p.waitForResponse(r => r.url().endsWith('/api/herois') && r.ok());
+      await p.locator('#otim-btn-varios').click();
+      await p.evaluate(() => trocarGuia('gvg'));
+      await veio; await p.waitForTimeout(300);
+      assert.equal(await p.locator('dialog[open]').count(), 0);
+    });
+    test('vários personagens: quem só foi mexido antes de importar também ganha as metas da média', async p => {
+      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[{atk:1500, def:900, hp:14000, spd:180, chc:15, chd:150, eff:0, efr:60, sets:[]}]}));
+      await abrir(p); await escolher(p, 'Achates');
+      const meta = p.locator('#filtro-spd-min');
+      await meta.fill('150'); await p.waitForTimeout(250);
+      await meta.fill(''); await p.waitForTimeout(250);
+      await escolher(p, 'Ran');
+      await importar(p, conta());
+      await p.locator('#otim-btn-varios').click();
+      await naFila(p, 'Achates');
+      await p.waitForFunction(() => /Veloc\. 170\+/.test(document.querySelector('.ot-fila small').textContent));
+      await p.locator('.ot-fila [data-metas]').click();
+      assert.equal(await meta.inputValue(), '170');
+    });
+    test('vários personagens: metas apagadas continuam apagadas depois de trocar de cópia e voltar', async p => {
+      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[{atk:1500, def:900, hp:14000, spd:180, chc:15, chd:150, eff:0, efr:60, sets:[]}]}));
+      await comRan(p, conta(['ran-1', 'ran-2', 'achates-1']));
+      await p.locator('#otim-btn-varios').click();
+      await naFila(p, 'Achates', 'Ran');
+      const ran = p.locator('.ot-fila', {hasText:'Rhan'}), texto = () => ran.locator('small').textContent();
+      const copias = () => p.waitForFunction(() => [...document.querySelectorAll('.ot-fila small')].every(s => s.textContent));
+      await ran.locator('select').selectOption('ran-1'); await p.waitForTimeout(300);
+      await ran.locator('[data-metas]').click();
+      await p.locator('#otim-btn-limpar').click(); await p.waitForTimeout(250);
+      await p.locator('#otim-btn-varios').click(); await copias();
+      assert.match(await texto(), /sem metas/);
+      await ran.locator('select').selectOption('ran-2');
+      await p.waitForFunction(() => [...document.querySelectorAll('.ot-fila')].some(f => /Rhan/.test(f.textContent) && /Veloc\. 170\+/.test(f.querySelector('small').textContent)));
+      await ran.locator('select').selectOption('ran-1'); await p.waitForTimeout(400);
+      assert.match(await texto(), /sem metas/);
+    });
+    test('vários personagens: média que não coube no navegador vem de novo depois do F5', async p => {
+      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[{atk:1500, def:900, hp:14000, spd:180, chc:15, chd:150, eff:0, efr:60, sets:[]}]}));
+      await comRan(p);
+      await p.evaluate(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k.startsWith('e7-otim-config')) throw new DOMException('cheio', 'QuotaExceededError'); return o.call(this, k, v); }; });
+      await p.locator('#otim-btn-varios').click();
+      await naFila(p, 'Achates');
+      const chegou = () => p.waitForFunction(() => /Veloc\. 170\+/.test(document.querySelector('.ot-fila small').textContent));
+      await chegou();
+      await p.reload({waitUntil:'domcontentloaded'}); await pronto(p);
+      await p.locator('#otim-btn-varios').click();
+      await p.locator('#otim-varios-buscar').click(); await filaParada(p);
+      await chegou();
+    });
+    test('metas feitas sem peças passam para a cópia que chega, e ficam no F5', async p => {
+      await comRan(p);
+      await p.locator('#filtro-spd-min').fill('100');
+      await p.waitForTimeout(250);
+      await p.locator('#otim-btn-limpar-inv').click();
+      await p.locator('#filtro-spd-min').fill('150');
+      await p.waitForTimeout(250);
+      await escolher(p, 'Achates');
+      await importar(p, conta());
+      await escolher(p, 'Ran');
+      const meta = p.locator('#filtro-spd-min');
+      assert.equal(await meta.inputValue(), '150');
+      await p.reload({waitUntil:'domcontentloaded'}); await pronto(p); await escolher(p, 'Ran');
+      assert.equal(await meta.inputValue(), '150');
+    });
+    test('metas feitas antes de importar valem mesmo com o armazenamento bloqueado', async p => {
+      await abrir(p); await escolher(p, 'Ran');
+      await p.locator('#filtro-spd-min').fill('190');
+      await p.waitForTimeout(250);
+      await importar(p, conta());
+      assert.equal(await p.locator('#filtro-spd-min').inputValue(), '190');
+    }, {init:() => { Object.defineProperty(window, 'localStorage', {get() { throw new DOMException('bloqueado', 'SecurityError'); }}); }});
+    test('aviso no celular não cobre os botões da janela, e não some nem se perde quando ela fecha', async p => {
+      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[]}));
+      await comRan(p);
+      await p.evaluate(() => document.querySelector('#otim-btn-varios').click());
+      await naFila(p, 'Ran', 'Ran', 'Achates');
+      await p.locator('#otim-varios-buscar').tap(); await filaParada(p);
+      await p.locator('#otim-varios-equipar').tap();
+      await p.waitForTimeout(400);
+      const livre = q => p.evaluate(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }, q);
+      for (const q of ['#otim-varios-buscar', '#otim-varios-equipar', '#otim-varios-salvar']) assert(await livre(q), q);
+      await p.evaluate(() => { document.querySelector('#otim-dialogo-varios').scrollTop = 0; });
+      assert(await livre('#otim-dialogo-varios .ot-fechar'));
+      await p.locator('#otim-dialogo-varios .ot-fechar').tap();
+      const visto = () => p.evaluate(() => { const t = document.querySelector('#app-toast'); return [t.parentElement === document.body, t.classList.contains('visivel') && t.offsetHeight > 0]; });
+      await p.waitForFunction(() => document.querySelector('#app-toast').parentElement === document.body);
+      assert.deepEqual(await visto(), [true, true]);
+      // a janela de peça do Samuh troca todo o conteúdo ao abrir: o aviso não pode ir junto
+      await p.evaluate(async () => {
+        const d = document.querySelector('#samuh-peca-dialogo'); d.showModal(); mostrarToast('atrasado'); d.close();
+        await new Promise(ok => setTimeout(ok, 50)); d.replaceChildren(); mostrarToast('ainda aqui');
+      });
+      assert.deepEqual(await visto(), [true, true]);
+    }, {tela:{viewport:{width:390, height:844}, isMobile:true, hasTouch:true}});
+    test('avisos aparecem por cima da janela aberta', async p => {
+      await comRan(p);
+      await p.evaluate(() => document.querySelector('#otim-btn-varios').click());
+      await naFila(p, 'zzzz');
+      assert.match(await aviso(p), /Não achei esse personagem/);
+      await p.waitForTimeout(400);
+      assert(await p.evaluate(() => { const r = document.querySelector('#app-toast').getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.id === 'app-toast'; }));
+      await p.locator('#otim-dialogo-varios .ot-fechar').tap();
+      await p.evaluate(() => mostrarToast('de volta'));
+      assert(await p.locator('#app-toast').isVisible(), 'com a janela fechada o aviso volta para a página');
+    }, {tela:{viewport:{width:390, height:780}, isMobile:true, hasTouch:true}});
+    test('vários personagens e alvo cabem no celular, com letra que não dá zoom', async p => {
+      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[]}));
+      await comRan(p);
+      await p.evaluate(() => document.querySelector('#otim-btn-varios').click());
+      await naFila(p, 'Ran', 'Ran', 'Achates');
+      await p.locator('#otim-varios-buscar').tap(); await filaParada(p);
+      const confere = janela => p.evaluate(j => { const d = document.querySelector(j); return [d.scrollWidth <= d.clientWidth, [...d.querySelectorAll('input:not([type="checkbox"]), select')].filter(e => e.offsetParent).every(e => parseFloat(getComputedStyle(e).fontSize) >= 16)]; }, janela);
+      assert.deepEqual(await confere('#otim-dialogo-varios'), [true, true]);
+      await p.locator('#otim-dialogo-varios .ot-fechar').tap();
+      await p.evaluate(() => document.querySelector('#otim-btn-alvo').click());
+      assert.deepEqual(await confere('#otim-dialogo-alvo'), [true, true]);
+    }, {tela:{viewport:{width:320, height:844}, isMobile:true, hasTouch:true}});
+
     /* ---------------- campo do personagem ---------------- */
     test('campo do personagem: variante digitada tecla a tecla escolhe o herói certo', async p => {
       await abrir(p);

@@ -28,7 +28,7 @@ O **EpicSevenBuilds** foi desenvolvido para centralizar consultas de builds, met
    - **Painel Administrativo (`templates/admin_page.html`):** Área autenticada para edição manual (*overrides*) de atributos, artefatos em destaque e recomendações de conjuntos.
 3. **Explorador de Dados RTA** (`e7/e7_corpus.py` / `e7/e7_explorer.py`): Rotina automatizada que extrai registros públicos de partidas de jogadores da Smilegate para alimentar análises de meta e taxas de vitória.
 4. **Compêndio & Localização** (`e7/e7_codex.py` / `translations/`): Compêndio de habilidades, histórias, artefatos e equipamentos exclusivos, montado com dados de fontes da comunidade e traduzido para o português (tradução automática revisada).
-5. **Otimizador de Builds** (`static/otimizador*.js`): Lê o arquivo de equipamentos da pessoa e procura as melhores builds no próprio navegador, com um trabalhador por núcleo. Nenhuma peça é enviada ao servidor; [como funciona](docs/OPTIMIZER.md).
+5. **Otimizador de Builds** (`static/otimizador*.js`): Lê o arquivo de equipamentos da pessoa e procura as melhores builds no próprio navegador, com um trabalhador por núcleo. Mede o dano de cada habilidade, sugere troca de substat com gema e monta vários personagens sem repetir peça. Nenhuma peça é enviada ao servidor; [como funciona](docs/OPTIMIZER.md).
 6. **Extrator de conta** (`app_desktop/`): O cliente captura, via Npcap, as respostas que o jogo recebe no login e envia uma cópia ao servidor do site, que devolve um JSON com personagens, equipamentos, artefatos, exclusivos, imprints e inventário geral. O atalho **Extrair Conta E7.cmd** abre o cliente; [como funciona e limites](app_desktop/README.md). O decodificador do extrator não faz parte do repositório público: sem ele, a rota do extrator responde que está indisponível e o resto do site funciona igual.
 
 ---
@@ -55,7 +55,7 @@ O **EpicSevenBuilds** foi desenvolvido para centralizar consultas de builds, met
 ├── e7/                 # Pacote com toda a lógica (`from e7 import e7_api`)
 │   ├── e7_api.py, e7_codex.py, e7_index.py, e7_image.py      # builds, compêndio, busca, cards
 │   ├── e7_corpus.py, e7_explorer.py, e7_gg.py, e7_gvg_rta.py # acervo e análises de RTA
-│   ├── e7_optimizer.py                                       # conjuntos e cálculo de referência do otimizador
+│   ├── e7_optimizer.py, e7_habilidades.py                    # conjuntos, cálculo de referência e números das habilidades
 │   ├── e7_patch_notes.py, e7_twitch.py, e7_player*.py        # notas, live, jogadores
 │   ├── e7_overrides.py, e7_visits.py, e7_stats.py, e7_atomico.py  # persistência
 │   ├── e7_trabalhos.py, e7_vigia.py                          # trabalho em segundo plano e vigia do laço
@@ -104,7 +104,7 @@ O repositório traz o código e alguns dados fixos (`data/`, `translations/`, pa
 ## 📜 Créditos e Fontes
 
 - Builds médias: [Fribbels Epic 7 Hero Library](https://fribbels.github.io/e7/hero-library.html).
-- Otimizador: fórmulas e tabelas do jogo conferidas com o [Fribbels Epic 7 Optimizer](https://github.com/fribbels/Fribbels-Epic-7-Optimizer). O repositório dele também fornece as artes de herói dos cards do bot e do site (banners `{código}_su.png`) e os catálogos de heróis e artefatos (`herodata` e `artifactdata`).
+- Otimizador: fórmulas e tabelas do jogo conferidas com o [Fribbels Epic 7 Optimizer](https://github.com/fribbels/Fribbels-Epic-7-Optimizer); dano por habilidade conferido com a calculadora [e7calc](https://github.com/tyopoyt/epic7-damage-calc). O repositório dele também fornece as artes de herói dos cards do bot e do site (banners `{código}_su.png`) e os catálogos de heróis e artefatos (`herodata` e `artifactdata`).
 - Compêndio, textos de habilidade e linha do tempo de banners: [CeciliaBot](https://ceciliabot.github.io).
 - Artes e animações: [E7 Codex](https://e7codex.com), [Epic7DB](https://epic7db.com) e o repositório do Fribbels Epic 7 Optimizer; ícones de reserva: [E7 Analyzer](https://e7-analyzer-slendymang.vercel.app).
 - Partidas de RTA, PvE e notas de atualização: fontes oficiais da Smilegate ([Epic7 GG](https://epic7.onstove.com/en/gg) e [STOVE](https://page.onstove.com/epicseven/global)).

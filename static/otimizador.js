@@ -51,6 +51,12 @@ const PONTUACOES = {
   dmgh: ["Dano que escala com Vida", "HP-scaling damage", "Dano (vida)", "Dmg (HP)"],
   dmgd: ["Dano que escala com Defesa", "Defense-scaling damage", "Dano (def.)", "Dmg (def)"],
 };
+// O que cada habilidade faz (campos s1, s2 e s3): [nome, inglês, curto, curto em inglês]
+const HABILIDADES = ["s1", "s2", "s3"];
+const EFEITOS = {
+  dano: ["dano", "damage", "dano", "dmg"], cura: ["cura", "healing", "cura", "heal"], barreira: ["barreira", "barrier", "barr.", "barr."],
+  cura_alma: ["cura com Queima de Alma", "healing with Soulburn", "cura", "heal"], barreira_alma: ["barreira com Queima de Alma", "barrier with Soulburn", "barr.", "barr."],
+};
 const TIPOS = {   // atributo de peça: [nome, nome em inglês, é porcentagem]
   att: ["Ataque", "Attack"], att_rate: ["Ataque", "Attack", true], def: ["Defesa", "Defense"], def_rate: ["Defesa", "Defense", true],
   max_hp: ["Vida", "Health"], max_hp_rate: ["Vida", "Health", true], speed: ["Velocidade", "Speed"], cri: ["Ch. crítica", "Crit chance", true],
@@ -61,8 +67,9 @@ const SLOTS = {
   Necklace: ["Colar", "Necklace", "Colares", "Necklaces"], Ring: ["Anel", "Ring", "Anéis", "Rings"], Boot: ["Bota", "Boots", "Botas", "Boots"],
 };
 const EM_PCT = new Set(["chc", "chd", "eff", "efr"]);
-const nomeAtributo = c => ATRIBUTOS[c] ? t(ATRIBUTOS[c][1], ATRIBUTOS[c][2]) : t(PONTUACOES[c][0], PONTUACOES[c][1]);
-const curtoAtributo = c => ATRIBUTOS[c] ? t(ATRIBUTOS[c][3], ATRIBUTOS[c][4]) : t(PONTUACOES[c][2], PONTUACOES[c][3]);
+const nomeDaHabilidade = (c, i) => { const e = EFEITOS[efeitoDaHabilidade(c)?.tipo] || EFEITOS.dano; return `${c.toUpperCase()} ${t(e[i], e[i + 1])}`; };
+const nomeAtributo = c => HABILIDADES.includes(c) ? nomeDaHabilidade(c, 0) : ATRIBUTOS[c] ? t(ATRIBUTOS[c][1], ATRIBUTOS[c][2]) : t(PONTUACOES[c][0], PONTUACOES[c][1]);
+const curtoAtributo = c => HABILIDADES.includes(c) ? nomeDaHabilidade(c, 2) : ATRIBUTOS[c] ? t(ATRIBUTOS[c][3], ATRIBUTOS[c][4]) : t(PONTUACOES[c][2], PONTUACOES[c][3]);
 const nomeDoSlot = (s, plural) => t(SLOTS[s][plural ? 2 : 0], SLOTS[s][plural ? 3 : 1]);
 const nomeDoTipo = tipo => TIPOS[tipo] ? t(TIPOS[tipo][0], TIPOS[tipo][1]) : tipo;
 const nomeDoSet = chave => traduzirSet(chave, est.conjuntos.get(chave)?.nome);
@@ -162,20 +169,30 @@ function redesenharIdioma() {
   depoisDeCarregar();
   mostrarTudo();
   if (el("otim-dialogo-salvas").open) desenharSalvas();
+  if (el("otim-dialogo-varios").open) desenharVarios();
 }
 
 // ---------------------------------------------------------------------------
 // Montagem dos campos
 // ---------------------------------------------------------------------------
 function opcao(valor, texto) { return new Option(texto, valor); }
-
-function montarCampos() {
-  const linhas = campos => campos.map(c => {
+function grupoDeOpcoes(rotulo, campos) {
+  const g = document.createElement("optgroup");
+  g.label = rotulo;
+  g.append(...campos.map(c => opcao(c, nomeAtributo(c))));
+  return g;
+}
+function linhasDeFiltro(campos) {
+  return campos.map(c => {
     const nome = esc(nomeAtributo(c));
     const icone = ATRIBUTOS[c] ? iconeAtributo(ATRIBUTOS[c][0]) : "";
     const campo = (lado, texto) => `<input type="number" min="0" inputmode="numeric" placeholder=" " class="otim-filtro-input" id="filtro-${c}-${lado}" aria-label="${nome}, ${texto}">`;
     return `<div class="ot-filtro">${campo("min", t("mínimo", "minimum"))}<span title="${nome}">${icone}${esc(curtoAtributo(c))}</span>${campo("max", t("máximo", "maximum"))}</div>`;
   }).join("");
+}
+
+function montarCampos() {
+  const linhas = linhasDeFiltro;
   const cabeca = `<div class="ot-filtro ot-filtro-cab" aria-hidden="true"><span>${t("mín.", "min")}</span><span></span><span>${t("máx.", "max")}</span></div>`;
   el("otim-filtros-grid").innerHTML = cabeca + linhas([...Object.keys(ATRIBUTOS), "cp"]);
   el("otim-metricas-grid").innerHTML = cabeca + linhas(Object.keys(PONTUACOES).filter(c => c !== "cp"));
@@ -184,13 +201,8 @@ function montarCampos() {
   el("otim-prio-dica").textContent = t("Com “Melhores” abaixo de 100%, a busca usa só as peças com mais pontos nesses substats. Fica bem mais rápida.",
     "With “Top” below 100%, the search only uses the gear with the most points in these substats. Much faster.");
 
-  const grupo = (rotulo, campos) => {
-    const g = document.createElement("optgroup");
-    g.label = rotulo;
-    g.append(...campos.map(c => opcao(c, nomeAtributo(c))));
-    return g;
-  };
-  el("otim-ordenar").replaceChildren(grupo(t("Pontuação", "Rating"), Object.keys(PONTUACOES)), grupo(t("Atributos", "Stats"), Object.keys(ATRIBUTOS)));
+  el("otim-gema-preservar").replaceChildren(...Object.keys(TIPOS).map(tipo => opcao(tipo, traduzirStat(tipo))));
+  montarHabilidades();
 
   const conjuntos = [...est.conjuntos.values()].map(c => ({ ...c, rotulo: nomeDoSet(c.chave) })).sort((a, b) => a.rotulo.localeCompare(b.rotulo));
   for (const n of [1, 2, 3]) {
@@ -206,6 +218,58 @@ function montarCampos() {
   el("otim-bonus-grid").innerHTML = BONUS.map(([k, pt, en]) => `<label>${esc(t(pt, en))}<input type="number" step="any" value="0" id="otim-bonus-${k}"></label>`).join("");
   el("otim-nucleos").innerHTML = t(`Roda <b>no seu aparelho</b> · ${nucleos()} núcleo${nucleos() === 1 ? "" : "s"}`, `Runs <b>on your device</b> · ${nucleos()} core${nucleos() === 1 ? "" : "s"}`);
   porTexto(el("otim-equipar-texto"), podeDesfazer() ? t("Desfazer", "Undo") : t("Equipar", "Equip"));
+}
+
+// ---------------------------------------------------------------------------
+// Dano por habilidade: o que cada uma faz, contra que alvo e com que buffs
+// ---------------------------------------------------------------------------
+const maiuscula = texto => texto.charAt(0).toUpperCase() + texto.slice(1);
+const habilidadesDe = heroi => est.opcoes?.habilidades?.[heroi?.codigo] || [null, null, null];
+const camposDeHabilidade = heroi => HABILIDADES.filter((_, i) => habilidadesDe(heroi)[i]);
+/** O efeito à vista de uma habilidade do personagem escolhido (algumas batem e também curam). */
+function efeitoDaHabilidade(c) {
+  const n = HABILIDADES.indexOf(c), lista = habilidadesDe(est.heroi)[n], tipo = el("otim-efeito-" + (n + 1)).value;
+  return lista?.find(e => e.tipo === tipo) || lista?.[0] || null;
+}
+
+/** Os campos que dependem do personagem: o que as habilidades dele têm para medir. */
+function montarHabilidades() {
+  const lista = habilidadesDe(est.heroi);
+  lista.forEach((efeitos, i) => {
+    const sel = el("otim-efeito-" + (i + 1)), antes = sel.value;
+    sel.replaceChildren(...(efeitos || []).map(e => opcao(e.tipo, maiuscula(t(EFEITOS[e.tipo][0], EFEITOS[e.tipo][1])))));
+    if (efeitos?.some(e => e.tipo === antes)) sel.value = antes;
+    sel.hidden = !(efeitos?.length > 1);
+  });
+  nomearHabilidades();
+}
+/** Refaz o que mostra o nome das habilidades, sem perder o que está escrito nos campos. */
+function nomearHabilidades() {
+  const campos = camposDeHabilidade(est.heroi), caixa = el("otim-habilidades-grid"), ordenar = el("otim-ordenar"), melhorEm = ordenar.value;
+  const valores = [...caixa.querySelectorAll("input")].map(e => [e.id, e.value]);
+  caixa.innerHTML = linhasDeFiltro(campos);
+  for (const [id, v] of valores) if (el(id)) el(id).value = v;
+  ordenar.replaceChildren(...(campos.length ? [grupoDeOpcoes(t("Habilidades", "Skills"), campos)] : []),
+    grupoDeOpcoes(t("Pontuação", "Rating"), Object.keys(PONTUACOES)), grupoDeOpcoes(t("Atributos", "Stats"), Object.keys(ATRIBUTOS)));
+  ordenar.value = melhorEm;
+  if (ordenar.selectedIndex < 0) ordenar.value = PADRAO["otim-ordenar"];
+  el("otim-btn-alvo").hidden = !campos.length;
+  HABILIDADES.forEach((c, i) => {
+    const e = efeitoDaHabilidade(c);
+    el("otim-habilidade-" + (i + 1)).hidden = !e;
+    el("otim-efeito-texto-" + (i + 1)).textContent = e ? maiuscula(textoDoEfeito(e)) : "";
+  });
+}
+/** "90% do Ataque, +0,075% por ponto de Velocidade, ignora 20% da Defesa, 1 alvo" */
+function textoDoEfeito(e) {
+  const pct = v => `${fino.format(v * 100)}%`, fino = new Intl.NumberFormat(ehIngles() ? "en-US" : "pt-BR", { maximumFractionDigits: 3 });
+  const vida = e.de_quem_recebe ? ["da Vida de quem recebe", "of the receiver's Health"] : ["da Vida", "Health"];
+  const de = (atk, hp, def) => [[atk, "do Ataque", "Attack"], [hp, ...vida], [def, "da Defesa", "Defense"]].filter(x => x[0]).map(([v, pt, en]) => `${pct(v)} ${t(pt, en)}`).join(" + ");
+  if (e.tipo !== "dano") return `${t(EFEITOS[e.tipo][0], EFEITOS[e.tipo][1])}: ${de(e.atk, e.hp, e.def)}`;
+  const extra = de(e.extra_atk, e.extra_hp, e.extra_def);
+  return [e.do_s1 && t("ataque extra do S1", "extra attack from S1"), de(e.rate, e.hp, e.def), extra && t(`dano adicional de ${extra}`, `additional damage of ${extra}`), e.spd && t(`+${pct(e.spd)} por ponto de Velocidade`, `+${pct(e.spd)} per Speed point`),
+    e.penetra && t(`ignora ${pct(e.penetra)} da Defesa`, `ignores ${pct(e.penetra)} of Defense`), e.dano_critico && t(`+${pct(e.dano_critico)} de dano crítico`, `+${pct(e.dano_critico)} crit damage`),
+    !e.critico && t("não dá crítico", "can't crit"), e.critico === "sempre" && t("sempre dá crítico", "always crits"), e.alvos === 1 ? t("1 alvo", "1 target") : e.alvos === 2 ? t("2 alvos", "2 targets") : t("todos os inimigos", "all enemies")].filter(Boolean).join(", ");
 }
 
 /** Lista de marcar: o `<select multiple>` escondido guarda o valor, aqui vai o botão com o resumo. */
@@ -244,8 +308,11 @@ function abrirMulti(caixa, abrir) {
 // ---------------------------------------------------------------------------
 const CAMPOS_SIMPLES = ["otim-ordenar", "otim-conjunto-1", "otim-conjunto-2", "otim-conjunto-3", "otim-main-necklace", "otim-main-ring", "otim-main-boot",
   "otim-check-travados", "otim-check-equipados", "otim-check-manter", "otim-check-reforjar", "otim-aprimoramento", "otim-proteger-herois", "otim-banidos",
+  "otim-gemas", "otim-gema-tipo", "otim-gema-valor", "otim-gema-preservar", "otim-efeito-1", "otim-efeito-2", "otim-efeito-3",
+  "otim-alvo-defesa", "otim-alvo-golpe", "otim-alvo-ataque", "otim-alvo-critico", "otim-alvo-quebrada", "otim-alvo-elemento", "otim-alvo-marcado",
   "otim-melhores", ...Object.keys(ATRIBUTOS).map(c => "otim-prio-" + c)];
-const PADRAO = { "otim-ordenar": "dmg", "otim-check-travados": true, "otim-check-equipados": true, "otim-check-reforjar": true, "otim-aprimoramento": "15", "otim-melhores": "100" };
+const PADRAO = { "otim-ordenar": "dmg", "otim-check-travados": true, "otim-check-equipados": true, "otim-check-reforjar": true, "otim-aprimoramento": "15", "otim-melhores": "100",
+  "otim-gemas": "0", "otim-gema-tipo": "maior", "otim-gema-valor": "0.5", "otim-gema-preservar": ["speed"], "otim-alvo-defesa": "1250", "otim-alvo-golpe": "medio" };
 const camposDeFiltro = () => [...document.querySelectorAll("#painel-otimizador .otim-filtro-input")];
 
 function lerCampos() {
@@ -267,8 +334,10 @@ function porCampos(campos) {
     else {
       e.value = valor ?? (e.type === "range" ? "0" : "");
       if (e.selectedIndex === -1) e.value = PADRAO[id] ?? "";   // opção que não existe mais
+      if (e.selectedIndex === -1) e.selectedIndex = 0;
     }
   }
+  nomearHabilidades();
 }
 const lerBonus = () => Object.fromEntries(BONUS.map(([k]) => [k, Number(el("otim-bonus-" + k).value) || 0]));
 const bonusEditados = () => BONUS.map(b => b[0]).filter(k => el("otim-bonus-" + k).dataset.editado);
@@ -278,11 +347,14 @@ function copiaAtual() {
   return copias.find(c => c.id === el("otim-copia").value) || copias[0] || null;
 }
 
+// Escolhas que o navegador não deixou gravar (sem espaço ou com o armazenamento bloqueado): valem nesta visita.
+const naMemoria = new Map();
+function guardarEscolhas(chave, dados) {
+  const texto = JSON.stringify(dados);
+  try { localStorage.setItem(chave, texto); naMemoria.delete(chave); } catch { naMemoria.set(chave, texto); }
+}
 function salvarEscolhas() {
-  if (!est.chave) return;
-  try {
-    localStorage.setItem(est.chave, JSON.stringify({ campos: lerCampos(), bonus: lerBonus(), editados: bonusEditados(), excluidos: [...est.excluidas] }));
-  } catch { /* navegador sem espaço ou com o armazenamento bloqueado */ }
+  if (est.chave) guardarEscolhas(est.chave, { campos: lerCampos(), bonus: lerBonus(), editados: bonusEditados(), excluidos: [...est.excluidas] });
 }
 
 function montarCopias() {
@@ -292,23 +364,24 @@ function montarCopias() {
   seletor.hidden = copias.length < 2;
 }
 
-/** Traz as escolhas do personagem (e da cópia) à vista. */
-function carregarEscolhas() {
-  montarCopias();
-  const copia = copiaAtual();
-  est.chave = est.heroi ? `e7-otim-config-v2:${est.heroi.nome}:${copia?.id || ""}` : "";
+const chaveDasEscolhas = (nome, copia) => `e7-otim-config-v2:${nome}:${copia?.id || ""}`;
+/** O que está guardado para um personagem (e a cópia dele): campos, bônus de cada um e peças que ele não usa. */
+function escolhasDe(nome, copia) {
   let salvo = null;
   try {
-    const ler = chave => JSON.parse(localStorage.getItem(chave) || "null");
-    salvo = est.chave && ler(est.chave);
+    const ler = chave => {
+      let texto = naMemoria.get(chave);
+      try { texto ||= localStorage.getItem(chave); } catch { /* bloqueado: só o desta visita */ }
+      return JSON.parse(texto || "null");
+    };
+    salvo = nome && ler(chaveDasEscolhas(nome, copia));
     // O que se escolhe sem ter peças fica guardado sem cópia, e vale para a cópia
     // que chega na importação: sempre, se ela é nova; se já tinha escolhas próprias
     // (quem limpou as peças e importou de novo), só quando algo foi mexido agora.
-    if (copia && (!salvo || est.mexidosSemPecas.has(est.heroi.nome))) {
-      const livre = ler(`e7-otim-config-v2:${est.heroi.nome}:`);
+    if (copia && (!salvo || est.mexidosSemPecas.has(nome))) {
+      const livre = ler(chaveDasEscolhas(nome));
       if (livre) salvo = { ...(salvo || { bonus: livre.bonus }), campos: livre.campos };
     }
-    if (copia) est.mexidosSemPecas.delete(est.heroi.nome);
   } catch { /* registro ilegível: começa do padrão */ }
   const campos = { ...salvo?.campos };
   if (salvo?.campos && !("otim-aprimoramento" in campos)) {
@@ -318,24 +391,43 @@ function carregarEscolhas() {
     campos["otim-aprimoramento"] = campos["otim-check-maximo"] === false ? "0" : "15";
     delete campos["otim-check-travados"];
   }
-  montarProtegidos(campos["otim-proteger-herois"] || []);
-  porCampos(campos);
-  est.excluidas = new Set(salvo?.excluidos || []);
+  const bonus = {}, editados = [];
   for (const [k] of BONUS) {
     // Só o que foi mexido à mão vence o arquivo importado: senão um export novo
     // nunca atualizaria o personagem. Registro sem `editados` é de quando isso
     // não era guardado; ali vale o gravado onde o arquivo não traz nada.
     const doArquivo = Number(copia?.bonus?.[k] ?? copia?.[BONUS_ANTIGO[k] || k]) || 0, gravado = Number(salvo?.bonus?.[k]) || 0;
     const manual = Array.isArray(salvo?.editados) ? salvo.editados.includes(k) : !doArquivo && !!gravado;
-    const e = el("otim-bonus-" + k);
-    e.value = manual ? gravado : doArquivo;
-    if (manual) e.dataset.editado = "1"; else delete e.dataset.editado;
+    bonus[k] = manual ? gravado : doArquivo;
+    if (manual) editados.push(k);
+  }
+  return { campos, bonus, editados, excluidas: salvo?.excluidos || [] };
+}
+
+/** Traz as escolhas do personagem (e da cópia) à vista. */
+function carregarEscolhas() {
+  montarCopias();
+  const copia = copiaAtual(), nome = est.heroi?.nome, e = escolhasDe(nome, copia);
+  est.chave = nome ? chaveDasEscolhas(nome, copia) : "";
+  montarHabilidades();
+  montarProtegidos(e.campos["otim-proteger-herois"] || []);
+  porCampos(e.campos);
+  // a coluna que ordenava a tabela pode ser de uma habilidade que este não tem
+  if (!camposDaTabela().includes(est.ordem.campo)) est.ordem = { campo: el("otim-ordenar").value, desc: true };
+  est.excluidas = new Set(e.excluidas);
+  for (const [k] of BONUS) {
+    const campo = el("otim-bonus-" + k);
+    campo.value = e.bonus[k];
+    if (e.editados.includes(k)) campo.dataset.editado = "1"; else delete campo.dataset.editado;
   }
   depoisDeCarregar();
+  // o que se escolheu sem peças passa a ser desta cópia: guarda, para a fila ler o mesmo que a tela mostra
+  if (copia && est.mexidosSemPecas.delete(nome)) salvarEscolhas();
 }
 
 function montarProtegidos(marcados) {
-  const nomes = [...new Set((est.itens || []).map(i => i.equipadoPor).filter(Boolean))].map(n => [n, ferNomeHeroi(n)]).sort((a, b) => a[1].localeCompare(b[1]));
+  // quem já estava protegido continua na lista mesmo sem peças: elas podem voltar com Desfazer
+  const nomes = [...new Set([...marcados, ...(est.itens || []).map(i => i.equipadoPor)].filter(Boolean))].map(n => [n, ferNomeHeroi(n)]).sort((a, b) => a[1].localeCompare(b[1]));
   el("otim-proteger-herois").replaceChildren(...nomes.map(([n, rotulo]) => new Option(rotulo, n, false, marcados.includes(n))));
 }
 
@@ -361,39 +453,59 @@ function depoisDeCarregar() {
   document.querySelectorAll('#otim-config input[type="range"]').forEach(e => e.style.setProperty("--cheio", (e.value - e.min) / (e.max - e.min) * 100 + "%"));
   const contar = caixa => [...el(caixa).querySelectorAll("input")].filter(e => e.value).length || "";
   el("otim-qtd-atributos").textContent = contar("otim-filtros-grid");
-  el("otim-qtd-metricas").textContent = contar("otim-metricas-grid");
+  el("otim-qtd-metricas").textContent = (contar("otim-metricas-grid") || 0) + (contar("otim-habilidades-grid") || 0) || "";
   el("otim-bonus-qtd").textContent = BONUS.filter(([k]) => Number(el("otim-bonus-" + k).value)).length || "";
+  el("otim-alvo-qtd").textContent = document.querySelectorAll("#otim-dialogo-alvo input:checked").length || "";
+  const comGemas = el("otim-gemas").value !== "0";
+  el("otim-gemas-mais").hidden = !comGemas;
+  el("otim-gema-valor").disabled = el("otim-gema-tipo").value === "epica";   // a épica dá sempre o maior valor
   const fora = el("otim-excluidas"), n = est.excluidas.size;
   fora.hidden = !n;
   fora.textContent = !n ? "" : t(`${n} ${n === 1 ? "peça excluída" : "peças excluídas"} · desfazer`, `${n} ${n === 1 ? "piece" : "pieces"} excluded · undo`);
 }
 
-function lerFiltros() {
-  const filtros = {};
-  for (const e of camposDeFiltro()) {
-    const [, campo, lado] = e.id.split("-"), v = Number(e.value);
-    if (e.value !== "" && v >= 0) (filtros[campo] ||= { min: null, max: null })[lado] = v;
+function filtrosDe(campos, heroi) {
+  const filtros = {}, dele = camposDeHabilidade(heroi);
+  for (const id in campos) {
+    const [filtro, campo, lado] = id.split("-"), v = Number(campos[id]);
+    if (filtro !== "filtro" || campos[id] === "" || !(v >= 0) || (HABILIDADES.includes(campo) && !dele.includes(campo))) continue;
+    (filtros[campo] ||= { min: null, max: null })[lado] = v;
   }
   return filtros;
 }
+const lerFiltros = () => filtrosDe(lerCampos(), est.heroi);
 
 const baseDoHeroi = () => est.bases?.[est.heroi?.codigo] || null;
+// Peças que a cópia usa hoje. Sem nenhuma listada nela vale o nome escrito nas
+// peças (nulo), a não ser que haja outra cópia com quem confundir.
+const atuaisDe = (copia, copias) => copia && (copia.equipados?.length || copias.length > 1) ? copia.equipados || [] : null;
 
-function lerPedido() {
-  const copia = copiaAtual(), copias = est.herois?.[est.heroi.nome]?.copias || [];
-  const marcados = id => [...el(id).selectedOptions].map(o => o.value);
+/** O que o motor precisa saber (veja `montar` nele), a partir das escolhas de um personagem. */
+function pedidoDe({ heroi, copia, campos, bonus, excluidas }, itens, herois) {
+  const c = id => campos[id] ?? PADRAO[id], lista = id => [].concat(c(id) || []), ordenar = c("otim-ordenar");
   return {
-    base: baseDoHeroi(), conjuntos: est.opcoes.conjuntos, bonus: lerBonus(), itens: est.itens || [], heroi: est.heroi.nome,
-    // sem peças listadas na cópia vale o nome escrito nelas, a não ser que haja outra cópia com quem confundir
-    atuais: copia && (copia.equipados?.length || copias.length > 1) ? copia.equipados || [] : null,
-    filtros: lerFiltros(), ordenar: el("otim-ordenar").value,
-    exigidos: [1, 2, 3].map(n => el("otim-conjunto-" + n).value).filter(Boolean), banidos: marcados("otim-banidos"),
-    mains: { Necklace: marcados("otim-main-necklace"), Ring: marcados("otim-main-ring"), Boot: marcados("otim-main-boot") },
-    excluidos: [...est.excluidas], travados: el("otim-check-travados").checked, aprimoramento: el("otim-aprimoramento").value,
-    outros: el("otim-check-equipados").checked, manter: el("otim-check-manter").checked, protegidos: marcados("otim-proteger-herois"),
-    reforjar: el("otim-check-reforjar").checked, melhores: Number(el("otim-melhores").value),
-    prioridade: Object.fromEntries(Object.keys(ATRIBUTOS).map(c => [c, Number(el("otim-prio-" + c).value)])),
+    base: est.bases?.[heroi.codigo] || null, conjuntos: est.opcoes.conjuntos, bonus, itens, heroi: heroi.nome,
+    atuais: atuaisDe(copia, herois?.[heroi.nome]?.copias || []), filtros: filtrosDe(campos, heroi),
+    ordenar: HABILIDADES.includes(ordenar) && !camposDeHabilidade(heroi).includes(ordenar) ? PADRAO["otim-ordenar"] : ordenar,
+    exigidos: [1, 2, 3].map(n => c("otim-conjunto-" + n)).filter(Boolean), banidos: lista("otim-banidos"),
+    mains: { Necklace: lista("otim-main-necklace"), Ring: lista("otim-main-ring"), Boot: lista("otim-main-boot") },
+    excluidos: [...excluidas], travados: !!c("otim-check-travados"), aprimoramento: c("otim-aprimoramento"),
+    outros: !!c("otim-check-equipados"), manter: !!c("otim-check-manter"), protegidos: lista("otim-proteger-herois"),
+    reforjar: !!c("otim-check-reforjar"), melhores: Number(c("otim-melhores")),
+    prioridade: Object.fromEntries(Object.keys(ATRIBUTOS).map(a => [a, Number(c("otim-prio-" + a)) || 0])),
+    gemas: { max: Number(c("otim-gemas")), tipo: c("otim-gema-tipo"), valor: Number(c("otim-gema-valor")), preservar: lista("otim-gema-preservar") },
+    // na Defesa ficam só os algarismos: colado no campo, "1.250" valeria 1,25
+    habilidades: M.danoDasHabilidades(habilidadesDe(heroi), {
+      defesa: Number(String(c("otim-alvo-defesa") || PADRAO["otim-alvo-defesa"]).replace(/\D/g, "")), golpe: c("otim-alvo-golpe"), quebrada: c("otim-alvo-quebrada"),
+      elemento: c("otim-alvo-elemento"), marcado: c("otim-alvo-marcado"), ataque: c("otim-alvo-ataque") ? 0.5 : 0, critico: c("otim-alvo-critico") ? 0.7 : 0,
+    }, [1, 2, 3].map(n => c("otim-efeito-" + n))),
   };
+}
+const lerPedido = () => pedidoDe({ heroi: est.heroi, copia: copiaAtual(), campos: lerCampos(), bonus: lerBonus(), excluidas: est.excluidas }, est.itens || [], est.herois);
+/** Atributos de uma lista de peças no personagem escolhido, com os bônus e o alvo dele. */
+function statsNoHeroi(itens, reforjar) {
+  const p = lerPedido();
+  return M.statsDaBuild(M.contexto(p.base, p.conjuntos, p.bonus, p.habilidades), itens, reforjar);
 }
 
 // ---------------------------------------------------------------------------
@@ -587,8 +699,10 @@ function mostrarInventario() {
 
 function trocarInventario(itens, herois) {
   salvarEscolhas();
+  pararVarios();
   cancelarBusca(false);
   Object.assign(est, { itens, herois, desfazer: null });
+  if (varios.fila) { arrumarFila(); mudouFila(); }
   limparResultado();
   carregarEscolhas();
   mostrarInventario();
@@ -665,11 +779,11 @@ const buscando = () => est.busca?.estado === "rodando";
 
 /** Numa busca longa o celular apagaria a tela e pararia tudo: pede para ela ficar acesa. */
 let telaAcesa = null;
-function segurarTela(segurar) {
+function segurarTela(segurar, segundos = Number(el("otim-tempo").value)) {
   const antes = telaAcesa;
   telaAcesa = null;
   antes?.then(trava => trava?.release()).catch(() => { });
-  if (segurar && Number(el("otim-tempo").value) >= 60) telaAcesa = navigator.wakeLock?.request("screen").catch(() => null) || null;
+  if (segurar && segundos >= 60) telaAcesa = navigator.wakeLock?.request("screen").catch(() => null) || null;
 }
 
 /** Tudo o que muda o resultado de uma busca, para saber se a lista à vista ainda vale. */
@@ -679,10 +793,38 @@ const assinatura = () => JSON.stringify([est.heroi?.nome, el("otim-copia").value
 function atualizarPrevia() {
   if (!est.opcoes) return;
   est.montagem = est.heroi && baseDoHeroi() ? M.montar(lerPedido()) : null;
+  mostrarDicaDeGemas();
   mostrarEstado();
   mostrarDetalhes();
   desenharTabela();
   mostrarEscolhida();
+}
+
+/**
+ * Alvo, buff, efeito da habilidade ou bônus novo muda os números de todas as builds à
+ * mostra, e não só os da atual: refaz as da lista, a escolhida e a comparada.
+ */
+function refazerNumeros() {
+  if (!est.opcoes || !est.heroi || !baseDoHeroi()) return;
+  const p = lerPedido(), conta = JSON.stringify([p.bonus, [...p.habilidades]]);
+  if (conta === est.conta) return;
+  est.conta = conta;
+  const ctx = M.contexto(p.base, p.conjuntos, p.bonus, p.habilidades);
+  if (est.busca) est.busca.m.ctx = ctx;   // as builds que ainda vão chegar
+  const builds = new Set([...est.lista, ...(est.busca?.cache.values() || []), est.escolhida?.build, est.referencia].filter(Boolean));
+  for (const b of builds) b.stats = M.statsDaBuild(ctx, b.itens, b.reforjar);
+  if (est.montagem?.atual) est.montagem.atual.stats = M.statsDaBuild(ctx, est.montagem.atual.itens, el("otim-check-reforjar").checked);
+  if (builds.size) arrumarLista();
+}
+
+/** Quantas peças podem receber gema, ou por que nenhuma pode. */
+function mostrarDicaDeGemas() {
+  const n = est.montagem?.comTroca, dica = el("otim-gemas-dica");
+  dica.hidden = n === undefined;
+  if (n === undefined) return;
+  dica.classList.toggle("ruim", !n);
+  porTexto(dica, n === 1 ? t("1 peça pode melhorar com gema.", "1 piece can improve with a gem.") : n ? t(`${num(n)} peças podem melhorar com gema.`, `${num(n)} pieces can improve with a gem.`)
+    : t("Nenhuma peça da busca melhora com gema. Ela precisa ser +15, e o arquivo tem de dizer quantas vezes cada substat subiu.", "No gear in the search improves with a gem. It has to be +15, and the file must say how many times each substat rolled."));
 }
 
 function buscar() {
@@ -691,6 +833,7 @@ function buscar() {
   if (!est.heroi) { mostrarEstado(); campo.focus(); return; }
   if (!est.itens?.length) { mostrarEstado(); el("otim-dropzone").focus(); return; }
   salvarEscolhas();
+  if (varios.rodando) { pararVarios(); mostrarToast(t("A fila de vários personagens parou para dar lugar a esta busca.", "The hero queue stopped to make room for this search."), 5000); }
   cancelarBusca(false);
   limparResultado();
   atualizarPrevia();
@@ -783,19 +926,29 @@ function juntar(b) {
   b.partes.forEach((p, i) => { if (p) for (let q = 0; q < p.s.length; q++) if (p.s[q] >= b.corte) linhas.push([p.s[q], i, q]); });
   linhas.sort((x, y) => y[0] - x[0]);
   const lista = new Map();
-  for (const [, i, q] of linhas) {
-    const chave = b.partes[i].c.subarray(q * N, q * N + N).join();
-    if (lista.has(chave)) continue;
-    let build = b.cache.get(chave);
-    if (!build) {
-      const pos = chave.split(","), itens = pos.map((p, n) => b.m.pecas[n][p]).sort((x, y) => M.SLOTS.indexOf(x.slot) - M.SLOTS.indexOf(y.slot));
-      b.cache.set(chave, build = { itens, stats: M.statsDaBuild(b.m.ctx, itens, b.reforjar), reforjar: b.reforjar });
-    }
-    lista.set(chave, build);
-    if (lista.size >= MAX_BUILDS) break;
+  const gemasEm = codigos => codigos.reduce((a, c) => a + (M.lerPeca(c)[1] >= 0), 0);
+  for (const [nota, i, q] of linhas) {
+    const codigos = b.partes[i].c.subarray(q * N, q * N + N), chave = codigos.map(c => M.lerPeca(c)[0]).join();
+    const antes = lista.get(chave);
+    // as mesmas peças com outras trocas são a mesma build: no empate, a que gasta menos gemas
+    if (antes && !(antes.nota === nota && gemasEm(codigos) < antes.gemas)) continue;
+    if (!antes && lista.size >= MAX_BUILDS) break;
+    lista.set(chave, { nota, gemas: gemasEm(codigos), codigos });
   }
-  est.lista = [...lista.values()];
+  est.lista = Array.from(lista.values(), ({ codigos }) => {
+    const chave = codigos.join();
+    if (!b.cache.has(chave)) b.cache.set(chave, montarBuild(b.m, codigos, b.reforjar));
+    return b.cache.get(chave);
+  });
   arrumarLista();
+}
+/** As peças (já com as trocas de gema) e os atributos de uma resposta dos trabalhadores. */
+function montarBuild(m, codigos, reforjar) {
+  const itens = Array.from(codigos, (c, n) => {
+    const [pos, troca] = M.lerPeca(c), peca = m.pecas[n][pos];
+    return troca < 0 ? peca : M.comTroca(peca, m.trocas[n][pos][troca]);
+  }).sort((x, y) => M.SLOTS.indexOf(x.slot) - M.SLOTS.indexOf(y.slot));
+  return { itens, stats: M.statsDaBuild(m.ctx, itens, reforjar), reforjar };
 }
 
 function pausar() { if (buscando() && est.busca.abertos) grupo.lista.forEach(w => w.postMessage({ t: "pausar", id: est.busca.id })); }
@@ -817,18 +970,19 @@ function continuar() {
 function cancelarBusca(sair = true) {
   const b = est.busca;
   if (b) {
-    segurarTela(false);
+    if (!varios.rodando) segurarTela(false);
     clearInterval(b.relogio);
     clearTimeout(b.junta);
     if (buscando()) { b.gasto += performance.now() - b.comeco; b.estado = "largada"; }
     else if (b.estado === "pausada" && sair) b.estado = "largada";
   }
-  if (sair) dispensar(); else grupo.lista.forEach(w => w.postMessage({ t: "parar" }));
+  // com a fila de vários personagens andando, os trabalhadores são dela
+  if (sair) dispensar(); else if (!varios.rodando) grupo.lista.forEach(w => w.postMessage({ t: "parar" }));
   if (b) { mostrarBotoes(); mostrarEstado(); }
 }
 
 function limparResultado() {
-  Object.assign(est, { busca: null, lista: [], visiveis: [], filtro: null, escolhida: null, referencia: null, desfazer: null });
+  Object.assign(est, { busca: null, lista: [], visiveis: [], filtro: null, escolhida: null, referencia: null, desfazer: null, conta: null });
   el("otim-rolagem").scrollTop = 0;   // a próxima lista começa pela primeira
   mostrarBotoes();
 }
@@ -848,9 +1002,9 @@ function mostrarBotoes() {
   el("otim-btn-filtrar").setAttribute("aria-pressed", String(!!est.filtro));
 }
 
-function textoDoErro(m) {
+function textoDoErro(m, nomear = nomeAtributo) {
   if (m.erro === "bonus") return t("Algum bônus do herói está com um valor que não dá para usar. Confira em “Bônus do herói”.", "One of the hero bonuses has a value that can't be used. Check “Hero bonuses”.");
-  if (m.erro === "limites") return t(`Em ${nomeAtributo(m.campo)}, o mínimo está maior que o máximo.`, `For ${nomeAtributo(m.campo)}, the minimum is higher than the maximum.`);
+  if (m.erro === "limites") return t(`Em ${nomear(m.campo)}, o mínimo está maior que o máximo.`, `For ${nomear(m.campo)}, the minimum is higher than the maximum.`);
   if (m.erro === "conjuntos") return t(`Os conjuntos pedidos somam ${m.pecas} peças, e a build tem 6.`, `The sets you asked for take ${m.pecas} pieces, and a build has 6.`);
   if (m.erro === "repetidos") return t("O arquivo tem peças repetidas. Exporte de novo e importe outra vez.", "The file has repeated gear. Export it again and import it once more.");
   if (m.erro === "vazio") {
@@ -858,7 +1012,7 @@ function textoDoErro(m) {
     return t(`Não sobrou nenhuma peça para: ${nomes}.`, `No gear left for: ${nomes}.`) + (n ? " " + t(`O que mais tirou peças: ${MOTIVOS[motivo][0]} (${num(n)}).`, `What removed the most: ${MOTIVOS[motivo][1]} (${num(n)}).`) : "");
   }
   const partes = m.impossivel.map(i => {
-    const nome = nomeAtributo(i.campo), pct = EM_PCT.has(i.campo) ? "%" : "";
+    const nome = nomear(i.campo), pct = EM_PCT.has(i.campo) ? "%" : "";
     return i.maximo ? t(`${nome} não passa de ${num(i.alcanca)}${pct} (você pediu ${num(i.pedido)}${pct})`, `${nome} can't go above ${num(i.alcanca)}${pct} (you asked for ${num(i.pedido)}${pct})`)
       : t(`${nome} não fica abaixo de ${num(i.alcanca)}${pct} (você pediu até ${num(i.pedido)}${pct})`, `${nome} can't go below ${num(i.alcanca)}${pct} (you asked for up to ${num(i.pedido)}${pct})`);
   });
@@ -931,7 +1085,7 @@ function mostrarDetalhes() {
 // ---------------------------------------------------------------------------
 // Tabela: só as linhas à vista existem na página
 // ---------------------------------------------------------------------------
-const CAMPOS_TABELA = [...Object.keys(ATRIBUTOS), ...Object.keys(PONTUACOES)];
+const camposDaTabela = () => [...Object.keys(ATRIBUTOS), ...camposDeHabilidade(est.heroi), ...Object.keys(PONTUACOES)];
 const passa = (stats, filtro) => Object.entries(filtro).every(([c, f]) => (f.min === null || stats[c] >= f.min) && (f.max === null || stats[c] <= f.max));
 
 /** Refaz o que está à vista: tira o que não passa, põe na ordem e escolhe a primeira. */
@@ -940,7 +1094,7 @@ function arrumarLista() {
   est.visiveis = est.lista.filter(b => (!est.filtro || passa(b.stats, est.filtro)) && !b.itens.some(i => est.excluidas.has(String(i.id))))
     .sort((a, b) => desc ? b.stats[campo] - a.stats[campo] : a.stats[campo] - b.stats[campo]);
   est.faixas = {};
-  for (const c of CAMPOS_TABELA) {
+  for (const c of camposDaTabela()) {
     let menor = Infinity, maior = -Infinity;
     for (const { stats } of est.visiveis) { if (stats[c] < menor) menor = stats[c]; if (stats[c] > maior) maior = stats[c]; }
     est.faixas[c] = [menor, maior];
@@ -958,7 +1112,15 @@ function arrumarLista() {
 }
 
 const alturaDaLinha = () => estreita.matches ? 36 : 26;
-const colunas = () => estreita.matches ? [est.ordem.campo, ...CAMPOS_TABELA.filter(c => c !== est.ordem.campo)] : CAMPOS_TABELA;
+function colunas() {
+  const campos = camposDaTabela();
+  return estreita.matches ? [est.ordem.campo, ...campos.filter(c => c !== est.ordem.campo)] : campos;
+}
+/** "◆2": quantas peças da build precisam de gema. */
+function marcaDeGemas(itens) {
+  const n = itens.filter(i => i.troca).length, dica = t(`${n} ${n === 1 ? "troca" : "trocas"} com gema`, `${n} gem ${n === 1 ? "swap" : "swaps"}`);
+  return n ? `<i class="ot-gemas" title="${esc(dica)}">◆${n}</i>` : "";
+}
 
 function desenharTabela() {
   const area = el("otim-rolagem"), atual = est.montagem?.atual;
@@ -967,7 +1129,7 @@ function desenharTabela() {
   if (area.hidden) { porHtml(el("otim-linhas"), ""); return; }
   const cols = colunas(), { campo, desc } = est.ordem;
   porHtml(el("otim-cabeca"), `<tr><th scope="col">#</th><th scope="col">${esc(t("Conj.", "Sets"))}</th>${cols.map(c => {
-    const nome = esc(nomeAtributo(c)), dentro = ATRIBUTOS[c] ? iconeAtributo(ATRIBUTOS[c][0]) || esc(curtoAtributo(c)) : esc(curtoAtributo(c));
+    const nome = esc(nomeAtributo(c)), dentro = ATRIBUTOS[c] && iconeAtributo(ATRIBUTOS[c][0]) || esc(HABILIDADES.includes(c) ? c.toUpperCase() : curtoAtributo(c));
     return `<th scope="col"${c === campo ? ` class="ordem" aria-sort="${desc ? "descending" : "ascending"}"` : ""}><button type="button" data-campo="${c}" title="${nome}" aria-label="${nome}">${dentro}</button></th>`;
   }).join("")}</tr>${atual ? `<tr class="ot-atual otim-linha-atual"><td>${esc(t("Atual", "Now"))}</td><td>${atual.stats.conjuntos.map(iconeSet).join("")}</td>${cols.map(c => `<td>${num(atual.stats[c])}</td>`).join("")}</tr>` : ""}`);
   desenharLinhas();
@@ -991,8 +1153,8 @@ function desenharLinhas() {
   const vao = (n, lugar) => n > 0 ? `<tr class="ot-vao" aria-hidden="true"><td colspan="${largura}" style="height:${n * h}px" data-vao="${lugar}"></td></tr>` : "";
   let html = vao(de, "antes");
   for (let i = de; i < ate; i++) {
-    const { stats } = est.visiveis[i], eu = est.escolhida?.build === est.visiveis[i];
-    html += `<tr class="otim-linha-build${eu ? " escolhida" : ""}" data-i="${i}" aria-selected="${eu}"><td>${i + 1}</td><td>${stats.conjuntos.map(iconeSet).join("")}</td>`;
+    const { stats, itens } = est.visiveis[i], eu = est.escolhida?.build === est.visiveis[i];
+    html += `<tr class="otim-linha-build${eu ? " escolhida" : ""}" data-i="${i}" aria-selected="${eu}"><td>${i + 1}</td><td>${stats.conjuntos.map(iconeSet).join("")}${marcaDeGemas(itens)}</td>`;
     for (const c of cols) html += `<td${corDaCelula(c, stats[c])}>${num(stats[c])}</td>`;
     html += "</tr>";
   }
@@ -1053,11 +1215,11 @@ function mostrarAtributos() {
   const equipadas = Object.values(est.montagem?.equipadas || {});
   const reforjar = el("otim-check-reforjar").checked;
   let antes = est.referencia?.stats || est.montagem?.atual?.stats;
-  if (!antes && base) antes = M.statsDaBuild(M.contexto(base, est.opcoes.conjuntos, lerBonus()), equipadas, reforjar);
+  if (!antes && base) antes = statsNoHeroi(equipadas, reforjar);
   const nova = est.escolhida?.build.stats;
   rotulo.textContent = `${est.referencia ? t("comparada", "compared") : equipadas.length ? t("atual", "current") : t("sem peças", "no gear")} ➤ ${t("nova", "new")}`;
   const campos = [...Object.keys(ATRIBUTOS), "cp"], objetivo = est.busca?.m.ordenar || el("otim-ordenar").value;
-  if (PONTUACOES[objetivo] && objetivo !== "cp") campos.push(objetivo);
+  if (!ATRIBUTOS[objetivo] && objetivo !== "cp") campos.push(objetivo);
   const conjuntos = s => s?.conjuntos.length ? s.conjuntos.map(iconeSet).join("") : `<span class="ot-nada">${esc(t("nenhum", "none"))}</span>`;
   porHtml(caixa, campos.map(c => {
     const pct = EM_PCT.has(c) ? "%" : "", d = antes && nova ? nova[c] - antes[c] : 0, nome = esc(nomeAtributo(c));
@@ -1082,13 +1244,18 @@ function mostrarEscolhida() {
 
 function cartaoDaPeca(p, reforjar, comAcoes) {
   const v = M.valoresDaPeca(p, reforjar), n = M.aumentos(p), pct = tipo => TIPOS[tipo]?.[2] ? "%" : "";
-  const dono = p.equipadoPor && heroisPorNomeOtim(p.equipadoPor), donoNome = p.equipadoPor && ferNomeHeroi(p.equipadoPor);
-  const minha = p.equipadoPor && p.equipadoPor === est.heroi?.nome;
+  // a peça com troca é uma cópia: quem está com ela hoje se vê na do inventário
+  const { equipadoPor } = p.troca && est.itens?.find(i => String(i.id) === String(p.id)) || p;
+  const dono = equipadoPor && heroisPorNomeOtim(equipadoPor), donoNome = equipadoPor && ferNomeHeroi(equipadoPor);
+  const minha = equipadoPor && equipadoPor === est.heroi?.nome;
   const nivel = `${v.reforjada ? 90 : p.level || "?"}${p.enhance === null || p.enhance === undefined ? "" : ` +${p.enhance}`}`;
+  const comValor = s => `${nomeDoTipo(s.type)} ${num(Number(s.value) || 0)}${pct(s.type)}`;
+  // o que sai na troca aparece com o valor que teria nesta mesma peça, reforjada ou não
+  const sai = p.troca && M.valoresDaPeca({ ...p, substats: p.substats.map((s, i) => i === p.troca.i ? p.troca.de : s) }, reforjar).substats[p.troca.i];
   return `<article class="ot-peca ot-${esc(String(p.grade || "epic").toLowerCase())}" data-id="${esc(p.id)}">
     <div class="ot-peca-topo"><span class="ot-peca-icone">${est.icones.slots?.[p.slot] ? `<img src="${esc(est.icones.slots[p.slot])}" alt="${esc(nomeDoSlot(p.slot))}" width="30" height="30">` : esc(nomeDoSlot(p.slot))}<em${v.reforjada ? ` class="reforjada" title="${esc(t("Valores de depois da reforja", "Values after reforging"))}"` : ""}>${esc(nivel)}</em></span>
     <span class="ot-peca-principal"><b>${num(Number(v.principal.value) || 0)}${pct(v.principal.type)}</b><small>${esc(nomeDoTipo(v.principal.type))}</small></span>${iconeSet(p.set)}</div>
-    ${v.substats.map((s, i) => `<div class="ot-sub">${iconeAtributo(s.type)}<span>${esc(nomeDoTipo(s.type))}</span><b>${num(Number(s.value) || 0)}${pct(s.type)}</b><i${s.gema ? ` class="gema" title="${esc(t("Trocado com gema", "Changed with a gem"))}"` : ""} aria-hidden="true">${"●".repeat(Math.min(6, n[i] || 0))}</i></div>`).join("")}
+    ${v.substats.map((s, i) => `${p.troca?.i === i ? `<div class="ot-troca"><b>◆ ${esc(t("Trocar com gema", "Swap with a gem"))}</b><s>${esc(comValor(sai))}</s></div>` : ""}<div class="ot-sub${p.troca?.i === i ? " entra" : ""}">${iconeAtributo(s.type)}<span>${esc(nomeDoTipo(s.type))}</span><b>${num(Number(s.value) || 0)}${pct(s.type)}</b><i${s.gema ? ` class="gema" title="${esc(t("Trocado com gema", "Changed with a gem"))}"` : ""} aria-hidden="true">${"●".repeat(Math.min(6, n[i] || 0))}</i></div>`).join("")}
     <div class="ot-peca-pe"><span>${esc(t("Pontos da peça", "Gear score"))}</span><b>${Math.round(M.pontosDaPeca(p, reforjar))}</b></div>
     <div class="ot-peca-dono">${dono?.icone ? `<img src="${esc(dono.icone)}" alt="" width="20" height="20" loading="lazy">` : ""}<span>${esc(minha ? t("já está com ele", "already worn") : donoNome || t("livre", "free"))}</span>${comAcoes ? `<button type="button" data-excluir="${esc(p.id)}" title="${esc(t("Não usar esta peça neste personagem", "Don't use this piece on this hero"))}">${esc(t("não usar", "exclude"))}</button>` : ""}</div>
   </article>`;
@@ -1111,23 +1278,45 @@ function podeDesfazer() { return !!est.desfazer && est.desfazer.build === est.es
 function equipar() {
   const valia = est.busca?.assinatura === assinatura();
   if (podeDesfazer()) {
-    for (const [obj, campos] of est.desfazer.antes.reverse()) Object.assign(obj, campos);
+    desfazerTrocas(est.desfazer.antes);
     est.desfazer = null;
     mostrarToast(t("Desfeito: as peças voltaram para quem estava com elas.", "Undone: the gear went back to whoever had it."), 4000);
   } else {
-    const build = est.escolhida.build, vivas = new Map((est.itens || []).map(i => [String(i.id), i])), novas = build.itens.map(i => vivas.get(String(i.id)));
-    if (novas.some(i => !i)) { mostrarToast(t("Esta build tem peças que não estão mais no seu inventário.", "This build has gear that is no longer in your inventory."), 5000); return; }
-    const copia = copiaAtual(), antes = [], ids = novas.map(i => String(i.id)), entram = new Set(ids);
-    const mudar = (obj, campos) => { antes.push([obj, Object.fromEntries(Object.keys(campos).map(k => [k, obj[k]]))]); Object.assign(obj, campos); };
-    for (const p of Object.values(M.vestidas(lerPedido()).equipadas)) if (!entram.has(String(p.id))) mudar(p, { equipadoPor: null, equippedById: "" });
-    for (const p of novas) mudar(p, { equipadoPor: est.heroi.nome, equippedById: copia?.id || "" });
-    for (const h of Object.values(est.herois || {})) for (const c of h.copias || []) {
-      if (c === copia) mudar(c, { equipados: ids });
-      else if (c.equipados?.some(id => entram.has(String(id)))) mudar(c, { equipados: c.equipados.filter(id => !entram.has(String(id))) });
-    }
+    const build = est.escolhida.build, vivas = new Set((est.itens || []).map(i => String(i.id))), ids = build.itens.map(i => String(i.id)), antes = [];
+    if (ids.some(id => !vivas.has(id))) { mostrarToast(t("Esta build tem peças que não estão mais no seu inventário.", "This build has gear that is no longer in your inventory."), 5000); return; }
+    vestir(est.itens, est.herois, est.heroi.nome, copiaAtual(), ids, antes);
     est.desfazer = { build, antes };
-    mostrarToast(t("Peças marcadas como deste personagem aqui no site. No jogo você ainda precisa trocar.", "Gear marked as worn by this hero here on the site. You still need to change it in the game."), 5500);
+    varios.desfazer = null;
+    mostrarToast(t("Peças marcadas como deste personagem aqui no site. No jogo você ainda precisa trocar.", "Gear marked as worn by this hero here on the site. You still need to change it in the game.")
+      + avisoDeGemas(build.itens), 6500);
   }
+  depoisDeVestir(valia);
+}
+/** Marcar a peça não aplica a gema: a conta da tela volta ao substat que ela tem hoje. */
+function avisoDeGemas(itens) {
+  const n = itens.filter(i => i.troca).length;
+  return !n ? "" : " " + t(`Falta aplicar ${n === 1 ? "a gema" : `as ${n} gemas`} no jogo: até lá, a build atual aparece sem ${n === 1 ? "a troca" : "as trocas"}.`,
+    `You still need to use the ${n === 1 ? "gem" : `${n} gems`} in the game: until then, the current build shows without the ${n === 1 ? "swap" : "swaps"}.`);
+}
+
+/**
+ * Põe as peças `ids` no personagem: quem as usava fica sem elas, e as que ele tira
+ * ficam livres. `antes`, se vier, anota como estava cada coisa mudada.
+ */
+function vestir(itens, herois, nome, copia, ids, antes) {
+  const entram = new Set(ids), copias = herois?.[nome]?.copias || [];
+  const mudar = (obj, campos) => { antes?.push([obj, Object.fromEntries(Object.keys(campos).map(k => [k, obj[k]]))]); Object.assign(obj, campos); };
+  for (const p of Object.values(M.vestidas({ itens, heroi: nome, atuais: atuaisDe(copia, copias) }).equipadas)) if (!entram.has(String(p.id))) mudar(p, { equipadoPor: null, equippedById: "" });
+  for (const p of itens) if (entram.has(String(p.id))) mudar(p, { equipadoPor: nome, equippedById: copia?.id || "" });
+  for (const h of Object.values(herois || {})) for (const c of h.copias || []) {
+    if (c === copia) mudar(c, { equipados: ids });
+    else if (c.equipados?.some(id => entram.has(String(id)))) mudar(c, { equipados: c.equipados.filter(id => !entram.has(String(id))) });
+  }
+}
+function desfazerTrocas(antes) { for (const [obj, campos] of antes.reverse()) Object.assign(obj, campos); }
+
+/** As peças mudaram de dono: grava e refaz o que mostra quem veste o quê. */
+function depoisDeVestir(valia) {
   gravarInventario();
   mostrarInventario();
   montarCopias();
@@ -1137,7 +1326,32 @@ function equipar() {
   atualizarPrevia();
 }
 
-/** Metas a partir da média das builds dos jogadores, com folga para caber no inventário. */
+/**
+ * Metas e conjuntos a partir da média das builds dos jogadores, com folga para caber
+ * no inventário. `ordenar` é o objetivo que combina com elas.
+ */
+function metasDaMedia(linhas, base) {
+  const media = c => linhas.reduce((a, l) => a + (l[c] || 0), 0) / linhas.length, campos = {};
+  // Só vira meta o atributo em que os jogadores investem: a arma, o elmo e a
+  // armadura já dão um tanto fixo que não diz nada sobre a build.
+  const investe = {
+    atk: m => (m - 525) / base.atk >= 1.7, hp: m => (m - 2835) / base.hp >= 1.7, def: m => (m - 310) / base.def >= 1.7, spd: m => m >= base.spd + 50,
+    chc: m => m >= 70, chd: m => m >= 230, eff: m => m >= base.eff + 45, efr: m => m >= base.efr + 80,
+  };
+  for (const c of Object.keys(investe)) {
+    const m = c === "chc" ? Math.min(100, media(c)) : media(c), passo = c === "hp" ? 500 : c === "atk" || c === "def" ? 50 : 5;
+    if (investe[c](m)) campos[`filtro-${c}-min`] = String(Math.floor(m * (c === "spd" ? 0.95 : 0.9) / passo) * passo);
+  }
+  const combos = new Map();
+  for (const l of linhas) {
+    const sets = (l.sets || []).filter(s => est.conjuntos.has(s.key)).flatMap(s => Array(Math.floor(s.pieces / est.conjuntos.get(s.key).pecas)).fill(s.key)).sort((a, b) => est.conjuntos.get(b).pecas - est.conjuntos.get(a).pecas || a.localeCompare(b));
+    if (sets.length) combos.set(sets.join(), (combos.get(sets.join()) || 0) + 1);
+  }
+  const usado = [...combos].sort((a, b) => b[1] - a[1])[0]?.[0].split(",") || [];
+  [1, 2, 3].forEach(n => { campos["otim-conjunto-" + n] = usado[n - 1] || ""; });
+  return { campos, ordenar: campos["filtro-chc-min"] || campos["filtro-chd-min"] ? "dmg" : "ehpps" };
+}
+
 async function preencherMedias() {
   if (!est.heroi) { el("otim-heroi-busca").focus(); return; }
   const h = est.heroi, chave = est.chave, base = baseDoHeroi(), botao = el("otim-btn-medias");
@@ -1147,25 +1361,9 @@ async function preencherMedias() {
   if (est.chave !== chave || !base) return;   // trocou de personagem ou de cópia enquanto carregava
   if (!linhas) { mostrarToast(t("Não deu para carregar as builds médias agora. Tente de novo.", "Could not load the average builds now. Try again."), 4500); return; }
   if (!linhas.length) { mostrarToast(t("Ainda não há builds médias deste personagem.", "There are no average builds for this hero yet."), 4500); return; }
-  const media = c => linhas.reduce((a, l) => a + (l[c] || 0), 0) / linhas.length;
-  // Só vira meta o atributo em que os jogadores investem: a arma, o elmo e a
-  // armadura já dão um tanto fixo que não diz nada sobre a build.
-  const investe = {
-    atk: m => (m - 525) / base.atk >= 1.7, hp: m => (m - 2835) / base.hp >= 1.7, def: m => (m - 310) / base.def >= 1.7, spd: m => m >= base.spd + 50,
-    chc: m => m >= 70, chd: m => m >= 230, eff: m => m >= base.eff + 45, efr: m => m >= base.efr + 80,
-  };
-  for (const e of camposDeFiltro()) e.value = "";
-  for (const c of Object.keys(investe)) {
-    const m = c === "chc" ? Math.min(100, media(c)) : media(c), passo = c === "hp" ? 500 : c === "atk" || c === "def" ? 50 : 5;
-    if (investe[c](m)) el(`filtro-${c}-min`).value = Math.floor(m * (c === "spd" ? 0.95 : 0.9) / passo) * passo;
-  }
-  const combos = new Map();
-  for (const l of linhas) {
-    const sets = (l.sets || []).filter(s => est.conjuntos.has(s.key)).flatMap(s => Array(Math.floor(s.pieces / est.conjuntos.get(s.key).pecas)).fill(s.key)).sort((a, b) => est.conjuntos.get(b).pecas - est.conjuntos.get(a).pecas || a.localeCompare(b));
-    if (sets.length) combos.set(sets.join(), (combos.get(sets.join()) || 0) + 1);
-  }
-  const usado = [...combos].sort((a, b) => b[1] - a[1])[0]?.[0].split(",") || [];
-  [1, 2, 3].forEach(n => { el("otim-conjunto-" + n).value = usado[n - 1] || ""; });
+  const { campos } = metasDaMedia(linhas, base);
+  for (const e of camposDeFiltro()) e.value = campos[e.id] ?? "";
+  for (const n of [1, 2, 3]) el("otim-conjunto-" + n).value = campos["otim-conjunto-" + n];
   mudouAlgo();
   mostrarToast(t(`Metas e conjuntos preenchidos com a média de ${num(linhas.length)} builds, com uma folga de 10%. Ajuste como quiser.`, `Goals and sets filled from the average of ${num(linhas.length)} builds, with 10% slack. Adjust as you like.`), 5500);
 }
@@ -1186,35 +1384,369 @@ function gravarSalvas(lista) {
 }
 function mostrarSalvasQtd() { el("otim-salvas-qtd").textContent = lerSalvas().length || ""; }
 
-function salvarBuild() {
-  const build = est.escolhida.build, pecas = build.itens.map(i => String(i.id)).join(), lista = lerSalvas(), copia = copiaAtual()?.id || "";
-  if (lista.some(s => s.heroi === est.heroi.nome && (s.copia ?? copia) === copia && s.itens.map(i => String(i.id)).join() === pecas)) { mostrarToast(t("Essa build já está salva.", "That build is already saved.")); return; }
+const pecasDaSalva = itens => itens.map(i => `${i.id}${i.troca ? `>${i.troca.i}:${i.troca.para.type}:${i.troca.para.value}` : ""}`).join();
+/** Guarda builds [{ heroi, copia, build }] que ainda não estão salvas e diz quantas entraram (-1 se não coube). */
+function guardarSalvas(novas) {
+  const lista = lerSalvas();
+  const entram = novas.filter(({ heroi, copia, build }) => !lista.some(s => s.heroi === heroi && (s.copia ?? copia) === copia && pecasDaSalva(s.itens) === pecasDaSalva(build.itens)));
   // guarda as peças inteiras: a build continua legível mesmo com outro inventário
-  if (gravarSalvas([{ heroi: est.heroi.nome, copia, quando: Date.now(), itens: build.itens, stats: build.stats, reforjar: build.reforjar }, ...lista])) {
-    mostrarToast(t("Build salva neste navegador.", "Build saved in this browser."));
-  }
+  const prontas = entram.map(({ heroi, copia, build }) => ({ heroi, copia, quando: Date.now(), itens: build.itens, stats: build.stats, reforjar: build.reforjar }));
+  return !entram.length ? 0 : gravarSalvas([...prontas, ...lista]) ? entram.length : -1;
+}
+function salvarBuild() {
+  const n = guardarSalvas([{ heroi: est.heroi.nome, copia: copiaAtual()?.id || "", build: est.escolhida.build }]);
+  if (n === 0) mostrarToast(t("Essa build já está salva.", "That build is already saved."));
+  if (n > 0) mostrarToast(t("Build salva neste navegador.", "Build saved in this browser."));
 }
 function desenharSalvas() {
   const lista = lerSalvas(), meu = est.heroi?.nome;
   const linhas = lista.map((s, i) => ({ s, i })).sort((a, b) => (b.s.heroi === meu) - (a.s.heroi === meu) || a.i - b.i);
   el("otim-salvas-lista").innerHTML = linhas.map(({ s, i }) => {
     const h = heroisPorNomeOtim(s.heroi);
-    return `<div class="ot-salva"><img src="${esc(h?.icone || HEROI_FALLBACK_SVG)}" data-reserva="${HEROI_FALLBACK_SVG}" alt="" width="42" height="42"><div><strong>${esc(ferNomeHeroi(s.heroi))}</strong> <span>${(s.stats?.conjuntos || []).map(iconeSet).join("")}</span><small>${Object.keys(ATRIBUTOS).map(c => `${iconeAtributo(ATRIBUTOS[c][0])}${num(s.stats?.[c] || 0)}`).join(" ")}</small><small>${esc(new Date(s.quando).toLocaleDateString(ehIngles() ? "en-US" : "pt-BR"))}</small></div><button type="button" data-ver="${i}">${esc(t("Ver", "View"))}</button><button type="button" data-apagar="${i}">${esc(t("Apagar", "Delete"))}</button></div>`;
+    return `<div class="ot-salva"><img src="${esc(h?.icone || HEROI_FALLBACK_SVG)}" data-reserva="${HEROI_FALLBACK_SVG}" alt="" width="42" height="42"><div><strong>${esc(ferNomeHeroi(s.heroi))}</strong> <span>${(s.stats?.conjuntos || []).map(iconeSet).join("")}${marcaDeGemas(s.itens)}</span><small>${Object.keys(ATRIBUTOS).map(c => `${iconeAtributo(ATRIBUTOS[c][0])}${num(s.stats?.[c] || 0)}`).join(" ")}</small><small>${esc(new Date(s.quando).toLocaleDateString(ehIngles() ? "en-US" : "pt-BR"))}</small></div><button type="button" data-ver="${i}">${esc(t("Ver", "View"))}</button><button type="button" data-apagar="${i}">${esc(t("Apagar", "Delete"))}</button></div>`;
   }).join("") || `<p class="ot-dica">${esc(t("Nenhuma ainda. Escolha uma build da lista e clique em Salvar.", "None yet. Pick a build from the list and click Save."))}</p>`;
+}
+/** A peça guardada, com os dados de hoje. A troca só volta se o substat que ia sair ainda está lá. */
+function comoEstaHoje(guardada, viva) {
+  const { troca } = guardada, sub = troca && viva?.substats?.[troca.i];
+  if (!viva || !sub) return viva || guardada;
+  // reforjada no jogo depois de salva: o que ia sair e o que ia entrar também subiram
+  const subiu = viva.level === 90 && guardada.level !== 90;
+  const hoje = s => !subiu ? s : M.valoresDaPeca({ ...guardada, substats: guardada.substats.map((x, i) => i === troca.i ? s : x) }, true).substats[troca.i];
+  return sub.type === troca.de.type && sub.value === hoje(troca.de).value ? M.comTroca(viva, { i: troca.i, para: hoje(troca.para) }) : viva;
 }
 function verSalva(s) {
   const h = heroisPorNomeOtim(s.heroi);
   if (!h) return;
   escolherHeroi(h);
-  // os bônus são de cada cópia: abre na mesma em que a build foi salva
-  const seletor = el("otim-copia");
-  if (s.copia && s.copia !== seletor.value && [...seletor.options].some(o => o.value === s.copia)) { seletor.value = s.copia; mudouCopia(); }
-  const vivas = new Map((est.itens || []).map(i => [String(i.id), i])), itens = s.itens.map(i => vivas.get(String(i.id)) || i);
-  const stats = M.statsDaBuild(M.contexto(baseDoHeroi(), est.opcoes.conjuntos, lerBonus()), itens, s.reforjar);
-  est.escolhida = { build: { itens, stats, reforjar: s.reforjar }, fixa: true };
+  irParaCopia(s.copia);   // os bônus são de cada cópia: abre na mesma em que a build foi salva
+  const vivas = new Map((est.itens || []).map(i => [String(i.id), i])), itens = s.itens.map(i => comoEstaHoje(i, vivas.get(String(i.id))));
+  est.escolhida = { build: { itens, stats: statsNoHeroi(itens, s.reforjar), reforjar: s.reforjar }, fixa: true };
   desenharTabela();
   mostrarEscolhida();
   el("otim-dialogo-salvas").close();
+  el("otim-dialogo-varios").close();
+}
+
+// ---------------------------------------------------------------------------
+// Vários personagens de uma vez: um por um, na ordem da fila, sem repetir peça
+// ---------------------------------------------------------------------------
+const CHAVE_FILA = "e7-otim-fila";
+// cada um da fila: { heroi, copia, estado: "" | "rodando" | "pronta" | "falhou", texto, build, antes, metas, media, escolhas }
+// `texto` é uma função, para sair no idioma da hora; `metas` é a promessa das metas que ainda
+// vêm; `media`, as cópias que já passaram por ela; `escolhas` é o que valia quando a build foi montada.
+const varios = { fila: null, rodando: false, vez: 0, relogio: 0, desfazer: null };
+
+async function abrirVarios() {
+  if (!varios.fila) {
+    // sem a lista de personagens a fila guardada pareceria vazia, e seria apagada na próxima mudança
+    if (!(await obterListaHerois()).length) { mostrarToast(t("Não deu para carregar os personagens. Tente de novo.", "Couldn't load the heroes. Try again."), 4500); return; }
+    // dois cliques seguidos, ou saiu da aba enquanto esperava: a janela abriria escondida e travaria o site
+    if (varios.fila || el("painel-otimizador").classList.contains("oculto")) return;
+    let salvo = null;
+    try { salvo = JSON.parse(localStorage.getItem(CHAVE_FILA) || "null"); } catch { /* bloqueado: começa vazia */ }
+    varios.fila = (Array.isArray(salvo?.fila) ? salvo.fila : []).filter(f => heroisPorNomeOtim(f.heroi)).map(f => ({ heroi: f.heroi, copia: f.copia || "", media: Array.isArray(f.media) ? f.media : [], estado: "" }));
+    if (salvo?.tempo) el("otim-varios-tempo").value = salvo.tempo;
+    if (el("otim-varios-tempo").selectedIndex < 0) el("otim-varios-tempo").value = "15";
+  }
+  const nomes = est.herois ? Object.keys(est.herois) : (window.herois || []).map(h => h.nome);
+  el("otim-varios-nomes").replaceChildren(...[...new Set(nomes.map(ferNomeHeroi))].sort((a, b) => a.localeCompare(b)).map(n => opcao(n, n)));
+  const naFila = est.heroi && varios.fila.some(f => f.heroi === est.heroi.nome);
+  el("otim-varios-nome").value = est.heroi && !naFila ? ferNomeHeroi(est.heroi.nome) : "";
+  salvarEscolhas();   // a fila lê o que está guardado de cada um
+  arrumarFila();
+  desenharVarios();
+  el("otim-dialogo-varios").showModal();
+}
+function guardarFila() {
+  // metas que não couberam no navegador somem no F5: aí a média tem de vir de novo
+  const vistas = f => f.media.filter(id => !naMemoria.has(chaveDasEscolhas(f.heroi, { id })));
+  try { localStorage.setItem(CHAVE_FILA, JSON.stringify({ fila: varios.fila.map(f => ({ heroi: f.heroi, copia: f.copia, media: vistas(f) })), tempo: el("otim-varios-tempo").value })); } catch { /* só nesta visita */ }
+}
+const copiasDe = nome => est.herois?.[nome]?.copias || [];
+const copiaDaFila = f => copiasDe(f.heroi).find(c => c.id === f.copia) || copiasDe(f.heroi)[0] || null;
+const pedidoDaFila = (f, copia = copiaDaFila(f)) => pedidoDe({ heroi: heroisPorNomeOtim(f.heroi), copia, ...escolhasDe(f.heroi, copia) }, [], null);
+/**
+ * O pedido de um da fila em texto, sem as peças: elas mudam de dono sem que as escolhas
+ * mudem. As listas vão em ordem, porque abrir o personagem as guarda de novo na ordem da tela.
+ */
+function escolhasNaFila(f) {
+  const pedido = pedidoDaFila(f);
+  return JSON.stringify({ ...pedido, base: 0, conjuntos: 0, atuais: 0, filtros: Object.entries(pedido.filtros), habilidades: pedido.habilidades.join() },
+    (_, v) => Array.isArray(v) ? [...v].sort() : v);
+}
+/** Depois de trocar as peças as cópias podem ser outras: cada um da fila fica com uma que existe, sem repetir. */
+function arrumarFila() {
+  if (!est.itens?.length) return;   // tirou as peças: as cópias voltam quando importar de novo
+  const tomadas = new Set();
+  varios.fila = varios.fila.filter(f => {
+    const ids = copiasDe(f.heroi).map(c => c.id), livre = id => !tomadas.has(`${f.heroi}:${id}`);
+    const copia = !ids.length ? "" : ids.includes(f.copia) && livre(f.copia) ? f.copia : ids.find(livre);
+    if (copia === undefined || !livre(copia)) return false;
+    f.copia = copia;
+    return tomadas.add(`${f.heroi}:${copia}`);
+  });
+}
+/** Mexeu na fila: quem escolhe antes mudou, então nenhum resultado vale mais. */
+function mudouFila() {
+  for (const f of varios.fila) Object.assign(f, { estado: "", texto: null, build: null });
+  varios.desfazer = null;
+  guardarFila();
+  desenharVarios();
+}
+function porNaFila() {
+  const campo = el("otim-varios-nome"), h = heroiDoTexto(campo.value);
+  if (!h) { mostrarToast(t("Não achei esse personagem.", "Couldn't find that hero."), 3500); return; }
+  const usadas = varios.fila.filter(f => f.heroi === h.nome).map(f => f.copia), copias = copiasDe(h.nome).map(c => c.id);
+  const copia = copias.length ? copias.find(c => !usadas.includes(c)) : usadas.length ? undefined : "";
+  if (copia === undefined) { mostrarToast(t(`${ferNomeHeroi(h.nome)} já está na fila.`, `${ferNomeHeroi(h.nome)} is already in the queue.`), 3500); return; }
+  const f = { heroi: h.nome, copia, media: [], estado: "" };
+  varios.fila.push(f);
+  f.metas = verMetas(f);
+  campo.value = "";
+  campo.focus();
+  mudouFila();
+}
+/**
+ * Quem entra na fila sem nada escolhido ganha as metas da média dos jogadores: sem elas, até
+ * curandeiro seria montado para dano. Devolve false se precisava da média e ela não veio.
+ */
+async function metasParaQuemNaoTem(h, copia) {
+  const semNada = () => { const { campos } = escolhasDe(h.nome, copia); return !Object.keys(filtrosDe(campos, h)).length && ![1, 2, 3].some(n => campos["otim-conjunto-" + n]) && (campos["otim-ordenar"] || "dmg") === "dmg"; };
+  const base = est.bases?.[h.codigo];
+  if (!base || !semNada()) return true;
+  const linhas = await carregarBuildsSeNecessario(h.nome), chave = chaveDasEscolhas(h.nome, copia);
+  if (est.chave === chave) salvarEscolhas();   // aberto atrás da janela: pode ter mudado enquanto a média vinha
+  if (!linhas?.length || !semNada()) return !!linhas;
+  const e = escolhasDe(h.nome, copia), { campos, ordenar } = metasDaMedia(linhas, base);
+  guardarEscolhas(chave, { campos: { ...PADRAO, ...e.campos, ...campos, "otim-ordenar": ordenar }, bonus: e.bonus, editados: e.editados, excluidos: e.excluidas });
+  if (copia) est.mexidosSemPecas.delete(h.nome);   // senão o que ficou guardado sem cópia esconderia a média
+  if (est.chave === chave) { carregarEscolhas(); atualizarPrevia(); }
+  if (!varios.rodando) desenharVarios();
+  return true;
+}
+
+/** O mesmo para um da fila, uma vez só em cada cópia: quem apagou as metas depois quis ficar sem. */
+async function verMetas(f) {
+  const { copia } = f;
+  if (f.media.includes(copia)) return true;
+  const veio = await metasParaQuemNaoTem(heroisPorNomeOtim(f.heroi), copiaDaFila(f));
+  if (veio) { f.media.push(copia); guardarFila(); }
+  return veio;
+}
+
+/** "Melhor em Dano · Veloc. 250+": o que está guardado para o personagem. */
+function resumoDasEscolhas(campos, heroi) {
+  const curto = c => HABILIDADES.includes(c) ? c.toUpperCase() : curtoAtributo(c), ordenar = campos["otim-ordenar"] || PADRAO["otim-ordenar"];
+  const metas = Object.entries(filtrosDe(campos, heroi)).map(([c, f]) => `${curto(c)} ${f.max === null ? `${num(f.min)}+` : f.min === null ? t(`até ${num(f.max)}`, `up to ${num(f.max)}`) : `${num(f.min)}–${num(f.max)}`}`);
+  const conjuntos = [1, 2, 3].map(n => campos["otim-conjunto-" + n]).filter(c => est.conjuntos.has(c));
+  return esc([t(`Melhor em ${curto(ordenar)}`, `Best at ${curto(ordenar)}`), ...metas].join(" · ") + (metas.length || conjuntos.length ? "" : " · " + t("sem metas", "no goals"))) + conjuntos.map(iconeSet).join("");
+}
+
+function desenharVarios() {
+  for (const f of varios.fila) if ((f.build || f.estado === "falhou") && f.escolhas !== escolhasNaFila(f)) {
+    Object.assign(f, { estado: "", build: null, texto: () => t("As escolhas mudaram: monte de novo.", "The choices changed: build again.") });
+  }
+  const { fila, rodando } = varios, prontas = fila.filter(f => f.build), parado = rodando ? " disabled" : "";
+  porHtml(el("otim-varios-fila"), fila.map((f, i) => {
+    const h = heroisPorNomeOtim(f.heroi), copias = copiasDe(f.heroi), copia = copias.find(c => c.id === f.copia) || copias[0];
+    const nome = esc(ferNomeHeroi(f.heroi)), botao = (acao, sinal, rotulo, fora) => `<button type="button" data-${acao}="${i}" title="${esc(rotulo)}" aria-label="${esc(rotulo)}: ${nome}"${fora ? " disabled" : parado}>${sinal}</button>`;
+    const s = f.build?.stats, valor = c => {
+      const d = f.antes ? s[c] - f.antes[c] : 0;
+      return `<span title="${esc(nomeAtributo(c))}">${iconeAtributo(ATRIBUTOS[c][0]) || esc(curtoAtributo(c))}${num(s[c])}${d ? `<i class="${d > 0 ? "mais" : "menos"}">${d > 0 ? "+" : "−"}${num(Math.abs(d))}</i>` : ""}</span>`;
+    };
+    return `<li class="ot-fila ${f.estado}"><b>${i + 1}</b><img src="${esc(h?.icone || HEROI_FALLBACK_SVG)}" data-reserva="${HEROI_FALLBACK_SVG}" alt="" width="42" height="42">
+      <div class="ot-fila-quem"><strong>${nome}</strong>${copias.length > 1 ? `<select data-copia="${i}" aria-label="${esc(t("Cópia", "Copy"))}: ${nome}"${parado}>${copias.map((c, n) => `<option value="${esc(c.id)}"${c === copia ? " selected" : ""}>${esc(t("Cópia", "Copy"))} ${n + 1}</option>`).join("")}</select>` : ""}<small>${resumoDasEscolhas(escolhasDe(f.heroi, copia).campos, h)}</small></div>
+      <div class="ot-fila-botoes">${botao("metas", esc(t("Metas", "Goals")), t("Abrir as escolhas deste personagem", "Open this hero's choices"))}${botao("sobe", "↑", t("Escolhe antes", "Move up"), !i)}${botao("desce", "↓", t("Escolhe depois", "Move down"), i === fila.length - 1)}${botao("tira", "✕", t("Tirar da fila", "Remove"))}</div>
+      ${f.texto ? `<p>${esc(f.texto())}</p>` : ""}${s ? `<div class="ot-fila-build"><span>${s.conjuntos.map(iconeSet).join("")}${marcaDeGemas(f.build.itens)}</span>${Object.keys(ATRIBUTOS).map(valor).join("")}<button type="button" data-ver="${i}"${parado}>${esc(t("Ver", "View"))}</button></div>` : ""}</li>`;
+  }).join("") || `<li class="ot-dica">${esc(t("Fila vazia. Adicione quem você quer montar, começando por quem mais importa.", "Empty queue. Add the heroes to build, starting with the most important."))}</li>`);
+  for (const id of ["otim-varios-nome", "otim-varios-por", "otim-varios-tempo"]) el(id).disabled = rodando;
+  const buscarTodos = el("otim-varios-buscar");
+  porTexto(buscarTodos, rodando ? t("Parar", "Stop") : t("Montar todos", "Build all"));
+  buscarTodos.classList.toggle("rodando", rodando);
+  buscarTodos.disabled = !rodando && (!fila.length || !est.itens?.length);
+  el("otim-varios-salvar").disabled = rodando || !prontas.length;
+  el("otim-varios-equipar").disabled = rodando || !prontas.length && !varios.desfazer;
+  porTexto(el("otim-varios-equipar"), varios.desfazer ? t("Desfazer", "Undo") : t("Equipar todos", "Equip all"));
+  porTexto(el("otim-varios-estado"), !est.itens?.length ? t("Importe as suas peças primeiro.", "Import your gear first.")
+    : rodando ? t(`${prontas.length} de ${fila.length} prontos.`, `${prontas.length} of ${fila.length} done.`)
+    : prontas.length ? t(`${prontas.length} de ${fila.length} com build. Nenhuma peça se repete.`, `${prontas.length} of ${fila.length} have a build. No gear is repeated.`) : "");
+  porTexto(el("otim-varios-qtd"), rodando ? `${prontas.length}/${fila.length}` : "");
+}
+
+/** Procura só a melhor build de uma montagem. Devolve null se nada passou, com `fim` dizendo se viu tudo. */
+function procurarMelhor(m, ms) {
+  return new Promise((pronto, falhou) => {
+    const id = ++grupo.id, ws = trabalhadores(), partes = ws.map(() => null);
+    let abertos = ws.length, corte = -Infinity;
+    ws.forEach((w, eu) => {
+      w.onerror = () => falhou(new Error("trabalhador"));
+      w.onmessage = ({ data: d }) => {
+        if (d.id !== id) return;
+        if (d.t === "corte" && d.v > corte) {
+          corte = d.v;
+          ws.forEach((outro, i) => { if (i !== eu) outro.postMessage({ t: "corte", id, v: d.v }); });
+        }
+        if (d.t !== "parte") return;
+        partes[eu] = d;
+        if ((!d.fim && !d.pausa) || --abertos) return;
+        let nota = -Infinity, codigos = null;
+        for (const p of partes) p.s.forEach((v, q) => { if (v > nota) { nota = v; codigos = p.c.subarray(q * M.NIVEIS, (q + 1) * M.NIVEIS); } });
+        pronto({ codigos, fim: partes.every(p => p.fim) });
+      };
+      w.postMessage({ t: "buscar", id, problema: m.problema, k: 1, eu, n: ws.length, ms });
+    });
+  });
+}
+
+async function montarTodos() {
+  if (varios.rodando) { pararVarios(); return; }
+  guardarFila();
+  mudouFila();
+  cancelarBusca(true);
+  mostrarEstado();
+  const vez = ++varios.vez, segundos = Number(el("otim-varios-tempo").value), tomadas = new Set();
+  varios.rodando = true;
+  desenharVarios();
+  segurarTela(true, segundos * varios.fila.length);
+  // Um inventário de mentira anda junto com a fila: quem já escolheu fica com as
+  // peças dele, e as que largou ficam livres para os seguintes.
+  const itens = est.itens.map(i => ({ ...i })), reais = new Map(est.itens.map(i => [String(i.id), i]));
+  const herois = est.herois && Object.fromEntries(Object.entries(est.herois).map(([n, h]) => [n, { ...h, copias: (h.copias || []).map(c => ({ ...c })) }]));
+  for (const f of varios.fila) {
+    f.estado = "rodando";
+    f.texto = () => t("Vendo as metas…", "Checking the goals…");
+    desenharVarios();
+    await f.metas;
+    // tenta de novo: a média pode ter falhado antes, ou a cópia ser outra
+    const comMetas = await verMetas(f);
+    if (vez !== varios.vez) return;
+    const aviso = () => comMetas ? "" : " " + t("A média dos jogadores não veio, então foi sem metas.", "The players' average didn't load, so it ran without goals.");
+    f.escolhas = escolhasNaFila(f);
+    const heroi = heroisPorNomeOtim(f.heroi), copias = herois?.[f.heroi]?.copias || [], copia = copias.find(c => c.id === f.copia) || copias[0] || null;
+    const pedido = pedidoDe({ heroi, copia, ...escolhasDe(f.heroi, copia) }, itens.filter(i => !tomadas.has(String(i.id))), herois);
+    const m = pedido.base ? M.montar(pedido) : null, comeco = performance.now();
+    if (m && !m.erro) {
+      f.texto = () => t(`Procurando… ${num(Math.round((performance.now() - comeco) / 1000))} s`, `Searching… ${num(Math.round((performance.now() - comeco) / 1000))} s`);
+      desenharVarios();
+      varios.relogio = setInterval(desenharVarios, 500);
+      let r;
+      try { r = await procurarMelhor(m, segundos * 1000); } catch { r = null; }
+      if (vez !== varios.vez) return;
+      clearInterval(varios.relogio);
+      f.estado = r?.codigos ? "pronta" : "falhou";
+      f.texto = () => !r ? t("A busca não abriu neste navegador. Recarregue a página e tente de novo.", "The search did not start in this browser. Reload the page and try again.")
+        : (r.codigos ? r.fim ? t("Melhor build possível com as peças que sobraram.", "Best possible build with the gear left.") : t("Melhor achada no tempo dado.", "Best found in the time given.")
+        : r.fim ? t("Nenhuma combinação das peças que sobraram cumpre as metas.", "No combination of the gear left meets the goals.") : t("Não achou nenhuma build com essas metas no tempo dado.", "Found no build with these goals in the time given.")) + aviso();
+      if (!r) { dispensar(); break; }
+      if (r.codigos) {
+        const achada = montarBuild(m, r.codigos, pedido.reforjar), ids = achada.itens.map(i => String(i.id));
+        vestir(itens, herois, f.heroi, copia, ids);
+        ids.forEach(id => tomadas.add(id));
+        // a tela mostra com quem cada peça está de verdade, não no inventário de mentira
+        f.build = { ...achada, itens: achada.itens.map(i => i.troca ? M.comTroca(reais.get(String(i.id)), i.troca) : reais.get(String(i.id))) };
+        const usa = Object.values(M.vestidas({ itens: est.itens, heroi: f.heroi, atuais: atuaisDe(copiaDaFila(f), copiasDe(f.heroi)) }).equipadas);
+        f.antes = usa.length === M.NIVEIS ? M.statsDaBuild(m.ctx, usa, pedido.reforjar) : null;
+      }
+    } else {
+      f.estado = "falhou";
+      // a tela pode estar em outro personagem: a habilidade vai só pelo número
+      f.texto = () => m ? textoDoErro(m, c => HABILIDADES.includes(c) ? c.toUpperCase() : nomeAtributo(c)) : t("Ainda não temos os atributos deste personagem.", "We don't have this hero's stats yet.");
+    }
+    desenharVarios();
+  }
+  pararVarios();
+}
+/** Para a fila. Quem já ficou pronto continua à mostra. */
+function pararVarios() {
+  if (!varios.rodando) return;
+  varios.vez++;
+  varios.rodando = false;
+  clearInterval(varios.relogio);
+  segurarTela(false);
+  grupo.lista.forEach(w => w.postMessage({ t: "parar" }));
+  for (const f of varios.fila) if (f.estado === "rodando") Object.assign(f, { estado: "", texto: null });
+  desenharVarios();
+}
+
+/** A build tem peça que agora está com alguém de quem este não pode tirar? Acontece quando se equipa ou se mudam metas depois de montar. */
+function pecaProibida(f) {
+  const { outros, protegidos } = pedidoDaFila(f), copia = copiaDaFila(f);
+  const { doHeroi } = M.vestidas({ itens: [], heroi: f.heroi, atuais: atuaisDe(copia, copiasDe(f.heroi)) });
+  const ids = new Set(f.build.itens.map(i => String(i.id)));
+  return est.itens.some(p => ids.has(String(p.id)) && p.equipadoPor && !doHeroi(p) && (!outros || protegidos.includes(p.equipadoPor)));
+}
+function equiparTodos() {
+  if (varios.desfazer) {
+    desfazerTrocas(varios.desfazer);
+    varios.desfazer = null;
+    mostrarToast(t("Desfeito: as peças voltaram para quem estava com elas.", "Undone: the gear went back to whoever had it."), 4000);
+  } else {
+    const prontas = [], antes = [];
+    for (const f of varios.fila.filter(f => f.build)) {
+      if (pecaProibida(f)) {
+        Object.assign(f, { estado: "", build: null, texto: () => t("As peças mudaram de dono: monte de novo.", "The gear changed hands: build again.") });
+        continue;
+      }
+      vestir(est.itens, est.herois, f.heroi, copiaDaFila(f), f.build.itens.map(i => String(i.id)), antes);
+      prontas.push(f);
+    }
+    if (!prontas.length) {
+      mostrarToast(t("Nada foi equipado: as peças mudaram de dono. Monte de novo.", "Nothing was equipped: the gear changed hands. Build again."), 5000);
+      desenharVarios();
+      return;
+    }
+    varios.desfazer = antes;
+    est.desfazer = null;
+    mostrarToast(t(`Peças marcadas para ${num(prontas.length)} ${prontas.length === 1 ? "personagem" : "personagens"} aqui no site. No jogo você ainda precisa trocar.`,
+      `Gear marked for ${num(prontas.length)} ${prontas.length === 1 ? "hero" : "heroes"} here on the site. You still need to change it in the game.`) + avisoDeGemas(prontas.flatMap(f => f.build.itens)), 6500);
+  }
+  depoisDeVestir(false);
+  desenharVarios();
+}
+function salvarTodas() {
+  const n = guardarSalvas(varios.fila.filter(f => f.build).map(f => ({ heroi: f.heroi, copia: f.copia, build: f.build })));
+  if (n >= 0) mostrarToast(n ? t(`${num(n)} ${n === 1 ? "build salva" : "builds salvas"} neste navegador.`, `${num(n)} ${n === 1 ? "build" : "builds"} saved in this browser.`) : t("Essas builds já estão salvas.", "Those builds are already saved."));
+}
+
+function ligarVarios() {
+  const janela = el("otim-dialogo-varios"), nome = el("otim-varios-nome");
+  el("otim-btn-varios").addEventListener("click", abrirVarios);
+  el("otim-varios-por").addEventListener("click", porNaFila);
+  nome.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); porNaFila(); } });
+  el("otim-varios-buscar").addEventListener("click", montarTodos);
+  el("otim-varios-equipar").addEventListener("click", equiparTodos);
+  el("otim-varios-salvar").addEventListener("click", salvarTodas);
+  el("otim-varios-tempo").addEventListener("change", guardarFila);
+  el("otim-varios-fila").addEventListener("change", e => {
+    const f = varios.fila[e.target.dataset.copia];
+    if (!f) return;
+    if (varios.fila.some(o => o !== f && o.heroi === f.heroi && o.copia === e.target.value)) { mostrarToast(t("Essa cópia já está na fila.", "That copy is already in the queue."), 3500); el("otim-varios-fila")._html = ""; desenharVarios(); return; }
+    f.copia = e.target.value;
+    f.metas = verMetas(f);
+    mudouFila();
+  });
+  el("otim-varios-fila").addEventListener("click", e => {
+    const botao = e.target.closest("button"), { fila } = varios;
+    if (!botao) return;
+    const { sobe, desce, tira, metas, ver } = botao.dataset;
+    if (ver !== undefined) { const f = fila[ver]; verSalva({ heroi: f.heroi, copia: f.copia, itens: f.build.itens, reforjar: f.build.reforjar }); return; }
+    if (metas !== undefined) {
+      const f = fila[metas];
+      escolherHeroi(heroisPorNomeOtim(f.heroi));
+      irParaCopia(f.copia);
+      janela.close();
+      return;
+    }
+    const i = Number(sobe ?? desce ?? tira), para = sobe !== undefined ? i - 1 : i + 1;
+    if (tira !== undefined) fila.splice(i, 1); else [fila[i], fila[para]] = [fila[para], fila[i]];
+    mudouFila();
+    // o foco acompanha quem andou, para dar para apertar de novo pelo teclado
+    if (tira === undefined) {
+      const linha = el("otim-varios-fila").children[para], mesmo = linha.querySelector(sobe !== undefined ? "[data-sobe]" : "[data-desce]");
+      (mesmo.disabled ? linha.querySelector("[data-metas]") : mesmo).focus();
+    }
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -1228,7 +1760,7 @@ function mudouAlgo() {
   if (est.heroi && !est.itens?.length) est.mexidosSemPecas.add(est.heroi.nome);
   depoisDeCarregar();
   clearTimeout(agendaMudanca);
-  agendaMudanca = setTimeout(() => { salvarEscolhas(); if (!buscando()) atualizarPrevia(); }, 150);
+  agendaMudanca = setTimeout(() => { salvarEscolhas(); refazerNumeros(); if (!buscando()) atualizarPrevia(); }, 150);
 }
 
 /** Outra cópia do mesmo personagem. A chave ainda é a da anterior: guarda antes de trocar. */
@@ -1238,6 +1770,11 @@ function mudouCopia() {
   limparResultado();
   carregarEscolhas();
   atualizarPrevia();
+}
+
+function irParaCopia(id) {
+  const seletor = el("otim-copia");
+  if (id && id !== seletor.value && [...seletor.options].some(o => o.value === id)) { seletor.value = id; mudouCopia(); }
 }
 
 /** No celular cada bloco abre e fecha; no computador todos ficam abertos. */
@@ -1309,10 +1846,11 @@ function ligarEventos() {
   const limpar = (id, seletor) => el(id).addEventListener("click", () => { seletor(); mudouAlgo(); });
   const vazios = caixa => el(caixa).querySelectorAll("input").forEach(e => { e.value = ""; });
   limpar("otim-limpar-filtros", () => vazios("otim-filtros-grid"));
-  limpar("otim-limpar-metricas", () => vazios("otim-metricas-grid"));
+  limpar("otim-limpar-metricas", () => { vazios("otim-metricas-grid"); vazios("otim-habilidades-grid"); });
   limpar("otim-limpar-mains", () => {
     for (const id of ["otim-main-necklace", "otim-main-ring", "otim-main-boot", "otim-banidos"]) for (const o of el(id).options) o.selected = false;
     [1, 2, 3].forEach(n => { el("otim-conjunto-" + n).value = ""; });
+    el("otim-gemas").value = "0";
   });
   limpar("otim-btn-limpar", () => { porCampos({}); est.excluidas.clear(); est.filtro = null; if (est.lista.length) arrumarLista(); mostrarBotoes(); });
   limpar("otim-excluidas", () => { est.excluidas.clear(); if (est.lista.length) arrumarLista(); });
@@ -1349,7 +1887,14 @@ function ligarEventos() {
   if (tempo.selectedIndex < 0) tempo.value = "15";
   tempo.addEventListener("change", () => { try { localStorage.setItem(CHAVE_TEMPO, tempo.value); } catch { /* só nesta visita */ } });
 
-  const bonus = el("otim-dialogo-bonus"), salvas = el("otim-dialogo-salvas");
+  const bonus = el("otim-dialogo-bonus"), salvas = el("otim-dialogo-salvas"), alvo = el("otim-dialogo-alvo");
+  el("otim-btn-alvo").addEventListener("click", () => alvo.showModal());
+  alvo.addEventListener("keydown", e => { if (e.target.id === "otim-alvo-defesa" && ["-", "+", "e", "E", ".", ","].includes(e.key)) e.preventDefault(); });
+  alvo.addEventListener("input", e => {
+    if (e.target.id.startsWith("otim-efeito-")) { nomearHabilidades(); desenharTabela(); }
+    mudouAlgo();
+  });
+  ligarVarios();
   el("otim-btn-bonus").addEventListener("click", () => bonus.showModal());
   bonus.addEventListener("input", e => { e.target.dataset.editado = "1"; mudouAlgo(); });
   el("otim-btn-salvas").addEventListener("click", () => { desenharSalvas(); salvas.showModal(); });
@@ -1358,10 +1903,16 @@ function ligarEventos() {
     if (ver) verSalva(lista[ver.dataset.ver]);
     if (apagar) { lista.splice(Number(apagar.dataset.apagar), 1); gravarSalvas(lista); desenharSalvas(); }
   });
-  for (const d of [bonus, salvas]) d.addEventListener("click", e => { if (e.target === d || e.target.closest(".ot-fechar")) d.close(); });
+  for (const d of [bonus, salvas, alvo, el("otim-dialogo-varios")]) d.addEventListener("click", e => { if (e.target === d || e.target.closest(".ot-fechar")) d.close(); });
 }
 
 window.carregarOtimizador = carregarOtimizador;
 window.otimRedesenharIdioma = redesenharIdioma;
-window.otimCancelarBusca = () => { salvarEscolhas(); cancelarBusca(true); };
+window.otimCancelarBusca = () => {
+  // sair pelo Voltar do navegador com uma janela aberta deixaria o site todo travado atrás dela
+  document.querySelectorAll("#painel-otimizador dialog[open]").forEach(d => d.close());
+  salvarEscolhas();
+  pararVarios();
+  cancelarBusca(true);
+};
 })();

@@ -43,7 +43,7 @@ túnel da Cloudflare (`cloudflared`). Não há build de front-end: os `.js` e
 | Jogador `/jogador` | `public-jogador.js` | `e7_gg` (API oficial, um jogador fixo) |
 | Samuh `/samuh` | `samuh.js`, `samuh-equipment.js` | `static/samuh-builds.json`, `e7_taka_builds` |
 | Tier Maker `/tiermaker` | `public-tiermaker.js` | tudo no navegador |
-| Ferramentas: Otimizador, GvG, Loja do Garo, Linha do Tempo | `tools.js`, `otimizador*.js` | `e7_optimizer`, `e7_gvg`, `e7_gvg_rta`, `e7_garo`, `data/timeline_official.json` |
+| Ferramentas: Otimizador, GvG, Loja do Garo, Linha do Tempo | `tools.js`, `otimizador*.js` | `e7_optimizer`, `e7_habilidades`, `e7_gvg`, `e7_gvg_rta`, `e7_garo`, `data/timeline_official.json` |
 | PvE `/pve-cacadas`, `/pve-abismo`, `/pve-abismo-desafio`, `/pve-expedicoes`, `/pve-rift` | `pve.js`, `pve.css` | `e7_pve` + `scripts/collect_pve.py`, banco `data/pve.sqlite3` |
 | Notas `/notas`, `/nota-<id>` | `public-notas.js` | `e7_patch_notes` (fórum da Stove + tradução Google) |
 | Sobre `/sobre` | `public.js` | `_versao_do_site` no `admin.py` (versão no ar e link do código); problema vai por issue no GitHub |
@@ -290,6 +290,9 @@ um "palpite" derivado do RTA, sempre em faixas separadas e identificadas.
     `e7_optimizer.py` (que também guarda o cálculo de referência dos testes),
     em `NOMES_SET` do `static/otimizador-arquivo.js` e, para o nome em inglês,
     em `SET_NOMES_EN` do `static/tools.js`;
+  - o dano de S1, S2 e S3 sai do `e7_habilidades.py`, que junta o catálogo e o
+    compêndio: herói novo aparece quando o catálogo se atualiza, com os
+    aprimoramentos estimados até o compêndio trazer a ficha dele;
   - "busca completa" só aparece quando tudo foi resolvido; lista parcial diz
     que é parcial e nunca é apresentada como a melhor build.
 - **Compêndio:** fração vem dividida por dez (`0.035` = 35%). Os marcadores

@@ -61,6 +61,7 @@ from e7 import e7_twitch
 from e7 import e7_vigia
 from e7 import e7_visits
 from e7 import e7_optimizer
+from e7 import e7_habilidades
 from e7 import e7_atomico
 from e7 import e7_gvg
 from e7 import e7_gvg_rta
@@ -3471,7 +3472,7 @@ def _retratos_do_otimizador() -> dict:
 @app.get("/api/otimizador/opcoes")
 def api_otimizador_opcoes():
     """Vocabulário e regras do otimizador: conjuntos, métricas, atributos
-    principais e a arte dos heróis.
+    principais, números das habilidades e a arte dos heróis.
 
     A busca roda no navegador de quem usa (static/otimizador-motor.js) e nenhuma
     peça passa por aqui. O bônus de cada conjunto sai de
@@ -3496,6 +3497,7 @@ def api_otimizador_opcoes():
             for slot, tipos in e7_optimizer.MAIN_POSSIVEL.items()
         },
         "nomes_slot": e7_optimizer.NOMES_SLOT,
+        "habilidades": e7_habilidades.todas(),
         "retratos": _retratos_do_otimizador(),
         "classes": {c: e7_codex.icone_img(f"cm_icon_role_{c}")
                     for c in sorted({h.get("role") for h in indice.herois.values()} - {None, ""})},
