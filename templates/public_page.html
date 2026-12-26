@@ -55,7 +55,7 @@ window.urlDaRota = function (rota) {
 <meta property="og:description" content="Estatísticas, builds recomendadas, dados de RTA e explorador de meta para Epic Seven.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="/static/public.css?v=20261223-otimizador1">
+<link rel="stylesheet" href="/static/public.css?v=20261225-otimizador3">
 <!-- Estes quatro vestem aba que nasce escondida: medi quantas das regras de
      cada um pegam em algo da tela inicial e deu 3,5% (builds), 2,6% (samuh),
      0,7% (arena) e 0% (optimizer) — mas os 107 KB somados seguravam a primeira
@@ -69,7 +69,7 @@ window.urlDaRota = function (rota) {
 <link rel="stylesheet" href="/static/builds.css?v=20261210-jogo1" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/samuh.css?v=20261207-dica3" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/samuh-equipment.css?v=20261108-atributos1" media="print" data-css-adiado>
-<link rel="stylesheet" href="/static/optimizer.css?v=20261223-otimizador2" media="print" data-css-adiado>
+<link rel="stylesheet" href="/static/optimizer.css?v=20261225-otimizador3" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/arena.css?v=20261022-arte1" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/home.css?v=20261214-rodada1">
 <link rel="stylesheet" href="/static/pve.css?v=20261102-pve9">
@@ -1254,7 +1254,7 @@ window.urlDaRota = function (rota) {
   <div id="painel-otimizador" class="oculto painel-ferramenta-pagina">
     <div class="ot-topo">
       <h2 class="ot-titulo" data-en="Build optimizer">Otimizador de builds</h2>
-      <p class="ot-chip ot-local" title="A leitura do seu arquivo e a busca acontecem aqui, no seu aparelho. Suas peças não são enviadas para o site." data-en="Reading your file and searching both happen here, on your device. Your gear is not sent to the site." data-en-alvo="titulo"><i aria-hidden="true"></i><span id="otim-nucleos"></span></p>
+      <p class="ot-chip ot-local" title="A leitura do seu arquivo e a busca acontecem aqui, no seu aparelho. Suas peças não são enviadas para o site." data-en="Reading your file and searching both happen here, on your device. Your gear is not sent to the site." data-en-alvo="titulo"><i aria-hidden="true"></i><span id="otim-nucleos" data-en="Runs on your device">Roda no seu aparelho</span></p>
       <div class="ot-topo-acoes">
         <span class="ot-chip" id="otim-inv-badge"></span>
         <button type="button" class="ot-chip" id="otim-btn-importar" data-en="Import">Importar</button>
@@ -1263,6 +1263,28 @@ window.urlDaRota = function (rota) {
         <button type="button" class="ot-chip" id="otim-btn-salvas"><span data-en="Saved builds">Builds salvas</span> <b id="otim-salvas-qtd"></b></button>
       </div>
       <input type="file" id="otim-input-arquivo" accept=".json,.txt,application/json,text/plain" hidden>
+    </div>
+
+    <div class="ot-comeco">
+      <button type="button" class="ot-soltar" id="otim-dropzone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>
+        <strong data-en="Import your gear">Importe seus equipamentos</strong>
+        <span data-en="Drag the file here or click to choose it. It works with the Fribbels export (.json), the extractor's gear.txt or a text table.">Arraste o arquivo para cá ou clique para escolher. Vale o export do Fribbels (.json), o gear.txt do extrator ou uma tabela em texto.</span>
+        <small data-en="The file is read here, on your device, and is not sent to the site.">O arquivo é lido aqui, no seu aparelho, e não é enviado para o site.</small>
+      </button>
+      <div class="ot-provar">
+        <h3 data-en="Just looking?">Só quer ver como funciona?</h3>
+        <p data-en="We load made-up gear, choose a hero and search for the builds. Yours comes in when you import it.">Carregamos peças inventadas, escolhemos um personagem e buscamos as builds. As suas entram quando você importar.</p>
+        <button type="button" id="otim-btn-exemplo" data-en="Try an example">Testar com um exemplo</button>
+      </div>
+      <div class="ot-ajuda">
+        <h3 data-en="Don't have the file yet?">Ainda não tem o arquivo?</h3>
+        <ol>
+          <li><span data-en="On a computer, install the free">No computador, instale o</span> <a href="https://github.com/fribbels/Fribbels-Epic-7-Optimizer" target="_blank" rel="noopener" data-en="Fribbels optimizer">otimizador do Fribbels</a><span data-en=".">, que é gratuito.</span></li>
+          <li data-en="In its Importer tab, click Start scanning. Open the game in an emulator or in Google Play Games, enter the lobby and click Stop scanning.">Na aba Importer dele, clique em Start scanning. Abra o jogo num emulador ou no Google Play Games, entre no lobby e clique em Stop scanning.</li>
+          <li data-en="Click Export to save gear.txt and bring it here. The file also works on your phone.">Clique em Export para salvar o gear.txt e traga ele para cá. O arquivo também serve no celular.</li>
+        </ol>
+      </div>
     </div>
 
     <div class="ot-faixa" id="otim-config">
@@ -1324,6 +1346,7 @@ window.urlDaRota = function (rota) {
       <div class="ot-bloco ot-dobra" role="group" aria-labelledby="ot-t-filtros">
         <h3><button type="button" class="ot-abre" id="ot-t-filtros" data-en="Stat filter">Filtro de atributos</button><b class="ot-qtd" id="otim-qtd-atributos"></b><button type="button" class="ot-limpa" id="otim-limpar-filtros" data-en="clear">limpar</button></h3>
         <div class="ot-corpo" id="otim-filtros-grid"></div>
+        <p class="ot-media" id="otim-media" role="status" hidden><span id="otim-media-texto"></span> <button type="button" class="ot-limpa" id="otim-media-tirar" data-en="Remove">Tirar</button></p>
       </div>
 
       <div class="ot-bloco ot-dobra" role="group" aria-labelledby="ot-t-metricas">
@@ -1395,37 +1418,35 @@ window.urlDaRota = function (rota) {
       <div class="ot-grade" id="otim-resultados">
         <div class="ot-estado">
           <p id="otim-estimativa" role="status"></p>
+          <button type="button" id="otim-btn-afrouxar" title="Baixa os mínimos em 10%, sobe os máximos em 10% e busca de novo" data-en="Lowers the minimums by 10%, raises the maximums by 10% and searches again" data-en-alvo="titulo" hidden><span data-en="Loosen the goals">Afrouxar as metas</span></button>
           <button type="button" id="otim-btn-continuar" data-en="Keep searching" hidden>Continuar procurando</button>
         </div>
-        <button type="button" class="ot-soltar" id="otim-dropzone">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>
-          <strong data-en="Import your gear">Importe seus equipamentos</strong>
-          <span data-en="Drag the file here or click to choose it. It works with the Fribbels export (.json), the extractor's gear.txt or a text table.">Arraste o arquivo para cá ou clique para escolher. Vale o export do Fribbels (.json), o gear.txt do extrator ou uma tabela em texto.</span>
-          <small data-en="The file is read here, on your device, and is not sent to the site.">O arquivo é lido aqui, no seu aparelho, e não é enviado para o site.</small>
-        </button>
         <div class="ot-rolagem" id="otim-rolagem" tabindex="0" role="region" aria-label="Builds encontradas" data-en="Builds found" data-en-alvo="aria-label" hidden><table class="ot-tabela"><thead id="otim-cabeca"></thead><tbody id="otim-linhas"></tbody></table></div>
       </div>
+      <div class="ot-pecas" id="otim-pecas"></div>
       <aside class="ot-lado">
-        <h3 data-en="Search details">Detalhes da busca</h3>
-        <dl id="otim-detalhes"></dl>
-        <div class="ot-prog" id="otim-progresso" role="progressbar" aria-label="Combinações resolvidas" data-en="Combinations settled" data-en-alvo="aria-label" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-        <p class="ot-ritmo" id="otim-ritmo"></p>
-        <label class="ot-linha-campo" for="otim-tempo"><span data-en="Time limit">Tempo máximo</span><select id="otim-tempo">
-          <option value="15" data-en="15 seconds">15 segundos</option><option value="60" data-en="1 minute">1 minuto</option><option value="600" data-en="10 minutes">10 minutos</option>
-        </select></label>
-        <h3 data-en="Chosen build">Build escolhida</h3>
-        <div class="ot-dois">
-          <button type="button" id="otim-btn-salvar" disabled data-en="Save">Salvar</button>
-          <button type="button" id="otim-btn-comparar" disabled aria-pressed="false" title="Usa esta build no lugar da atual na comparação de atributos" data-en="Uses this build instead of the current one in the stat comparison" data-en-alvo="titulo"><span data-en="Compare">Comparar</span></button>
+        <div>
+          <h3 data-en="Chosen build">Build escolhida</h3>
+          <div class="ot-dois">
+            <button type="button" id="otim-btn-salvar" disabled data-en="Save">Salvar</button>
+            <button type="button" id="otim-btn-comparar" disabled aria-pressed="false" title="Usa esta build no lugar da atual na comparação de atributos" data-en="Uses this build instead of the current one in the stat comparison" data-en-alvo="titulo"><span data-en="Compare">Comparar</span></button>
+          </div>
+          <div class="ot-dois">
+            <button type="button" id="otim-btn-equipar" disabled title="Marca as peças como deste personagem aqui no site. No jogo nada muda." data-en="Marks the gear as worn by this hero here on the site. Nothing changes in the game." data-en-alvo="titulo"><span id="otim-equipar-texto"></span></button>
+            <button type="button" id="otim-btn-excluir" disabled title="Escolha, entre as peças da build, a que não quer usar" data-en="Pick, among the build's gear, the one you don't want to use" data-en-alvo="titulo"><span data-en="Exclude gear">Excluir peça</span></button>
+          </div>
         </div>
-        <div class="ot-dois">
-          <button type="button" id="otim-btn-equipar" disabled title="Marca as peças como deste personagem aqui no site. No jogo nada muda." data-en="Marks the gear as worn by this hero here on the site. Nothing changes in the game." data-en-alvo="titulo"><span id="otim-equipar-texto"></span></button>
-          <button type="button" id="otim-btn-excluir" disabled title="Escolha abaixo a peça que não quer usar" data-en="Pick below the gear you don't want to use" data-en-alvo="titulo"><span data-en="Exclude gear">Excluir peça</span></button>
+        <div>
+          <h3 data-en="Search details">Detalhes da busca</h3>
+          <dl id="otim-detalhes"></dl>
+          <div class="ot-prog" id="otim-progresso" role="progressbar" aria-label="Combinações resolvidas" data-en="Combinations settled" data-en-alvo="aria-label" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+          <p class="ot-ritmo" id="otim-ritmo"></p>
+          <label class="ot-linha-campo" for="otim-tempo"><span data-en="Time limit">Tempo máximo</span><select id="otim-tempo">
+            <option value="15" data-en="15 seconds">15 segundos</option><option value="60" data-en="1 minute">1 minuto</option><option value="600" data-en="10 minutes">10 minutos</option>
+          </select></label>
         </div>
       </aside>
     </div>
-
-    <div class="ot-pecas" id="otim-pecas"></div>
     <div class="ot-barra"><button type="button" class="ot-buscar" id="otim-btn-barra" data-en="Search">Buscar</button></div>
 
     <dialog class="ot-dialogo" id="otim-dialogo-bonus" aria-labelledby="ot-t-bonus">
@@ -1847,7 +1868,7 @@ window.urlDaRota = function (rota) {
 <script src="/static/samuh-equipment.js?v=20261108-atributos1" defer></script>
 <script src="/static/builds.js?v=20261212-revisao1" defer></script>
 <script src="/static/arena.js?v=20261218-destaque2" defer></script>
-<script src="/static/public.js?v=20261223-otimizador2" defer></script>
+<script src="/static/public.js?v=20261225-otimizador3" defer></script>
 <script src="/static/pve.js?v=20261126-fenda1" defer></script>
 <script src="/static/home.js?v=20261223-bugs1" defer></script>
 <!-- Partes do public.js: cada aba pede a sua ao abrir (garantirParte). -->
@@ -1859,8 +1880,8 @@ window.urlDaRota = function (rota) {
   <script data-parte="tiermaker" src="/static/public-tiermaker.js?v=20261223-bugs1"></script>
 </template>
 <template id="ferramentas-scripts">
-  <script src="/static/otimizador-motor.js?v=20261223-otimizador2"></script>
-  <script src="/static/otimizador.js?v=20261223-otimizador2"></script>
+  <script src="/static/otimizador-motor.js?v=20261225-otimizador3"></script>
+  <script src="/static/otimizador.js?v=20261225-otimizador3"></script>
   <script src="/static/tools.js?v=20261223-otimizador1"></script>
 </template>
 </body>

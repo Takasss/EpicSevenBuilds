@@ -93,6 +93,9 @@ const BONUS_ANTIGO = { atk: "bonus_atk", hp: "bonus_hp", def: "bonus_def", spd: 
 const est = {
   pronto: null, conjuntos: new Map(), opcoes: null, bases: null, icones: { conjuntos: {}, slots: {}, atributos: {} },
   itens: null, herois: null, soMemoria: false,
+  exemplo: false,               // as peças são as inventadas: valem só nesta visita
+  intocado: null,               // como estavam os campos de quem ainda não tem nada escolhido
+  media: null, daMedia: undefined,   // a média que está vindo; quantas builds deram as metas à vista (0: a pessoa mexeu ou tirou)
   heroi: null, chave: "", excluidas: new Set(),
   montagem: null, busca: null,
   lista: [], visiveis: [], ordem: { campo: "dmg", desc: true }, filtro: null,
@@ -151,6 +154,7 @@ function mostrarTudo() {
   mostrarInventario();
   mostrarSalvasQtd();
   mostrarBotoes();
+  mostrarMedia();
   atualizarPrevia();
 }
 
@@ -353,8 +357,14 @@ function guardarEscolhas(chave, dados) {
   const texto = JSON.stringify(dados);
   try { localStorage.setItem(chave, texto); naMemoria.delete(chave); } catch { naMemoria.set(chave, texto); }
 }
+const escolhasNaTela = () => ({ campos: lerCampos(), bonus: lerBonus(), editados: bonusEditados(), excluidos: [...est.excluidas], media: est.daMedia });
 function salvarEscolhas() {
-  if (est.chave) guardarEscolhas(est.chave, { campos: lerCampos(), bonus: lerBonus(), editados: bonusEditados(), excluidos: [...est.excluidas] });
+  if (!est.chave) return;
+  const dados = escolhasNaTela();
+  // quem só passou por aqui não escolheu nada: na próxima vez ainda ganha as metas da média
+  if (est.intocado === JSON.stringify(dados)) return;
+  est.intocado = null;
+  guardarEscolhas(est.chave, dados);
 }
 
 function montarCopias() {
@@ -380,7 +390,7 @@ function escolhasDe(nome, copia) {
     // (quem limpou as peças e importou de novo), só quando algo foi mexido agora.
     if (copia && (!salvo || est.mexidosSemPecas.has(nome))) {
       const livre = ler(chaveDasEscolhas(nome));
-      if (livre) salvo = { ...(salvo || { bonus: livre.bonus }), campos: livre.campos };
+      if (livre) salvo = { ...(salvo || { bonus: livre.bonus }), campos: livre.campos, media: livre.media };
     }
   } catch { /* registro ilegível: começa do padrão */ }
   const campos = { ...salvo?.campos };
@@ -401,7 +411,9 @@ function escolhasDe(nome, copia) {
     bonus[k] = manual ? gravado : doArquivo;
     if (manual) editados.push(k);
   }
-  return { campos, bonus, editados, excluidas: salvo?.excluidos || [] };
+  // peça do exemplo só existe enquanto ele está aberto
+  const excluidas = (salvo?.excluidos || []).filter(id => est.exemplo || !String(id).startsWith("exemplo-"));
+  return { campos, bonus, editados, excluidas, media: salvo?.media, novo: !salvo };
 }
 
 /** Traz as escolhas do personagem (e da cópia) à vista. */
@@ -420,9 +432,12 @@ function carregarEscolhas() {
     campo.value = e.bonus[k];
     if (e.editados.includes(k)) campo.dataset.editado = "1"; else delete campo.dataset.editado;
   }
+  est.daMedia = e.media;
+  est.intocado = nome && e.novo ? JSON.stringify(escolhasNaTela()) : null;
   depoisDeCarregar();
   // o que se escolheu sem peças passa a ser desta cópia: guarda, para a fila ler o mesmo que a tela mostra
   if (copia && est.mexidosSemPecas.delete(nome)) salvarEscolhas();
+  metasDePrimeira();
 }
 
 function montarProtegidos(marcados) {
@@ -671,6 +686,7 @@ function lerInventarioSalvo() {
 
 /** Grava peças e personagens juntos, tudo ou nada: herói antigo não pode ficar com peça nova. */
 function gravarInventario() {
+  if (est.exemplo) return true;   // peça inventada não vai para o lugar das de verdade
   let antes = [null, null];
   try {
     antes = [localStorage.getItem(CHAVE_ITENS), localStorage.getItem(CHAVE_HEROIS)];
@@ -688,20 +704,21 @@ function gravarInventario() {
 
 function mostrarInventario() {
   const n = est.itens?.length || 0, nh = est.herois ? Object.keys(est.herois).length : 0, selo = el("otim-inv-badge");
-  selo.innerHTML = n ? t(`<b>${num(n)}</b> ${n === 1 ? "peça" : "peças"}${nh ? ` · <b>${num(nh)}</b> personagens` : ""}`, `<b>${num(n)}</b> ${n === 1 ? "piece" : "pieces"}${nh ? ` · <b>${num(nh)}</b> heroes` : ""}`)
+  selo.innerHTML = est.exemplo ? t(`<b>Exemplo</b> · ${num(n)} peças inventadas`, `<b>Example</b> · ${num(n)} made-up pieces`) : n ? t(`<b>${num(n)}</b> ${n === 1 ? "peça" : "peças"}${nh ? ` · <b>${num(nh)}</b> personagens` : ""}`, `<b>${num(n)}</b> ${n === 1 ? "piece" : "pieces"}${nh ? ` · <b>${num(nh)}</b> heroes` : ""}`)
     : esc(t("Nenhuma peça importada", "No gear imported"));
-  selo.classList.toggle("ot-aviso", est.soMemoria);
-  selo.title = !n ? "" : est.soMemoria ? t("Não coube no armazenamento do navegador: vale só enquanto esta aba estiver aberta.", "It did not fit in the browser's storage: it only lasts while this tab is open.")
+  selo.classList.toggle("ot-aviso", est.soMemoria || est.exemplo);
+  selo.title = !n ? "" : est.exemplo ? t("Clique em Importar para usar as suas peças. As do exemplo somem ao fechar a página.", "Click Import to use your own gear. The example's goes away when you close the page.") : est.soMemoria ? t("Não coube no armazenamento do navegador: vale só enquanto esta aba estiver aberta.", "It did not fit in the browser's storage: it only lasts while this tab is open.")
     : t("Salvas neste navegador.", "Saved in this browser.") + (nh ? "" : t(" O arquivo não trouxe personagens: confira os bônus de cada um.", " The file had no heroes: check each one's bonuses."));
   el("otim-btn-limpar-inv").hidden = !n;
-  el("otim-dropzone").hidden = n > 0;
+  // sem peças, a área de importar abre a página (o public.js já põe a classe antes de este arquivo chegar)
+  el("painel-otimizador").classList.toggle("ot-com-pecas", n > 0);
 }
 
-function trocarInventario(itens, herois) {
+function trocarInventario(itens, herois, exemplo = false) {
   salvarEscolhas();
   pararVarios();
   cancelarBusca(false);
-  Object.assign(est, { itens, herois, desfazer: null });
+  Object.assign(est, { itens, herois, exemplo, desfazer: null });
   if (varios.fila) { arrumarFila(); mudouFila(); }
   limparResultado();
   carregarEscolhas();
@@ -711,11 +728,11 @@ function trocarInventario(itens, herois) {
 
 function importar(arquivo) {
   if (!arquivo) return;
-  const botao = el("otim-btn-importar"), estado = texto => { el("otim-estimativa").textContent = texto; };
-  botao.disabled = true;
-  estado(t(`Lendo ${arquivo.name}…`, `Reading ${arquivo.name}…`));
+  const botoes = ["otim-btn-importar", "otim-dropzone", "otim-btn-exemplo"].map(el);
+  botoes.forEach(b => { b.disabled = true; });
+  el("otim-estimativa").textContent = t(`Lendo ${arquivo.name}…`, `Reading ${arquivo.name}…`);
   const w = new Worker(TRABALHADOR);
-  const fim = () => { w.terminate(); botao.disabled = false; };
+  const fim = () => { w.terminate(); botoes.forEach(b => { b.disabled = false; }); };
   const falhou = () => {
     fim();
     atualizarPrevia();
@@ -734,11 +751,30 @@ function importar(arquivo) {
   w.postMessage({ t: "importar", arquivo });
 }
 
+/** Peças inventadas para experimentar: abre com um personagem, as metas dele e a busca já andando. */
+function abrirExemplo() {
+  const botao = el("otim-btn-exemplo"), w = new Worker(TRABALHADOR), nome = est.heroi?.nome || "Ran";
+  botao.disabled = true;
+  const fim = () => { w.terminate(); botao.disabled = false; };
+  w.onerror = () => { fim(); mostrarToast(t("O exemplo não abriu. Tente de novo.", "The example did not open. Try again."), 4500); };
+  w.onmessage = ({ data }) => {
+    if (data.t !== "importado") { w.onerror(); return; }
+    fim();
+    if (est.itens?.length) return;   // importou as suas enquanto o exemplo vinha
+    trocarInventario(data.itens, data.herois, true);
+    if (!est.heroi) escolherHeroi(heroisPorNomeOtim(nome));
+    mostrarToast(t("Estas peças são inventadas, só para você ver como funciona. Para usar as suas, clique em Importar.", "This gear is made up, just to show how it works. To use your own, click Import."), 7000);
+    if (est.heroi) buscar();
+  };
+  w.postMessage({ t: "exemplo", heroi: nome });
+}
+
 function ligarInventario() {
   const entrada = el("otim-input-arquivo"), painel = el("painel-otimizador");
   const abrir = () => { entrada.value = ""; entrada.click(); };
   el("otim-btn-importar").addEventListener("click", abrir);
   el("otim-dropzone").addEventListener("click", abrir);
+  el("otim-btn-exemplo").addEventListener("click", abrirExemplo);
   entrada.addEventListener("change", () => importar(entrada.files[0]));
   // o arquivo pode ser solto em qualquer lugar da página
   const temArquivo = e => [...(e.dataTransfer?.types || [])].includes("Files");
@@ -749,6 +785,7 @@ function ligarInventario() {
     if (temArquivo(e)) { e.preventDefault(); importar(e.dataTransfer.files[0]); }
   });
   el("otim-btn-limpar-inv").addEventListener("click", () => {
+    if (est.exemplo) { trocarInventario(null, null); return; }
     try { localStorage.removeItem(CHAVE_ITENS); localStorage.removeItem(CHAVE_HEROIS); } catch { /* bloqueado: só a memória */ }
     est.soMemoria = false;
     trocarInventario(null, null);
@@ -832,6 +869,12 @@ function buscar() {
   if (!est.heroi) escolherHeroi(heroiDoTexto(campo.value), true);
   if (!est.heroi) { mostrarEstado(); campo.focus(); return; }
   if (!est.itens?.length) { mostrarEstado(); el("otim-dropzone").focus(); return; }
+  if (est.media) {   // as metas da média ainda estão vindo: começa assim que chegarem
+    est.media.buscar = true;
+    mostrarBotoes();
+    mostrarEstado();
+    return;
+  }
   salvarEscolhas();
   if (varios.rodando) { pararVarios(); mostrarToast(t("A fila de vários personagens parou para dar lugar a esta busca.", "The hero queue stopped to make room for this search."), 5000); }
   cancelarBusca(false);
@@ -867,8 +910,13 @@ function listaForaDaVista() {
   const linha = el("otim-estimativa").getBoundingClientRect(), area = document.querySelector("main").getBoundingClientRect();
   return estreita.matches || linha.top < area.top || linha.bottom > Math.min(area.bottom, innerHeight);
 }
+/** Leva a página até a lista e as peças da build aparecerem juntas, sem esconder o começo da lista. */
 function irParaLista() {
-  if (listaForaDaVista()) el("otim-resultados").scrollIntoView({ block: "start", behavior: "smooth" });
+  const area = document.querySelector("main"), { top, bottom } = area.getBoundingClientRect(), barra = document.querySelector("#painel-otimizador .ot-barra");
+  const lista = el("otim-resultados").getBoundingClientRect().top - top - 8, pecas = el("otim-pecas").getBoundingClientRect().bottom + 8 - Math.min(bottom, innerHeight) + barra.offsetHeight;
+  const anda = lista < 0 || estreita.matches ? lista : Math.min(lista, pecas);
+  if (anda < 0 && lista >= 0) return;   // já cabe tudo
+  area.scrollBy({ top: anda, behavior: "smooth" });
 }
 
 function falharBusca() {
@@ -914,14 +962,33 @@ function juntarEm(b, ms) {
   b.junta = setTimeout(() => {
     b.junta = 0;
     if (b !== est.busca || !buscando()) return;
-    if (performance.now() < apertadoAte) juntarEm(b, 60); else juntar(b);
+    if (performance.now() < apertadoAte) juntarEm(b, 60);
+    else if (adiantar(b)) juntarEm(b, 0);
+    else juntar(b);
   }, ms);
 }
+/** Monta um pouco das builds novas. Mil de uma vez travavam a rolagem num celular lento; true: ainda falta. */
+function adiantar(b) {
+  b.faltam ||= melhores(b).filter(x => !b.cache.has(x.chave));
+  for (const fim = performance.now() + 6; b.faltam.length && performance.now() < fim;) buildDe(b, b.faltam.pop());
+  if (b.faltam.length) return true;
+  b.faltam = null;
+  return false;
+}
+function buildDe(b, { chave, codigos }) {
+  if (!b.cache.has(chave)) b.cache.set(chave, montarBuild(b.m, codigos, b.reforjar));
+  return b.cache.get(chave);
+}
 
-/** Junta as listas dos trabalhadores nas melhores builds, sem repetir nenhuma. */
+/** Junta as listas dos trabalhadores e mostra o resultado. */
 function juntar(b) {
   clearTimeout(b.junta);
   b.junta = 0;
+  est.lista = melhores(b).map(x => buildDe(b, x));
+  arrumarLista();
+}
+/** As melhores respostas de todos os trabalhadores, em ordem e sem repetir nenhuma build. */
+function melhores(b) {
   const N = M.NIVEIS, linhas = [];
   b.partes.forEach((p, i) => { if (p) for (let q = 0; q < p.s.length; q++) if (p.s[q] >= b.corte) linhas.push([p.s[q], i, q]); });
   linhas.sort((x, y) => y[0] - x[0]);
@@ -935,12 +1002,7 @@ function juntar(b) {
     if (!antes && lista.size >= MAX_BUILDS) break;
     lista.set(chave, { nota, gemas: gemasEm(codigos), codigos });
   }
-  est.lista = Array.from(lista.values(), ({ codigos }) => {
-    const chave = codigos.join();
-    if (!b.cache.has(chave)) b.cache.set(chave, montarBuild(b.m, codigos, b.reforjar));
-    return b.cache.get(chave);
-  });
-  arrumarLista();
+  return Array.from(lista.values(), ({ codigos }) => ({ codigos, chave: codigos.join() }));
 }
 /** As peças (já com as trocas de gema) e os atributos de uma resposta dos trabalhadores. */
 function montarBuild(m, codigos, reforjar) {
@@ -951,7 +1013,10 @@ function montarBuild(m, codigos, reforjar) {
   return { itens, stats: M.statsDaBuild(m.ctx, itens, reforjar), reforjar };
 }
 
-function pausar() { if (buscando() && est.busca.abertos) grupo.lista.forEach(w => w.postMessage({ t: "pausar", id: est.busca.id })); }
+function pausar() {
+  if (est.media?.buscar) { est.media.buscar = false; mostrarBotoes(); mostrarEstado(); return; }
+  if (buscando() && est.busca.abertos) grupo.lista.forEach(w => w.postMessage({ t: "pausar", id: est.busca.id }));
+}
 function continuar() {
   const b = est.busca;
   if (b?.estado !== "pausada") return;
@@ -969,6 +1034,7 @@ function continuar() {
 /** Larga a busca de vez. O public.js chama ao sair da aba, e aí os trabalhadores também saem. */
 function cancelarBusca(sair = true) {
   const b = est.busca;
+  if (est.media) est.media.buscar = false;
   if (b) {
     if (!varios.rodando) segurarTela(false);
     clearInterval(b.relogio);
@@ -991,7 +1057,7 @@ function limparResultado() {
 // Avisos, detalhes e botões
 // ---------------------------------------------------------------------------
 function mostrarBotoes() {
-  const rodando = buscando();
+  const rodando = buscando() || !!est.media?.buscar;
   for (const id of ["otim-btn-calcular", "otim-btn-barra"]) {
     const b = el(id);
     porTexto(b, rodando && id === "otim-btn-barra" ? t("Parar", "Stop") : rodando ? t("Buscando…", "Searching…") : t("Buscar", "Search"));
@@ -1000,6 +1066,7 @@ function mostrarBotoes() {
   el("otim-btn-calcular").disabled = rodando;
   el("otim-btn-cancelar").disabled = !rodando;
   el("otim-btn-filtrar").setAttribute("aria-pressed", String(!!est.filtro));
+  el("painel-otimizador").classList.toggle("ot-buscou", !!est.busca);
 }
 
 function textoDoErro(m, nomear = nomeAtributo) {
@@ -1028,11 +1095,14 @@ const MOTIVOS = {
 function mostrarEstado(texto, tipo) {
   const b = est.busca, m = est.montagem, linha = el("otim-estimativa"), n = est.lista.length;
   let continuarVisivel = false;
+  // sem nenhuma build que sirva, há uma saída a um clique
+  el("otim-btn-afrouxar").hidden = texto !== undefined || !est.itens?.length || buscando() || n > 0 || !(m?.erro === "impossivel" || b && b.assinatura === assinatura()) || !camposDeFiltro().some(e => e.value);
   if (texto === undefined) {
     tipo = "";
     if (!est.itens?.length) texto = t("Comece importando as suas peças.", "Start by importing your gear.");
     else if (!est.heroi) texto = t("Escolha um personagem para começar.", "Choose a hero to start.");
     else if (!baseDoHeroi()) { texto = t("Ainda não temos os atributos deste personagem.", "We don't have this hero's stats yet."); tipo = "ruim"; }
+    else if (est.media?.buscar) texto = t("Trazendo as metas da média dos jogadores…", "Getting the goals from the players' average…");
     else if (est.filtro) {
       texto = t(`${num(est.visiveis.length)} de ${num(n)} builds da lista passam nos filtros.`, `${num(est.visiveis.length)} of the ${num(n)} listed builds pass the filters.`);
       continuarVisivel = b?.estado === "pausada" && b.assinatura === assinatura();
@@ -1254,9 +1324,8 @@ function cartaoDaPeca(p, reforjar, comAcoes) {
   const sai = p.troca && M.valoresDaPeca({ ...p, substats: p.substats.map((s, i) => i === p.troca.i ? p.troca.de : s) }, reforjar).substats[p.troca.i];
   return `<article class="ot-peca ot-${esc(String(p.grade || "epic").toLowerCase())}" data-id="${esc(p.id)}">
     <div class="ot-peca-topo"><span class="ot-peca-icone">${est.icones.slots?.[p.slot] ? `<img src="${esc(est.icones.slots[p.slot])}" alt="${esc(nomeDoSlot(p.slot))}" width="30" height="30">` : esc(nomeDoSlot(p.slot))}<em${v.reforjada ? ` class="reforjada" title="${esc(t("Valores de depois da reforja", "Values after reforging"))}"` : ""}>${esc(nivel)}</em></span>
-    <span class="ot-peca-principal"><b>${num(Number(v.principal.value) || 0)}${pct(v.principal.type)}</b><small>${esc(nomeDoTipo(v.principal.type))}</small></span>${iconeSet(p.set)}</div>
-    ${v.substats.map((s, i) => `${p.troca?.i === i ? `<div class="ot-troca"><b>◆ ${esc(t("Trocar com gema", "Swap with a gem"))}</b><s>${esc(comValor(sai))}</s></div>` : ""}<div class="ot-sub${p.troca?.i === i ? " entra" : ""}">${iconeAtributo(s.type)}<span>${esc(nomeDoTipo(s.type))}</span><b>${num(Number(s.value) || 0)}${pct(s.type)}</b><i${s.gema ? ` class="gema" title="${esc(t("Trocado com gema", "Changed with a gem"))}"` : ""} aria-hidden="true">${"●".repeat(Math.min(6, n[i] || 0))}</i></div>`).join("")}
-    <div class="ot-peca-pe"><span>${esc(t("Pontos da peça", "Gear score"))}</span><b>${Math.round(M.pontosDaPeca(p, reforjar))}</b></div>
+    <span class="ot-peca-principal"><b>${num(Number(v.principal.value) || 0)}${pct(v.principal.type)}</b><small>${esc(nomeDoTipo(v.principal.type))}</small></span><span class="ot-peca-lado">${iconeSet(p.set)}<b title="${esc(t("Pontos da peça", "Gear score"))}">${Math.round(M.pontosDaPeca(p, reforjar))} pts</b></span></div>
+    ${v.substats.map((s, i) => `${p.troca?.i === i ? `<div class="ot-troca"><b>◆ <span>${esc(t("Trocar com gema", "Swap with a gem"))}</span></b><s>${esc(comValor(sai))}</s></div>` : ""}<div class="ot-sub${p.troca?.i === i ? " entra" : ""}">${iconeAtributo(s.type)}<span>${esc(nomeDoTipo(s.type))}</span><b>${num(Number(s.value) || 0)}${pct(s.type)}</b><i${s.gema ? ` class="gema" title="${esc(t("Trocado com gema", "Changed with a gem"))}"` : ""} aria-hidden="true">${"●".repeat(Math.min(6, n[i] || 0))}</i></div>`).join("")}
     <div class="ot-peca-dono">${dono?.icone ? `<img src="${esc(dono.icone)}" alt="" width="20" height="20" loading="lazy">` : ""}<span>${esc(minha ? t("já está com ele", "already worn") : donoNome || t("livre", "free"))}</span>${comAcoes ? `<button type="button" data-excluir="${esc(p.id)}" title="${esc(t("Não usar esta peça neste personagem", "Don't use this piece on this hero"))}">${esc(t("não usar", "exclude"))}</button>` : ""}</div>
   </article>`;
 }
@@ -1352,6 +1421,69 @@ function metasDaMedia(linhas, base) {
   return { campos, ordenar: campos["filtro-chc-min"] || campos["filtro-chd-min"] ? "dmg" : "ehpps" };
 }
 
+/** Põe na tela as metas e os conjuntos da média de `linhas`. */
+function porMetasDaMedia({ campos }, quantas) {
+  for (const e of camposDeFiltro()) e.value = campos[e.id] ?? "";
+  for (const n of [1, 2, 3]) el("otim-conjunto-" + n).value = campos["otim-conjunto-" + n];
+  est.daMedia = quantas;
+  mostrarMedia();
+}
+const semMetas = () => !camposDeFiltro().some(e => e.value) && ![1, 2, 3].some(n => el("otim-conjunto-" + n).value);
+
+/**
+ * Personagem (ou cópia) que abre pela primeira vez já vem com as metas da média: sem
+ * nenhuma, a busca monta só dano, com a Velocidade no chão. Quem tira as metas fica sem.
+ */
+async function metasDePrimeira() {
+  const h = est.heroi, base = baseDoHeroi(), eu = est.media = h && base && est.intocado ? { buscar: false } : null;
+  mostrarMedia();
+  mostrarBotoes();
+  if (!eu) return;
+  // a busca espera por isto, então há um limite: passou dele, segue sem metas
+  const linhas = await Promise.race([carregarBuildsSeNecessario(h.nome), new Promise(r => setTimeout(r, 6000, null))]);
+  if (est.media !== eu) return;   // já está em outro personagem
+  est.media = null;
+  const vazio = est.daMedia === undefined && semMetas();   // enquanto isso a pessoa pode ter escolhido as dela
+  if (linhas?.length && vazio) {
+    const metas = metasDaMedia(linhas, base);
+    porMetasDaMedia(metas, linhas.length);
+    if (el("otim-ordenar").value === PADRAO["otim-ordenar"]) el("otim-ordenar").value = metas.ordenar;
+    depoisDeCarregar();
+    salvarEscolhas();
+    atualizarPrevia();
+  } else mostrarMedia(vazio && (linhas ? "nenhuma" : "falhou"));
+  mostrarBotoes();
+  if (eu.buscar) buscar();
+}
+
+/** A linha que diz de onde vieram as metas, com o botão que as tira. */
+function mostrarMedia(problema) {
+  const linha = el("otim-media"), n = est.daMedia;
+  linha.hidden = !est.media && !n && !problema;
+  porTexto(el("otim-media-texto"), est.media ? t("Buscando a média dos jogadores…", "Getting the players' average…")
+    : n ? t(`Metas e conjuntos da média de ${num(n)} builds dos jogadores, com folga.`, `Goals and sets from the average of ${num(n)} player builds, with some slack.`)
+    : problema === "nenhuma" ? t("Ainda não há média deste personagem. Escolha as metas que quiser.", "There is no average for this hero yet. Choose the goals you want.")
+    : problema ? t("A média dos jogadores não veio agora. Clique em Médias para tentar de novo.", "The players' average did not load. Click Averages to try again.") : "");
+  el("otim-media-tirar").hidden = !n;
+}
+/** A pessoa mexeu nas metas da média: elas passam a ser dela, e a média não volta sozinha. */
+function metasDaPessoa() {
+  if (est.daMedia) est.daMedia = 0;
+  mostrarMedia();
+}
+
+/** Baixa os mínimos e sobe os máximos em 10% e busca de novo. Se uma meta sozinha já não cabe nas peças, só ela muda. */
+function afrouxar() {
+  const alcance = new Map((est.montagem?.impossivel || []).map(i => [`filtro-${i.campo}-${i.maximo ? "min" : "max"}`, i.alcanca]));
+  for (const e of camposDeFiltro()) {
+    if (!e.value || alcance.size && !alcance.has(e.id)) continue;
+    const v = alcance.get(e.id) ?? Number(e.value);
+    e.value = e.id.endsWith("-min") ? Math.floor(v * 0.9) : Math.ceil(v * 1.1);
+  }
+  mudouAlgo();
+  buscar();
+}
+
 async function preencherMedias() {
   if (!est.heroi) { el("otim-heroi-busca").focus(); return; }
   const h = est.heroi, chave = est.chave, base = baseDoHeroi(), botao = el("otim-btn-medias");
@@ -1361,9 +1493,7 @@ async function preencherMedias() {
   if (est.chave !== chave || !base) return;   // trocou de personagem ou de cópia enquanto carregava
   if (!linhas) { mostrarToast(t("Não deu para carregar as builds médias agora. Tente de novo.", "Could not load the average builds now. Try again."), 4500); return; }
   if (!linhas.length) { mostrarToast(t("Ainda não há builds médias deste personagem.", "There are no average builds for this hero yet."), 4500); return; }
-  const { campos } = metasDaMedia(linhas, base);
-  for (const e of camposDeFiltro()) e.value = campos[e.id] ?? "";
-  for (const n of [1, 2, 3]) el("otim-conjunto-" + n).value = campos["otim-conjunto-" + n];
+  porMetasDaMedia(metasDaMedia(linhas, base), linhas.length);
   mudouAlgo();
   mostrarToast(t(`Metas e conjuntos preenchidos com a média de ${num(linhas.length)} builds, com uma folga de 10%. Ajuste como quiser.`, `Goals and sets filled from the average of ${num(linhas.length)} builds, with 10% slack. Adjust as you like.`), 5500);
 }
@@ -1512,14 +1642,14 @@ function porNaFila() {
  * curandeiro seria montado para dano. Devolve false se precisava da média e ela não veio.
  */
 async function metasParaQuemNaoTem(h, copia) {
-  const semNada = () => { const { campos } = escolhasDe(h.nome, copia); return !Object.keys(filtrosDe(campos, h)).length && ![1, 2, 3].some(n => campos["otim-conjunto-" + n]) && (campos["otim-ordenar"] || "dmg") === "dmg"; };
+  const semNada = () => { const { campos, media } = escolhasDe(h.nome, copia); return media !== 0 && !Object.keys(filtrosDe(campos, h)).length && ![1, 2, 3].some(n => campos["otim-conjunto-" + n]) && (campos["otim-ordenar"] || "dmg") === "dmg"; };
   const base = est.bases?.[h.codigo];
   if (!base || !semNada()) return true;
   const linhas = await carregarBuildsSeNecessario(h.nome), chave = chaveDasEscolhas(h.nome, copia);
   if (est.chave === chave) salvarEscolhas();   // aberto atrás da janela: pode ter mudado enquanto a média vinha
   if (!linhas?.length || !semNada()) return !!linhas;
   const e = escolhasDe(h.nome, copia), { campos, ordenar } = metasDaMedia(linhas, base);
-  guardarEscolhas(chave, { campos: { ...PADRAO, ...e.campos, ...campos, "otim-ordenar": ordenar }, bonus: e.bonus, editados: e.editados, excluidos: e.excluidas });
+  guardarEscolhas(chave, { campos: { ...PADRAO, ...e.campos, ...campos, "otim-ordenar": ordenar }, bonus: e.bonus, editados: e.editados, excluidos: e.excluidas, media: linhas.length });
   if (copia) est.mexidosSemPecas.delete(h.nome);   // senão o que ficou guardado sem cópia esconderia a média
   if (est.chave === chave) { carregarEscolhas(); atualizarPrevia(); }
   if (!varios.rodando) desenharVarios();
@@ -1802,7 +1932,10 @@ function ligarEventos() {
       for (const o of el(caixa.dataset.para).options) if (o.value === alvo.value) o.selected = alvo.checked;
       mudouAlgo();
     } else if (alvo.id === "otim-copia") mudouCopia();
-    else if (alvo.id !== "otim-heroi-busca") mudouAlgo();
+    else if (alvo.id !== "otim-heroi-busca") {
+      if (alvo.matches(".otim-filtro-input, .ot-conjunto select")) metasDaPessoa();
+      mudouAlgo();
+    }
   });
   config.addEventListener("keydown", e => {
     // nenhum atributo é negativo, "1e3" não é um jeito de escrever meta, e
@@ -1843,7 +1976,7 @@ function ligarEventos() {
     if (aberta) { abrirMulti(null, false); aberta.focus(); }
   });
 
-  const limpar = (id, seletor) => el(id).addEventListener("click", () => { seletor(); mudouAlgo(); });
+  const limpar = (id, seletor) => el(id).addEventListener("click", () => { seletor(); metasDaPessoa(); mudouAlgo(); });
   const vazios = caixa => el(caixa).querySelectorAll("input").forEach(e => { e.value = ""; });
   limpar("otim-limpar-filtros", () => vazios("otim-filtros-grid"));
   limpar("otim-limpar-metricas", () => { vazios("otim-metricas-grid"); vazios("otim-habilidades-grid"); });
@@ -1852,13 +1985,19 @@ function ligarEventos() {
     [1, 2, 3].forEach(n => { el("otim-conjunto-" + n).value = ""; });
     el("otim-gemas").value = "0";
   });
+  limpar("otim-media-tirar", () => {
+    vazios("otim-filtros-grid");
+    [1, 2, 3].forEach(n => { el("otim-conjunto-" + n).value = ""; });
+    el("otim-ordenar").value = PADRAO["otim-ordenar"];
+  });
   limpar("otim-btn-limpar", () => { porCampos({}); est.excluidas.clear(); est.filtro = null; if (est.lista.length) arrumarLista(); mostrarBotoes(); });
-  limpar("otim-excluidas", () => { est.excluidas.clear(); if (est.lista.length) arrumarLista(); });
+  el("otim-excluidas").addEventListener("click", () => { est.excluidas.clear(); if (est.lista.length) arrumarLista(); mudouAlgo(); });
 
   el("otim-btn-calcular").addEventListener("click", buscar);
-  el("otim-btn-barra").addEventListener("click", () => buscando() ? pausar() : buscar());
+  el("otim-btn-barra").addEventListener("click", () => buscando() || est.media?.buscar ? pausar() : buscar());
   el("otim-btn-cancelar").addEventListener("click", pausar);
   el("otim-btn-continuar").addEventListener("click", continuar);
+  el("otim-btn-afrouxar").addEventListener("click", afrouxar);
   el("otim-btn-medias").addEventListener("click", preencherMedias);
   el("otim-btn-filtrar").addEventListener("click", () => {
     const filtro = lerFiltros();

@@ -1,7 +1,8 @@
 # Otimizador de builds
 
 Reescrito em 23/12/2026 (versão 1.4.0; dano por habilidade, gemas e vários
-personagens entraram na 1.5.0). Dado o inventário de uma conta de Epic
+personagens entraram na 1.5.0; o começo guiado, o exemplo e as metas automáticas,
+na 1.6.0). Dado o inventário de uma conta de Epic
 Seven, procura as melhores combinações de seis peças para um herói, conforme as
 metas de quem usa. **Tudo roda no aparelho do visitante**: o servidor só entrega
 a página e o catálogo. Nenhuma peça é enviada.
@@ -26,6 +27,7 @@ não há fila, o servidor não sente a busca e o inventário não sai dali.
 | `static/otimizador-motor.js` | O motor: separa as peças, faz as contas e procura as builds. Não toca na página |
 | `static/otimizador-trab.js` | O trabalhador (Web Worker), um por núcleo |
 | `static/otimizador-arquivo.js` | Lê o arquivo de peças, também dentro de um trabalhador |
+| `static/otimizador-exemplo.js` | Inventa as peças do exemplo, também dentro de um trabalhador |
 | `static/optimizer.css` | Estilos, todos com prefixo `ot-` |
 | `e7/e7_optimizer.py` | Tabela de conjuntos, nomes e o cálculo de referência em Python |
 | `e7/e7_habilidades.py` | Os números de S1, S2 e S3 de cada herói, tirados do catálogo e do compêndio |
@@ -37,11 +39,34 @@ bônus, atributos principais por peça, arte dos heróis e números das habilida
 
 Conjunto novo do jogo entra em `CONJUNTOS` (bônus) e `SET_MAP` (nomes usados nos
 arquivos) do `e7_optimizer.py`, em `NOMES_SET` do `static/otimizador-arquivo.js`
-e em `SET_NOMES_EN` do `static/tools.js`. A tela e o motor recebem o bônus
+e em `SET_NOMES_EN` do `static/tools.js`. Entra também em `PAPEIS`, do
+`static/otimizador-exemplo.js`, para aparecer no exemplo. A tela e o motor recebem o bônus
 pronto; os testes acusam nome que falte no leitor.
 
 `/api/otimizador/buscar` responde 410 e pede para recarregar: atende só quem
 ficou com a página antiga aberta.
+
+## Quem chega agora
+
+Sem peças, a página abre com três blocos no alto: importar, testar com um exemplo
+e como conseguir o arquivo. Com peças eles somem, e "Importar" vai para a barra.
+
+- **Exemplo.** Um clique traz 1.020 peças inventadas, escolhe um personagem e já
+  busca. As peças seguem as regras do jogo (principal, substats e aumentos
+  possíveis) e são as mesmas para todos; não vieram da conta de ninguém. Nada do
+  exemplo é gravado: some ao recarregar ou ao importar as peças de verdade.
+- **Metas da média.** Na primeira vez com um personagem, as metas e os conjuntos
+  vêm da média dos jogadores, com um aviso e o botão "Tirar". Quem tira fica sem,
+  também nas próximas visitas. Meta mexida passa a ser da pessoa e a média não
+  volta sozinha. Se "Buscar" é clicado antes de a média chegar, a busca espera por
+  ela (até 6 segundos).
+- **Afrouxar as metas.** Aparece quando nenhuma build serve. Baixa os mínimos e
+  sobe os máximos em 10% e busca de novo. Se uma meta sozinha já não cabe nas
+  peças, só ela muda, para perto do que as peças alcançam.
+
+A altura da lista acompanha a da janela, para as seis peças da build escolhida
+aparecerem junto com ela. Em celular muito baixo, a última fileira de peças ainda
+pede um pouco de rolagem.
 
 ## Como a busca funciona
 
@@ -211,7 +236,8 @@ coluna de combinações é otimista. Falta medir em aparelho de verdade.
   gema possíveis, 400 builds contra o cálculo em Python, o dano por habilidade
   contra a fórmula acima, cada opção da tela e cada formato de arquivo.
 - `tests/test_otimizador_browser.cjs`: a página inteira, no computador e no
-  celular, nos dois idiomas, com armazenamento cheio ou bloqueado.
+  celular, nos dois idiomas, com armazenamento cheio ou bloqueado; o começo, o
+  exemplo, as metas da média e a lista junto das peças em oito tamanhos de tela.
 
 ## Ainda não tem
 

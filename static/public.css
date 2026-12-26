@@ -4140,6 +4140,11 @@
 /* ==========================================================================
    PÁGINAS INDEPENDENTES DE CADA FERRAMENTA
    ========================================================================== */
+/* o aviso flutua sobre a página: ao sumir, o que está embaixo não pula */
+#ferramentas-carregando {
+  position: sticky; top: 10px; z-index: 30; width: fit-content; height: 34px; margin: 0 auto -34px; padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, .12); border-radius: 99px; background: #1b1e26; font-size: 13px; line-height: 32px; pointer-events: none;
+}
 .painel-ferramenta-pagina {
   max-width: 1400px;
   margin: 0 auto;

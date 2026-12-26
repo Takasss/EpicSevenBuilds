@@ -41,7 +41,7 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
   const so = process.argv[2], falhas = [];
   let passed = 0;
   const fila = [];
-  const test = (...args) => { if (!so || args[0].includes(so)) fila.push(args); };
+  const test = (...args) => { if (!so || so.split('|').some(parte => args[0].includes(parte))) fila.push(args); };
   async function rodar(nome, run, {init, idioma, tela = {viewport:{width:1440, height:1000}}} = {}) {
     const context = await browser.newContext(tela), p = await context.newPage(), erros = [], enviados = [];
     p.setDefaultTimeout(15000);
@@ -49,6 +49,8 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
     p.on('request', r => { if (r.method() !== 'GET' && !r.url().includes('/api/presenca')) enviados.push(r.url()); });
     for (const rota of ['status', 'presenca']) await p.route(`**/api/${rota}`, r => json(r, {online:false}));
     await p.route('**/api/live', r => json(r, {online:null}));
+    // sem média, o personagem abre sem metas; os testes que tratam dela respondem com a sua
+    await p.route('**/api/heroi/*/builds', r => json(r, {rows:[]}));
     if (idioma) await p.addInitScript(l => { try { localStorage.setItem('idioma', l); } catch {} }, idioma);
     if (init) await p.addInitScript(init);
     try {
@@ -451,8 +453,8 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
       await p.locator('#filtro-spd-min').fill('200');
       await doAlto('#otim-btn-filtrar');
       await dentro();
-      // em janela alta a linha já está à vista, e a página não se mexe
-      await p.setViewportSize({width:1440, height:1000});
+      // em janela alta tudo já está à vista, e a página não se mexe
+      await p.setViewportSize({width:1440, height:1100});
       await doAlto('#otim-btn-calcular'); await parada(p); await p.waitForTimeout(400);
       assert.equal(await p.evaluate(() => document.querySelector('main').scrollTop), 0);
     }, {tela:{viewport:{width:1366, height:650}}});
@@ -1136,12 +1138,14 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
       assert.equal(await p.locator('dialog[open]').count(), 0);
     });
     test('vários personagens: quem só foi mexido antes de importar também ganha as metas da média', async p => {
-      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[{atk:1500, def:900, hp:14000, spd:180, chc:15, chd:150, eff:0, efr:60, sets:[]}]}));
+      let veio = false;   // ao escolher, a média falha; depois ela vem
+      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[{atk:1500, def:900, hp:14000, spd:180, chc:15, chd:150, eff:0, efr:60, sets:[]}]}, veio ? 200 : 503));
       await abrir(p); await escolher(p, 'Achates');
       const meta = p.locator('#filtro-spd-min');
       await meta.fill('150'); await p.waitForTimeout(250);
       await meta.fill(''); await p.waitForTimeout(250);
       await escolher(p, 'Ran');
+      veio = true;
       await importar(p, conta());
       await p.locator('#otim-btn-varios').click();
       await naFila(p, 'Achates');
@@ -1285,6 +1289,7 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
       await escolher(p, 'Ran');
       await digitar('Belian');
       await p.waitForFunction(() => document.querySelectorAll('.ot-lista-item').length === 1);
+      await p.setViewportSize({width:1440, height:760});
       await p.evaluate(() => { const m = document.querySelector('main'), b = document.querySelector('#otim-btn-calcular'); m.scrollTop += b.getBoundingClientRect().top - 130; });
       assert(await p.evaluate(() => document.querySelector('main').scrollTop) > 60, 'a página rolou');
       await clicar(p, p.locator('#otim-btn-calcular'));
@@ -1495,6 +1500,234 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
       await p.evaluate(() => trocarGuia('gvg'));
       assert.equal(await altura(), '26px', 'o aviso das outras abas não sobe');
     }, {tela:{viewport:{width, height:844}, isMobile:true, hasTouch:true}});
+
+    /* ---------------- quem chega agora ---------------- */
+    const MEDIA = {atk:3000, def:900, hp:11000, spd:200, chc:80, chd:250, eff:0, efr:0, sets:[{key:'set_speed', pieces:4}]};
+    const CURA = {atk:1500, def:900, hp:14000, spd:180, chc:15, chd:150, eff:0, efr:60, sets:[]};
+    const comMedia = (p, linha = MEDIA, espera = 0) => p.route('**/api/heroi/*/builds', async r => { if (espera) await new Promise(ok => setTimeout(ok, espera)); await json(r, {rows:[linha, linha]}); });
+    const media = p => p.locator('#otim-media');
+    const comMetas = p => p.waitForFunction(() => /média de 2 builds/.test(document.querySelector('#otim-media-texto').textContent));
+    const guardado = (p, chave) => p.evaluate(c => localStorage.getItem(c), chave);
+    for (const [onde, tela] of [['no notebook', {viewport:{width:1366, height:650}}], ['no celular', {viewport:{width:390, height:844}, isMobile:true, hasTouch:true}]]) {
+      test(`sem peças, a página abre em Importar, com o exemplo e a ajuda à vista ${onde}`, async p => {
+        await abrir(p);
+        const pe = await p.evaluate(() => innerHeight - document.querySelector('#painel-otimizador .ot-barra').offsetHeight);
+        for (const alvo of ['#otim-dropzone', '#otim-btn-exemplo', '.ot-ajuda li:nth-child(3)']) {
+          const {y, height} = await p.locator(alvo).boundingBox();
+          assert(y > 60 && y + height <= pe, `${alvo} na primeira tela (${y + height} de ${pe})`);
+        }
+        assert(await p.locator('#otim-btn-importar').isHidden(), 'um lugar só para importar');
+        await importar(p, conta());
+        assert(await p.locator('.ot-comeco').isHidden());
+        assert(await p.locator('#otim-btn-importar').isVisible());
+        await p.locator('#otim-btn-limpar-inv').click();
+        assert(await p.locator('.ot-comeco').isVisible());
+      }, {tela});
+    }
+    test('o começo também sai em inglês, e volta para o português', async p => {
+      await abrir(p);
+      const ajuda = p.locator('.ot-ajuda'), provar = p.locator('.ot-provar');
+      assert.match(await ajuda.innerText(), /On a computer, install the free Fribbels optimizer\./);
+      assert.doesNotMatch(await ajuda.innerText() + await provar.innerText(), /[ãçéí]/);
+      await p.evaluate(async () => { await trocarIdioma('pt'); });
+      assert.match(await ajuda.innerText(), /No computador, instale o otimizador do Fribbels, que é gratuito\./);
+      assert.match(await provar.innerText(), /Testar com um exemplo/);
+    }, {idioma:'en'});
+    test('a página abre sem pular, com e sem peças salvas', async p => {
+      await p.addInitScript(() => { window.__pulo = 0; new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) window.__pulo += e.value; })).observe({type:'layout-shift', buffered:true}); });
+      await abrir(p); await p.waitForTimeout(400);
+      assert(await p.evaluate(() => window.__pulo) < 0.02, 'sem peças');
+      await importar(p, conta());
+      await p.reload({waitUntil:'domcontentloaded'}); await pronto(p); await p.waitForTimeout(400);
+      assert(await p.locator('.ot-comeco').isHidden());
+      assert(await p.evaluate(() => window.__pulo) < 0.02, 'com peças');
+    }, {tela:{viewport:{width:390, height:844}, isMobile:true, hasTouch:true}});
+
+    test('exemplo: um clique traz peças inventadas, metas e builds, e nada disso fica gravado', async p => {
+      await comMedia(p); await abrir(p);
+      await p.locator('#otim-btn-exemplo').click();
+      await linhas(p).first().waitFor(); await parada(p);
+      assert.match(await p.locator('#otim-inv-badge').textContent(), /Exemplo · 1\.020 peças inventadas/);
+      assert.equal(await heroi(p), 'Ran');
+      assert.equal(await p.locator('#filtro-spd-min').inputValue(), '190');
+      assert(await p.locator('.otim-linha-atual').isVisible(), 'há uma build de hoje para comparar');
+      // equipar e tirar peça valem só na visita
+      await p.locator('#otim-btn-equipar').click();
+      assert.deepEqual([...new Set(await p.locator('.ot-peca-dono span').allTextContents())], ['já está com ele']);
+      await linhas(p).nth(5).click();
+      await p.locator('.ot-peca-dono button').first().click(); await p.waitForTimeout(250);
+      assert.equal(await guardado(p, 'e7_meu_inventario_local'), null);
+      assert.equal(await guardado(p, 'e7_meus_herois_local'), null);
+      // quem não tem cópia guarda a peça tirada no nome dele, e ela não pode sobrar depois
+      await escolher(p, 'Ras'); await comMetas(p); await p.locator('#otim-media-tirar').click();
+      await p.locator('#otim-btn-calcular').click(); await linhas(p).first().waitFor(); await parada(p);
+      await p.locator('.ot-peca-dono button').first().click(); await p.waitForTimeout(250);
+      assert(await p.locator('#otim-excluidas').isVisible());
+      // importar as de verdade tira tudo o que era do exemplo
+      await importar(p, conta());
+      assert.match(await p.locator('#otim-inv-badge').textContent(), /^18 peças/);
+      assert(await p.locator('#otim-excluidas').isHidden());
+      assert.equal(await linhas(p).count(), 0);
+      assert.equal(JSON.parse(await guardado(p, 'e7_meu_inventario_local')).length, 18);
+    });
+    test('exemplo: usa o personagem já escolhido, some no F5 e volta ao começo em Limpar', async p => {
+      await comMedia(p, CURA); await abrir(p); await escolher(p, 'Achates'); await comMetas(p);
+      await p.locator('#otim-btn-exemplo').click();
+      await linhas(p).first().waitFor();
+      assert.equal(await heroi(p), 'Achates');
+      await p.locator('#otim-btn-limpar-inv').click();
+      assert(await p.locator('.ot-comeco').isVisible());
+      await p.locator('#otim-btn-exemplo').click();
+      await linhas(p).first().waitFor();
+      await p.reload({waitUntil:'domcontentloaded'}); await pronto(p);
+      assert(await p.locator('.ot-comeco').isVisible());
+    });
+    test('exemplo: as peças seguem as regras do jogo e são as mesmas para todos', async p => {
+      const {gerar} = require('../static/otimizador-exemplo.js'), {itens, herois} = gerar('Ran');
+      assert.deepEqual(gerar('Ran'), {itens, herois});
+      assert.equal(new Set(itens.map(i => i.id)).size, itens.length);
+      const teto = {att_rate:8, max_hp_rate:8, def_rate:8, acc:8, res:8, cri:5, cri_dmg:7, speed:4, att:46, def:35, max_hp:202};
+      for (const i of itens) {
+        const tipos = i.substats.map(s => s.type);
+        assert.equal(new Set([...tipos, i.main_stat.type]).size, 5, 'principal e substats sem repetir');
+        assert.equal(i.substats.reduce((a, s) => a + s.n, 0), 9);
+        assert(i.substats.every(s => s.n >= 1 && s.n <= 6 && s.value <= teto[s.type] * s.n));
+        assert(!(i.slot === 'Weapon' && tipos.some(x => /^def/.test(x))) && !(i.slot === 'Armor' && tipos.some(x => /^att/.test(x))));
+      }
+      assert.equal(new Set(herois.Ran.copias[0].equipados.map(id => itens.find(i => i.id === id).slot)).size, 6);
+      const conjuntos = await (await p.request.get(base + '/api/otimizador/opcoes')).json();
+      assert.deepEqual(conjuntos.conjuntos.map(c => c.chave).filter(c => !itens.some(i => i.set === c)), [], 'todos os conjuntos aparecem');
+    });
+
+    test('primeira vez com um personagem: metas da média; tirar vale para sempre', async p => {
+      await comMedia(p); await comRan(p); await comMetas(p);
+      const spd = p.locator('#filtro-spd-min'), conjunto = p.locator('#otim-conjunto-1');
+      assert.equal(await spd.inputValue(), '190');
+      assert.equal(await conjunto.inputValue(), 'set_speed');
+      // a linha continua lá depois do F5 e em outra visita ao personagem
+      await p.reload({waitUntil:'domcontentloaded'}); await pronto(p); await escolher(p, 'Ran');
+      assert(await media(p).isVisible());
+      await p.locator('#otim-media-tirar').click(); await p.waitForTimeout(250);
+      assert(await media(p).isHidden());
+      assert.equal(await spd.inputValue(), ''); assert.equal(await conjunto.inputValue(), '');
+      await escolher(p, 'Achates'); await comMetas(p); await escolher(p, 'Ran'); await p.waitForTimeout(300);
+      assert.equal(await spd.inputValue(), '', 'quem tirou fica sem');
+      await p.reload({waitUntil:'domcontentloaded'}); await pronto(p); await escolher(p, 'Ran'); await p.waitForTimeout(300);
+      assert.equal(await spd.inputValue(), '');
+      // na fila de vários personagens também
+      await p.locator('#otim-btn-varios').click(); await naFila(p, 'Ran');
+      await p.waitForFunction(() => /sem metas/.test(document.querySelector('.ot-fila small').textContent));
+    });
+    test('mexer numa meta da média a torna da pessoa; o botão Médias traz a linha de volta', async p => {
+      await comMedia(p); await comRan(p); await comMetas(p);
+      await p.locator('#filtro-spd-min').fill('210');
+      assert(await media(p).isHidden());
+      await escolher(p, 'Achates'); await comMetas(p); await escolher(p, 'Ran'); await p.waitForTimeout(200);
+      assert.equal(await p.locator('#filtro-spd-min').inputValue(), '210');
+      await p.locator('#otim-btn-medias').click(); await comMetas(p);
+      assert.equal(await p.locator('#filtro-spd-min').inputValue(), '190');
+    });
+    test('quem não dá crítico abre em Vida efetiva por velocidade, e Tirar volta para Dano', async p => {
+      await comMedia(p, CURA); await comRan(p); await comMetas(p);
+      assert.equal(await p.locator('#otim-ordenar').inputValue(), 'ehpps');
+      await p.locator('#otim-media-tirar').click();
+      assert.equal(await p.locator('#otim-ordenar').inputValue(), 'dmg');
+    });
+    test('média que falha é dita e tentada de novo na próxima vez; sem média, também é dito', async p => {
+      let resposta = [{}, 503];
+      await p.route('**/api/heroi/*/builds', r => json(r, ...resposta));
+      await comRan(p);
+      await p.waitForFunction(() => /não veio agora/.test(document.querySelector('#otim-media').textContent));
+      assert(await p.locator('#otim-media-tirar').isHidden());
+      resposta = [{rows:[]}, 200];
+      await escolher(p, 'Achates');
+      await p.waitForFunction(() => /Ainda não há média/.test(document.querySelector('#otim-media').textContent));
+      resposta = [{rows:[MEDIA, MEDIA]}, 200];
+      await escolher(p, 'Ran'); await comMetas(p);
+      assert.equal(await p.locator('#filtro-spd-min').inputValue(), '190');
+    });
+    test('Buscar com a média a caminho espera por ela; Parar ou outra aba desiste', async p => {
+      await comMedia(p, {...MEDIA, atk:0, chc:0, chd:0, spd:180, sets:[]}, 900); await comRan(p);
+      await p.locator('#otim-btn-calcular').click();
+      assert.match(await estado(p), /Trazendo as metas da média/);
+      await linhas(p).first().waitFor();
+      assert.equal(await p.locator('#filtro-spd-min').inputValue(), '170');
+      assert((await coluna(p, 'spd')).every(v => v >= 170), 'a busca já saiu com as metas');
+      await escolher(p, 'Achates');
+      await p.locator('#otim-btn-calcular').click();
+      await p.locator('#otim-btn-cancelar').click();
+      assert.equal(await p.locator('#otim-btn-calcular').textContent(), 'Buscar');
+      await comMetas(p); await p.waitForTimeout(300);
+      assert.equal(await linhas(p).count(), 0, 'parou antes de começar');
+      await escolher(p, 'Ras');
+      await p.locator('#otim-btn-calcular').click();
+      await p.evaluate(() => trocarGuia('gvg')); await p.waitForTimeout(1300);
+      assert.equal(await p.locator('.otim-linha-build').count(), 0, 'não busca com a página em outra aba');
+    });
+    test('média que chega depois de trocar de personagem não cai no outro', async p => {
+      await p.route('**/api/heroi/*/builds', async r => {
+        const ran = r.request().url().includes('/Ran/');
+        await new Promise(ok => setTimeout(ok, ran ? 700 : 20));
+        await json(r, {rows:ran ? [MEDIA, MEDIA] : [CURA, CURA]});
+      });
+      await comRan(p); await escolher(p, 'Achates'); await comMetas(p); await p.waitForTimeout(900);
+      assert.equal(await p.locator('#filtro-spd-min').inputValue(), '170');
+      assert.equal(await guardado(p, 'e7-otim-config-v2:Ran:ran-1'), null, 'quem só passou não tem nada gravado');
+      await escolher(p, 'Ran'); await comMetas(p);
+      assert.equal(await p.locator('#filtro-spd-min').inputValue(), '190');
+    });
+    test('meta digitada enquanto a média vem não é trocada por ela', async p => {
+      await comMedia(p, MEDIA, 500); await comRan(p);
+      await p.locator('#filtro-hp-min').fill('9000'); await p.waitForTimeout(900);
+      assert.equal(await p.locator('#filtro-hp-min').inputValue(), '9000');
+      assert.equal(await p.locator('#filtro-spd-min').inputValue(), '');
+      assert(await media(p).isHidden());
+    });
+    test('cada cópia ganha a média na primeira vez, e a que já tem escolhas fica com elas', async p => {
+      await comMedia(p); await comRan(p); await comMetas(p);
+      const spd = p.locator('#filtro-spd-min'), copia = p.locator('#otim-copia');
+      await spd.fill('205'); await p.waitForTimeout(250);
+      await copia.selectOption('ran-2'); await comMetas(p);
+      assert.equal(await spd.inputValue(), '190');
+      await copia.selectOption('ran-1'); await p.waitForTimeout(250);
+      assert.equal(await spd.inputValue(), '205');
+      // limpar as peças e importar de novo não troca as escolhas de cada uma
+      await p.locator('#otim-btn-limpar-inv').click(); await p.waitForTimeout(250);
+      await importar(p, conta()); await p.waitForTimeout(250);
+      assert.equal(await spd.inputValue(), '205');
+    });
+
+    test('sem build que sirva, Afrouxar baixa as metas até achar', async p => {
+      await comRan(p);
+      const spd = p.locator('#filtro-spd-min'), afrouxar = p.locator('#otim-btn-afrouxar');
+      assert(await afrouxar.isHidden());
+      await p.locator('#filtro-hp-min').fill('5000');
+      await spd.fill('900');
+      await comEstado(p, 'Velocidade não passa de');
+      const teto = Number((await estado(p)).match(/passa de (\d+)/)[1]);
+      await afrouxar.click(); await parada(p);
+      assert.equal(await spd.inputValue(), String(Math.floor(teto * 0.9)), 'vai direto ao que as peças alcançam');
+      assert.equal(await p.locator('#filtro-hp-min').inputValue(), '5000', 'a que cabia fica como estava');
+      for (let i = 0; i < 6 && await afrouxar.isVisible(); i++) { await afrouxar.click(); await parada(p); }
+      assert(await linhas(p).count() > 0);
+      assert(await afrouxar.isHidden());
+    });
+
+    /* ---------------- lista e peças na mesma tela ---------------- */
+    for (const [w, h] of [[1920, 950], [1920, 1080], [1536, 730], [1366, 650], [1280, 720], [820, 1180], [390, 844], [412, 915]]) test(`em ${w}×${h}, buscar deixa a lista e as seis peças juntas na tela`, async p => {
+      await comMedia(p, {...MEDIA, atk:0, chc:0, chd:0, spd:180, sets:[]}); await abrir(p); await importar(p, contaGrande(60)); await escolher(p, 'Ran'); await comMetas(p);
+      await p.locator(w > 700 ? '#otim-btn-calcular' : '#otim-btn-barra').click();
+      await linhas(p).first().waitFor(); await p.waitForTimeout(700);
+      const {cabeca, topo, fim, pe, vistas, larga} = await p.evaluate(() => {
+        const r = q => document.querySelector('#painel-otimizador ' + q).getBoundingClientRect(), area = r('.ot-rolagem'), cab = r('#otim-cabeca');
+        return {cabeca:document.querySelector('main').getBoundingClientRect().top, topo:r('.ot-grade').top, fim:Math.max(...[...document.querySelectorAll('.ot-peca')].map(e => e.getBoundingClientRect().bottom)), pe:innerHeight - document.querySelector('.ot-barra').offsetHeight,
+          vistas:Math.floor((area.bottom - cab.bottom) / r('.otim-linha-build').height), larga:document.documentElement.scrollWidth - innerWidth};
+      });
+      assert.equal(await p.locator('.ot-peca').count(), 6);
+      assert(topo >= cabeca && fim <= pe, `lista em ${topo}, peças até ${fim} de ${pe}`);
+      assert(vistas >= 5, `${vistas} builds à vista`);
+      assert(larga <= 0);
+    }, {tela:{viewport:{width:w, height:h}, isMobile:w < 900, hasTouch:w < 900}});
 
     // quatro por vez: cada teste tem a própria janela e não divide nada com os outros
     await Promise.all(Array.from({length:4}, async () => { while (fila.length) await rodar(...fila.shift()); }));

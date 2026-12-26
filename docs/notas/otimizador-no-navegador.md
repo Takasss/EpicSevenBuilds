@@ -63,6 +63,18 @@ para ver lendo o código.
   prioridade, e a ordem da fila diz qual é.
 - **A foto real das peças foi descartada em 23/12/2026** (decisão do Taka): só
   viria dos arquivos do jogo.
+- **As metas da média entram sozinhas desde a 1.6.0.** Sem meta nenhuma, a busca
+  dava build que ninguém usa. Conferido antes: a média cabe em 60 de 62 heróis numa
+  conta grande e em 59 no exemplo. "Afrouxar as metas" existe para o resto e para
+  quem tem pouca peça.
+- **Quem só passou por um personagem não tem nada gravado.** Gravar as metas da
+  média ao passar faria a média de hoje valer para sempre.
+- **O exemplo é inventado de propósito.** Conta de gente de verdade não vai para
+  arquivo público. A semente é fixa: todos veem as mesmas peças, e os testes também.
+- **A lista é montada em fatias de 6 ms** (`adiantar`). Mil builds de uma vez
+  travavam a rolagem por uns 120 ms num celular lento; em fatias, uns 60.
+- **O aviso de carregamento das ferramentas flutua.** Ocupando espaço, ele empurrava
+  a página inteira ao sumir. Vale para todas as abas de Ferramentas.
 - **`numpy` e `numba` saíram do `requirements.txt`.** Só o motor antigo usava.
 
 **How to apply:** mudou conta ou conjunto no `e7_optimizer.py`, rode o teste do
