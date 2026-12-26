@@ -44,6 +44,17 @@
 #painel-otimizador .ot-chip.ot-aviso { border-color: #a8763a; color: #ffd27a; }
 .ot-topo-acoes { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
 
+/* --- começo: quem ainda não tem peças --- */
+.ot-comeco { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .8fr) minmax(0, 1.25fr); gap: 12px; margin-bottom: 12px; }
+.ot-com-pecas .ot-comeco, #painel-otimizador:not(.ot-com-pecas) #otim-inv-badge, #painel-otimizador:not(.ot-com-pecas) #otim-btn-importar { display: none; }
+.ot-provar, .ot-ajuda { border: 1px solid var(--b); border-radius: 12px; background: var(--p); padding: 13px 16px; color: var(--i2); line-height: 1.5; }
+.ot-provar { display: flex; flex-direction: column; }
+#painel-otimizador .ot-provar p { margin-bottom: 12px; }
+#painel-otimizador #otim-btn-exemplo { width: 100%; height: 34px; margin-top: auto; border-color: #7c5ce0; }
+.ot-ajuda ol { margin: 0; padding-left: 18px; }
+.ot-ajuda li + li { margin-top: 5px; }
+.ot-ajuda a { color: #c4b5fd; }
+
 /* --- faixa das escolhas --- */
 .ot-faixa {
   display: grid; grid-template-columns: 196px 206px 194px 204px 204px 210px minmax(220px, 1fr);
@@ -151,6 +162,10 @@
 #painel-otimizador .otim-filtro-input:focus { border-color: var(--v); }
 #painel-otimizador .otim-filtro-input:not(:placeholder-shown) { border-color: #7c5ce0; background: #1d1930; }
 
+/* de onde vieram as metas */
+#painel-otimizador .ot-media { margin-top: 8px; color: #8fdcb2; font-size: 11px; line-height: 1.45; }
+#painel-otimizador .ot-media .ot-limpa { height: 18px; color: var(--i2); text-decoration: underline; }
+
 /* prioridade */
 .ot-prio { display: grid; grid-template-columns: 18px 1fr 20px; gap: 8px; align-items: center; height: 24px; }
 .ot-prio output { text-align: right; font-weight: 700; color: var(--i3); font-variant-numeric: tabular-nums; }
@@ -164,16 +179,27 @@
 .ot-conjunto img { width: 22px; height: 22px; }
 
 /* --- resultados --- */
-.ot-meio { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: 12px; margin-top: 12px; align-items: start; }
+/* A lista, as peças da build escolhida e os botões cabem juntos na tela: --lista é a
+   altura que sobra para a tabela depois das escolhas (numa tela alta) ou depois
+   só das peças (numa tela baixa, em que a página rola até a lista). */
+.ot-meio {
+  --lista: clamp(242px, calc(100dvh - 776px), 640px); --pecas: 180px;
+  display: grid; grid-template: "lista lado" auto "pecas lado" 1fr / minmax(0, 1fr) 232px; gap: 12px; margin-top: 12px; align-items: start;
+}
+@media (max-width: 1380px), (max-height: 859px) { .ot-meio { --lista: clamp(200px, calc(100dvh - 304px), 340px); } }
 .ot-grade, .ot-lado { border: 1px solid var(--b); border-radius: 12px; background: var(--p); }
-.ot-grade { overflow: hidden; min-height: 180px; }
-.ot-estado { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 6px 12px; border-bottom: 1px solid var(--b); }
+.ot-grade { grid-area: lista; overflow: hidden; }
+/* o lugar já fica guardado durante a busca: a página não anda quando as builds chegam */
+.ot-buscou .ot-grade { min-height: calc(var(--lista) + 40px); }
+.ot-buscou .ot-pecas { min-height: var(--pecas); }
+.ot-estado { display: flex; align-items: center; gap: 8px 12px; min-height: 38px; padding: 4px 12px; border-bottom: 1px solid var(--b); }
 #painel-otimizador #otim-estimativa { color: var(--i2); }
 #painel-otimizador #otim-estimativa.ruim { color: #f0a598; }
 #painel-otimizador #otim-estimativa.bom { color: #8fdcb2; }
-#painel-otimizador #otim-btn-continuar { margin-left: auto; flex: none; border-color: #7c5ce0; }
+#painel-otimizador .ot-estado button { flex: none; border-color: #7c5ce0; }
+.ot-estado p + button:not([hidden]), .ot-estado [hidden] + button { margin-left: auto; }
 #painel-otimizador .ot-soltar {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: calc(100% - 24px); height: auto; min-height: 210px; margin: 12px; padding: 24px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; height: auto; padding: 18px 24px;
   border: 1.5px dashed #5d4d85; border-radius: 12px; background: #a78bfa0a; color: var(--i2); font: 400 13px/1.5 "Segoe UI", system-ui, sans-serif; white-space: normal; text-align: center;
 }
 #painel-otimizador .ot-soltar:hover, #painel-otimizador.ot-soltando .ot-soltar { border-color: var(--v); background: #a78bfa1a; }
@@ -183,7 +209,7 @@
 .ot-soltar span { max-width: 520px; }
 .ot-soltar small { color: var(--ok); }
 
-.ot-rolagem { max-height: min(62vh, 452px); overflow: auto; overscroll-behavior-x: contain; }
+.ot-rolagem { max-height: var(--lista); overflow: auto; overscroll-behavior-x: contain; }
 .ot-rolagem:focus-visible { outline: 2px solid var(--v); outline-offset: -2px; }
 .ot-tabela { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
 .ot-tabela thead { position: sticky; top: 0; z-index: 3; }
@@ -207,7 +233,8 @@
 .otim-linha-build.escolhida td:first-child { color: #fff; background: #3a2f6b; }
 
 /* --- lado --- */
-.ot-lado { padding: 12px 14px; }
+.ot-lado { grid-area: lado; padding: 12px 14px; }
+.ot-lado > div + div { margin-top: 14px; }
 #otim-detalhes { margin: 0; }
 #otim-detalhes div { display: flex; justify-content: space-between; gap: 8px; height: 21px; align-items: center; color: var(--i2); }
 #otim-detalhes dd { margin: 0; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -218,25 +245,27 @@
 .ot-prog.rodando { background: linear-gradient(90deg, #2c313c 35%, #4a4371 50%, #2c313c 65%) 0 0 / 300% 100%; animation: ot-anda 1.6s linear infinite; }
 @keyframes ot-anda { from { background-position: 100% 0; } to { background-position: 0 0; } }
 #painel-otimizador .ot-ritmo { color: var(--i3); font-size: 11.5px; min-height: 31px; }
-.ot-lado .ot-linha-campo { margin: 4px 0 14px; }
+.ot-lado .ot-linha-campo { margin-top: 4px; }
 
 /* --- peças --- */
-.ot-pecas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-.ot-peca { --cor: #9c4a50; --fundo: #7c2f3a; border: 1px solid var(--b); border-radius: 12px; background: var(--p); padding: 10px 12px 8px; min-width: 0; }
+.ot-pecas { grid-area: pecas; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.ot-peca { --cor: #9c4a50; --fundo: #7c2f3a; border: 1px solid var(--b); border-radius: 12px; background: var(--p); padding: 10px 11px 6px; min-width: 0; }
 .ot-heroic { --cor: #8a58b8; --fundo: #57307c; }
 .ot-rare { --cor: #4c79b8; --fundo: #2b4a7c; }
 .ot-good { --cor: #4c9466; --fundo: #2a5c3d; }
 .ot-normal { --cor: #6b7280; --fundo: #3d434e; }
 .ot-peca-topo { display: flex; gap: 10px; align-items: center; margin-bottom: 7px; }
-.ot-peca-topo > img { margin-left: auto; width: 24px; height: 24px; }
+.ot-peca-lado { margin-left: auto; display: grid; justify-items: end; gap: 2px; }
+.ot-peca-lado img { width: 22px; height: 22px; }
+.ot-peca-lado b { font-size: 11.5px; color: #ffd27a; white-space: nowrap; }
 .ot-peca-icone { width: 42px; height: 42px; flex: none; border-radius: 9px; border: 1px solid var(--cor); background: linear-gradient(150deg, var(--fundo), #1c1a22); display: grid; place-items: center; position: relative; }
 .ot-peca-icone img { width: 30px; height: 30px; object-fit: contain; }
 .ot-peca-icone em { position: absolute; right: -9px; top: -6px; font: 700 10px "Segoe UI", system-ui, sans-serif; background: #0f1117; border: 1px solid var(--b); border-radius: 6px; padding: 0 4px; color: #ffd27a; white-space: nowrap; }
 .ot-peca-icone em.reforjada { color: #8fdcb2; border-color: #3d6b52; }
 .ot-peca-principal { line-height: 1.2; min-width: 0; }
 .ot-peca-principal b { font: 700 18px 'Chakra Petch', sans-serif; display: block; }
-.ot-peca-principal small { color: var(--i3); font-size: 11px; }
-.ot-sub { display: flex; height: 21px; align-items: center; gap: 6px; color: var(--i2); white-space: nowrap; }
+.ot-peca-principal small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--i3); font-size: 11px; }
+.ot-sub { display: flex; height: 20px; align-items: center; gap: 6px; color: var(--i2); white-space: nowrap; }
 .ot-sub span { overflow: hidden; text-overflow: ellipsis; }
 .ot-sub b { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
 .ot-sub i { font-style: normal; color: var(--v); font-size: 8px; letter-spacing: 1px; width: 44px; text-align: right; }
@@ -245,9 +274,7 @@
 .ot-troca { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; margin: 3px -6px 0; padding: 3px 6px 0; border-radius: 7px 7px 0 0; background: #6fd3e01f; color: var(--i3); font-size: 11px; }
 .ot-troca b { color: #6fd3e0; font-weight: 600; }
 .ot-sub.entra { margin: 0 -6px 3px; padding: 0 6px; border-radius: 0 0 7px 7px; background: #6fd3e01f; color: #d5f3f7; }
-.ot-peca-pe { display: flex; justify-content: space-between; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--b); color: var(--i3); font-size: 11.5px; }
-.ot-peca-pe b { color: #ffd27a; }
-.ot-peca-dono { display: flex; align-items: center; gap: 6px; height: 26px; margin-top: 3px; color: var(--i3); font-size: 11.5px; }
+.ot-peca-dono { display: flex; align-items: center; gap: 6px; height: 29px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--b); color: var(--i3); font-size: 11.5px; }
 .ot-peca-dono img { border-radius: 50%; }
 .ot-peca-dono span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #painel-otimizador .ot-peca-dono button { margin-left: auto; height: 22px; padding: 0 6px; font: 500 11px "Segoe UI", system-ui, sans-serif; color: var(--i2); background: none; }
@@ -320,17 +347,20 @@
   .ot-faixa { grid-template-columns: 182px 204px 180px 190px 190px 190px minmax(0, 1fr); }
 }
 @media (max-width: 1380px) {
+  /* seis peças ao lado dos botões: cada uma fica estreita */
+  .ot-peca { padding: 10px 9px 6px; }
+  .ot-sub { gap: 5px; font-size: 12px; }
+  .ot-sub i { width: auto; letter-spacing: 0; }
   .ot-faixa { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .ot-escolhas { grid-column: span 2; }
   .ot-bloco { border-right: 0; border-bottom: 0; box-shadow: 1px 0 var(--b), 0 1px var(--b); }
 }
 @media (max-width: 1180px) {
-  .ot-meio { grid-template-columns: minmax(0, 1fr); }
-  .ot-lado { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
-  .ot-lado h3, .ot-lado #otim-detalhes { grid-column: 1; }
-  #otim-detalhes { columns: 2; column-gap: 24px; grid-column: 1 / -1 !important; }
-  .ot-lado h3:first-child { grid-column: 1 / -1; }
-  .ot-lado .ot-prog, .ot-lado .ot-ritmo { grid-column: 1 / -1; }
+  /* três peças por linha, e os botões da build logo depois delas */
+  .ot-meio { --lista: clamp(200px, calc(100dvh - 486px), 640px); --pecas: 370px; grid-template: "lista" auto "pecas" auto "lado" auto / minmax(0, 1fr); }
+  .ot-lado { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0 24px; }
+  .ot-lado > div + div { margin-top: 0; }
+  #otim-detalhes { columns: 2; column-gap: 24px; }
   .ot-pecas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 701px) and (max-width: 900px) {
@@ -394,18 +424,39 @@
   body:has(#painel-otimizador:not(.oculto)) .app-toast { bottom: 84px; }   /* acima da barra de Buscar */
   body:has(#painel-otimizador:not(.oculto)) dialog .app-toast { top: 12px; bottom: auto; }   /* longe dos botões do pé da janela */
   .ot-estado { flex-wrap: wrap; }
-  .ot-rolagem { max-height: 60vh; }
+  #painel-otimizador .ot-estado button { height: 34px; }
+  .ot-comeco { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  #painel-otimizador .ot-soltar { padding: 14px 16px; }
+  #painel-otimizador #otim-btn-exemplo { height: 42px; }
+  .ot-meio { --lista: clamp(182px, calc(100dvh - 534px), 460px); --pecas: 327px; }
   #painel-otimizador .ot-tabela th button { height: 38px; padding: 0 8px; }
   .ot-tabela td { padding: 0 7px; }
   .ot-tabela th:first-child, .ot-tabela td:first-child { position: sticky; left: 0; z-index: 1; background: var(--p2); width: 34px; }
   .ot-atual td:first-child { background: #242235; }
-  .ot-pecas { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .ot-peca { padding: 10px; }
-  .ot-sub { font-size: 11.5px; gap: 5px; }
-  .ot-sub i { width: auto; letter-spacing: 0; }
-  #painel-otimizador .ot-peca-dono button { height: 30px; }
-  .ot-peca-dono { height: 34px; }
+  /* as seis peças em duas linhas de três: o atributo aparece pelo ícone, e o nome fica para o leitor de tela */
+  .ot-pecas { gap: 7px; }
+  .ot-peca { position: relative; padding: 9px 7px 4px; border-radius: 10px; }
+  .ot-peca-topo { gap: 6px; margin-bottom: 5px; }
+  .ot-peca-icone { width: 30px; height: 30px; border-radius: 7px; }
+  .ot-peca-icone img { width: 22px; height: 22px; }
+  .ot-peca-icone em { right: auto; left: -5px; top: -8px; padding: 0 3px; font-size: 9px; }
+  .ot-peca-principal b { font-size: 15px; }
+  .ot-peca-principal small { font-size: 10.5px; }
+  .ot-peca-lado { display: contents; }
+  .ot-peca-lado img { position: absolute; right: 5px; top: 7px; width: 17px; height: 17px; }
+  .ot-peca-lado b { position: absolute; left: 33px; bottom: 14px; font-size: 11px; }
+  .ot-peca:not(:has(.ot-peca-dono img)) .ot-peca-lado b { left: 8px; }
+  .ot-sub { height: 18px; gap: 4px; font-size: 12px; }
+  .ot-sub img { width: 14px; height: 14px; }
+  .ot-sub span, .ot-peca-dono span, .ot-troca span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ot-sub b { margin-left: 0; }
+  .ot-sub i { width: auto; margin-left: auto; font-size: 7px; letter-spacing: 0; }
+  .ot-troca { flex-wrap: nowrap; justify-content: flex-start; font-size: 10px; white-space: nowrap; overflow: hidden; }
+  .ot-peca-dono { height: 40px; margin-top: 2px; padding-top: 3px; }
+  #painel-otimizador .ot-peca-dono button { width: 34px; height: 34px; min-height: 0; padding: 0; font-size: 0; }
+  .ot-peca-dono button::before { content: "✕"; font-size: 13px; }
   .ot-lado { display: block; }
+  .ot-lado > div + div { margin-top: 14px; }
   #painel-otimizador .ot-bonus input { height: 38px; }
   .ot-salva { grid-template-columns: 42px minmax(0, 1fr); }
   .ot-salva button { width: 100%; }

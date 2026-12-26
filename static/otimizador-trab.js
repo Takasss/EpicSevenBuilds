@@ -5,7 +5,7 @@
  * Lê o arquivo de equipamentos e procura builds sem travar a tela, tudo no
  * aparelho de quem usa a página.
  *
- * Da página:  importar {arquivo}  ·  buscar {id, problema, k, eu, n, ms}
+ * Da página:  importar {arquivo}  ·  exemplo {heroi}  ·  buscar {id, problema, k, eu, n, ms}
  *             corte {id, v}  ·  pausar {id}  ·  continuar {id, ms}  ·  parar
  * Para ela:   importado {itens, herois}  ·  falha {onde}
  *             corte {id, v}  ·  parte {id, s, c, testadas, aprovadas, vistas, fim, pausa}
@@ -96,9 +96,15 @@ function importar(arquivo) {
   }
 }
 
+function exemplo(heroi) {
+  importScripts("otimizador-exemplo.js" + self.location.search);
+  postMessage({ t: "importado", ...self.ExemploOtim.gerar(heroi) });
+}
+
 onmessage = ev => {
   const m = ev.data;
   if (m.t === "importar") { importar(m.arquivo); return; }
+  if (m.t === "exemplo") { exemplo(m.heroi); return; }
   if (m.t === "buscar") { iniciar(m); return; }
   if (m.t === "parar") { busca = null; return; }
   if (!busca || m.id !== busca.id) return;

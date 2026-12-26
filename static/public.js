@@ -3637,6 +3637,8 @@ async function abrirFerramenta(g) {
     painel.setAttribute("aria-busy", "true");
     const pedido = Symbol();
     painel._aberturaFerramenta = pedido;
+    // quem já tem peças salvas não vê a área de importar aparecer e sumir
+    if (g === "otimizador" && !window.carregarOtimizador) try { painel.classList.toggle("ot-com-pecas", "e7_meu_inventario_local" in localStorage); } catch { /* bloqueado: fica à vista */ }
     try {
       await garantirFerramentas();
       if (guia !== g || painel._aberturaFerramenta !== pedido) return;
