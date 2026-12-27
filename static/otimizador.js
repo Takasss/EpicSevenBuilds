@@ -384,8 +384,9 @@ function comExtras(bonus, campos, heroi) {
   return soma;
 }
 /** Os que o personagem pode usar (os da classe dele e os comuns), dos mais raros para os outros. */
+const nomeDoArtefato = a => a ? t(a.nome_pt || a.nome, a.nome) : "";
 function montarArtefatos(guardar) {
-  const sel = el("otim-artefato"), classe = est.heroi?.classe, nome = a => t(a.nome_pt || a.nome, a.nome);
+  const sel = el("otim-artefato"), classe = est.heroi?.classe, nome = nomeDoArtefato;
   const servem = [...est.artefatos.values()].filter(a => a.codigo === guardar || !classe || !a.classe || a.classe === "common" || a.classe === classe)
     .sort((a, b) => nome(a).localeCompare(nome(b)));
   sel.replaceChildren(opcao("", t("Sem artefato", "No artifact")), ...[5, 4, 3].flatMap(r => {
@@ -397,11 +398,80 @@ function montarArtefatos(guardar) {
   sel.value = guardar || "";
   if (sel.selectedIndex < 0) sel.value = "";
 }
+/** Os que casam com o texto, em português ou inglês: nome exato, depois quem começa por ele, depois o resto. */
+function artefatosDaBusca(termo) {
+  const lista = [...el("otim-artefato").options].flatMap(o => est.artefatos.get(o.value) || []), q = normalizarTexto(termo);
+  if (!q) return lista;
+  const grau = a => Math.min(...[a.nome, a.nome_pt].filter(Boolean).map(n => { const x = normalizarTexto(n); return x === q ? 0 : x.startsWith(q) ? 1 : x.includes(q) ? 2 : 9; }));
+  return lista.map(a => [grau(a), a]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
+/** O `<select>` escondido guarda o valor, como nas listas de marcar; aqui vai o campo de digitar. */
+function ligarCampoDeArtefato() {
+  const campo = el("otim-artefato-busca"), caixa = el("otim-artefato-lista"), sel = el("otim-artefato");
+  const aberta = () => !caixa.classList.contains("oculto"), escolhido = () => nomeDoArtefato(est.artefatos.get(sel.value));
+  const fechar = () => { caixa.classList.add("oculto"); campo.setAttribute("aria-expanded", "false"); campo.removeAttribute("aria-activedescendant"); };
+  const abrir = () => {
+    const termo = campo.value === escolhido() ? "" : campo.value, achados = artefatosDaBusca(termo);
+    const linha = (codigo, i, dentro) => `<div class="ot-lista-item" role="option" id="otim-art-${i}" data-codigo="${esc(codigo)}" aria-selected="${codigo === sel.value}">${dentro}</div>`;
+    caixa.innerHTML = (termo ? "" : linha("", "nenhum", `<span>${esc(t("Sem artefato", "No artifact"))}</span>`)) + achados.map((a, i) => {
+      const mostrado = nomeDoArtefato(a), outro = mostrado === a.nome ? a.nome_pt : a.nome;
+      return linha(a.codigo, i, `${a.icone ? `<img src="${esc(a.icone)}" data-ao-falhar="remover" alt="" width="34" height="34" loading="lazy" decoding="async">` : ""}<span>${esc(mostrado)}${outro && outro !== mostrado ? `<small>${esc(outro)}</small>` : ""}</span><i>${a.raridade}★</i>`);
+    }).join("") + (termo && !achados.length ? `<p>${esc(t(`Nenhum artefato desta classe com “${termo}”.`, `No artifact for this class matches “${termo}”.`))}</p>` : "");
+    caixa.classList.remove("oculto");
+    caixa.scrollTop = 0;
+    campo.setAttribute("aria-expanded", "true");
+    if (!termo) caixa.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+  };
+  const escolher = codigo => {
+    if (codigo !== sel.value) { sel.value = codigo; sel.dispatchEvent(new Event("input", { bubbles: true })); }
+    campo.value = escolhido();
+  };
+  const andar = passo => {
+    const linhas = [...caixa.querySelectorAll(".ot-lista-item")], agora = linhas.findIndex(l => l.classList.contains("foco"));
+    const alvo = linhas[Math.max(0, Math.min(linhas.length - 1, agora + passo))];
+    linhas[agora]?.classList.remove("foco");
+    if (!alvo) return;
+    alvo.classList.add("foco");
+    alvo.scrollIntoView({ block: "nearest" });
+    campo.setAttribute("aria-activedescendant", alvo.id);
+  };
+  campo.addEventListener("focus", () => { campo.select(); abrir(); });
+  campo.addEventListener("click", () => { if (!aberta()) abrir(); });
+  campo.addEventListener("input", abrir);
+  campo.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!aberta()) abrir();
+      andar(e.key === "ArrowDown" ? 1 : -1);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const foco = aberta() && caixa.querySelector(".foco"), texto = campo.value.trim();
+      escolher(foco ? foco.dataset.codigo : !texto ? "" : texto === escolhido() ? sel.value : artefatosDaBusca(texto)[0]?.codigo ?? sel.value);
+      fechar();
+    } else if (e.key === "Escape") { campo.value = escolhido(); fechar(); }
+  });
+  // sair do campo só troca com o nome inteiro ou o campo vazio; texto pela metade volta ao que valia
+  campo.addEventListener("blur", () => {
+    const q = normalizarTexto(campo.value), a = q && artefatosDaBusca(campo.value)[0];
+    escolher(!q ? "" : a && [a.nome, a.nome_pt].some(n => n && normalizarTexto(n) === q) && campo.value !== escolhido() ? a.codigo : sel.value);
+    fechar();
+  });
+  caixa.addEventListener("mousedown", e => e.preventDefault());   // a lista não tira o foco do campo
+  caixa.addEventListener("click", e => {
+    const linha = e.target.closest(".ot-lista-item");
+    if (!linha) return;
+    escolher(linha.dataset.codigo);
+    fechar();
+  });
+}
 function mostrarArtefato() {
   const a = est.artefatos.get(el("otim-artefato").value), img = el("otim-artefato-icone"), dica = el("otim-artefato-dica");
   img.hidden = !a?.icone;
   if (a?.icone && img.getAttribute("src") !== a.icone) img.src = a.icone;
   el("otim-artefato-nivel").disabled = !a;
+  const campo = el("otim-artefato-busca");
+  if (document.activeElement !== campo) campo.value = nomeDoArtefato(a);
+  campo.title = nomeDoArtefato(a);
   porTexto(dica, a ? Object.entries(statsDoArtefato(lerCampos())).map(([k, v]) => `+${num(v)} ${curtoAtributo(k)}`).join(" · ")
     + (copiaAtual()?.artefatoNoBonus ? t(" · O arquivo já soma o artefato em “Bônus do herói”: assim ele conta duas vezes.", " · Your file already adds the artifact in “Hero bonuses”: this counts it twice.") : "") : "");
   dica.hidden = !a;
@@ -2007,6 +2077,7 @@ function ajustarDobras() {
 
 function ligarEventos() {
   ligarCampoDeHeroi();
+  ligarCampoDeArtefato();
   ligarInventario();
   ligarTabela();
   ajustarDobras();
@@ -2022,7 +2093,7 @@ function ligarEventos() {
       for (const o of el(caixa.dataset.para).options) if (o.value === alvo.value) o.selected = alvo.checked;
       mudouAlgo();
     } else if (alvo.id === "otim-copia") mudouCopia();
-    else if (alvo.id !== "otim-heroi-busca") {
+    else if (alvo.id !== "otim-heroi-busca" && alvo.id !== "otim-artefato-busca") {
       if (alvo.matches(".otim-filtro-input, .ot-conjunto select")) metasDaPessoa();
       if (alvo.matches("#otim-artefato, #otim-artefato-nivel")) el("otim-artefato").dataset.editado = "1";
       if (alvo.id === "otim-imprint") alvo.dataset.editado = "1";

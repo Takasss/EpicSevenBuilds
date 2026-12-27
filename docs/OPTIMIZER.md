@@ -248,7 +248,8 @@ marcado e a tela avisa. O de ataque duplo (dois personagens) não entra.
 
 ## Artefato
 
-O campo **Artefato**, em Opções, soma o Ataque, a Vida ou a Defesa que o artefato
+O campo **Artefato**, em Opções, funciona como o do personagem (digitar em português ou
+inglês, setas, Enter) e mostra só os da classe e os comuns. Ele soma o Ataque, a Vida ou a Defesa que o artefato
 dá no nível escolhido: cada nível vale 40% do valor inicial, 13 vezes no +30. O
 arquivo do extrator diz quem usa qual artefato, e ele já entra sozinho; o que a
 pessoa troca vale mais que o arquivo. No arquivo do Fribbels o artefato já vem
