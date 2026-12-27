@@ -1444,7 +1444,7 @@ const agora = () => performance.now();
 raiz.MotorOtim = {
   STATS, METRICAS, SLOTS, NIVEIS, CONTRIBUICAO,
   podeReforjar, aumentos, valoresDaPeca, pontosDaPeca, notaDePrioridade, trocasDaPeca, comTroca, lerPeca, danoDasHabilidades,
-  contexto, statsDaBuild, vestidas, montar,
+  contexto, metricas, statsDaBuild, vestidas, montar,
   preparar, novoEstado, novoTopo, fatia, novaLargada, rodarLargada, novoCaderno,
 };
 })(typeof self !== "undefined" ? self : globalThis);

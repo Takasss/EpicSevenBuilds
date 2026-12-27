@@ -3513,6 +3513,28 @@ def _imprints_do_otimizador() -> dict:
     return saida
 
 
+def _exclusivos_do_otimizador() -> dict:
+    """{código do herói: [campo do bônus, valor mínimo]} do equipamento exclusivo.
+
+    O valor sorteado vai do mínimo ao dobro dele, de um em um: conferido em
+    27/12/2026 nos 175 exclusivos da conta do Samuh; quem tem e com qual
+    atributo, na tabela do jogo (143 personagens). O que a peça muda nas
+    habilidades não entra na conta.
+    """
+    campos = {"att_rate": "atk_pct", "max_hp_rate": "hp_pct", "def_rate": "def_pct",
+              "cri": "chc", "acc": "eff", "res": "efr", "speed": "spd"}
+    # existem no jogo e ainda faltam no compêndio: tipo lido do jogo, mínimo igual ao dos outros do tipo
+    do_jogo = {"c1179": ("att_rate", .07), "c1180": ("speed", 5), "c2053": ("res", .08), "c2101": ("speed", 5), "c2102": ("acc", .08),
+               "c2128": ("att_rate", .07), "c5016": ("speed", 5), "c5089": ("speed", 5), "c6024": ("att_rate", .07)}
+    saida = {}
+    for codigo, heroi in e7_codex.herois().items():
+        stat = (heroi.get("ex_equip") or {}).get("stat") or {}
+        tipo, valor = (stat.get("type"), stat.get("value")) if stat else do_jogo.get(codigo, (None, None))
+        if tipo in campos and valor:
+            saida[codigo] = [campos[tipo], valor if tipo == "speed" else round(valor * 100)]
+    return saida
+
+
 @app.get("/api/otimizador/opcoes")
 def api_otimizador_opcoes():
     """Vocabulário e regras do otimizador: conjuntos, métricas, atributos
@@ -3545,6 +3567,7 @@ def api_otimizador_opcoes():
         "retratos": _retratos_do_otimizador(),
         "artefatos": _artefatos_do_otimizador(),
         "imprints": _imprints_do_otimizador(),
+        "exclusivos": _exclusivos_do_otimizador(),
         "classes": {c: e7_codex.icone_img(f"cm_icon_role_{c}")
                     for c in sorted({h.get("role") for h in indice.herois.values()} - {None, ""})},
     }), borda=BORDA_CATALOGO)

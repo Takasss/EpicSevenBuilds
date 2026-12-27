@@ -566,6 +566,10 @@ class ServidorTests(unittest.TestCase):
         self.assertEqual(artefatos["efh05"]["base"], {"atk": 7, "hp": 63})
         self.assertEqual(artefatos["efa34"]["base"], {"atk": 21, "hp": 32})
         self.assertEqual(d["imprints"]["c1118"], ["chc", [["B", 6], ["A", 9], ["S", 12], ["SS", 15], ["SSS", 18]]])
+        self.assertEqual(d["exclusivos"]["c1144"], ["eff", 8])
+        self.assertEqual(d["exclusivos"]["c2101"], ["spd", 5])   # ainda fora do compêndio
+        for campo, minimo in d["exclusivos"].values():
+            self.assertTrue(5 <= minimo <= 8, campo)
         for campo, graus in d["imprints"].values():
             self.assertTrue(graus and all(v > 0 for _, v in graus), campo)
         for a in artefatos.values():

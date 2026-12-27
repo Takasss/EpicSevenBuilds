@@ -158,6 +158,7 @@
 .ot-filtro-cab span { color: var(--i3); font-size: 10px; }
 #painel-otimizador .otim-filtro-input { width: 100%; height: 22px; padding: 0; border: 1px solid var(--b); background: var(--in); border-radius: 5px; font-weight: 600; text-align: center; appearance: textfield; -moz-appearance: textfield; }
 #painel-otimizador .otim-filtro-input::-webkit-inner-spin-button, #painel-otimizador .otim-filtro-input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+#painel-otimizador .otim-filtro-input::placeholder { color: #8b92a3; opacity: 1; font-weight: 500; }
 #painel-otimizador .otim-filtro-input:hover { border-color: #4a5160; }
 #painel-otimizador .otim-filtro-input:focus { border-color: var(--v); }
 #painel-otimizador .otim-filtro-input:not(:placeholder-shown) { border-color: #7c5ce0; background: #1d1930; }
@@ -291,6 +292,10 @@
 .ot-artefato { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .ot-artefato img { flex: none; border-radius: 5px; }
 #painel-otimizador #otim-artefato-busca { flex: 1 1 100px; min-width: 0; width: auto; height: 30px; padding: 0 9px; text-align: left; font-weight: 600; text-overflow: ellipsis; }
+/* numa linha só: a coluna de Opções é a mais alta e empurra a lista de builds */
+.ot-exclusivo { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.ot-exclusivo .ot-rotulo { margin: 0; }
+#painel-otimizador #otim-exclusivo { flex: 1; min-width: 0; width: auto; padding: 0 2px; font-size: 12px; }
 #otim-artefato-lista { top: 36px; }
 #otim-artefato-lista .ot-lista-item img { border-radius: 6px; }
 .ot-artefato .ot-artefato-dica { flex: 1 1 70px; margin: 0; }
@@ -423,7 +428,7 @@
   .ot-prio { height: 38px; }
   #painel-otimizador input[type="range"] { height: 32px; }
   .ot-melhores { height: 48px; }
-  .ot-atributos .ot-corpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; }
+  #otim-atributos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; }
   .ot-atributo-sets, .ot-nota { grid-column: 1 / -1; }
   .ot-atributo { grid-template-columns: 19px 41px 13px minmax(0, 1fr) auto; font-size: 12.5px; }
   .ot-atributo.ot-nota { grid-template-columns: 110px minmax(0, 1fr) auto; font-size: 13px; }
@@ -468,6 +473,7 @@
   #painel-otimizador .ot-bonus input, #painel-otimizador .ot-artefato input { height: 38px; }
   .ot-artefato .ot-artefato-dica { flex-basis: 100%; }
   #painel-otimizador #otim-artefato-busca { height: 42px; }
+  #painel-otimizador #otim-exclusivo { font-size: 16px; }
   #otim-artefato-lista { top: 46px; }
   .ot-salva { grid-template-columns: 42px minmax(0, 1fr); }
   .ot-salva button { width: 100%; }
@@ -488,6 +494,6 @@
   #painel-otimizador .ot-barra .rodando { background: #3a3f4d; }
 }
 @media (max-width: 380px) {
-  .ot-atributos .ot-corpo { grid-template-columns: minmax(0, 1fr); }
+  #otim-atributos { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .ot-prog.rodando, .ot-pisca .ot-peca-dono button { animation: none; } }

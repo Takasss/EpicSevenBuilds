@@ -101,6 +101,9 @@ resto do aparelho.
   arredondamentos conferidos com o Fribbels. São réguas de comparação, não
   simulação de combate: penetração considera um alvo com 1.500 de defesa, e
   Fúria conta como ativa.
+- No filtro de pontuação, o número em cinza é a conta feita com os atributos
+  digitados no filtro ao lado (vida e defesa dão a vida efetiva). É referência:
+  só filtra o que for digitado.
 - Reforja vale só para peça de nível 85 +15 (as da Gaveleet, não). Sem o número
   de aumentos no arquivo, ele é deduzido pelos valores.
 - Arquivo que não diz o aprimoramento não tem peça barrada por ele.
@@ -130,7 +133,7 @@ golpe = (Ataque × rate + Vida × k + Defesa × k) × 1960 ÷ (1050 + 3,5 × def
 - Dano adicional entra à parte, sem crítico nem `pow`, e ignora 70% da defesa.
 - O alvo começa com 1.250 de Defesa: metade das builds do acervo tem mais que
   isso, metade tem menos.
-- **Ficam de fora** equipamento exclusivo, o efeito escrito do artefato e o que muda durante a luta
+- **Ficam de fora** o que o equipamento exclusivo muda na habilidade, o efeito escrito do artefato e o que muda durante a luta
   (vida perdida, debuffs, atributos do alvo). A penetração que cresce durante a
   luta é a exceção: conta no máximo, como vem no catálogo. É régua para comparar
   builds, não promessa de abate, e a tela diz isso.
@@ -246,6 +249,14 @@ dele. Os valores vêm de `data/stove_imprints.json`, por grau. A captura do
 extrator traz o grau, mas quase nunca diz onde o imprint está: o grau entra
 marcado e a tela avisa. O de ataque duplo (dois personagens) não entra.
 
+## Equipamento exclusivo
+
+Cada personagem tem um só, com um atributo só: a lista mostra os valores
+possíveis, do dobro do mínimo até o mínimo. O arquivo do extrator traz o valor
+sorteado de quem está usando, e ele já entra sozinho; o que a pessoa troca vale
+mais. No arquivo do Fribbels ele já vem somado em "Bônus do herói", e a tela
+avisa. O que a peça muda nas habilidades não entra na conta.
+
 ## Artefato
 
 O campo **Artefato**, em Opções, funciona como o do personagem (digitar em português ou
@@ -265,6 +276,6 @@ os mesmos dos cartões; ordena a lista, mas a busca não procura por ele.
 
 ## Ainda não tem
 
-Efeito do artefato e equipamento exclusivo no dano por habilidade, condições da luta e uso
+Efeito do artefato e do equipamento exclusivo no dano por habilidade, condições da luta e uso
 da placa de vídeo. A imagem real de cada equipamento ficou de fora por decisão do
 Taka: dependeria de tirar a arte dos arquivos do jogo.
