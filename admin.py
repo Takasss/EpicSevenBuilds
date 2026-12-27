@@ -3469,6 +3469,50 @@ def _retratos_do_otimizador() -> dict:
     return saida
 
 
+def _artefatos_do_otimizador() -> list:
+    """Artefatos de 3★ ou mais com o que somam no nível 0.
+
+    Cada nível soma 40% do valor inicial (13 vezes no +30), conferido em
+    27/12/2026 contra as tabelas do jogo nos 429 artefatos da conta do Samuh.
+    Quem não tem os números em fonte nenhuma fica de fora.
+    """
+    # lançado e ainda sem números no compêndio: valores lidos do jogo
+    do_jogo = {"efa34": {"att": 21, "max_hp": 32}}
+    campos = {"att": "atk", "max_hp": "hp", "def": "def"}
+    compendio, en = e7_codex.artefatos(), e7_codex.nomes_en_artefatos()
+    pt = e7_codex.nomes_pt().get("artefatos", {})
+    oficiais = {a.get("codigo") for a in e7_codex.timeline_oficial().get("artefatos", {}).values()}
+    saida = []
+    for codigo in sorted(set(compendio) | set(e7_codex.artefatos_do_codex()) | oficiais - {None}):
+        ficha = compendio.get(codigo) or _artefato_so_no_codex(codigo) or _artefato_so_no_oficial(codigo)
+        status = {**do_jogo.get(codigo, {}), **_artefato_oficial(codigo).get("status_base", {}),
+                  **{s["type"]: s["value"] for s in ficha.get("stats") or [] if s.get("value")}}
+        base = {campos[t]: v for t, v in status.items() if t in campos}
+        nome = en.get(codigo) or ficha.get("name")
+        if not base or not nome or (ficha.get("rarity") or 0) < RARIDADE_MINIMA_ARTEFATO:
+            continue
+        saida.append({"codigo": codigo, "nome": nome, "nome_pt": pt.get(codigo, ""),
+                      "raridade": ficha["rarity"], "classe": ficha.get("role") or "",
+                      "icone": e7_image.artifact_icon_urls(codigo)[0], "base": base})
+    return saida
+
+
+def _imprints_do_otimizador() -> dict:
+    """{código: [campo do bônus, [[grau, valor], ...]]} do imprint em si mesmo
+    (Concentração), o único que muda os atributos do próprio personagem."""
+    campos = {"att": "atk", "max_hp": "hp", "def": "def", "att_rate": "atk_pct",
+              "max_hp_rate": "hp_pct", "def_rate": "def_pct", "cri": "chc",
+              "cri_dmg": "chd", "acc": "eff", "res": "efr", "speed": "spd"}
+    saida = {}
+    for codigo, heroi in e7_codex.herois().items():
+        proprio = e7_codex.imprints(heroi).get("concentracao") or {}
+        campo = campos.get(proprio.get("tipo"))
+        if campo:   # o de ataque duplo (dois heróis) não entra em conta nenhuma
+            fixo = campo in ("atk", "hp", "def", "spd")
+            saida[codigo] = [campo, [[g, v if fixo else round(v * 100, 2)] for g, v in proprio["graus"]]]
+    return saida
+
+
 @app.get("/api/otimizador/opcoes")
 def api_otimizador_opcoes():
     """Vocabulário e regras do otimizador: conjuntos, métricas, atributos
@@ -3499,6 +3543,8 @@ def api_otimizador_opcoes():
         "nomes_slot": e7_optimizer.NOMES_SLOT,
         "habilidades": e7_habilidades.todas(),
         "retratos": _retratos_do_otimizador(),
+        "artefatos": _artefatos_do_otimizador(),
+        "imprints": _imprints_do_otimizador(),
         "classes": {c: e7_codex.icone_img(f"cm_icon_role_{c}")
                     for c in sorted({h.get("role") for h in indice.herois.values()} - {None, ""})},
     }), borda=BORDA_CATALOGO)

@@ -55,7 +55,7 @@ window.urlDaRota = function (rota) {
 <meta property="og:description" content="Estatísticas, builds recomendadas, dados de RTA e explorador de meta para Epic Seven.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="/static/public.css?v=20261225-otimizador3">
+<link rel="stylesheet" href="/static/public.css?v=20261227-artefato1">
 <!-- Estes quatro vestem aba que nasce escondida: medi quantas das regras de
      cada um pegam em algo da tela inicial e deu 3,5% (builds), 2,6% (samuh),
      0,7% (arena) e 0% (optimizer) — mas os 107 KB somados seguravam a primeira
@@ -69,7 +69,7 @@ window.urlDaRota = function (rota) {
 <link rel="stylesheet" href="/static/builds.css?v=20261210-jogo1" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/samuh.css?v=20261207-dica3" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/samuh-equipment.css?v=20261108-atributos1" media="print" data-css-adiado>
-<link rel="stylesheet" href="/static/optimizer.css?v=20261225-otimizador3" media="print" data-css-adiado>
+<link rel="stylesheet" href="/static/optimizer.css?v=20261227-artefato1" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/arena.css?v=20261022-arte1" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/home.css?v=20261214-rodada1">
 <link rel="stylesheet" href="/static/pve.css?v=20261102-pve9">
@@ -1338,6 +1338,16 @@ window.urlDaRota = function (rota) {
           <span class="ot-rotulo" id="ot-r-proteger" data-en="Protect gear of">Proteger peças de</span>
           <select id="otim-proteger-herois" multiple hidden aria-hidden="true" tabindex="-1"></select>
           <div class="ot-multi" data-para="otim-proteger-herois" data-rotulo="ot-r-proteger" data-busca></div>
+          <label class="ot-rotulo" for="otim-artefato" data-en="Artifact">Artefato</label>
+          <div class="ot-artefato">
+            <img id="otim-artefato-icone" alt="" width="28" height="28" data-ao-falhar="remover" hidden>
+            <select id="otim-artefato"></select>
+            <input type="number" id="otim-artefato-nivel" min="0" max="30" step="1" value="30" inputmode="numeric" title="Nível do artefato (0 a 30)" aria-label="Nível do artefato" data-en="Artifact level (0 to 30)" data-en-alvo="titulo">
+            <p class="ot-artefato-dica" id="otim-artefato-dica" hidden></p>
+          </div>
+          <label class="ot-rotulo" for="otim-imprint">Imprint</label>
+          <select id="otim-imprint" title="Conta só o imprint no próprio personagem" data-en="Only the imprint on the hero itself counts" data-en-alvo="titulo"></select>
+          <p class="ot-artefato-dica" id="otim-imprint-dica" hidden></p>
           <button type="button" id="otim-btn-bonus"><span data-en="Hero bonuses">Bônus do herói</span> <b id="otim-bonus-qtd"></b></button>
           <button type="button" class="ot-excluidas" id="otim-excluidas" title="Voltar a usar todas" data-en="Use all of them again" data-en-alvo="titulo" hidden></button>
         </div>
@@ -1451,12 +1461,12 @@ window.urlDaRota = function (rota) {
 
     <dialog class="ot-dialogo" id="otim-dialogo-bonus" aria-labelledby="ot-t-bonus">
       <div class="ot-dialogo-topo"><h3 id="ot-t-bonus" data-en="Hero bonuses">Bônus do herói</h3><button type="button" class="ot-fechar" aria-label="Fechar" data-en="Close" data-en-alvo="aria-label">&#10005;</button></div>
-      <p class="ot-dica" data-en="What gear doesn't show: artifact, imprint, exclusive equipment and passives. Percentages apply to the base stat; “final” ones apply after gear and sets. Saved per hero.">O que as peças não mostram: artefato, imprint, equipamento exclusivo e passivas. Percentual vale sobre o atributo base; o “final” entra depois das peças e dos conjuntos. Fica salvo por personagem.</p>
+      <p class="ot-dica" data-en="What gear doesn't show: exclusive equipment and passives. Percentages apply to the base stat; “final” ones apply after gear and sets. Saved per hero.">O que as peças não mostram: equipamento exclusivo e passivas. Percentual vale sobre o atributo base; o “final” entra depois das peças e dos conjuntos. Fica salvo por personagem.</p>
       <div id="otim-bonus-grid" class="ot-bonus"></div>
     </dialog>
     <dialog class="ot-dialogo" id="otim-dialogo-alvo" aria-labelledby="ot-t-alvo">
       <div class="ot-dialogo-topo"><h3 id="ot-t-alvo" data-en="Skill damage">Dano por habilidade</h3><button type="button" class="ot-fechar" aria-label="Fechar" data-en="Close" data-en-alvo="aria-label">&#10005;</button></div>
-      <p class="ot-dica" data-en="Counts every skill enhancement. It leaves out exclusive equipment, the artifact and whatever depends on the fight (lost Health, debuffs). Use it to compare builds: in the game the number varies.">Conta a habilidade com todos os aprimoramentos. Ficam de fora o equipamento exclusivo, o artefato e o que depende da luta (vida perdida, debuffs). Serve para comparar builds: no jogo o número varia.</p>
+      <p class="ot-dica" data-en="Counts every skill enhancement. It leaves out exclusive equipment, the artifact's effect and whatever depends on the fight (lost Health, debuffs). Use it to compare builds: in the game the number varies.">Conta a habilidade com todos os aprimoramentos. Ficam de fora o equipamento exclusivo, o efeito do artefato e o que depende da luta (vida perdida, debuffs). Serve para comparar builds: no jogo o número varia.</p>
       <div class="ot-habilidade" id="otim-habilidade-1"><strong>S1</strong><select id="otim-efeito-1" aria-label="Medir na S1" data-en="Measure on S1" data-en-alvo="aria-label" hidden></select><p id="otim-efeito-texto-1"></p></div>
       <div class="ot-habilidade" id="otim-habilidade-2"><strong>S2</strong><select id="otim-efeito-2" aria-label="Medir na S2" data-en="Measure on S2" data-en-alvo="aria-label" hidden></select><p id="otim-efeito-texto-2"></p></div>
       <div class="ot-habilidade" id="otim-habilidade-3"><strong>S3</strong><select id="otim-efeito-3" aria-label="Medir na S3" data-en="Measure on S3" data-en-alvo="aria-label" hidden></select><p id="otim-efeito-texto-3"></p></div>
@@ -1868,7 +1878,7 @@ window.urlDaRota = function (rota) {
 <script src="/static/samuh-equipment.js?v=20261108-atributos1" defer></script>
 <script src="/static/builds.js?v=20261212-revisao1" defer></script>
 <script src="/static/arena.js?v=20261218-destaque2" defer></script>
-<script src="/static/public.js?v=20261225-otimizador3" defer></script>
+<script src="/static/public.js?v=20261227-artefato1" defer></script>
 <script src="/static/pve.js?v=20261126-fenda1" defer></script>
 <script src="/static/home.js?v=20261223-bugs1" defer></script>
 <!-- Partes do public.js: cada aba pede a sua ao abrir (garantirParte). -->
@@ -1880,8 +1890,8 @@ window.urlDaRota = function (rota) {
   <script data-parte="tiermaker" src="/static/public-tiermaker.js?v=20261223-bugs1"></script>
 </template>
 <template id="ferramentas-scripts">
-  <script src="/static/otimizador-motor.js?v=20261225-otimizador3"></script>
-  <script src="/static/otimizador.js?v=20261225-otimizador3"></script>
+  <script src="/static/otimizador-motor.js?v=20261227-artefato1"></script>
+  <script src="/static/otimizador.js?v=20261227-artefato1"></script>
   <script src="/static/tools.js?v=20261223-otimizador1"></script>
 </template>
 </body>

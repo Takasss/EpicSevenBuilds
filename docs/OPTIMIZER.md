@@ -130,7 +130,7 @@ golpe = (Ataque × rate + Vida × k + Defesa × k) × 1960 ÷ (1050 + 3,5 × def
 - Dano adicional entra à parte, sem crítico nem `pow`, e ignora 70% da defesa.
 - O alvo começa com 1.250 de Defesa: metade das builds do acervo tem mais que
   isso, metade tem menos.
-- **Ficam de fora** equipamento exclusivo, artefato e o que muda durante a luta
+- **Ficam de fora** equipamento exclusivo, o efeito escrito do artefato e o que muda durante a luta
   (vida perdida, debuffs, atributos do alvo). A penetração que cresce durante a
   luta é a exceção: conta no máximo, como vem no catálogo. É régua para comparar
   builds, não promessa de abate, e a tela diz isso.
@@ -239,8 +239,31 @@ coluna de combinações é otimista. Falta medir em aparelho de verdade.
   celular, nos dois idiomas, com armazenamento cheio ou bloqueado; o começo, o
   exemplo, as metas da média e a lista junto das peças em oito tamanhos de tela.
 
+## Imprint
+
+Só conta o do próprio personagem (Concentração): o do time não muda os atributos
+dele. Os valores vêm de `data/stove_imprints.json`, por grau. A captura do
+extrator traz o grau, mas quase nunca diz onde o imprint está: o grau entra
+marcado e a tela avisa. O de ataque duplo (dois personagens) não entra.
+
+## Artefato
+
+O campo **Artefato**, em Opções, soma o Ataque, a Vida ou a Defesa que o artefato
+dá no nível escolhido: cada nível vale 40% do valor inicial, 13 vezes no +30. O
+arquivo do extrator diz quem usa qual artefato, e ele já entra sozinho; o que a
+pessoa troca vale mais que o arquivo. No arquivo do Fribbels o artefato já vem
+somado em "Bônus do herói", então nada é escolhido e a tela avisa se a pessoa
+escolher um. O efeito escrito do artefato não entra na conta.
+
+## Colunas da tabela
+
+Poder, Vida/vel., V. ef./vel. e Dano não têm coluna, a pedido do Taka: seguem em
+"Melhor em", nos filtros e no quadro de atributos. Quando a busca é por um deles,
+o "#" mostra e devolve essa ordem. **Score** é a soma dos pontos das seis peças,
+os mesmos dos cartões; ordena a lista, mas a busca não procura por ele.
+
 ## Ainda não tem
 
-Artefato e equipamento exclusivo no dano por habilidade, condições da luta e uso
+Efeito do artefato e equipamento exclusivo no dano por habilidade, condições da luta e uso
 da placa de vídeo. A imagem real de cada equipamento ficou de fora por decisão do
 Taka: dependeria de tirar a arte dos arquivos do jogo.
