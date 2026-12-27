@@ -87,7 +87,7 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
   const aviso = p => p.locator('#app-toast').textContent();
   const linhas = p => p.locator('.otim-linha-build');
   /** Valores de uma coluna nas linhas que estão na página. */
-  const coluna = (p, campo) => p.evaluate(campo => {
+  const coluna = (p, campo) => campo === 'dmg' ? p.locator('.otim-linha-build td:first-child').evaluateAll(es => es.map(e => Number(e.title.replace(/\D/g, '')))) : p.evaluate(campo => {   // o dano ordena, mas não tem coluna: está na dica do número
     const i = [...document.querySelectorAll('#otim-cabeca th')].findIndex(th => th.querySelector(`[data-campo="${campo}"]`));
     return [...document.querySelectorAll('.otim-linha-build')].map(tr => Number(tr.cells[i].textContent.replace(/\D/g, '')));
   }, campo);
@@ -118,6 +118,87 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
       await buscar(p);
       assert.equal(await linhas(p).count(), 1);
       assert.match(await p.locator('.ot-peca-dono').first().textContent(), /já está com ele/);
+    });
+    test('artefato: o do arquivo já entra na conta, a troca da pessoa vale mais e fica no F5', async p => {
+      const c = conta(['ran-1', 'achates-1'], 0);
+      c.heroes[0].aeiAtk = 0; c.heroes[0].finalAtkMultiplier = 0;
+      const lista = await (await p.request.get(base + '/api/otimizador/opcoes')).json().then(o => o.artefatos);
+      const daClasse = lista.filter(a => a.classe === 'assassin' && a.base.atk && a.base.hp), [um, dois] = daClasse;
+      c.artifacts = [{id:'a1', code:um.codigo, level:30, equippedById:'ran-1'}, {id:'a2', code:dois.codigo, level:9, equippedById:null}];
+      await comRan(p, c);
+      const agora = () => p.evaluate(() => ['atk', 'hp'].map(c => Number(document.querySelector('.otim-linha-atual').cells[[...document.querySelectorAll('#otim-cabeca tr:first-child th')].findIndex(th => th.querySelector(`[data-campo="${c}"]`))].textContent.replace(/\D/g, ''))));
+      const mudou = async antes => { for (let i = 0; i < 40 && (await agora())[0] === antes; i++) await p.waitForTimeout(50); };
+      assert.equal(await p.locator('#otim-artefato').inputValue(), um.codigo);
+      const com = await agora();
+      assert.equal(await p.locator('#otim-artefato-icone').isVisible(), true);
+      await p.locator('#otim-artefato').selectOption('');
+      await mudou(com[0]);
+      const sem = await agora();
+      assert(Math.abs(com[0] - sem[0] - um.base.atk * 13) <= 1 && Math.abs(com[1] - sem[1] - um.base.hp * 13) <= 1, `${com} ${sem}`);
+      await p.locator('#otim-artefato').selectOption(dois.codigo);
+      await p.locator('#otim-artefato-nivel').fill('9');
+      await mudou(sem[0]); await p.waitForTimeout(300);
+      assert(Math.abs((await agora())[0] - sem[0] - dois.base.atk * 4.6) <= 1);
+      // a busca usa o mesmo número que a linha de agora
+      await p.locator('#otim-check-manter').check();
+      await buscar(p);
+      assert.equal((await coluna(p, 'atk'))[0], Math.round((await agora())[0]));
+      await p.waitForTimeout(300);
+      await p.reload(); await pronto(p);
+      await escolher(p, 'Ran');
+      assert.equal(await p.locator('#otim-artefato').inputValue(), dois.codigo);
+      assert.equal(await p.locator('#otim-artefato-nivel').inputValue(), '9');
+      // Limpar as metas não tira o artefato, e outra classe não vê o de assassino
+      await p.locator('#otim-btn-limpar').click();
+      assert.equal(await p.locator('#otim-artefato').inputValue(), dois.codigo);
+      await escolher(p, 'Achates');
+      assert.equal(await p.locator('#otim-artefato').inputValue(), '');
+      assert.equal(await p.locator(`#otim-artefato option[value="${um.codigo}"]`).count(), 0);
+    });
+    test('imprint: o grau do arquivo entra, o do time não, e a troca da pessoa fica', async p => {
+      const c = conta(['ran-1', 'ran-2', 'achates-1'], 0);
+      Object.assign(c.heroes[0], {aeiAtk:0, finalAtkMultiplier:0, imprint:{grade:'SSS', mode:null}});
+      c.heroes[1].imprint = {grade:'SSS', mode:'team'};
+      await comRan(p, c);
+      const chc = () => p.evaluate(() => Number(document.querySelector('.otim-linha-atual').cells[[...document.querySelectorAll('#otim-cabeca tr:first-child th')].findIndex(th => th.querySelector('[data-campo="chc"]'))].textContent));
+      assert.equal(await p.locator('#otim-imprint').inputValue(), 'SSS');
+      assert.match(await p.locator('#otim-imprint option:checked').textContent(), /SSS: \+18%/);
+      assert.match(await p.locator('#otim-imprint-dica').textContent(), /Se estiver no time/);
+      const com = await chc();
+      await p.locator('#otim-imprint').selectOption('');
+      for (let i = 0; i < 40 && await chc() === com; i++) await p.waitForTimeout(50);
+      assert.equal(com - await chc(), 18);
+      await p.waitForTimeout(300);
+      await p.locator('#otim-copia').selectOption('ran-2');
+      assert.equal(await p.locator('#otim-imprint').inputValue(), '');
+      assert.match(await p.locator('#otim-imprint-dica').textContent(), /está no time/);
+      await p.locator('#otim-copia').selectOption('ran-1');
+      assert.equal(await p.locator('#otim-imprint').inputValue(), '', 'a troca da pessoa fica');
+    });
+    test('artefato: arquivo do Fribbels já o soma nos bônus, e a tela avisa ao escolher outro', async p => {
+      await comRan(p);
+      assert.equal(await p.locator('#otim-artefato').inputValue(), '');
+      await p.locator('#otim-artefato').selectOption({index:1});
+      await p.waitForFunction(() => /conta duas vezes/.test(document.querySelector('#otim-artefato-dica').textContent));
+      await p.locator('#otim-copia').selectOption('ran-2');
+      assert.equal(await p.locator('#otim-artefato').inputValue(), '');
+    });
+    test('tabela sem Poder, Vida/vel., V. ef./vel. e Dano, com Score; o # devolve a ordem da busca', async p => {
+      await comRan(p); await buscar(p);
+      const pontos = () => p.locator('.ot-peca-lado b').evaluateAll(es => es.reduce((s, e) => s + parseInt(e.textContent, 10), 0));
+      assert.equal((await coluna(p, 'score'))[0], await pontos(), 'o Score é a soma dos pontos das seis peças');
+      await p.locator('#otim-cabeca [data-campo="score"]').click();
+      const s = await coluna(p, 'score');
+      assert.deepEqual(s, [...s].sort((a, b) => b - a));
+      await p.locator('#otim-cabeca [data-campo="dmg"]').click();
+      const campos = () => p.locator('#otim-cabeca [data-campo]').evaluateAll(es => es.map(e => e.dataset.campo));
+      assert.deepEqual((await campos()).filter(c => ['cp', 'hpps', 'ehpps'].includes(c)), []);
+      assert.equal(await p.locator('#otim-cabeca th').first().getAttribute('aria-sort'), 'descending');
+      const antes = await coluna(p, 'dmg');
+      assert.deepEqual(antes, [...antes].sort((a, b) => b - a));
+      await p.locator('#otim-cabeca [data-campo="hp"]').click();
+      await p.locator('#otim-cabeca [data-campo="dmg"]').click();
+      assert.deepEqual(await coluna(p, 'dmg'), antes);
     });
     test('importar de novo atualiza os bônus, mas o que a pessoa digitou fica, inclusive no F5', async p => {
       await comRan(p);
@@ -446,7 +527,8 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
       const doAlto = botao => p.evaluate(b => { document.querySelector('main').scrollTop = 0; document.querySelector(b).click(); }, botao);
       await p.locator('#filtro-spd-min').fill('900');
       await doAlto('#otim-btn-calcular');
-      assert.match(await aviso(p), /Velocidade não passa de/);
+      // a busca espera as metas da média chegarem antes de conferir
+      await p.waitForFunction(() => /Velocidade não passa de/.test(document.querySelector('#app-toast').textContent));
       await p.locator('#filtro-spd-min').fill('');
       await doAlto('#otim-btn-calcular'); await parada(p);
       await dentro();

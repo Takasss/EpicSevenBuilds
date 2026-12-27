@@ -125,6 +125,10 @@ function personagem(h) {
   const extra = h.bonusStats || {};
   return {
     nome, id: String(h.id || h.ingameId || nome),
+    // no export do Fribbels o "aei" é artefato + exclusivo + imprint, já somados
+    ...(Object.keys(h).some(k => k.startsWith("aei") && Number(h[k])) ? { artefatoNoBonus: true } : {}),
+    // o extrator dá o grau; se está no personagem ou no time, só às vezes
+    ...(/^(D|C|B|A|S{1,3})$/.test(h.imprint?.grade) ? { imprint: { grau: h.imprint.grade, noTime: h.imprint.mode === "team", certo: h.imprint.mode === "self" } } : {}),
     bonus: {
       atk: soma(h, "bonusAtk", "aeiAtk"), hp: soma(h, "bonusHp", "aeiHp"), def: soma(h, "bonusDef", "aeiDef"),
       spd: soma(h, "bonusSpeed", "aeiSpeed"), chc: soma(h, "bonusCr", "aeiCr"), chd: soma(h, "bonusCd", "aeiCd"),
@@ -180,6 +184,11 @@ function converter(textoBruto) {
     (herois[h.nome] ||= { nome: h.nome, copias: [] }).copias.push(h);
     donos.porId.set(h.id, h);
     h.equipados.forEach(id => donos.porPeca.set(id, h));
+  }
+  // o extrator diz em cada artefato quem o usa
+  for (const a of Array.isArray(dados.artifacts) ? dados.artifacts : []) {
+    const h = donos.porId.get(idDoDono(a?.equippedById)), nivel = numero(a?.level);
+    if (h && /^ef\w{1,10}$/.test(a.code) && nivel !== null) h.artefato = { codigo: a.code, nivel: Math.max(0, Math.min(30, Math.trunc(nivel))) };
   }
   const lista = Array.isArray(dados) ? dados
     : ["items", "equipment", "itens", "gears", "data", "equipamentos"].map(k => dados[k]).find(Array.isArray) || [];

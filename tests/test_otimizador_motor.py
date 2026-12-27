@@ -556,6 +556,21 @@ class ServidorTests(unittest.TestCase):
         for retrato in d["retratos"].values():
             self.assertTrue(0 < retrato["x"] < 1)
 
+    def test_opcoes_levam_artefatos_e_imprints(self):
+        from e7 import e7_codex
+        if not e7_codex.artefatos() or not e7_codex.herois():
+            self.skipTest("o compêndio fica em cache/, fora do git")
+        d = self.cliente.get("/api/otimizador/opcoes").get_json()
+        artefatos = {a["codigo"]: a for a in d["artefatos"]}
+        self.assertGreater(len(artefatos), 200)
+        self.assertEqual(artefatos["efh05"]["base"], {"atk": 7, "hp": 63})
+        self.assertEqual(artefatos["efa34"]["base"], {"atk": 21, "hp": 32})
+        self.assertEqual(d["imprints"]["c1118"], ["chc", [["B", 6], ["A", 9], ["S", 12], ["SS", 15], ["SSS", 18]]])
+        for campo, graus in d["imprints"].values():
+            self.assertTrue(graus and all(v > 0 for _, v in graus), campo)
+        for a in artefatos.values():
+            self.assertTrue(a["nome"] and a["base"] and a["raridade"] >= 3, a)
+
     def test_busca_antiga_manda_recarregar_a_pagina(self):
         for idioma, trecho in (("pt", "Recarregue a página"), ("en", "Reload the page")):
             r = self.cliente.post(f"/api/otimizador/buscar?idioma={idioma}", json={"heroi": "Ran"})

@@ -51,6 +51,8 @@ const PONTUACOES = {
   dmgh: ["Dano que escala com Vida", "HP-scaling damage", "Dano (vida)", "Dmg (HP)"],
   dmgd: ["Dano que escala com Defesa", "Defense-scaling damage", "Dano (def.)", "Dmg (def)"],
 };
+// Só coluna da tabela: soma dos pontos das seis peças; a busca não procura por ela.
+const SCORE = ["Score: soma dos pontos das peças", "Score: sum of the gear scores", "Score", "Score"];
 // O que cada habilidade faz (campos s1, s2 e s3): [nome, inglês, curto, curto em inglês]
 const HABILIDADES = ["s1", "s2", "s3"];
 const EFEITOS = {
@@ -68,8 +70,8 @@ const SLOTS = {
 };
 const EM_PCT = new Set(["chc", "chd", "eff", "efr"]);
 const nomeDaHabilidade = (c, i) => { const e = EFEITOS[efeitoDaHabilidade(c)?.tipo] || EFEITOS.dano; return `${c.toUpperCase()} ${t(e[i], e[i + 1])}`; };
-const nomeAtributo = c => HABILIDADES.includes(c) ? nomeDaHabilidade(c, 0) : ATRIBUTOS[c] ? t(ATRIBUTOS[c][1], ATRIBUTOS[c][2]) : t(PONTUACOES[c][0], PONTUACOES[c][1]);
-const curtoAtributo = c => HABILIDADES.includes(c) ? nomeDaHabilidade(c, 2) : ATRIBUTOS[c] ? t(ATRIBUTOS[c][3], ATRIBUTOS[c][4]) : t(PONTUACOES[c][2], PONTUACOES[c][3]);
+const nomeAtributo = c => HABILIDADES.includes(c) ? nomeDaHabilidade(c, 0) : ATRIBUTOS[c] ? t(ATRIBUTOS[c][1], ATRIBUTOS[c][2]) : t(...(PONTUACOES[c] || SCORE).slice(0, 2));
+const curtoAtributo = c => HABILIDADES.includes(c) ? nomeDaHabilidade(c, 2) : ATRIBUTOS[c] ? t(ATRIBUTOS[c][3], ATRIBUTOS[c][4]) : t(...(PONTUACOES[c] || SCORE).slice(2));
 const nomeDoSlot = (s, plural) => t(SLOTS[s][plural ? 2 : 0], SLOTS[s][plural ? 3 : 1]);
 const nomeDoTipo = tipo => TIPOS[tipo] ? t(TIPOS[tipo][0], TIPOS[tipo][1]) : tipo;
 const nomeDoSet = chave => traduzirSet(chave, est.conjuntos.get(chave)?.nome);
@@ -91,7 +93,7 @@ const BONUS_ANTIGO = { atk: "bonus_atk", hp: "bonus_hp", def: "bonus_def", spd: 
 // Estado
 // ---------------------------------------------------------------------------
 const est = {
-  pronto: null, conjuntos: new Map(), opcoes: null, bases: null, icones: { conjuntos: {}, slots: {}, atributos: {} },
+  pronto: null, conjuntos: new Map(), artefatos: new Map(), opcoes: null, bases: null, icones: { conjuntos: {}, slots: {}, atributos: {} },
   itens: null, herois: null, soMemoria: false,
   exemplo: false,               // as peças são as inventadas: valem só nesta visita
   intocado: null,               // como estavam os campos de quem ainda não tem nada escolhido
@@ -138,6 +140,7 @@ async function carregarOtimizador() {
       est.bases = bases;
       if (icones) est.icones = icones;
       est.conjuntos = new Map(opcoes.conjuntos.map(c => [c.chave, c]));
+      est.artefatos = new Map((opcoes.artefatos || []).map(a => [a.codigo, a]));
       ligarEventos();
       montarCampos();
       porCampos({});
@@ -164,6 +167,8 @@ function redesenharIdioma() {
   const campos = lerCampos(), bonus = lerBonus(), editados = bonusEditados();
   montarCampos();
   montarCopias();
+  montarArtefatos(campos["otim-artefato"]);
+  montarImprint(campos["otim-imprint"]);
   montarProtegidos(campos["otim-proteger-herois"]);
   porCampos(campos);
   for (const [k] of BONUS) {
@@ -207,6 +212,8 @@ function montarCampos() {
 
   el("otim-gema-preservar").replaceChildren(...Object.keys(TIPOS).map(tipo => opcao(tipo, traduzirStat(tipo))));
   montarHabilidades();
+  montarArtefatos(el("otim-artefato").value);
+  montarImprint(el("otim-imprint").value);
 
   const conjuntos = [...est.conjuntos.values()].map(c => ({ ...c, rotulo: nomeDoSet(c.chave) })).sort((a, b) => a.rotulo.localeCompare(b.rotulo));
   for (const n of [1, 2, 3]) {
@@ -314,8 +321,8 @@ const CAMPOS_SIMPLES = ["otim-ordenar", "otim-conjunto-1", "otim-conjunto-2", "o
   "otim-check-travados", "otim-check-equipados", "otim-check-manter", "otim-check-reforjar", "otim-aprimoramento", "otim-proteger-herois", "otim-banidos",
   "otim-gemas", "otim-gema-tipo", "otim-gema-valor", "otim-gema-preservar", "otim-efeito-1", "otim-efeito-2", "otim-efeito-3",
   "otim-alvo-defesa", "otim-alvo-golpe", "otim-alvo-ataque", "otim-alvo-critico", "otim-alvo-quebrada", "otim-alvo-elemento", "otim-alvo-marcado",
-  "otim-melhores", ...Object.keys(ATRIBUTOS).map(c => "otim-prio-" + c)];
-const PADRAO = { "otim-ordenar": "dmg", "otim-check-travados": true, "otim-check-equipados": true, "otim-check-reforjar": true, "otim-aprimoramento": "15", "otim-melhores": "100",
+  "otim-artefato", "otim-artefato-nivel", "otim-imprint", "otim-melhores", ...Object.keys(ATRIBUTOS).map(c => "otim-prio-" + c)];
+const PADRAO = { "otim-artefato-nivel": "30", "otim-ordenar": "dmg", "otim-check-travados": true, "otim-check-equipados": true, "otim-check-reforjar": true, "otim-aprimoramento": "15", "otim-melhores": "100",
   "otim-gemas": "0", "otim-gema-tipo": "maior", "otim-gema-valor": "0.5", "otim-gema-preservar": ["speed"], "otim-alvo-defesa": "1250", "otim-alvo-golpe": "medio" };
 const camposDeFiltro = () => [...document.querySelectorAll("#painel-otimizador .otim-filtro-input")];
 
@@ -344,7 +351,66 @@ function porCampos(campos) {
   nomearHabilidades();
 }
 const lerBonus = () => Object.fromEntries(BONUS.map(([k]) => [k, Number(el("otim-bonus-" + k).value) || 0]));
-const bonusEditados = () => BONUS.map(b => b[0]).filter(k => el("otim-bonus-" + k).dataset.editado);
+const bonusEditados = () => [...BONUS.map(b => b[0]).filter(k => el("otim-bonus-" + k).dataset.editado), ...EXTRAS.filter(k => el("otim-" + k).dataset.editado)];
+
+// ---------------------------------------------------------------------------
+// Artefato e imprint: somam nos atributos, como no jogo. O efeito escrito do
+// artefato não entra, e do imprint só conta o que fica no próprio personagem.
+// ---------------------------------------------------------------------------
+const EXTRAS = ["artefato", "imprint"], CAMPOS_EXTRAS = ["otim-artefato", "otim-artefato-nivel", "otim-imprint"];
+/** ["atk_pct", 21] do grau escolhido. */
+function valorDoImprint(campos, heroi) {
+  const [campo, graus] = est.opcoes?.imprints?.[heroi?.codigo] || [];
+  const grau = graus?.find(g => g[0] === campos["otim-imprint"]);
+  return grau && [campo, grau[1]];
+}
+function montarImprint(guardar) {
+  const sel = el("otim-imprint"), [campo, graus] = est.opcoes?.imprints?.[est.heroi?.codigo] || [];
+  const atributo = campo?.replace("_pct", ""), pct = campo?.endsWith("_pct") || EM_PCT.has(atributo) ? "%" : "";
+  sel.replaceChildren(opcao("", t("Sem imprint", "No imprint")), ...(graus || []).map(([g, v]) => opcao(g, `${g}: +${num(v)}${pct} ${curtoAtributo(atributo)}`)));
+  sel.disabled = !graus;
+  sel.value = guardar || "";
+  if (sel.selectedIndex < 0) sel.value = "";
+}
+const nivelDoArtefato = v => Math.max(0, Math.min(30, Math.trunc(Number(v)) || 0));
+/** {atk: 208, hp: 182}: no jogo cada nível soma 40% do valor inicial (13 vezes no +30). */
+function statsDoArtefato(campos) {
+  const a = est.artefatos.get(campos["otim-artefato"]), nivel = nivelDoArtefato(campos["otim-artefato-nivel"] ?? PADRAO["otim-artefato-nivel"]);
+  return a ? Object.fromEntries(Object.entries(a.base).map(([k, v]) => [k, Math.round(v * (10 + 4 * nivel)) / 10])) : {};
+}
+function comExtras(bonus, campos, heroi) {
+  const soma = { ...bonus }, imprint = valorDoImprint(campos, heroi);
+  for (const [k, v] of [...Object.entries(statsDoArtefato(campos)), ...(imprint ? [imprint] : [])]) soma[k] = (Number(soma[k]) || 0) + v;
+  return soma;
+}
+/** Os que o personagem pode usar (os da classe dele e os comuns), dos mais raros para os outros. */
+function montarArtefatos(guardar) {
+  const sel = el("otim-artefato"), classe = est.heroi?.classe, nome = a => t(a.nome_pt || a.nome, a.nome);
+  const servem = [...est.artefatos.values()].filter(a => a.codigo === guardar || !classe || !a.classe || a.classe === "common" || a.classe === classe)
+    .sort((a, b) => nome(a).localeCompare(nome(b)));
+  sel.replaceChildren(opcao("", t("Sem artefato", "No artifact")), ...[5, 4, 3].flatMap(r => {
+    const grupo = document.createElement("optgroup"), desta = servem.filter(a => a.raridade === r);
+    grupo.label = `${r}★`;
+    grupo.append(...desta.map(a => opcao(a.codigo, nome(a))));
+    return desta.length ? [grupo] : [];
+  }));
+  sel.value = guardar || "";
+  if (sel.selectedIndex < 0) sel.value = "";
+}
+function mostrarArtefato() {
+  const a = est.artefatos.get(el("otim-artefato").value), img = el("otim-artefato-icone"), dica = el("otim-artefato-dica");
+  img.hidden = !a?.icone;
+  if (a?.icone && img.getAttribute("src") !== a.icone) img.src = a.icone;
+  el("otim-artefato-nivel").disabled = !a;
+  porTexto(dica, a ? Object.entries(statsDoArtefato(lerCampos())).map(([k, v]) => `+${num(v)} ${curtoAtributo(k)}`).join(" · ")
+    + (copiaAtual()?.artefatoNoBonus ? t(" · O arquivo já soma o artefato em “Bônus do herói”: assim ele conta duas vezes.", " · Your file already adds the artifact in “Hero bonuses”: this counts it twice.") : "") : "");
+  dica.hidden = !a;
+  const imprint = el("otim-imprint").value, copia = copiaAtual(), aviso = el("otim-imprint-dica"), doArquivo = !el("otim-imprint").dataset.editado;
+  porTexto(aviso, !imprint ? copia?.imprint?.noTime && doArquivo ? t("No arquivo o imprint está no time: não muda os atributos dele.", "In your file the imprint is set to the team: it doesn't change this hero's stats.") : ""
+    : copia?.artefatoNoBonus ? t("O arquivo já soma o imprint em “Bônus do herói”: assim ele conta duas vezes.", "Your file already adds the imprint in “Hero bonuses”: this counts it twice.")
+      : copia?.imprint && doArquivo && !copia.imprint.certo ? t("Se estiver no time, escolha “Sem imprint”.", "If it's set to the team, choose “No imprint”.") : "");
+  aviso.hidden = !aviso.textContent;
+}
 
 function copiaAtual() {
   const copias = est.herois?.[est.heroi?.nome]?.copias || [];
@@ -390,7 +456,12 @@ function escolhasDe(nome, copia) {
     // (quem limpou as peças e importou de novo), só quando algo foi mexido agora.
     if (copia && (!salvo || est.mexidosSemPecas.has(nome))) {
       const livre = ler(chaveDasEscolhas(nome));
-      if (livre) salvo = { ...(salvo || { bonus: livre.bonus }), campos: livre.campos, media: livre.media };
+      if (livre) {
+        const antes = salvo?.campos, trocou = EXTRAS.filter(k => livre.editados?.includes(k));
+        salvo = { ...(salvo || { bonus: livre.bonus }), campos: { ...livre.campos }, media: livre.media };
+        if (trocou.length) salvo.editados = [...new Set([...(salvo.editados || livre.editados), ...trocou])];
+        for (const id of CAMPOS_EXTRAS) if (!trocou.some(k => id.startsWith("otim-" + k))) salvo.campos[id] = antes?.[id];
+      }
     }
   } catch { /* registro ilegível: começa do padrão */ }
   const campos = { ...salvo?.campos };
@@ -411,6 +482,14 @@ function escolhasDe(nome, copia) {
     bonus[k] = manual ? gravado : doArquivo;
     if (manual) editados.push(k);
   }
+  // O artefato segue a mesma regra: o do arquivo, até a pessoa trocar.
+  if (salvo?.editados?.includes("artefato")) editados.push("artefato");
+  else {
+    campos["otim-artefato"] = copia?.artefato?.codigo || "";
+    campos["otim-artefato-nivel"] = String(copia?.artefato?.nivel ?? PADRAO["otim-artefato-nivel"]);
+  }
+  if (salvo?.editados?.includes("imprint")) editados.push("imprint");
+  else campos["otim-imprint"] = copia?.imprint && !copia.imprint.noTime ? copia.imprint.grau : "";
   // peça do exemplo só existe enquanto ele está aberto
   const excluidas = (salvo?.excluidos || []).filter(id => est.exemplo || !String(id).startsWith("exemplo-"));
   return { campos, bonus, editados, excluidas, media: salvo?.media, novo: !salvo };
@@ -422,6 +501,8 @@ function carregarEscolhas() {
   const copia = copiaAtual(), nome = est.heroi?.nome, e = escolhasDe(nome, copia);
   est.chave = nome ? chaveDasEscolhas(nome, copia) : "";
   montarHabilidades();
+  montarArtefatos(e.campos["otim-artefato"]);
+  montarImprint(e.campos["otim-imprint"]);
   montarProtegidos(e.campos["otim-proteger-herois"] || []);
   porCampos(e.campos);
   // a coluna que ordenava a tabela pode ser de uma habilidade que este não tem
@@ -432,6 +513,7 @@ function carregarEscolhas() {
     campo.value = e.bonus[k];
     if (e.editados.includes(k)) campo.dataset.editado = "1"; else delete campo.dataset.editado;
   }
+  for (const k of EXTRAS) if (e.editados.includes(k)) el("otim-" + k).dataset.editado = "1"; else delete el("otim-" + k).dataset.editado;
   est.daMedia = e.media;
   est.intocado = nome && e.novo ? JSON.stringify(escolhasNaTela()) : null;
   depoisDeCarregar();
@@ -449,6 +531,7 @@ function montarProtegidos(marcados) {
 /** Pedaços da tela que acompanham os campos (resumos, contadores, ícones). */
 function depoisDeCarregar() {
   document.querySelectorAll("#painel-otimizador .ot-multi").forEach(resumirMulti);
+  mostrarArtefato();
   const pecas = n => est.conjuntos.get(el("otim-conjunto-" + n).value)?.pecas || 0;
   // o terceiro conjunto só cabe quando os dois primeiros são de duas peças
   const terceiro = el("otim-conjunto-3");
@@ -499,7 +582,7 @@ const atuaisDe = (copia, copias) => copia && (copia.equipados?.length || copias.
 function pedidoDe({ heroi, copia, campos, bonus, excluidas }, itens, herois) {
   const c = id => campos[id] ?? PADRAO[id], lista = id => [].concat(c(id) || []), ordenar = c("otim-ordenar");
   return {
-    base: est.bases?.[heroi.codigo] || null, conjuntos: est.opcoes.conjuntos, bonus, itens, heroi: heroi.nome,
+    base: est.bases?.[heroi.codigo] || null, conjuntos: est.opcoes.conjuntos, bonus: comExtras(bonus, campos, heroi), itens, heroi: heroi.nome,
     atuais: atuaisDe(copia, herois?.[heroi.nome]?.copias || []), filtros: filtrosDe(campos, heroi),
     ordenar: HABILIDADES.includes(ordenar) && !camposDeHabilidade(heroi).includes(ordenar) ? PADRAO["otim-ordenar"] : ordenar,
     exigidos: [1, 2, 3].map(n => c("otim-conjunto-" + n)).filter(Boolean), banidos: lista("otim-banidos"),
@@ -1155,7 +1238,9 @@ function mostrarDetalhes() {
 // ---------------------------------------------------------------------------
 // Tabela: só as linhas à vista existem na página
 // ---------------------------------------------------------------------------
-const camposDaTabela = () => [...Object.keys(ATRIBUTOS), ...camposDeHabilidade(est.heroi), ...Object.keys(PONTUACOES)];
+// Fora da tabela a pedido do Taka (27/12/2026); seguem em "Melhor em", nos filtros e no quadro de atributos.
+const SEM_COLUNA = ["cp", "hpps", "ehpps", "dmg"];
+const camposDaTabela = () => [...Object.keys(ATRIBUTOS), "score", ...camposDeHabilidade(est.heroi), ...Object.keys(PONTUACOES).filter(c => !SEM_COLUNA.includes(c))];
 const passa = (stats, filtro) => Object.entries(filtro).every(([c, f]) => (f.min === null || stats[c] >= f.min) && (f.max === null || stats[c] <= f.max));
 
 /** Refaz o que está à vista: tira o que não passa, põe na ordem e escolhe a primeira. */
@@ -1184,7 +1269,7 @@ function arrumarLista() {
 const alturaDaLinha = () => estreita.matches ? 36 : 26;
 function colunas() {
   const campos = camposDaTabela();
-  return estreita.matches ? [est.ordem.campo, ...campos.filter(c => c !== est.ordem.campo)] : campos;
+  return estreita.matches && campos.includes(est.ordem.campo) ? [est.ordem.campo, ...campos.filter(c => c !== est.ordem.campo)] : campos;
 }
 /** "◆2": quantas peças da build precisam de gema. */
 function marcaDeGemas(itens) {
@@ -1198,7 +1283,11 @@ function desenharTabela() {
   area.hidden = !temAlgo || !est.itens?.length;
   if (area.hidden) { porHtml(el("otim-linhas"), ""); return; }
   const cols = colunas(), { campo, desc } = est.ordem;
-  porHtml(el("otim-cabeca"), `<tr><th scope="col">#</th><th scope="col">${esc(t("Conj.", "Sets"))}</th>${cols.map(c => {
+  // sem coluna para a ordem da busca, o "#" é quem mostra e devolve essa ordem
+  const daBusca = est.busca?.m.ordenar || el("otim-ordenar").value, dica = esc(t("Ordenar por ", "Sort by ") + nomeAtributo(daBusca));
+  const posicao = !SEM_COLUNA.includes(daBusca) ? `<th scope="col">#</th>`
+    : `<th scope="col"${daBusca === campo ? ` class="ordem" aria-sort="${desc ? "descending" : "ascending"}"` : ""}><button type="button" data-campo="${daBusca}" title="${dica}" aria-label="${dica}">#</button></th>`;
+  porHtml(el("otim-cabeca"), `<tr>${posicao}<th scope="col">${esc(t("Conj.", "Sets"))}</th>${cols.map(c => {
     const nome = esc(nomeAtributo(c)), dentro = ATRIBUTOS[c] && iconeAtributo(ATRIBUTOS[c][0]) || esc(HABILIDADES.includes(c) ? c.toUpperCase() : curtoAtributo(c));
     return `<th scope="col"${c === campo ? ` class="ordem" aria-sort="${desc ? "descending" : "ascending"}"` : ""}><button type="button" data-campo="${c}" title="${nome}" aria-label="${nome}">${dentro}</button></th>`;
   }).join("")}</tr>${atual ? `<tr class="ot-atual otim-linha-atual"><td>${esc(t("Atual", "Now"))}</td><td>${atual.stats.conjuntos.map(iconeSet).join("")}</td>${cols.map(c => `<td>${num(atual.stats[c])}</td>`).join("")}</tr>` : ""}`);
@@ -1219,12 +1308,13 @@ function desenharLinhas() {
   // a altura vem do limite no CSS: antes da primeira linha a área ainda está baixa
   const altura = parseFloat(getComputedStyle(area).maxHeight) || 500;
   const de = primeiraLinha = inicioDaJanela(), ate = Math.min(total, de + Math.ceil(altura / h) + BLOCO + 10);
-  const cols = colunas(), largura = cols.length + 2;
+  const cols = colunas(), largura = cols.length + 2, daBusca = est.busca?.m.ordenar;
+  const dica = s => SEM_COLUNA.includes(daBusca) ? ` title="${esc(nomeAtributo(daBusca))}: ${num(s[daBusca])}"` : "";
   const vao = (n, lugar) => n > 0 ? `<tr class="ot-vao" aria-hidden="true"><td colspan="${largura}" style="height:${n * h}px" data-vao="${lugar}"></td></tr>` : "";
   let html = vao(de, "antes");
   for (let i = de; i < ate; i++) {
     const { stats, itens } = est.visiveis[i], eu = est.escolhida?.build === est.visiveis[i];
-    html += `<tr class="otim-linha-build${eu ? " escolhida" : ""}" data-i="${i}" aria-selected="${eu}"><td>${i + 1}</td><td>${stats.conjuntos.map(iconeSet).join("")}${marcaDeGemas(itens)}</td>`;
+    html += `<tr class="otim-linha-build${eu ? " escolhida" : ""}" data-i="${i}" aria-selected="${eu}"><td${dica(stats)}>${i + 1}</td><td>${stats.conjuntos.map(iconeSet).join("")}${marcaDeGemas(itens)}</td>`;
     for (const c of cols) html += `<td${corDaCelula(c, stats[c])}>${num(stats[c])}</td>`;
     html += "</tr>";
   }
@@ -1934,6 +2024,8 @@ function ligarEventos() {
     } else if (alvo.id === "otim-copia") mudouCopia();
     else if (alvo.id !== "otim-heroi-busca") {
       if (alvo.matches(".otim-filtro-input, .ot-conjunto select")) metasDaPessoa();
+      if (alvo.matches("#otim-artefato, #otim-artefato-nivel")) el("otim-artefato").dataset.editado = "1";
+      if (alvo.id === "otim-imprint") alvo.dataset.editado = "1";
       mudouAlgo();
     }
   });
@@ -1990,7 +2082,7 @@ function ligarEventos() {
     [1, 2, 3].forEach(n => { el("otim-conjunto-" + n).value = ""; });
     el("otim-ordenar").value = PADRAO["otim-ordenar"];
   });
-  limpar("otim-btn-limpar", () => { porCampos({}); est.excluidas.clear(); est.filtro = null; if (est.lista.length) arrumarLista(); mostrarBotoes(); });
+  limpar("otim-btn-limpar", () => { const c = lerCampos(); porCampos(Object.fromEntries(CAMPOS_EXTRAS.map(id => [id, c[id]]))); est.excluidas.clear(); est.filtro = null; if (est.lista.length) arrumarLista(); mostrarBotoes(); });
   el("otim-excluidas").addEventListener("click", () => { est.excluidas.clear(); if (est.lista.length) arrumarLista(); mudouAlgo(); });
 
   el("otim-btn-calcular").addEventListener("click", buscar);

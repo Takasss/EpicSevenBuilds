@@ -349,8 +349,10 @@ function vetorDaPeca(base, valores) {
 /** Atributos, métricas e conjuntos fechados de uma lista de peças. */
 function statsDaBuild(ctx, itens, reforjar) {
   const soma = Float64Array.from(ctx.basev), cont = new Int32Array(ctx.ns);
+  let score = 0;
   for (const item of itens) {
     const v = item && vetorDaPeca(ctx.base, valoresDaPeca(item, reforjar));
+    if (item) score += Math.round(pontosDaPeca(item, reforjar));   // arredondado por peça: bate com a soma dos cartões
     if (!v) continue;
     for (let t = 0; t < 8; t++) soma[t] += v[t];
     const s = ctx.indice.get(item.set);
@@ -369,7 +371,7 @@ function statsDaBuild(ctx, itens, reforjar) {
   for (let t = 0; t < 8; t++) soma[t] *= ctx.mult[t];
   const p = ctx.penetracao;
   const m = metricas(soma, dano, p >= 0 && cont[p] >= ctx.setn[p], new Float64Array(NM), ctx.hab);
-  const saida = { conjuntos: ativos, contagem };
+  const saida = { conjuntos: ativos, contagem, score };
   STATS.forEach((s, t) => { saida[s] = Math.floor(soma[t] + EPS); });
   METRICAS.forEach((k, i) => { saida[k] = m[i]; });
   return saida;
