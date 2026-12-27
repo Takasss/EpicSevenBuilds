@@ -178,13 +178,14 @@ const pausa = ms => new Promise(resolve=>setTimeout(resolve,ms));
       assert.equal(await p.locator('.samuh-principal strong').last().textContent(),ultimoPrincipal(copias[0]));
     });
     await test('build incompleta exibe o slot ausente; personagem sem build continua acessível',async p=>{
-      // Os slots sem peça saem do arquivo; a Conqueror Lilias precisa ter ao
-      // menos um para o caminho de build incompleta ser exercitado.
-      const copia=heroiDoArquivo('Conqueror Lilias').copias[0];
+      // O personagem sai do próprio arquivo: em 27/12/2026 a Conqueror Lilias,
+      // que era fixa aqui, apareceu com a build completa.
+      const heroi=Object.values(snapshot.personagens).find(h=>h.copias[0].pecas.length>0&&h.copias[0].pecas.length<6);
+      assert(heroi,'o arquivo precisa de um personagem com build incompleta na primeira cópia');
+      const nome=heroi.nome,copia=heroi.copias[0];
       const nomesSlot={Weapon:'Arma',Helm:'Elmo',Armor:'Armadura',Necklace:'Colar',Ring:'Anel',Boot:'Botas'};
       const ausentes=slotsOrdem.filter(slot=>!copia.pecas.some(peca=>peca.slot===slot));
-      assert(ausentes.length>0&&ausentes.length<6,'Conqueror Lilias deveria ter build incompleta no arquivo');
-      await open(p,'#samuh/Conqueror%20Lilias');await detail(p,'Conqueror Lilias');await lista(p);
+      await open(p,'#samuh/'+encodeURIComponent(nome));await detail(p,nome);await lista(p);
       assert.equal(await p.locator('.samuh-peca-ausente').count(),ausentes.length);
       assert.equal(await p.locator('.samuh-slot-vazio').count(),ausentes.length);
       assert.deepEqual(await p.locator('.samuh-peca-ausente h4').allTextContents(),ausentes.map(slot=>nomesSlot[slot]));
