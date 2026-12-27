@@ -185,6 +185,57 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
       await escolher(p, 'Achates');
       assert.equal(await campo.inputValue(), '');
     });
+    test('filtro de pontuação mostra em cinza a conta dos atributos ao lado, sem filtrar', async p => {
+      await comRan(p);
+      await p.locator('#otim-btn-limpar').click();
+      const cinza = c => p.locator('#filtro-' + c).getAttribute('placeholder'), por = (c, v) => p.locator('#filtro-' + c).fill(v);
+      assert.equal(await cinza('ehp-min'), ' ');
+      await por('def-min', '1400'); await por('hp-min', '14000');
+      assert.equal(await cinza('ehp-min'), '79333');   // o mesmo número do Fribbels
+      assert.equal(await cinza('ehpps-min'), ' ');
+      assert.equal(await cinza('ehp-max'), ' ');
+      await por('spd-min', '300');
+      assert.equal(await cinza('hpps-min'), '4200');
+      assert.equal(await cinza('ehpps-min'), '23799');
+      assert.equal(await p.locator('#filtro-ehp-min').inputValue(), '');
+      assert.equal(await p.locator('#otim-qtd-metricas').textContent(), '');
+      await por('atk-min', '2000'); await por('chd-min', '300');
+      assert.equal(await cinza('mcdmg-min'), '6000');
+      await por('atk-max', '3000'); await por('chd-max', '300');
+      assert.equal(await cinza('mcdmg-max'), ' ');
+      await por('hp-min', '');
+      assert.equal(await cinza('ehp-min'), ' ');
+      await por('hp-min', '14000'); await p.locator('#otim-btn-limpar').click();
+      assert.equal(await cinza('ehp-min'), ' ');
+    });
+    test('exclusivo: a porcentagem do arquivo entra na conta, a troca da pessoa fica, e quem não tem fica travado', async p => {
+      const c = conta(['ran-1', 'achates-1'], 0);
+      Object.assign(c.heroes[0], {aeiAtk:0, finalAtkMultiplier:0});
+      await abrir(p);
+      const [nome, campo, minimo] = await p.evaluate(async () => { const d = await (await fetch('/api/otimizador/opcoes')).json(); const h = window.herois.find(h => d.exclusivos[h.codigo]?.[0] === 'spd'); return [h.nome, ...d.exclusivos[h.codigo]]; });
+      c.heroes[0].name = nome;
+      c.exclusiveEquipment = [{equippedById:'ran-1', stats:[{type:'x', value:minimo + 1}]}, {equippedById:'outro', stats:[{value:9}]}, {equippedById:'achates-1', stats:[]}, null];
+      await importar(p, c); await escolher(p, nome);
+      const sel = p.locator('#otim-exclusivo'), atributo = campo.replace('_pct', '');
+      const valor = () => p.evaluate(c => Number(document.querySelector('.otim-linha-atual').cells[[...document.querySelectorAll('#otim-cabeca tr:first-child th')].findIndex(th => th.querySelector(`[data-campo="${c}"]`))].textContent.replace(/\D/g, '')), atributo);
+      assert.equal(await sel.inputValue(), String(minimo + 1));
+      assert.equal(await sel.locator('option').count(), minimo + 2);
+      const com = await valor();
+      await sel.selectOption('');
+      for (let i = 0; i < 40 && await valor() === com; i++) await p.waitForTimeout(50);
+      const sem = await valor();
+      assert(com > sem);
+      assert.equal(com - sem, minimo + 1);
+      await sel.selectOption(String(minimo * 2));
+      await p.waitForTimeout(400);
+      await p.reload(); await p.waitForFunction(() => window.herois?.length > 0 && document.querySelector('#painel-otimizador').getAttribute('aria-busy') === 'false');
+      await escolher(p, nome);
+      assert.equal(await sel.inputValue(), String(minimo * 2), 'a troca da pessoa fica');
+      const semNenhum = await p.evaluate(async () => { const d = await (await fetch('/api/otimizador/opcoes')).json(); return window.herois.find(h => h.codigo && !d.exclusivos[h.codigo]).nome; });
+      await escolher(p, semNenhum);
+      assert(await sel.isDisabled());
+      assert.match(await sel.locator('option:checked').textContent(), /Não tem/);
+    });
     test('imprint: o grau do arquivo entra, o do time não, e a troca da pessoa fica', async p => {
       const c = conta(['ran-1', 'ran-2', 'achates-1'], 0);
       Object.assign(c.heroes[0], {aeiAtk:0, finalAtkMultiplier:0, imprint:{grade:'SSS', mode:null}});

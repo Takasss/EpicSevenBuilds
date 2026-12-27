@@ -190,6 +190,11 @@ function converter(textoBruto) {
     const h = donos.porId.get(idDoDono(a?.equippedById)), nivel = numero(a?.level);
     if (h && /^ef\w{1,10}$/.test(a.code) && nivel !== null) h.artefato = { codigo: a.code, nivel: Math.max(0, Math.min(30, Math.trunc(nivel))) };
   }
+  // e o valor sorteado do exclusivo de cada um; o tipo é sempre o mesmo por personagem
+  for (const x of Array.isArray(dados.exclusiveEquipment) ? dados.exclusiveEquipment : []) {
+    const h = donos.porId.get(idDoDono(x?.equippedById)), valor = x?.stats?.length === 1 ? numero(x.stats[0]?.value) : null;
+    if (h && valor > 0) h.exclusivo = Math.round(valor);
+  }
   const lista = Array.isArray(dados) ? dados
     : ["items", "equipment", "itens", "gears", "data", "equipamentos"].map(k => dados[k]).find(Array.isArray) || [];
   const itens = lista.map((x, i) => peca(x, i, donos)).filter(Boolean);
