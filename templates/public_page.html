@@ -55,7 +55,7 @@ window.urlDaRota = function (rota) {
 <meta property="og:description" content="Estatísticas, builds recomendadas, dados de RTA e explorador de meta para Epic Seven.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="/static/public.css?v=20261227-artefato1">
+<link rel="stylesheet" href="/static/public.css?v=20261227-artefato2">
 <!-- Estes quatro vestem aba que nasce escondida: medi quantas das regras de
      cada um pegam em algo da tela inicial e deu 3,5% (builds), 2,6% (samuh),
      0,7% (arena) e 0% (optimizer) — mas os 107 KB somados seguravam a primeira
@@ -69,7 +69,7 @@ window.urlDaRota = function (rota) {
 <link rel="stylesheet" href="/static/builds.css?v=20261210-jogo1" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/samuh.css?v=20261207-dica3" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/samuh-equipment.css?v=20261108-atributos1" media="print" data-css-adiado>
-<link rel="stylesheet" href="/static/optimizer.css?v=20261227-artefato1" media="print" data-css-adiado>
+<link rel="stylesheet" href="/static/optimizer.css?v=20261227-artefato2" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/arena.css?v=20261022-arte1" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/home.css?v=20261214-rodada1">
 <link rel="stylesheet" href="/static/pve.css?v=20261102-pve9">
@@ -1338,10 +1338,12 @@ window.urlDaRota = function (rota) {
           <span class="ot-rotulo" id="ot-r-proteger" data-en="Protect gear of">Proteger peças de</span>
           <select id="otim-proteger-herois" multiple hidden aria-hidden="true" tabindex="-1"></select>
           <div class="ot-multi" data-para="otim-proteger-herois" data-rotulo="ot-r-proteger" data-busca></div>
-          <label class="ot-rotulo" for="otim-artefato" data-en="Artifact">Artefato</label>
+          <label class="ot-rotulo" id="ot-r-artefato" for="otim-artefato-busca" data-en="Artifact">Artefato</label>
           <div class="ot-artefato">
             <img id="otim-artefato-icone" alt="" width="28" height="28" data-ao-falhar="remover" hidden>
-            <select id="otim-artefato"></select>
+            <input type="text" id="otim-artefato-busca" placeholder="Digite o artefato" data-en="Type an artifact" data-en-alvo="placeholder" role="combobox" aria-expanded="false" aria-controls="otim-artefato-lista" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+            <div id="otim-artefato-lista" class="ot-lista oculto" role="listbox" aria-labelledby="ot-r-artefato"></div>
+            <select id="otim-artefato" hidden aria-hidden="true" tabindex="-1"></select>
             <input type="number" id="otim-artefato-nivel" min="0" max="30" step="1" value="30" inputmode="numeric" title="Nível do artefato (0 a 30)" aria-label="Nível do artefato" data-en="Artifact level (0 to 30)" data-en-alvo="titulo">
             <p class="ot-artefato-dica" id="otim-artefato-dica" hidden></p>
           </div>
@@ -1878,7 +1880,7 @@ window.urlDaRota = function (rota) {
 <script src="/static/samuh-equipment.js?v=20261108-atributos1" defer></script>
 <script src="/static/builds.js?v=20261212-revisao1" defer></script>
 <script src="/static/arena.js?v=20261218-destaque2" defer></script>
-<script src="/static/public.js?v=20261227-artefato1" defer></script>
+<script src="/static/public.js?v=20261227-artefato2" defer></script>
 <script src="/static/pve.js?v=20261126-fenda1" defer></script>
 <script src="/static/home.js?v=20261223-bugs1" defer></script>
 <!-- Partes do public.js: cada aba pede a sua ao abrir (garantirParte). -->
@@ -1890,8 +1892,8 @@ window.urlDaRota = function (rota) {
   <script data-parte="tiermaker" src="/static/public-tiermaker.js?v=20261223-bugs1"></script>
 </template>
 <template id="ferramentas-scripts">
-  <script src="/static/otimizador-motor.js?v=20261227-artefato1"></script>
-  <script src="/static/otimizador.js?v=20261227-artefato1"></script>
+  <script src="/static/otimizador-motor.js?v=20261227-artefato2"></script>
+  <script src="/static/otimizador.js?v=20261227-artefato2"></script>
   <script src="/static/tools.js?v=20261223-otimizador1"></script>
 </template>
 </body>

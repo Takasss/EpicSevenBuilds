@@ -131,11 +131,14 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
       assert.equal(await p.locator('#otim-artefato').inputValue(), um.codigo);
       const com = await agora();
       assert.equal(await p.locator('#otim-artefato-icone').isVisible(), true);
-      await p.locator('#otim-artefato').selectOption('');
+      await p.locator('#otim-artefato-busca').fill('');
+      await p.locator('#otim-artefato-busca').press('Enter');
       await mudou(com[0]);
       const sem = await agora();
       assert(Math.abs(com[0] - sem[0] - um.base.atk * 13) <= 1 && Math.abs(com[1] - sem[1] - um.base.hp * 13) <= 1, `${com} ${sem}`);
-      await p.locator('#otim-artefato').selectOption(dois.codigo);
+      await p.locator('#otim-artefato-busca').fill(dois.nome);   // o nome em inglês também acha
+      await p.locator('#otim-artefato-busca').press('Enter');
+      assert.equal(await p.locator('#otim-artefato-busca').inputValue(), dois.nome_pt || dois.nome);
       await p.locator('#otim-artefato-nivel').fill('9');
       await mudou(sem[0]); await p.waitForTimeout(300);
       assert(Math.abs((await agora())[0] - sem[0] - dois.base.atk * 4.6) <= 1);
@@ -154,6 +157,33 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
       await escolher(p, 'Achates');
       assert.equal(await p.locator('#otim-artefato').inputValue(), '');
       assert.equal(await p.locator(`#otim-artefato option[value="${um.codigo}"]`).count(), 0);
+    });
+    test('campo do artefato: digitar filtra, setas e clique escolhem, texto pela metade volta ao que valia', async p => {
+      await comRan(p, conta(undefined, 0));
+      const campo = p.locator('#otim-artefato-busca'), itens = p.locator('#otim-artefato-lista .ot-lista-item'), valor = () => p.locator('#otim-artefato').inputValue();
+      await campo.click();
+      const todos = await itens.count();
+      assert(todos > 30 && /Sem artefato/.test(await itens.first().textContent()));
+      await campo.pressSequentially('rosa');
+      assert(await itens.count() < todos && await itens.count() > 0);
+      assert((await itens.allTextContents()).every(x => /rosa|rose|rosa/i.test(x)));
+      await campo.press('ArrowDown'); await campo.press('Enter');
+      const primeiro = await valor(), nome = await campo.inputValue();
+      assert(primeiro && nome);
+      assert(await p.locator('#otim-artefato-lista').isHidden());
+      await campo.fill('zzz');
+      assert.match(await p.locator('#otim-artefato-lista').textContent(), /Nenhum artefato desta classe/);
+      await campo.press('Tab');
+      assert.equal(await campo.inputValue(), nome);
+      assert.equal(await valor(), primeiro);
+      await campo.click(); await campo.fill('ros'); await campo.press('Escape');
+      assert.equal(await campo.inputValue(), nome);
+      await campo.press('Tab'); await campo.click();
+      await clicar(p, itens.first());
+      assert.equal(await valor(), '');
+      assert.equal(await campo.inputValue(), '');
+      await escolher(p, 'Achates');
+      assert.equal(await campo.inputValue(), '');
     });
     test('imprint: o grau do arquivo entra, o do time não, e a troca da pessoa fica', async p => {
       const c = conta(['ran-1', 'ran-2', 'achates-1'], 0);
@@ -178,7 +208,8 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
     test('artefato: arquivo do Fribbels já o soma nos bônus, e a tela avisa ao escolher outro', async p => {
       await comRan(p);
       assert.equal(await p.locator('#otim-artefato').inputValue(), '');
-      await p.locator('#otim-artefato').selectOption({index:1});
+      await p.locator('#otim-artefato-busca').click();
+      await p.locator('#otim-artefato-lista .ot-lista-item').nth(1).click();
       await p.waitForFunction(() => /conta duas vezes/.test(document.querySelector('#otim-artefato-dica').textContent));
       await p.locator('#otim-copia').selectOption('ran-2');
       assert.equal(await p.locator('#otim-artefato').inputValue(), '');

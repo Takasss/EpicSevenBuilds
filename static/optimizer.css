@@ -288,9 +288,11 @@
 .ot-dialogo-topo { display: flex; align-items: center; justify-content: space-between; }
 #painel-otimizador .ot-dialogo-topo h3 { margin: 0; font-size: 17px; }
 #painel-otimizador .ot-fechar { width: 32px; height: 32px; padding: 0; border: 0; background: none; font-size: 15px; }
-.ot-artefato { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.ot-artefato { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .ot-artefato img { flex: none; border-radius: 5px; }
-#painel-otimizador .ot-artefato select { flex: 1 1 100px; min-width: 0; width: auto; }
+#painel-otimizador #otim-artefato-busca { flex: 1 1 100px; min-width: 0; width: auto; height: 30px; padding: 0 9px; text-align: left; font-weight: 600; text-overflow: ellipsis; }
+#otim-artefato-lista { top: 36px; }
+#otim-artefato-lista .ot-lista-item img { border-radius: 6px; }
 .ot-artefato .ot-artefato-dica { flex: 1 1 70px; margin: 0; }
 #painel-otimizador .ot-artefato input { flex: none; width: 46px; height: 28px; padding: 0 4px; text-align: center; }
 .ot-artefato-dica { margin: 4px 0 0; font-size: 11px; line-height: 1.35; color: var(--i3); }
@@ -465,6 +467,8 @@
   .ot-lado > div + div { margin-top: 14px; }
   #painel-otimizador .ot-bonus input, #painel-otimizador .ot-artefato input { height: 38px; }
   .ot-artefato .ot-artefato-dica { flex-basis: 100%; }
+  #painel-otimizador #otim-artefato-busca { height: 42px; }
+  #otim-artefato-lista { top: 46px; }
   .ot-salva { grid-template-columns: 42px minmax(0, 1fr); }
   .ot-salva button { width: 100%; }
   .ot-varios-por { grid-template-columns: minmax(0, 1fr) auto; }
