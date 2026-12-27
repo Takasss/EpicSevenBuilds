@@ -8,6 +8,16 @@ from .extractor_capture import Npcap
 from .extractor_remote import RemoteDecoder, WaitingForLogin, TemporaryServerError
 
 
+OPEN_STORAGE = ("Conta lida. Agora abra o Repositório no jogo para incluir as peças guardadas, "
+                "ou clique em Verificar e gerar para salvar sem elas.")
+
+
+def storage_missing(export):
+    """O servidor leu a conta, mas as peças do Repositório ainda não passaram."""
+    storage = export.get("coverage", {}).get("storage") if isinstance(export, dict) else None
+    return isinstance(storage, dict) and storage.get("status") == "missing"
+
+
 class CaptureSession:
     def __init__(self, stop, cancel, check, events, remote=None):
         self.stop, self.cancel, self.check, self.events = stop, cancel, check, events
@@ -16,6 +26,9 @@ class CaptureSession:
         self.retry_at = 0
         self.retry_pending = False
         self.detected = None
+        self.partial = None        # conta completa, ainda sem o Repositório
+        self.finishing = False     # a pessoa pediu para gerar com o que houver
+        self.failures = 0
         self.last_size = -1
         self.last_probe = 0
         self.stats = {}
@@ -32,8 +45,15 @@ class CaptureSession:
 
     def accept_future(self):
         try:
-            self.detected = self.future.result()
+            export = self.future.result()
             self.retry_pending = False
+            self.failures = 0
+            if storage_missing(export) and not self.finishing:
+                self.partial = export
+                self.last_wait = OPEN_STORAGE
+                self.events.put(("waiting", OPEN_STORAGE))
+            else:
+                self.detected = export
         except WaitingForLogin as exc:
             self.last_wait = str(exc)
             self.retry_pending = False
@@ -43,8 +63,21 @@ class CaptureSession:
             self.retry_pending = True
             self.retry_at = time.monotonic() + exc.retry_after
             self.events.put(("waiting", self.last_wait))
+            self.give_up_on_storage()
+        except Exception:
+            # Com a conta já lida, uma falha ao buscar o Repositório não a perde.
+            if self.partial is None:
+                raise
+            self.retry_pending = False
+            self.events.put(("waiting", OPEN_STORAGE))
+            self.give_up_on_storage()
         finally:
             self.future = None
+
+    def give_up_on_storage(self):
+        self.failures += 1
+        if self.partial is not None and self.finishing and self.failures >= 3:
+            self.detected = self.partial
 
     def tick(self, blocks):
         if self.cancel.is_set():
@@ -64,7 +97,15 @@ class CaptureSession:
             return
         if manual:
             self.check.clear()
-        if manual or self.retry_pending or (changed and blocks.byte_count >= 16000):
+            if self.partial is not None:
+                self.finishing = True
+                if not changed:
+                    self.detected = self.partial
+                    self.stop.set()
+                    return
+        # Depois da conta lida, conversa miúda do jogo não vale um novo envio.
+        enough = blocks.byte_count >= 16000 if self.partial is None else blocks.byte_count >= self.last_size + 2000
+        if manual or self.finishing or self.retry_pending or (changed and enough):
             if not blocks.byte_count:
                 self.events.put(("waiting", "Nenhum dado do jogo recebido. Reabra o jogo e entre no saguão."))
                 return
@@ -72,7 +113,8 @@ class CaptureSession:
             # buffers. At most one job exists, regardless of click/packet rate.
             snapshot = blocks.blocks()
             self.last_size, self.last_probe = blocks.byte_count, now
-            self.events.put(("checking",))
+            self.events.put(("checking",) if self.partial is None else
+                            ("checking", "Procurando as peças do Repositório; a captura continua ativa..."))
             self.future = self.pool.submit(self.remote.decode, snapshot)
 
     def diagnostic(self, outcome, detail=""):
@@ -113,6 +155,11 @@ class CaptureSession:
                     self.detected = self.remote.decode(blocks.blocks())
                 except (WaitingForLogin, TemporaryServerError) as exc:
                     self.last_wait = str(exc)
+                except Exception:
+                    if self.partial is None:
+                        raise
+            if self.detected is None:
+                self.detected = self.partial   # sem o Repositório, com o aviso no arquivo
             if self.detected is None:
                 loss = " Houve perda de pacotes; reinicie a captura." if self.stats.get("droppedPackets") else ""
                 raise RuntimeError(f"Tempo de captura esgotado. {self.last_wait}{loss}")

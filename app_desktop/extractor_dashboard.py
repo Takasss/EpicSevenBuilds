@@ -144,7 +144,7 @@ class ExtractorDashboard(ExtractorWindow):
         self.stage.pack(side="left")
         label(over, "CAPTURA + ENVIO", 8, DIM).pack(side="right")
         label(content, "Abra o jogo. O resto é automático.", 17, weight="bold").pack(anchor="w", pady=(11, 5))
-        self.capture_caption = label(content, "Inicie a captura e reabra o Epic Seven até o saguão.", 10, MUTED)
+        self.capture_caption = label(content, "Inicie a captura, reabra o Epic Seven e abra o Repositório.", 10, MUTED)
         self.capture_caption.pack(anchor="w")
         commands = tk.Frame(content, bg=PANEL)
         commands.pack(fill="x", pady=(15, 10))
@@ -164,7 +164,7 @@ class ExtractorDashboard(ExtractorWindow):
         guide.grid(row=0, column=1, sticky="nsew")
         label(guide, "Três passos. Um arquivo.", 11, weight="bold").pack(anchor="w", pady=(0, 9))
         for index, title, desc in [(1, "Inicie a captura", "O extrator aguarda o login."),
-                                   (2, "Reabra o Epic Seven", "Entre na conta que quer extrair."),
+                                   (2, "Reabra o Epic Seven", "Entre na conta e abra o Repositório."),
                                    (3, "Seu JSON está pronto", "Abra a pasta e use no seu site.")]:
             row = tk.Frame(guide, bg=PANEL)
             row.pack(fill="x", pady=4)

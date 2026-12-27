@@ -155,7 +155,7 @@ class ExtractorWindow:
         if not self.busy or self.cancel.is_set() or self.operation != "capture":
             return
         self.finish_button.configure(state="disabled")
-        self.status.set("Verificando o login; a captura continua ativa...")
+        self.status.set("Verificando; a captura continua ativa...")
         self.check.set()
 
     def abort(self):
@@ -200,7 +200,11 @@ class ExtractorWindow:
         self.result.insert("end", "\n".join(lines))
         self.result.configure(state="disabled")
         self.open_button.configure(state="normal")
-        self.status.set("Arquivo da conta gerado.")
+        storage = export["coverage"].get("storage") or {}
+        self.status.set("Arquivo gerado sem as peças do Repositório. Para incluí-las, capture de novo e abra o Repositório."
+                        if storage.get("status") == "missing" else
+                        f"Arquivo gerado, com {storage['equipment']} peças do Repositório."
+                        if storage.get("equipment") else "Arquivo da conta gerado.")
 
     def poll(self):
         while not self.events.empty():
@@ -221,7 +225,7 @@ class ExtractorWindow:
                     self.counter.set(self.counter.get() + f" · {stats['droppedPackets']} perdidos")
             elif event[0] in ("waiting", "checking"):
                 if not self.cancel.is_set():
-                    self.status.set(event[1] if event[0] == "waiting" else "Verificando o login; a captura continua ativa...")
+                    self.status.set(event[1] if len(event) > 1 else "Verificando o login; a captura continua ativa...")
                     self.finish_button.configure(state="normal" if event[0] == "waiting" else "disabled")
             elif event[0] == "decoding":
                 self.status.set("Salvando o JSON recebido do servidor...")
