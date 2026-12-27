@@ -26,7 +26,9 @@ QUICK_START = """EPICSEVENBUILDS - EXTRATOR DE CONTA (WINDOWS 64 BITS)
 1. Extraia todos os arquivos do ZIP para uma pasta.
 2. Abra EpicSevenBuilds-Extrator.exe.
 3. Clique em Iniciar captura, reabra o Epic Seven e entre no saguão.
-4. Aguarde o arquivo e clique em Salvar cópia do JSON.
+4. Quando o programa pedir, abra o Repositório no jogo (as peças guardadas).
+   Sem peças guardadas, clique em Verificar e gerar.
+5. Aguarde o arquivo e clique em Salvar cópia do JSON.
 
 Não precisa instalar Python. O Npcap deve estar instalado.
 Conexão com a internet necessária. Servidor: https://epicseven.takinhaflix.com

@@ -13,7 +13,9 @@ interface é feita em Python com Tkinter.
 O destino e a chave de acesso vêm de uma configuração privada (`acesso.json`);
 o cliente não traz chave nem endereço embutidos. Durante a captura, o jogador
 reabre o Epic Seven e entra no saguão: o envio ao backend é automático, e o
-JSON devolvido pode ser guardado com **Salvar cópia do JSON**.
+JSON devolvido pode ser guardado com **Salvar cópia do JSON**. Se as peças do
+Repositório do jogo não vierem no login, o app pede para abrir essa tela e segue
+capturando; **Verificar e gerar** salva sem elas, e o arquivo diz isso.
 
 **Verificar e gerar** solicita outra verificação, respeitando o intervalo de
 envio. O login incompleto não encerra a captura. Falhas temporárias de conexão
