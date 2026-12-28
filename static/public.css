@@ -3935,9 +3935,9 @@
   font-size: 10px; opacity: 0.85; pointer-events: none;
 }
 
-/* --- Toast Flutuante de Notificação --- */
+/* --- Toast Flutuante de Notificação: no meio da tela, e o clique passa por ele --- */
 .app-toast {
-  position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(100px);
+  position: fixed; top: 50%; left: 50%; width: max-content; transform: translate(-50%, calc(-50% + 24px));
   background: rgba(26, 30, 40, 0.96); border: 1px solid var(--acc);
   backdrop-filter: blur(14px); color: var(--ink);
   padding: 11px 22px; border-radius: 10px; font-size: 13px; font-weight: 600;
@@ -3945,7 +3945,7 @@
   opacity: 0; pointer-events: none; transition: transform .25s ease, opacity .25s ease;
   display: flex; align-items: center; gap: 8px; max-width: 90vw; text-align: center;
 }
-.app-toast.visivel { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+.app-toast.visivel { transform: translate(-50%, -50%); opacity: 1; }
 
 /* ==========================================================================
    DROPDOWN DE FERRAMENTAS NA BARRA DE NAVEGAÇÃO
