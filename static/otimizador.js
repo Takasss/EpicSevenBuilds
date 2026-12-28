@@ -683,7 +683,7 @@ function depoisDeCarregar() {
   el("otim-gema-valor").disabled = el("otim-gema-tipo").value === "epica";   // a épica dá sempre o maior valor
   const fora = el("otim-excluidas"), n = est.excluidas.size;
   fora.hidden = !n;
-  fora.textContent = !n ? "" : t(`${n} ${n === 1 ? "peça excluída" : "peças excluídas"} · desfazer`, `${n} ${n === 1 ? "piece" : "pieces"} excluded · undo`);
+  fora.textContent = !n ? "" : t(`${n} ${n === 1 ? "peça excluída" : "peças excluídas"} · ver`, `${n} ${n === 1 ? "piece" : "pieces"} excluded · view`);
 }
 
 function filtrosDe(campos, heroi) {
@@ -1544,6 +1544,28 @@ function cartaoDaPeca(p, reforjar, comAcoes) {
   </article>`;
 }
 
+/** As peças que a pessoa tirou, cada uma com o botão que a traz de volta. */
+function desenharExcluidas() {
+  const reforjar = el("otim-check-reforjar").checked;
+  el("otim-excluidas-lista").innerHTML = [...est.excluidas].map(id => {
+    const p = est.itens?.find(i => String(i.id) === id);
+    return `<div class="ot-fora">${p ? cartaoDaPeca(p, reforjar, false) : `<p class="ot-dica">${esc(t("Esta peça não está mais no seu inventário.", "This piece is no longer in your inventory."))}</p>`}
+      <button type="button" data-voltar="${esc(id)}">${esc(t("Voltar a usar", "Use again"))}</button></div>`;
+  }).join("");
+}
+/** Volta a usar uma peça, ou todas quando não vem o id. */
+function voltarPeca(id) {
+  if (id === undefined) est.excluidas.clear(); else est.excluidas.delete(id);
+  if (est.lista.length) arrumarLista();
+  mudouAlgo();
+  const janela = el("otim-dialogo-excluidas"), resta = est.excluidas.size;
+  if (!resta) janela.close();
+  else if (janela.open) {
+    desenharExcluidas();
+    janela.querySelector("[data-voltar]").focus({ preventScroll: true });
+  }
+}
+
 function excluirPeca(id) {
   est.excluidas.add(String(id));
   depoisDeCarregar();
@@ -2211,7 +2233,11 @@ function ligarEventos() {
     el("otim-ordenar").value = PADRAO["otim-ordenar"];
   });
   limpar("otim-btn-limpar", () => { const c = lerCampos(); porCampos(Object.fromEntries(CAMPOS_EXTRAS.map(id => [id, c[id]]))); est.excluidas.clear(); est.filtro = null; if (est.lista.length) arrumarLista(); mostrarBotoes(); });
-  el("otim-excluidas").addEventListener("click", () => { est.excluidas.clear(); if (est.lista.length) arrumarLista(); mudouAlgo(); });
+  const fora = el("otim-dialogo-excluidas");
+  el("otim-excluidas").addEventListener("click", () => { desenharExcluidas(); fora.showModal(); });
+  fora.addEventListener("close", () => { el("otim-excluidas-lista").replaceChildren(); });
+  el("otim-excluidas-todas").addEventListener("click", () => voltarPeca());
+  fora.addEventListener("click", e => { const id = e.target.closest("[data-voltar]")?.dataset.voltar; if (id !== undefined) voltarPeca(id); });
 
   el("otim-btn-calcular").addEventListener("click", buscar);
   el("otim-btn-barra").addEventListener("click", () => buscando() || est.media?.buscar ? pausar() : buscar());
@@ -2262,7 +2288,7 @@ function ligarEventos() {
     if (ver) verSalva(lista[ver.dataset.ver]);
     if (apagar) { lista.splice(Number(apagar.dataset.apagar), 1); gravarSalvas(lista); desenharSalvas(); }
   });
-  for (const d of [bonus, salvas, alvo, el("otim-dialogo-varios")]) d.addEventListener("click", e => { if (e.target === d || e.target.closest(".ot-fechar")) d.close(); });
+  for (const d of [bonus, salvas, alvo, el("otim-dialogo-varios"), el("otim-dialogo-excluidas")]) d.addEventListener("click", e => { if (e.target === d || e.target.closest(".ot-fechar")) d.close(); });
 }
 
 window.carregarOtimizador = carregarOtimizador;
