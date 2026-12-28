@@ -822,6 +822,37 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
       assert.equal(await meta('efr'), '', 'atributo em que ninguém investe não vira meta');
       assert.deepEqual([await p.locator('#otim-conjunto-1').inputValue(), await p.locator('#otim-conjunto-2').inputValue()], ['set_speed', 'set_cri']);
     });
+    test('peça: cada bolinha é uma melhoria (o valor inicial não conta), e a gema tem a marca dela', async p => {
+      const c = conta(); c.items.forEach(i => { i.substats = [5, 2, 1, 1].map((rolls, k) => ({type:['CriticalHitDamagePercent', 'HealthPercent', 'Speed', 'DefensePercent'][k], value:[35, 14, 4, 7][k], rolls, modified:k === 3})); });
+      await comRan(p, c); await buscar(p);
+      assert.deepEqual(await p.locator('.ot-peca').first().locator('.ot-sub i').allTextContents(), ['●●●●', '●', '', '↻']);
+    });
+    test('conjuntos: a lista mostra o emblema de cada um, e escolher com clique ou teclado funciona', async p => {
+      await abrir(p);
+      const sel = p.locator('#otim-conjunto-1');
+      const opcoes = await sel.evaluate(s => [...s.options].map(o => [o.value, o.text, !!o.querySelector('img')?.getAttribute('src')]));
+      assert(opcoes.length > 20 && opcoes.slice(1).every(o => o[2] && /\(\d\)$/.test(o[1])), JSON.stringify(opcoes));
+      if (!await p.evaluate(() => CSS.supports('appearance', 'base-select'))) return;
+      const aberta = quer => p.waitForFunction(q => document.querySelector('#otim-conjunto-1').matches(':open') === q, quer);
+      await sel.click(); await aberta(true);
+      await p.waitForFunction(() => { const i = document.querySelector('#otim-conjunto-1 option[value="set_warfare"] img'); return i.offsetWidth === 22 && i.complete; });
+      await sel.locator('option[value="set_warfare"]').click(); await aberta(false);
+      assert.equal(await sel.inputValue(), 'set_warfare');
+      assert(await p.locator('.ot-conjunto > img').first().isVisible());
+      await sel.press('Enter'); await aberta(true);
+      await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await aberta(false);
+      assert.notEqual(await sel.inputValue(), 'set_warfare');
+    });
+    for (const [nome, sets, esperado] of [
+      ['Guerra e Perseguição', [{key:'set_chase', pieces:2}, {key:'set_opener', pieces:4}], ['set_warfare', 'set_pursuit']],
+      ['Enfraquecimento e Fervor', [{key:'set_might', pieces:2}, {key:'set_weak', pieces:4}], ['set_weakening', 'set_fervor']],
+    ]) test(`Médias reconhece ${nome} pela chave do jogo`, async p => {
+      await p.route('**/api/heroi/*/builds', r => json(r, {rows:[{atk:4000, def:1100, hp:11000, spd:280, chc:100, chd:300, eff:0, efr:10, sets}]}));
+      await abrir(p); await escolher(p, 'Ran');
+      await p.locator('#otim-btn-medias').click();
+      await p.waitForFunction(() => document.querySelector('#filtro-spd-min').value);
+      assert.deepEqual([await p.locator('#otim-conjunto-1').inputValue(), await p.locator('#otim-conjunto-2').inputValue()], esperado);
+    });
 
     /* ---------------- gemas, dano por habilidade e vários personagens ---------------- */
     const dicaDeGemas = (p, trecho) => p.waitForFunction(t => document.querySelector('#otim-gemas-dica').textContent.includes(t), trecho);
@@ -1398,7 +1429,7 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
       await naFila(p, 'zzzz');
       assert.match(await aviso(p), /Não achei esse personagem/);
       await p.waitForTimeout(400);
-      assert(await p.evaluate(() => { const r = document.querySelector('#app-toast').getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.id === 'app-toast'; }));
+      assert(await p.evaluate(() => { const a = document.querySelector('#app-toast'), r = a.getBoundingClientRect(); a.style.pointerEvents = 'auto'; const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); a.style.pointerEvents = ''; return e?.id === 'app-toast'; }));
       await p.locator('#otim-dialogo-varios .ot-fechar').tap();
       await p.evaluate(() => mostrarToast('de volta'));
       assert(await p.locator('#app-toast').isVisible(), 'com a janela fechada o aviso volta para a página');
@@ -1659,10 +1690,15 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
       assert(topo < 844, 'buscar leva até a lista');
       const juntos = await p.evaluate(() => [...document.querySelectorAll('.ot-atributo')].filter(l => { const f = [...l.children].filter(e => e.textContent).map(e => { const x = document.createRange(); x.selectNodeContents(e); return x.getBoundingClientRect(); }); return f.some((r, i) => i && r.left < f[i - 1].right - 0.5); }).map(l => l.textContent));
       assert.deepEqual(juntos, [], 'números um sobre o outro');
-      const altura = () => p.evaluate(() => getComputedStyle(document.querySelector('.app-toast')).bottom);
-      assert.equal(await altura(), '84px');
+      // o aviso fica no meio da tela em qualquer aba, e não segura o toque de quem está embaixo
+      const noMeio = async () => {
+        await p.evaluate(() => mostrarToast('aviso')); await p.waitForTimeout(400);
+        return p.evaluate(() => { const a = document.querySelector('#app-toast'), r = a.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+          return Math.abs(x - document.documentElement.clientWidth / 2) < 2 && Math.abs(y - innerHeight / 2) < 2 && document.elementFromPoint(x, y) !== a; });
+      };
+      assert(await noMeio());
       await p.evaluate(() => trocarGuia('gvg'));
-      assert.equal(await altura(), '26px', 'o aviso das outras abas não sobe');
+      assert(await noMeio());
     }, {tela:{viewport:{width, height:844}, isMobile:true, hasTouch:true}});
 
     /* ---------------- quem chega agora ---------------- */

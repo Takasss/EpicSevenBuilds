@@ -178,6 +178,21 @@
 .ot-conjunto { display: flex; align-items: center; gap: 6px; }
 .ot-conjunto + .ot-conjunto { margin-top: 5px; }
 .ot-conjunto img { width: 22px; height: 22px; }
+/* a lista desenhada pela página aceita imagem nas opções; sem suporte, fica a do sistema, só com os nomes */
+@supports (appearance: base-select) {
+  #painel-otimizador .ot-conjunto select, .ot-conjunto select::picker(select) { appearance: base-select; }
+  #painel-otimizador .ot-conjunto select { min-width: 0; display: flex; align-items: center; white-space: nowrap; overflow: hidden; cursor: pointer; }
+  .ot-conjunto select::picker-icon { content: "▾"; color: var(--i3); margin-left: auto; }
+  .ot-conjunto select::picker(select) {
+    min-width: anchor-size(width); max-height: 340px; overflow-y: auto; margin: 3px 0; padding: 5px;
+    border: 1px solid #514363; border-radius: 9px; background: #1f222c; color: var(--ink); box-shadow: 0 14px 40px #000a;
+  }
+  .ot-conjunto option { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 2px 8px 2px 6px; border-radius: 6px; font-weight: 500; cursor: pointer; }
+  .ot-conjunto option::checkmark { display: none; }
+  .ot-conjunto option:hover, .ot-conjunto option:focus-visible { background: #a78bfa1f; outline: none; }
+  .ot-conjunto option:focus-visible { box-shadow: inset 0 0 0 1px var(--v); }
+  .ot-conjunto option:checked { background: #a78bfa33; color: #fff; }
+}
 
 /* --- resultados --- */
 /* A lista, as peças da build escolhida e os botões cabem juntos na tela: --lista é a
@@ -420,7 +435,7 @@
   #painel-otimizador .ot-limpa { height: 26px; font-size: 13px; padding: 0 6px; }
   .ot-check { min-height: 38px; }
   #painel-otimizador input[type="checkbox"] { width: 20px; height: 20px; }
-  .ot-multi-lista label { min-height: 40px; }
+  .ot-multi-lista label, .ot-conjunto option { min-height: 40px; }
   .ot-filtro { grid-template-columns: 1fr 104px 1fr; height: 40px; }
   .ot-filtro-cab { height: 16px; }
   .ot-filtro span { font-size: 13px; }
@@ -434,8 +449,6 @@
   .ot-atributo.ot-nota { grid-template-columns: 110px minmax(0, 1fr) auto; font-size: 13px; }
   .ot-atributo.ot-nota small { font-size: 13px; }
   #otim-detalhes { columns: 1; }
-  body:has(#painel-otimizador:not(.oculto)) .app-toast { bottom: 84px; }   /* acima da barra de Buscar */
-  body:has(#painel-otimizador:not(.oculto)) dialog .app-toast { top: 12px; bottom: auto; }   /* longe dos botões do pé da janela */
   .ot-estado { flex-wrap: wrap; }
   #painel-otimizador .ot-estado button { height: 34px; }
   .ot-comeco { grid-template-columns: minmax(0, 1fr); gap: 10px; }

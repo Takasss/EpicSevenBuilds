@@ -112,6 +112,18 @@ function iconeSet(chave) {
   return i ? `<img src="${esc(i.icone)}" data-reserva="${esc(i.icone_alt || "")}" alt="${nome}" title="${nome}" width="20" height="20">` : `<span>${nome}</span>`;
 }
 
+/** Opção de conjunto com o emblema ao lado. O navegador que não desenha imagem na lista mostra só o nome. */
+function opcaoDeConjunto(c) {
+  const o = opcao(c.chave, `${c.rotulo} (${c.pecas})`), i = est.icones.conjuntos?.[c.chave];
+  if (i) {
+    const img = Object.assign(new Image(20, 20), { alt: "", loading: "lazy" });
+    img.dataset.reserva = i.icone_alt || "";
+    img.src = i.icone;
+    o.prepend(img);
+  }
+  return o;
+}
+
 /** Troca o conteúdo só quando ele mudou: na busca a lista chega várias vezes por segundo. */
 function porHtml(alvo, html) {
   if (alvo._html === html) return;
@@ -220,7 +232,7 @@ function montarCampos() {
   const conjuntos = [...est.conjuntos.values()].map(c => ({ ...c, rotulo: nomeDoSet(c.chave) })).sort((a, b) => a.rotulo.localeCompare(b.rotulo));
   for (const n of [1, 2, 3]) {
     el("otim-conjunto-" + n).replaceChildren(opcao("", t("Qualquer conjunto", "Any set")),
-      ...conjuntos.filter(c => n < 3 || c.pecas === 2).map(c => opcao(c.chave, `${c.rotulo} (${c.pecas})`)));
+      ...conjuntos.filter(c => n < 3 || c.pecas === 2).map(opcaoDeConjunto));
   }
   el("otim-banidos").replaceChildren(...conjuntos.map(c => opcao(c.chave, c.rotulo)));
   for (const [id, slot] of [["otim-main-necklace", "Necklace"], ["otim-main-ring", "Ring"], ["otim-main-boot", "Boot"]]) {
@@ -1527,7 +1539,7 @@ function cartaoDaPeca(p, reforjar, comAcoes) {
   return `<article class="ot-peca ot-${esc(String(p.grade || "epic").toLowerCase())}" data-id="${esc(p.id)}">
     <div class="ot-peca-topo"><span class="ot-peca-icone">${est.icones.slots?.[p.slot] ? `<img src="${esc(est.icones.slots[p.slot])}" alt="${esc(nomeDoSlot(p.slot))}" width="30" height="30">` : esc(nomeDoSlot(p.slot))}<em${v.reforjada ? ` class="reforjada" title="${esc(t("Valores de depois da reforja", "Values after reforging"))}"` : ""}>${esc(nivel)}</em></span>
     <span class="ot-peca-principal"><b>${num(Number(v.principal.value) || 0)}${pct(v.principal.type)}</b><small>${esc(nomeDoTipo(v.principal.type))}</small></span><span class="ot-peca-lado">${iconeSet(p.set)}<b title="${esc(t("Pontos da peça", "Gear score"))}">${Math.round(M.pontosDaPeca(p, reforjar))} pts</b></span></div>
-    ${v.substats.map((s, i) => `${p.troca?.i === i ? `<div class="ot-troca"><b>◆ <span>${esc(t("Trocar com gema", "Swap with a gem"))}</span></b><s>${esc(comValor(sai))}</s></div>` : ""}<div class="ot-sub${p.troca?.i === i ? " entra" : ""}">${iconeAtributo(s.type)}<span>${esc(nomeDoTipo(s.type))}</span><b>${num(Number(s.value) || 0)}${pct(s.type)}</b><i${s.gema ? ` class="gema" title="${esc(t("Trocado com gema", "Changed with a gem"))}"` : ""} aria-hidden="true">${"●".repeat(Math.min(6, n[i] || 0))}</i></div>`).join("")}
+    ${v.substats.map((s, i) => `${p.troca?.i === i ? `<div class="ot-troca"><b>◆ <span>${esc(t("Trocar com gema", "Swap with a gem"))}</span></b><s>${esc(comValor(sai))}</s></div>` : ""}<div class="ot-sub${p.troca?.i === i ? " entra" : ""}">${iconeAtributo(s.type)}<span>${esc(nomeDoTipo(s.type))}</span><b>${num(Number(s.value) || 0)}${pct(s.type)}</b><i${s.gema ? ` class="gema" title="${esc(t("Trocado com gema", "Changed with a gem"))}"` : ""} aria-hidden="true">${s.gema ? "↻" : ""}${"●".repeat(Math.max(0, Math.min(6, n[i] || 0) - 1))}</i></div>`).join("")}
     <div class="ot-peca-dono">${dono?.icone ? `<img src="${esc(dono.icone)}" alt="" width="20" height="20" loading="lazy">` : ""}<span>${esc(minha ? t("já está com ele", "already worn") : donoNome || t("livre", "free"))}</span>${comAcoes ? `<button type="button" data-excluir="${esc(p.id)}" title="${esc(t("Não usar esta peça neste personagem", "Don't use this piece on this hero"))}">${esc(t("não usar", "exclude"))}</button>` : ""}</div>
   </article>`;
 }
@@ -1597,6 +1609,9 @@ function depoisDeVestir(valia) {
   atualizarPrevia();
 }
 
+// As builds dos jogadores usam a chave interna do jogo nos quatro conjuntos mais novos.
+const CONJUNTO_DO_JOGO = { set_opener: "set_warfare", set_chase: "set_pursuit", set_weak: "set_weakening", set_might: "set_fervor" };
+
 /**
  * Metas e conjuntos a partir da média das builds dos jogadores, com folga para caber
  * no inventário. `ordenar` é o objetivo que combina com elas.
@@ -1615,7 +1630,7 @@ function metasDaMedia(linhas, base) {
   }
   const combos = new Map();
   for (const l of linhas) {
-    const sets = (l.sets || []).filter(s => est.conjuntos.has(s.key)).flatMap(s => Array(Math.floor(s.pieces / est.conjuntos.get(s.key).pecas)).fill(s.key)).sort((a, b) => est.conjuntos.get(b).pecas - est.conjuntos.get(a).pecas || a.localeCompare(b));
+    const sets = (l.sets || []).map(s => ({ ...s, key: CONJUNTO_DO_JOGO[s.key] || s.key })).filter(s => est.conjuntos.has(s.key)).flatMap(s => Array(Math.floor(s.pieces / est.conjuntos.get(s.key).pecas)).fill(s.key)).sort((a, b) => est.conjuntos.get(b).pecas - est.conjuntos.get(a).pecas || a.localeCompare(b));
     if (sets.length) combos.set(sets.join(), (combos.get(sets.join()) || 0) + 1);
   }
   const usado = [...combos].sort((a, b) => b[1] - a[1])[0]?.[0].split(",") || [];
