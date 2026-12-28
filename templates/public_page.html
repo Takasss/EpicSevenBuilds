@@ -55,7 +55,7 @@ window.urlDaRota = function (rota) {
 <meta property="og:description" content="Estatísticas, builds recomendadas, dados de RTA e explorador de meta para Epic Seven.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="/static/public.css?v=20261227-avisos1">
+<link rel="stylesheet" href="/static/public.css?v=20261227-excluidas1">
 <!-- Estes quatro vestem aba que nasce escondida: medi quantas das regras de
      cada um pegam em algo da tela inicial e deu 3,5% (builds), 2,6% (samuh),
      0,7% (arena) e 0% (optimizer) — mas os 107 KB somados seguravam a primeira
@@ -69,7 +69,7 @@ window.urlDaRota = function (rota) {
 <link rel="stylesheet" href="/static/builds.css?v=20261210-jogo1" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/samuh.css?v=20261207-dica3" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/samuh-equipment.css?v=20261108-atributos1" media="print" data-css-adiado>
-<link rel="stylesheet" href="/static/optimizer.css?v=20261227-avisos1" media="print" data-css-adiado>
+<link rel="stylesheet" href="/static/optimizer.css?v=20261227-excluidas1" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/arena.css?v=20261022-arte1" media="print" data-css-adiado>
 <link rel="stylesheet" href="/static/home.css?v=20261214-rodada1">
 <link rel="stylesheet" href="/static/pve.css?v=20261102-pve9">
@@ -1358,7 +1358,7 @@ window.urlDaRota = function (rota) {
             <select id="otim-exclusivo" title="Conta o atributo da peça; o que ela muda nas habilidades fica de fora" data-en="Counts the stat it gives; its skill effects are left out" data-en-alvo="titulo"></select>
           </div>
           <p class="ot-artefato-dica" id="otim-exclusivo-dica" hidden></p>
-          <button type="button" class="ot-excluidas" id="otim-excluidas" title="Voltar a usar todas" data-en="Use all of them again" data-en-alvo="titulo" hidden></button>
+          <button type="button" class="ot-excluidas" id="otim-excluidas" title="Ver as peças excluídas e escolher quais voltam" data-en="See the excluded gear and pick what comes back" data-en-alvo="titulo" hidden></button>
         </div>
       </div>
 
@@ -1472,6 +1472,12 @@ window.urlDaRota = function (rota) {
       <div class="ot-dialogo-topo"><h3 id="ot-t-bonus" data-en="Hero bonuses">Bônus do herói</h3><button type="button" class="ot-fechar" aria-label="Fechar" data-en="Close" data-en-alvo="aria-label">&#10005;</button></div>
       <p class="ot-dica" data-en="What gear doesn't show: exclusive equipment and passives. Percentages apply to the base stat; “final” ones apply after gear and sets. Saved per hero.">O que as peças não mostram: equipamento exclusivo e passivas. Percentual vale sobre o atributo base; o “final” entra depois das peças e dos conjuntos. Fica salvo por personagem.</p>
       <div id="otim-bonus-grid" class="ot-bonus"></div>
+    </dialog>
+    <dialog class="ot-dialogo ot-dialogo-salvas" id="otim-dialogo-excluidas" aria-labelledby="ot-t-excluidas">
+      <div class="ot-dialogo-topo"><h3 id="ot-t-excluidas" data-en="Excluded gear">Peças excluídas</h3><button type="button" class="ot-fechar" aria-label="Fechar" data-en="Close" data-en-alvo="aria-label">&#10005;</button></div>
+      <p class="ot-dica" data-en="The search doesn't use these on this hero. Pick the ones that come back.">A busca não usa estas peças neste personagem. Escolha quais voltam.</p>
+      <div class="ot-foras" id="otim-excluidas-lista"></div>
+      <button type="button" class="ot-foras-todas" id="otim-excluidas-todas" data-en="Use all of them again">Voltar a usar todas</button>
     </dialog>
     <dialog class="ot-dialogo" id="otim-dialogo-alvo" aria-labelledby="ot-t-alvo">
       <div class="ot-dialogo-topo"><h3 id="ot-t-alvo" data-en="Skill damage">Dano por habilidade</h3><button type="button" class="ot-fechar" aria-label="Fechar" data-en="Close" data-en-alvo="aria-label">&#10005;</button></div>
@@ -1887,7 +1893,7 @@ window.urlDaRota = function (rota) {
 <script src="/static/samuh-equipment.js?v=20261108-atributos1" defer></script>
 <script src="/static/builds.js?v=20261212-revisao1" defer></script>
 <script src="/static/arena.js?v=20261218-destaque2" defer></script>
-<script src="/static/public.js?v=20261227-avisos1" defer></script>
+<script src="/static/public.js?v=20261227-excluidas1" defer></script>
 <script src="/static/pve.js?v=20261126-fenda1" defer></script>
 <script src="/static/home.js?v=20261223-bugs1" defer></script>
 <!-- Partes do public.js: cada aba pede a sua ao abrir (garantirParte). -->
@@ -1899,8 +1905,8 @@ window.urlDaRota = function (rota) {
   <script data-parte="tiermaker" src="/static/public-tiermaker.js?v=20261223-bugs1"></script>
 </template>
 <template id="ferramentas-scripts">
-  <script src="/static/otimizador-motor.js?v=20261227-avisos1"></script>
-  <script src="/static/otimizador.js?v=20261227-avisos1"></script>
+  <script src="/static/otimizador-motor.js?v=20261227-excluidas1"></script>
+  <script src="/static/otimizador.js?v=20261227-excluidas1"></script>
   <script src="/static/tools.js?v=20261223-otimizador1"></script>
 </template>
 </body>

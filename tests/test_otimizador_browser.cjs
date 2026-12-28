@@ -722,7 +722,9 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
       await buscar(p);
       assert.equal(await p.locator('#otim-detalhes dd').first().textContent(), '2');
       await p.locator('#otim-excluidas').click();
+      await p.locator(`#otim-dialogo-excluidas [data-voltar="${fora}"]`).click();
       assert(await p.locator('#otim-excluidas').isHidden());
+      assert(await p.locator('#otim-dialogo-excluidas').isHidden(), 'sem nenhuma de fora a janela fecha');
 
       // a salva abre mesmo com outro personagem na tela e sem as peças no inventário
       await escolher(p, 'Achates');
@@ -821,6 +823,29 @@ const anexo = (c, name = 'conta.json') => ({name, mimeType:'application/json', b
       assert.equal(await meta('chc'), '90');
       assert.equal(await meta('efr'), '', 'atributo em que ninguém investe não vira meta');
       assert.deepEqual([await p.locator('#otim-conjunto-1').inputValue(), await p.locator('#otim-conjunto-2').inputValue()], ['set_speed', 'set_cri']);
+    });
+    test('peças excluídas: escolhe qual volta, e a escolha fica guardada; ou voltam todas', async p => {
+      await comRan(p); await buscar(p);
+      const tirar = async () => { const id = await p.locator('.ot-peca').first().getAttribute('data-id'); await p.locator('#otim-pecas [data-excluir]').first().click(); await linhas(p).first().click(); return id; };
+      const fora = () => p.locator('#otim-dialogo-excluidas [data-voltar]').evaluateAll(es => es.map(e => e.dataset.voltar));
+      const a = await tirar(), b = await tirar();
+      assert.notEqual(a, b);
+      const antes = await total(p);
+      assert.match(await p.locator('#otim-excluidas').textContent(), /2 peças excluídas/);
+      await p.locator('#otim-excluidas').click();
+      assert.deepEqual(await fora(), [a, b]);
+      assert.equal(await p.locator('#otim-dialogo-excluidas .ot-peca').count(), 2);
+      await p.locator(`[data-voltar="${a}"]`).click();
+      assert.deepEqual(await fora(), [b], 'só a escolhida volta');
+      assert(await total(p) > antes, 'as builds com ela voltam à lista');
+      await p.locator('#otim-dialogo-excluidas .ot-fechar').click();
+      await p.waitForTimeout(400); await p.reload(); await abrir(p); await escolher(p, 'Ran');
+      assert.match(await p.locator('#otim-excluidas').textContent(), /1 peça excluída/);
+      await p.locator('#otim-excluidas').click();
+      assert.deepEqual(await fora(), [b]);
+      await p.locator('#otim-excluidas-todas').click();
+      assert(await p.locator('#otim-excluidas').isHidden());
+      assert(await p.locator('#otim-dialogo-excluidas').isHidden());
     });
     test('peça: cada bolinha é uma melhoria (o valor inicial não conta), e a gema tem a marca dela', async p => {
       const c = conta(); c.items.forEach(i => { i.substats = [5, 2, 1, 1].map((rolls, k) => ({type:['CriticalHitDamagePercent', 'HealthPercent', 'Speed', 'DefensePercent'][k], value:[35, 14, 4, 7][k], rolls, modified:k === 3})); });
