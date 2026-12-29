@@ -113,14 +113,17 @@ class TodoBuffEDebuffAbreOCartao(unittest.TestCase):
     def test_todos_os_herois(self):
         if not e7_codex.herois():
             self.skipTest("sem o espelho do compêndio em cache/codex")
-        fontes = [(h.get("name"), h.get("skills") or []) for h in e7_codex.herois().values()]
-        fontes += [(f["nome"], [e7_codex.completar_efeitos(s) for s in (f.get("ficha") or {}).get("skills") or []])
+        fontes = [(f["nome"], [e7_codex.completar_efeitos(s) for s in (f.get("ficha") or {}).get("skills") or []])
                    for f in e7_codex.timeline_oficial().get("herois", {}).values()
                    if (f.get("ficha") or {}).get("skills")]
         sem_cartao = []
         for url in ("/api/heroi/x", "/api/heroi/x?idioma=en"):
+            # do compêndio, com o texto e os números que o jogo diz só do herói
+            do_jogo = [(h.get("name"), [e7_codex.com_dados_do_jogo(codigo, n, s, url.endswith("=en"))
+                                        for n, s in enumerate(h.get("skills") or [], 1)])
+                       for codigo, h in e7_codex.herois().items()]
             with admin.app.test_request_context(url):
-                for nome, skills in fontes:
+                for nome, skills in do_jogo + fontes:
                     for i, skill in enumerate(skills):
                         pronta = admin._traduzir_skill(skill)
                         for campo, lista in (("texto", "efeitos_texto"), ("alma_texto", "efeitos_alma")):

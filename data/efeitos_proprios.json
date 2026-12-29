@@ -12,13 +12,13 @@
       "arte": "img/cm_icon_stat_soul_gain.png"
     },
     {
-      "termos": ["redirected", "redirecionada"],
+      "termos": ["redirected", "redirecionada", "provocação direcionada"],
       "tipo": "debuff",
       "efeito": "Redirected Provoke"
     },
     {
       "herois": ["Revna"],
-      "termos": ["promotion", "promoção"],
+      "termos": ["promotion", "promoção", "promovida"],
       "tipo": "buff",
       "nome": "Promotion",
       "nome_pt": "Promoção",
@@ -45,16 +45,16 @@
     },
     {
       "herois": ["Renoa"],
-      "termos": ["dirge bullets", "dirge bullet", "projéteis de cântico", "projétil de cântico"],
+      "termos": ["dirge bullets", "dirge bullet", "projéteis de cântico", "projétil de cântico", "bala fúnebre", "balas fúnebres"],
       "tipo": "buff",
       "nome": "Dirge Bullets",
-      "nome_pt": "Projéteis de Cântico",
+      "nome_pt": "Bala Fúnebre",
       "texto": "Buffs and debuffs applied to the caster become Dirge Bullets. After using a skill on her turn, if she has a Dirge Bullet, uses Dirge Bullet on a random enemy. Damage dealt and attack count increase with the number of Dirge Bullets.",
-      "texto_pt": "Buffs e debuffs aplicados à heroína viram Projéteis de Cântico. Depois de usar uma habilidade no próprio turno, se tiver um projétil, usa Projétil de Cântico num inimigo aleatório. O dano e o número de ataques aumentam com a quantidade de projéteis."
+      "texto_pt": "Reforços e penalidades aplicados à heroína viram Bala Fúnebre. Depois de usar uma habilidade no próprio turno, se tiver uma bala, usa Bala Fúnebre num inimigo aleatório. O dano e o número de ataques aumentam com a quantidade de balas."
     },
     {
       "herois": ["Setsuka"],
-      "termos": ["demon blade unleashed"],
+      "termos": ["demon blade unleashed", "liberação da espada mágica"],
       "tipo": "buff",
       "nome": "Demon Blade Unleashed",
       "nome_pt": "Demon Blade Unleashed",

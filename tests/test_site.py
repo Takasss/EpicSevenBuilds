@@ -831,8 +831,9 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(novo, "Recupera Vida e concede uma ++barreira++ por 1 turno. Aplica --não pode receber buff--.")
             self.assertEqual([b["id"] for b in c.efeitos_no_texto(en1, novo, [barreira], [sem_buff])],
                              ["stic_protect", "stic_buf_impossible"])
-            # nenhum trecho reconhecível: vale a tradução nossa, que tem as marcas
-            self.assertEqual(c.recolorir(en1, "Texto sem destaque nenhum.", [barreira], [sem_buff]), propria[en1])
+            # nenhum trecho reconhecível: o texto oficial fica como veio
+            self.assertEqual(c.recolorir(en1, "Texto sem destaque nenhum.", [barreira], [sem_buff]),
+                             "Texto sem destaque nenhum.")
             # texto que já tem as marcas não é tocado
             self.assertEqual(c.recolorir(en1, propria[en1], [barreira], [sem_buff]), propria[en1])
             # a tradução inverteu a ordem: cada ícone segue o seu termo

@@ -3108,7 +3108,9 @@ def _ficha_do_heroi(nome: str) -> dict:
                               for c in a.get("custos", [])])
                  for a in e7_codex.aprimoramentos(cod, h)
              ])
-        for i, h in enumerate(cod.get("skills") or [])
+        for i, h in enumerate(
+            e7_codex.com_dados_do_jogo(codigo, n, s, _idioma() == "en")
+            for n, s in enumerate(cod.get("skills") or [], 1))
     ]
     ee = cod.get("ex_equip")
     if ee:
