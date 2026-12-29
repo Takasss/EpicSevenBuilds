@@ -1650,6 +1650,32 @@ def completar_comuns_de_artefato(lista: list) -> list:
     return [dict(globais.get(b.get("_id")) or {}, **b) for b in lista or []]
 
 
+def com_dados_do_jogo(codigo: str, numero: int, skill: dict, en: bool = False) -> dict:
+    """A habilidade do compêndio com o que o jogo diz só dela.
+
+    O `translations/stove_pt.json` traz, em `habilidades`, o que não cabe no
+    dicionário inglês -> português: texto que muda de um herói para outro e
+    número que o jogo já alterou e o compêndio ainda não (valores, recarga,
+    Almas, aprimoramentos). Em inglês entram só os números, e nem os `valores`
+    quando o texto em inglês é de outra versão da habilidade (`so_pt`)."""
+    dados = _lido(str(ARQ_STOVE_PT), _mtime_recente(ARQ_STOVE_PT)) or {}
+    novo = ((dados.get("habilidades") or {}).get(codigo) or {}).get(str(skill.get("indice") or numero))
+    if not novo:
+        return skill
+    saida = dict(skill)
+    for campo in ("recarga", "alma_ganha", "melhorias", "multiplicadores", "valores"):
+        if campo in novo and not (en and campo == "valores" and novo.get("so_pt")):
+            saida[campo] = novo[campo]
+    if en:
+        return saida
+    for campo in ("nome", "texto", "alma_texto"):
+        if novo.get(campo):
+            saida[campo + "_pt"] = novo[campo]
+    if "efeitos" in novo:                    # habilidade refeita: os selos são outros
+        saida.update(completar_efeitos({t: novo.get(t) or [] for t in ("buff", "debuff", "efeitos")}))
+    return saida
+
+
 def completar_efeitos(skill: dict) -> dict:
     """A habilidade da ficha manual com os efeitos no formato do compêndio.
 
@@ -1743,6 +1769,20 @@ _NOMES_DA_STOVE = {
     "offensive mission": ["missão de ataque"], "defensive mission": ["missão de defesa"],
     "blood aura": ["sangue vital"], "war god": ["deusa da guerra", "deus da guerra"],
     "revive": ["reviver"], "injury": ["ferida"],
+    "random buff": ["reforço aleatório", "reforços aleatórios"],
+    "random debuff": ["penalidade aleatória", "penalidades aleatórias"],
+    "restrict": ["conter", "contê-los", "contendo-o"], "curse": ["amaldiçoa", "amaldiçoar"],
+    "vampirism": ["sede de sangue"], "cascade": ["dilúvio"], "dawn": ["aurora"],
+    "mind s eye": ["terceiro olho"], "multilayer barrier": ["barreira multicamada"],
+    "ferocious stand": ["postura inquebrável"], "redirected provoke": ["provocação direcionada"],
+    "oasis all ride pass": ["cortesia do oásis"], "defensive magic": ["magia de defesa"],
+    "sacred covenant": ["promessa sagrada"], "fracture": ["fenda"],
+    "dragon eye milim eye": ["visão do dragão (olho de milim)"],
+    "superhumanization": ["super-humanização"], "chain of chiron": ["chain of chiron"],
+    "enhanced dual attack": ["reforço de ataque em dupla"], "bzzt": ["zás"],
+    "detain": ["custódia"], "deterrence": ["inibição"], "willful flame": ["chama da determinação"],
+    "pestilence": ["propagação da peste"], "weakness shared": ["revelar fraqueza"],
+    "immobilize": ["rigidez"], "collapse": ["desintegra"], "pilfer": ["roubar"],
 }
 
 
@@ -1885,8 +1925,8 @@ def recolorir(texto_en: str, texto_pt: str, buff: list, debuff: list) -> str:
 
     Só mexe quando o original tem `++`/`--` e o texto mostrado perdeu todos:
     cada `**trecho**` que nomeia um buff ou debuff da habilidade troca de
-    marca e o resto fica como a Stove escreveu. Se nenhum trecho der para
-    reconhecer, vale a tradução nossa, que tem as marcas certas."""
+    marca e o resto fica como a Stove escreveu. Trecho que não dá para
+    reconhecer continua em negrito: o texto oficial vale mesmo sem a cor."""
     if not texto_pt or not marcas_de_efeito(texto_en) or marcas_de_efeito(texto_pt):
         return texto_pt
     propria = traducao_propria(texto_en)
@@ -1911,10 +1951,7 @@ def recolorir(texto_en: str, texto_pt: str, buff: list, debuff: list) -> str:
         marca = "++" if b > d else "--"
         return f"{marca}{m.group(1)}{marca}"
 
-    novo = re.sub(r"\*\*([^*]+?)\*\*", trocar, texto_pt)
-    if marcas_de_efeito(novo):
-        return novo
-    return propria if propria and marcas_de_efeito(propria) else texto_pt
+    return re.sub(r"\*\*([^*]+?)\*\*", trocar, texto_pt)
 
 
 # ---------------------------------------------------------------------------
