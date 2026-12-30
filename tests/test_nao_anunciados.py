@@ -52,6 +52,15 @@ class NaoAnunciados(unittest.TestCase):
             self.assertEqual("c5019" in anunciados, anunciada)
             self.assertEqual("c5019" in novos, not anunciada)
 
+    def test_ficha_manual_completa_heroi_anunciado_sem_dados(self):
+        # o e7codex a listava como anunciada, só com o nome, e ela ficava sem
+        # elemento, classe e raridade no site
+        vazio = {"c5019": {"nome": "Azure Blood Dancer Ravi", "anunciado": True}}
+        with patch.object(e7_codex, "lancamentos", return_value=vazio), patch.object(e7_codex, "herois", return_value={}):
+            ravi = admin._completar_com_o_compendio({})["Azure Blood Dancer Ravi"]
+        self.assertEqual((ravi["rarity"], ravi["attribute"], ravi["role"], ravi["zodiac"]),
+                         (5, "ice", "assassin", "scorpion"))
+
     def test_ravi_tem_ficha_status_e_imprint_no_otimizador(self):
         with admin.app.test_request_context("/api/heroi/x"), \
              patch.object(admin.indice, "herois", {"R": {"code": "c5019", "role": "assassin", "attribute": "ice"}}):

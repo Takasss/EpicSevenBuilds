@@ -867,6 +867,13 @@ def _completar_com_o_compendio(catalogo: dict) -> dict:
         if ficha.get("codigo") and dados:
             somar(ficha["codigo"], ficha.get("nome"), ficha.get("raridade") or dados.get("rarity"),
                   dados.get("attribute"), dados.get("role"), dados.get("zodiac"))
+            # O e7codex pode ter posto antes o mesmo herói como anunciado, só
+            # com o nome (a Ravi c5019, 30/12/2026): a ficha completa o vazio.
+            for nome, info in juntos.items():
+                if info.get("code") == ficha["codigo"]:
+                    falta = {"rarity": ficha.get("raridade") or dados.get("rarity"), "attribute": dados.get("attribute"),
+                             "role": dados.get("role"), "zodiac": dados.get("zodiac")}
+                    juntos[nome] = {**info, **{c: v for c, v in falta.items() if v and not info.get(c)}}
     return juntos
 
 
