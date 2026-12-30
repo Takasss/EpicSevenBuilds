@@ -53,15 +53,11 @@ https://page.onstove.com/epicseven/global/view/14670002:
   inteiro. Como a pasta não está no git, o manifesto versionado
   não aponta para esses rigs; quem os põe no do servidor é o
   `download_animations`, chamado pela rotina.
-- `c5019` e `c7072` são heróis revelados no E7WC 2026 e na prévia de
-  dezembro, ainda sem nota de atualização da Stove: **Azure Blood Dancer
-  Ravi** (`c5019`, troca o fogo pelo gelo) e **Scythe of Illusion Sigret**
-  (`c7072`; uma matéria do E7WC a chama de "Nightmare Sickle"). Ficha manual
-  com `anunciado: true`, só com rosto e animação: selo "Anunciado" em
-  Personagens e aviso no dossiê. Sem nome oficial em português ainda; quando
-  sair, trocar `nome_pt`. O campo `nao_anunciado: true` (selo "Não
-  anunciado", nome provisório) continua valendo para herói ainda sem anúncio
-  nenhum.
+- `c7072`, **Scythe of Illusion Sigret** (Foice do Devaneio Sigret), foi
+  revelada no E7WC 2026 e ainda não saiu: ficha manual com `anunciado: true`,
+  só com rosto e animação, selo "Anunciado" em Personagens e aviso no dossiê.
+  O campo `nao_anunciado: true` (selo "Não anunciado", nome provisório) vale
+  para herói ainda sem anúncio nenhum.
 - Efeitos nas habilidades da ficha manual (desde 10/12/2026, versão 1.2.4):
   as listas `buff`, `debuff` e `efeitos` citam o efeito só pelo nome em
   inglês, exatamente como o compêndio o chama; `e7_codex.completar_efeitos`
@@ -90,3 +86,17 @@ https://page.onstove.com/epicseven/global/view/14670002:
 
 Validação: testes de mesclagem, fronteira atual/futura, preservação da fonte e
 rotas/tradução; inspeção no navegador da seção atual e da linha cronológica.
+
+Conferido em 30/12/2026 contra
+https://page.onstove.com/epicseven/global/view/14699470:
+
+- Pacto: **Azure Blood Dancer Ravi** (`c5019`, Ravi Névoa de Sangue Índigo) e
+  o artefato Cold Blood That Swallowed the Sun (`efa35`, Sangue-Frio que
+  Engoliu o Sol), de 07/01 às 03:00 UTC até 28/01 às 02:59 UTC. A ficha entrou
+  completa uma semana antes: o selo "Anunciado" vem do banner por vir e vira
+  "Novo" sozinho quando ele abre.
+- O `status` da ficha da Ravi é o dos heróis 5★ com a mesma classe, o mesmo
+  signo e os mesmos quatro atributos (dez deles, todos iguais). Vale enquanto o
+  herodata não a trouxer, na ficha e em `/api/herois/base`.
+- Mística de 07/01 a 21/01, lojas de moedas de janeiro e Loja de Pó de 31/12 a
+  11/02. Na Mística entram só os 5★.

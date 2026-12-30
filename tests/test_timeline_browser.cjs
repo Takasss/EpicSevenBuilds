@@ -29,13 +29,19 @@ const base=process.env.SITE_TEST_URL || 'http://127.0.0.1:18711';
   const herois=Object.entries(data.herois).filter(([id])=>!anunciado(id));
   const ignorados=herois.filter(semRostoAqui).map(([,x])=>x.nome);
   if(ignorados.length) console.log(`aviso: ${ignorados.length} herói(s) sem rosto neste PC, fora da conferência: ${ignorados.join(', ')}`);
-  const catalog=[...herois.filter(h=>!semRostoAqui(h)),...Object.entries(data.artefatos).filter(([id])=>!anunciado(id))].map(([,x])=>x);
+  // o mesmo vale para o ícone de artefato lançado há pouco (static/jogo)
+  const semIconeAqui=([,x])=>x.codigo && !x.icone && ![pastaDeArte,path.join(__dirname,'..','static','jogo')]
+   .some(p=>fs.existsSync(path.join(p,`artifact_${x.codigo}_ico.webp`)));
+  const artefatos=Object.entries(data.artefatos).filter(([id])=>!anunciado(id));
+  const artIgnorados=artefatos.filter(semIconeAqui).map(([,x])=>x.nome);
+  if(artIgnorados.length) console.log(`aviso: ${artIgnorados.length} artefato(s) sem ícone neste PC, fora da conferência: ${artIgnorados.join(', ')}`);
+  const catalog=[...herois.filter(h=>!semRostoAqui(h)),...artefatos.filter(a=>!semIconeAqui(a))].map(([,x])=>x);
   assert(catalog.length>400,'requires the local compendium snapshot');
   assert.deepEqual(catalog.filter(x=>!x.codigo || !x.icone),[],'every timeline unit already on the air has its own image');
   const pending=[...new Set(catalog.map(x=>x.icone))];
   await Promise.all(Array.from({length:8},async()=>{
    while(pending.length){
-    const url=pending.pop();assert(url.startsWith('/assets/'),url);
+    const url=pending.pop();assert(/^\/(assets|static\/jogo)\//.test(url),url);
     const response=await page.request.get(base+url);
     assert.equal(response.status(),200,url);
     assert.match(response.headers()['content-type'],/^image\//,url);

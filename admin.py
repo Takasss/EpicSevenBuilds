@@ -1573,6 +1573,13 @@ def api_herois_base():
             bases[base["code"]] = {c: base[c] for c in campos}
             if base["zodiac"]:
                 bases[base["code"]]["zodiaco"] = base["zodiac"]
+    # recém-lançado que o herodata ainda não tem: status da ficha manual
+    for heroi in e7_codex.timeline_oficial().get("herois", {}).values():
+        ficha = heroi.get("ficha") or {}
+        if ficha.get("status") and heroi.get("codigo") not in bases:
+            bases[heroi["codigo"]] = {c: round(ficha["status"][c] * (100 if c in ("chc", "chd", "eff", "efr", "dac") else 1), 1)
+                                      for c in campos}
+            bases[heroi["codigo"]]["zodiaco"] = ficha.get("zodiac", "")
     corpo_json = json.dumps(bases, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     _api_base_cache = (_indice_carimbo, corpo_json)
     resp = make_response(corpo_json)
@@ -3506,7 +3513,9 @@ def _imprints_do_otimizador() -> dict:
               "max_hp_rate": "hp_pct", "def_rate": "def_pct", "cri": "chc",
               "cri_dmg": "chd", "acc": "eff", "res": "efr", "speed": "spd"}
     saida = {}
-    for codigo, heroi in e7_codex.herois().items():
+    manuais = {h["codigo"]: {"id": h["codigo"]} for h in e7_codex.timeline_oficial().get("herois", {}).values()
+               if (h.get("ficha") or {}).get("stats")}
+    for codigo, heroi in {**manuais, **e7_codex.herois()}.items():
         proprio = e7_codex.imprints(heroi).get("concentracao") or {}
         campo = campos.get(proprio.get("tipo"))
         if campo:   # o de ataque duplo (dois heróis) não entra em conta nenhuma
