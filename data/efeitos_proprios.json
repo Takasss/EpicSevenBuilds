@@ -26,6 +26,15 @@
       "texto_pt": "Concedida à heroína quando um inimigo morre. Acumula até 6 vezes. Com promoção, o dano da primeira e da terceira habilidade aumenta proporcionalmente à Vida máxima do alvo."
     },
     {
+      "herois": ["Azure Blood Dancer Ravi"],
+      "termos": ["reforço em função da vida consumida"],
+      "tipo": "buff",
+      "nome": "Buff based on Health consumed",
+      "nome_pt": "Reforço em função da Vida consumida",
+      "texto": "2000 or more: increased Critical Hit Chance for 1 turn. 4000 or more: increased Critical Hit Damage for 1 turn. 6000 or more: Exploiting Weak Points. 8000 or more: increased Attack (Greater) for 1 turn. 10000 or more: increased Penetration (Greater).",
+      "texto_pt": "2000 ou mais: Aumento de Chance de Crítico por 1 turno. 4000 ou mais: Aumento de Dano Crítico por 1 turno. 6000 ou mais: Ruptura de Fraqueza. 8000 ou mais: Aumento de Ataque (Superior) por 1 turno. 10000 ou mais: Aumento de Penetração (Superior)."
+    },
+    {
       "herois": ["Rhianna and Luciella"],
       "termos": ["erosion", "erosão"],
       "tipo": "debuff",

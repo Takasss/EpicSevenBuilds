@@ -284,6 +284,153 @@
         }
       ],
       "source_url": "https://page.onstove.com/epicseven/global/view/14670002"
+    },
+    {
+      "tipo": "powder-shop",
+      "inicio": 1798686000000,
+      "fim": 1802314799000,
+      "nome": "",
+      "herois": [],
+      "artefatos": [
+        {
+          "id": "crimson-moon-of-nightmares",
+          "novo": false
+        },
+        {
+          "id": "iron-fan",
+          "novo": false
+        },
+        {
+          "id": "samsara-prayer-beads",
+          "novo": false
+        },
+        {
+          "id": "rise-of-a-monarch",
+          "novo": false
+        },
+        {
+          "id": "barthezs-orbuculum",
+          "novo": false
+        },
+        {
+          "id": "infinity-basket",
+          "novo": false
+        },
+        {
+          "id": "dust-devil",
+          "novo": false
+        },
+        {
+          "id": "magarahas-tome",
+          "novo": false
+        }
+      ],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14699470"
+    },
+    {
+      "tipo": "covenant-coin-shop",
+      "inicio": 1798772400000,
+      "fim": 1801450799000,
+      "nome": "",
+      "herois": [
+        {
+          "id": "guard-captain-krau",
+          "novo": false
+        },
+        {
+          "id": "kawerik",
+          "novo": false
+        },
+        {
+          "id": "kise",
+          "novo": false
+        },
+        {
+          "id": "roana",
+          "novo": false
+        },
+        {
+          "id": "charles",
+          "novo": false
+        }
+      ],
+      "artefatos": [],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14699470"
+    },
+    {
+      "tipo": "galaxy-coin-shop",
+      "inicio": 1798772400000,
+      "fim": 1801450799000,
+      "nome": "",
+      "herois": [
+        {
+          "id": "dragon-bride-senya",
+          "novo": false
+        },
+        {
+          "id": "conqueror-lilias",
+          "novo": false
+        },
+        {
+          "id": "archdemons-shadow",
+          "novo": false
+        },
+        {
+          "id": "apocalypse-ravi",
+          "novo": false
+        },
+        {
+          "id": "designer-lilibet",
+          "novo": false
+        }
+      ],
+      "artefatos": [],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14699470"
+    },
+    {
+      "tipo": "mystic",
+      "inicio": 1799290800000,
+      "fim": 1800500399000,
+      "nome": "",
+      "herois": [
+        {
+          "id": "school-nurse-yulha",
+          "novo": false
+        },
+        {
+          "id": "lady-of-the-scales",
+          "novo": false
+        },
+        {
+          "id": "arbiter-vildred",
+          "novo": false
+        },
+        {
+          "id": "silver-blade-aramintha",
+          "novo": false
+        }
+      ],
+      "artefatos": [],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14699470"
+    },
+    {
+      "tipo": "covenant",
+      "inicio": 1799290800000,
+      "fim": 1801105199000,
+      "nome": "",
+      "herois": [
+        {
+          "id": "azure-blood-dancer-ravi",
+          "novo": true
+        }
+      ],
+      "artefatos": [
+        {
+          "id": "cold-blood-that-swallowed-the-sun",
+          "novo": true
+        }
+      ],
+      "source_url": "https://page.onstove.com/epicseven/global/view/14699470"
     }
   ],
   "herois": {
@@ -1342,17 +1489,206 @@
     "azure-blood-dancer-ravi": {
       "codigo": "c5019",
       "nome": "Azure Blood Dancer Ravi",
-      "nome_pt": "Azure Blood Dancer Ravi",
-      "raridade": null,
-      "anunciado": true,
+      "nome_pt": "Ravi Névoa de Sangue Índigo",
+      "raridade": 5,
       "ficha": {
-        "anunciado": true
+        "zodiac": "scorpion",
+        "role": "assassin",
+        "attribute": "ice",
+        "rarity": 5,
+        "stats": {
+          "bra": 109,
+          "int": 97,
+          "fai": 35,
+          "des": 86
+        },
+        "status": {
+          "atk": 1228,
+          "hp": 6266,
+          "def": 473,
+          "spd": 113,
+          "chc": 0.23,
+          "chd": 1.5,
+          "eff": 0,
+          "efr": 0,
+          "dac": 0.03,
+          "cp": 20839
+        },
+        "skills": [
+          {
+            "nome": "Corrente Azul",
+            "nome_pt": "Corrente Azul",
+            "texto": "",
+            "texto_pt": "Ataca com o machado. O dano causado aumenta em função do número de reforços concedidos a si mesma.",
+            "recarga": 0,
+            "alma_ganha": 1,
+            "melhorias": [
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.1,
+                "campo": "enh_damage_dealt"
+              }
+            ],
+            "valores": [],
+            "alma_queima": true,
+            "alma_custo": 10,
+            "alma_texto": "",
+            "alma_texto_pt": "Aumenta o dano causado. Não ativa Ataque em Dupla.",
+            "multiplicadores": "Skill1\natt_rate: 0.8 (1.2 soulburn)\n!pow: 1\n6% damage per buff",
+            "efeitos": [
+              {
+                "nome": "Single Target"
+              },
+              {
+                "nome": "Number of Buffs Scaling"
+              }
+            ]
+          },
+          {
+            "nome": "Sangue Congelado",
+            "nome_pt": "Sangue Congelado",
+            "texto": "",
+            "passiva": true,
+            "texto_pt": "No início do **turno extra** de um aliado, aumenta a própria Prontidão em {{variable}}.\nNo início do turno, consome 40% da Vida atual, ganhando ++reforço em função da Vida consumida++.",
+            "recarga": 3,
+            "alma_ganha": 0,
+            "melhorias": [
+              {
+                "nome": "Combat Readiness",
+                "valor": 0.01,
+                "campo": ""
+              },
+              {
+                "nome": "Combat Readiness",
+                "valor": 0.02,
+                "campo": ""
+              },
+              {
+                "nome": "Combat Readiness",
+                "valor": 0.02,
+                "campo": ""
+              },
+              {
+                "nome": "Combat Readiness",
+                "valor": 0.02,
+                "campo": ""
+              },
+              {
+                "nome": "Combat Readiness",
+                "valor": 0.03,
+                "campo": ""
+              }
+            ],
+            "valores": [
+              [
+                0.02,
+                0.001,
+                0.002,
+                0.002,
+                0.002,
+                0.003
+              ]
+            ],
+            "efeitos": [
+              {
+                "nome": "Increase Combat Readiness"
+              }
+            ],
+            "buff": [
+              {
+                "nome": "Increase Critical Hit Chance"
+              },
+              {
+                "nome": "Increase Critical Hit Damage"
+              },
+              {
+                "nome": "Exploiting Weak Points"
+              },
+              {
+                "nome": "Increase Attack (Greater)"
+              }
+            ]
+          },
+          {
+            "nome": "Prova de Existência",
+            "nome_pt": "Prova de Existência",
+            "texto": "",
+            "texto_pt": "Ataca com um machado gigante. Se o alvo for um Herói, ignora **redução de dano** e **compartilhamento de dano**. Essa habilidade não pode ser contra-atacada.",
+            "recarga": 5,
+            "alma_ganha": 3,
+            "melhorias": [
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "turn cooldown",
+                "valor": -1,
+                "campo": "enh_sk_cooldown"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.05,
+                "campo": "enh_damage_dealt"
+              },
+              {
+                "nome": "damage dealt",
+                "valor": 0.15,
+                "campo": "enh_damage_dealt"
+              }
+            ],
+            "valores": [],
+            "texto_desperto": "",
+            "texto_desperto_pt": "Ataca com um machado gigante e ganha um **turno extra** ao derrotar o inimigo. Se o alvo for um Herói, ignora **redução de dano** e **compartilhamento de dano**. Essa habilidade não pode ser contra-atacada.",
+            "multiplicadores": "Skill3\natt_rate: 1.7\n!pow: 1",
+            "efeitos": [
+              {
+                "nome": "Single Target"
+              },
+              {
+                "nome": "Extra Turn"
+              },
+              {
+                "nome": "Ignore Damage Sharing"
+              },
+              {
+                "nome": "Cannot Trigger a Counterattack"
+              }
+            ]
+          }
+        ]
       }
     },
     "scythe-of-illusion-sigret": {
       "codigo": "c7072",
       "nome": "Scythe of Illusion Sigret",
-      "nome_pt": "Scythe of Illusion Sigret",
+      "nome_pt": "Foice do Devaneio Sigret",
       "raridade": null,
       "anunciado": true,
       "ficha": {
@@ -1475,6 +1811,33 @@
           "src": "custom/cmn_ab_up"
         }
       ]
+    },
+    "cold-blood-that-swallowed-the-sun": {
+      "nome": "Cold Blood That Swallowed the Sun",
+      "raridade": 5,
+      "codigo": "efa35",
+      "nome_pt": "Sangue-Frio que Engoliu o Sol",
+      "classe": "assassin",
+      "heroi": "azure-blood-dancer-ravi",
+      "efeito_en": "",
+      "efeito_pt": "Aumenta a Vida em {{variable}}.\nAo eliminar o inimigo, ganha 10 Almas e recupera {{variable}} da Vida. Só pode ativar uma vez a cada 3 turnos.",
+      "valores": [
+        [
+          0.005,
+          0.01
+        ],
+        [
+          0.02,
+          0.04
+        ]
+      ],
+      "status_base": {
+        "att": 21,
+        "max_hp": 32
+      },
+      "historia_pt": "O sangue frio que percorreu sua espinha congelou seu coração ardente e a fez encarar a verdade que tanto evitava.\n\"A dor e o frio são coisas boas. Pois tornam a vida mais intensa.\"",
+      "historia_en": "",
+      "efeitos_comuns": []
     }
   }
 }

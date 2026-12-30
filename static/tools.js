@@ -229,7 +229,7 @@ const EFEITOS_BUFFS_EN = {
   "Escolta": "Escort",
   "de Evasão": "Evasion",
   "de chance de Evasão": "Evasion Chance",
-  "Explora pontos fracos": "Exploiting Weak Points",
+  "Ruptura de Fraqueza": "Exploiting Weak Points",
   "Explosivos (não dissipável)": "Explosives (Undispellable)",
   "Prolonga buffs": "Extend Buff Duration",
   "Prolonga debuffs": "Extend Debuff Duration",

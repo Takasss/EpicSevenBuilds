@@ -34,13 +34,37 @@ class NaoAnunciados(unittest.TestCase):
             self.assertEqual(admin._codigos_nao_anunciados(), {"c9019"})
 
     def test_ravi_e_sigret_foram_anunciadas(self):
-        # reveladas no E7WC 2026: não são "não anunciadas", e o selo é Anunciado
+        # reveladas no E7WC 2026: não são "não anunciadas"
         self.assertFalse({"c5019", "c7072"} & admin._codigos_nao_anunciados())
         _, anunciados = admin._estado_de_lancamento()
-        self.assertLessEqual({"c5019", "c7072"}, anunciados)
+        self.assertIn("c7072", anunciados)
         nomes = {f["codigo"]: f["nome"] for f in e7_codex.timeline_oficial()["herois"].values()}
         self.assertEqual(nomes["c5019"], "Azure Blood Dancer Ravi")
         self.assertEqual(nomes["c7072"], "Scythe of Illusion Sigret")
+
+    def test_ravi_e_anunciada_ate_o_banner_abrir(self):
+        # a ficha entrou em 30/12/2026, uma semana antes do banner (07/01 às 03:00 UTC)
+        abre = 1799290800
+        oficial = e7_codex.timeline_oficial()
+        for agora, anunciada in ((abre - 60, True), (abre + 60, False)):
+            with patch.object(admin.time, "time", return_value=agora):
+                novos, anunciados = admin._selos_de_lancamento({}, oficial, "herois")
+            self.assertEqual("c5019" in anunciados, anunciada)
+            self.assertEqual("c5019" in novos, not anunciada)
+
+    def test_ravi_tem_ficha_status_e_imprint_no_otimizador(self):
+        with admin.app.test_request_context("/api/heroi/x"), \
+             patch.object(admin.indice, "herois", {"R": {"code": "c5019", "role": "assassin", "attribute": "ice"}}):
+            ficha = admin._ficha_do_heroi("R")
+        self.assertNotIn("anunciado", ficha)
+        self.assertEqual(ficha["nome_pt"], "Ravi Névoa de Sangue Índigo")
+        self.assertEqual([s["nome"] for s in ficha["habilidades"]],
+                         ["Corrente Azul", "Sangue Congelado", "Prova de Existência"])
+        self.assertEqual((ficha["status"]["atk"], ficha["status"]["spd"]), (1228, 113))
+        self.assertEqual(admin._imprints_do_otimizador()["c5019"][0], "hp_pct")
+        with patch.object(admin, "_api_base_cache", None), admin.app.test_request_context("/api/herois/base"):
+            base = admin.api_herois_base().get_json()["c5019"]
+        self.assertEqual((base["atk"], base["chc"], base["chd"], base["zodiaco"]), (1228, 23, 150, "scorpion"))
 
     def test_anunciado_manual_sai_quando_o_banner_abre(self):
         oficial = {"herois": {"x": {"codigo": "c9019", "anunciado": True}},
