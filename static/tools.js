@@ -439,7 +439,10 @@ document.addEventListener("error", (ev) => {
 
 // Estado interno do módulo
 const feEstado = {
-  gvgDefesa: ["Ran", "Senya", "Choux"],
+  gvgDefesa: ["", "", ""],      // torre inimiga na tela; vazia até a lista chegar
+  gvgAtaque: ["", "", ""],      // time que a pessoa está registrando
+  gvgGrupoEditando: "torre",    // trio que o seletor de heróis está mudando
+  gvgFiltro: "",                // "", "relato" ou "palpite"
   garoPeriodo: "7d",
   slotGvgEditando: 0,
   carregandoHerois: false,
@@ -506,6 +509,7 @@ async function carregarGvG() {
 }
 
 let ultimasDefesasGvG = [];
+let gvgRelatadoEm = 0;      // quando a pessoa registrou a última batalha
 // Cada chamada leva um número; só a mais recente desenha. Entrar e sair da aba
 // (ou trocar de idioma) depressa dispara pedidos sobrepostos, e sem isso a
 // resposta que chega por último — que pode ser a mais antiga — venceria.
@@ -518,105 +522,120 @@ async function carregarDefesasGvG() {
     const r = await fetch(`/api/gvg/defesas${en ? "?idioma=en" : ""}`);
     const d = await r.json();
     if (pedido !== gvgDefesasPedido) return;
-    if (d.ok && d.defesas) {
-      ultimasDefesasGvG = d.defesas;
-      renderizarPilulasDefesasPopulares(d.defesas);
-    }
+    // logo depois de um relato a borda ainda devolve a conta antiga (30 s)
+    if (d.ok && d.defesas && Date.now() - gvgRelatadoEm > 45000) ultimasDefesasGvG = d.defesas;
   } catch (err) {
     if (pedido !== gvgDefesasPedido) return;
     console.error("Erro ao carregar defesas de GvG:", err);
   }
+  // Abre na torre mais relatada, que é a que mais gente procura. Quem já mexeu
+  // nos espaços fica com o que escolheu.
+  if (!feEstado.gvgDefesa.some(Boolean) && !gvgModalAberto() && ultimasDefesasGvG.length) {
+    feEstado.gvgDefesa = [...ultimasDefesasGvG[0].heroes];
+  }
+  renderizarTorresGvG();
   atualizarSlotsGvGVisual();
   buscarCountersDefesaAtual();
 }
 
-function renderizarPilulasDefesasPopulares(defesas) {
-  const cxPilulas = $("gvg-defesas-populares");
-  if (!cxPilulas) return;
-  cxPilulas.innerHTML = "";
-
-  // Sem relato nenhum a lista nasce vazia, e é assim que tem que ser: as
-  // quatro defesas que apareciam aqui antes eram inventadas. Ela se enche
-  // sozinha conforme as pessoas reportam.
-  const en = ehIngles();
-  const lista = defesas !== undefined ? defesas : ultimasDefesasGvG;
-  if (!lista || !lista.length) {
-    const vazio = document.createElement("span");
-    vazio.className = "populares-vazio";
-    vazio.textContent = en ? "no towers reported yet — choose the 3 heroes above" : "nenhuma torre reportada ainda — escolha os 3 heróis acima";
-    cxPilulas.appendChild(vazio);
-    return;
-  }
-
-  // Cartão com o rosto dos três: a lista em texto era uma parede de nomes
-  // compridos ("Artista Marcial Ken + Purpúrio Réliquo + …") difícil de bater
-  // o olho. Só as primeiras aparecem; o resto abre no botão.
-  const rosto = nome => {
-    const h = window.heroisPorNome?.get(nome)
-      || (window.herois || []).find(x => x.nome.toLowerCase() === String(nome).toLowerCase());
-    const mostrado = escaparFerramentas(ferNomeHeroi(nome));
-    return `<img src="${escaparFerramentas(h?.icone || HEROI_FALLBACK_SVG)}" alt="${mostrado}" title="${mostrado}" width="40" height="40" loading="lazy" data-reserva="${HEROI_FALLBACK_SVG}">`;
-  };
-  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
-  const visiveis = gvgPopularesAbertas ? lista : lista.slice(0, GVG_POPULARES_INICIAIS);
-  visiveis.forEach(d => {
-    const vitorias = (d.counters || []).reduce((s, c) => s + (c.wins || 0), 0);
-    const derrotas = (d.counters || []).reduce((s, c) => s + (c.losses || 0), 0);
-    const cartao = document.createElement("button");
-    cartao.type = "button";
-    cartao.className = "gvg-torre-relatada";
-    cartao.dataset.chave = gvgChaveTrio(d.heroes);
-    const nomes = d.heroes.map(ferNomeHeroi).join(" · ");
-    const resultado = en
-      ? `Attacks reported: ${vitorias} won, ${derrotas} lost`
-      : `Ataques relatados: ${plural(vitorias, "venceu", "venceram")}, ${plural(derrotas, "perdeu", "perderam")}`;
-    cartao.setAttribute("aria-label", `${nomes}. ${resultado}`);
-    cartao.innerHTML = `
-      <span class="torre-rostos">${d.heroes.map(rosto).join("")}</span>
-      <span class="torre-nomes">${escaparFerramentas(nomes)}</span>
-      <span class="torre-rodape" title="${escaparFerramentas(resultado)}">
-        <span class="torre-relatos">${plural(d.total_battles, en ? "report" : "relato", en ? "reports" : "relatos")}</span>
-        ${vitorias ? `<span class="torre-res venceu">✓ ${vitorias}</span>` : ""}
-        ${derrotas ? `<span class="torre-res perdeu">✗ ${derrotas}</span>` : ""}
-      </span>`;
-    cartao.onclick = () => {
-      feEstado.gvgDefesa = [...d.heroes];
-      atualizarSlotsGvGVisual();
-      buscarCountersDefesaAtual();
-    };
-    cxPilulas.appendChild(cartao);
-  });
-  if (lista.length > GVG_POPULARES_INICIAIS) {
-    const mais = document.createElement("button");
-    mais.type = "button";
-    mais.className = "gvg-torres-mais";
-    mais.textContent = gvgPopularesAbertas
-      ? (en ? "Show fewer" : "Mostrar menos")
-      : (en ? `Show all ${lista.length} towers` : `Ver todas as ${lista.length} torres`);
-    mais.onclick = () => { gvgPopularesAbertas = !gvgPopularesAbertas; renderizarPilulasDefesasPopulares(); };
-    cxPilulas.appendChild(mais);
-  }
-  const resumo = $("gvg-populares-resumo");
-  if (resumo) {
-    const relatos = lista.reduce((s, d) => s + (d.total_battles || 0), 0);
-    resumo.textContent = en
-      ? `${lista.length} towers · ${relatos} reports`
-      : `${plural(lista.length, "torre", "torres")} · ${plural(relatos, "relato", "relatos")}`;
-  }
-  marcarTorreRelatadaEscolhida();
-}
-
-const GVG_POPULARES_INICIAIS = 8;
-let gvgPopularesAbertas = false;
+const GVG_TORRES_INICIAIS = 10;
+const GVG_TORRES_MAXIMO = 60;      // teto do que a busca desenha de uma vez
+let gvgTorresAbertas = false;
+let gvgTorresBusca = "";
 
 function gvgChaveTrio(herois) {
   return (herois || []).map(h => String(h).toLowerCase()).sort().join("|");
 }
 
-// Destaca o cartão da torre que está nos três espaços de cima, venha a escolha
-// do cartão ou herói por herói.
+function gvgPlural(n, um, varios) { return `${n} ${n === 1 ? um : varios}`; }
+
+function gvgPlacar(defesa) {
+  const soma = campo => (defesa?.counters || []).reduce((s, c) => s + (c[campo] || 0), 0);
+  return { v: soma("wins"), d: soma("losses") };
+}
+
+/** Rosto do herói. Nome que o catálogo não conhece cai na silhueta. */
+function gvgRosto(nome) {
+  const h = window.heroisPorNome?.get(nome)
+    || (window.herois || []).find(x => x.nome.toLowerCase() === String(nome).toLowerCase());
+  const mostrado = escaparFerramentas(ferNomeHeroi(h ? h.nome : nome));
+  return `<img src="${escaparFerramentas(h?.icone || HEROI_FALLBACK_SVG)}" alt="${mostrado}" title="${mostrado}" loading="lazy" data-reserva="${HEROI_FALLBACK_SVG}">`;
+}
+
+function gvgTorreCompleta() { return feEstado.gvgDefesa.every(Boolean); }
+
+function gvgEscolherTorre(herois) {
+  feEstado.gvgDefesa = [...herois];
+  atualizarSlotsGvGVisual();
+  buscarCountersDefesaAtual();
+}
+
+/** Lista de torres relatadas, com busca por herói. */
+function renderizarTorresGvG(defesas) {
+  const cx = $("gvg-defesas-populares");
+  if (!cx) return;
+  if (defesas !== undefined) ultimasDefesasGvG = defesas;
+  const en = ehIngles();
+  const lista = ultimasDefesasGvG || [];
+
+  const resumo = $("gvg-populares-resumo");
+  if (resumo) {
+    const relatos = lista.reduce((s, d) => s + (d.total_battles || 0), 0);
+    resumo.textContent = !lista.length ? "" : en
+      ? `${gvgPlural(relatos, "battle", "battles")} against ${gvgPlural(lista.length, "tower", "towers")}`
+      : `${gvgPlural(relatos, "batalha", "batalhas")} contra ${gvgPlural(lista.length, "torre", "torres")}`;
+  }
+
+  // todas as palavras digitadas precisam casar com algum dos três: "lisette
+  // notos" acha a torre que tem as duas
+  const termos = gvgTorresBusca.trim().split(/\s+/).filter(Boolean);
+  const casa = d => termos.every(t => d.heroes.some(nome =>
+    ferHeroiCasaBusca(window.heroisPorNome?.get(nome) || { nome, nome_pt: "", apelidos: "" }, t)));
+  const achadas = termos.length ? lista.filter(casa) : lista;
+  const visiveis = achadas.slice(0, termos.length || gvgTorresAbertas ? GVG_TORRES_MAXIMO : GVG_TORRES_INICIAIS);
+
+  cx.innerHTML = "";
+  if (!achadas.length) {
+    const vazio = document.createElement("p");
+    vazio.className = "gvg-vazio";
+    vazio.textContent = lista.length
+      ? (en ? "No reported tower with this hero." : "Nenhuma torre relatada com esse herói.")
+      : (en ? "No tower reported yet. Yours can be the first." : "Nenhuma torre relatada ainda. A sua pode ser a primeira.");
+    cx.appendChild(vazio);
+    return;
+  }
+  visiveis.forEach(d => {
+    const { v, d: der } = gvgPlacar(d);
+    const nomes = d.heroes.map(ferNomeHeroi).join(", ");
+    const resultado = en ? `${v} won, ${der} lost`
+      : `${gvgPlural(v, "venceu", "venceram")}, ${gvgPlural(der, "perdeu", "perderam")}`;
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "gvg-torre-relatada";
+    item.dataset.chave = gvgChaveTrio(d.heroes);
+    item.title = nomes;
+    item.setAttribute("aria-label", `${nomes}. ${en ? "Attacks reported" : "Ataques relatados"}: ${resultado}`);
+    item.innerHTML = `<span class="gvg-rostos">${d.heroes.map(gvgRosto).join("")}</span>
+      <span class="gvg-vd"><span class="gvg-ok">${v} ${en ? "W" : "V"}</span> <span class="gvg-nao">${der} ${en ? "L" : "D"}</span></span>`;
+    item.onclick = () => gvgEscolherTorre(d.heroes);
+    cx.appendChild(item);
+  });
+  if (!termos.length && lista.length > GVG_TORRES_INICIAIS) {
+    const mais = document.createElement("button");
+    mais.type = "button";
+    mais.className = "gvg-torres-mais";
+    mais.textContent = gvgTorresAbertas ? (en ? "Show fewer" : "Mostrar menos")
+      : (en ? `Show all ${lista.length}` : `Ver todas as ${lista.length}`);
+    mais.onclick = () => { gvgTorresAbertas = !gvgTorresAbertas; renderizarTorresGvG(); };
+    cx.appendChild(mais);
+  }
+  marcarTorreRelatadaEscolhida();
+}
+
+// Destaca na lista a torre que está nos três espaços de cima, venha a escolha
+// da lista ou herói por herói.
 function marcarTorreRelatadaEscolhida() {
-  const chave = feEstado.gvgDefesa.every(Boolean) ? gvgChaveTrio(feEstado.gvgDefesa) : "";
+  const chave = gvgTorreCompleta() ? gvgChaveTrio(feEstado.gvgDefesa) : "";
   document.querySelectorAll("#gvg-defesas-populares .gvg-torre-relatada").forEach(c => {
     const escolhida = !!chave && c.dataset.chave === chave;
     c.classList.toggle("escolhida", escolhida);
@@ -624,26 +643,125 @@ function marcarTorreRelatadaEscolhida() {
   });
 }
 
+/** Redesenha o quadro de cima: torre inimiga, seu time e placar da torre. */
 function atualizarSlotsGvGVisual() {
-  for (let i = 0; i < 3; i++) {
-    const nome = feEstado.gvgDefesa[i];
-    const slotEl = $(`gvg-slot-${i}`);
-    if (!slotEl) continue;
+  const en = ehIngles();
+  [["torre", "gvg-slot-", feEstado.gvgDefesa], ["time", "gvg-ataque-", feEstado.gvgAtaque]].forEach(([grupo, id, trio]) => {
+    trio.forEach((nome, i) => {
+      const slot = $(id + i);
+      if (!slot) return;
+      const mostrado = escaparFerramentas(ferNomeHeroi(nome));
+      slot.classList.toggle("vazio", !nome);
+      slot.innerHTML = nome
+        ? `${gvgRosto(nome)}<b>${mostrado}</b>`
+        : `<span class="gvg-mais" aria-hidden="true">+</span><b>${en ? `Hero ${i + 1}` : `Herói ${i + 1}`}</b>`;
+      slot.setAttribute("aria-label", nome ? `${en ? "Change" : "Trocar"} ${ferNomeHeroi(nome)}`
+        : `${en ? "Choose hero" : "Escolher herói"} ${i + 1}`);
+      slot.onclick = () => abrirModalEscolherHeroiGvG(i, grupo);
+    });
+  });
 
-    const h = (window.herois || []).find(x => x.nome.toLowerCase() === (nome || "").toLowerCase());
-    const en = ehIngles();
-    const mostrado = ferNomeHeroi(nome);
-    slotEl.innerHTML = `
-      <img src="${escaparFerramentas(h ? h.icone : HEROI_FALLBACK_SVG)}" alt="${escaparFerramentas(mostrado)}" class="gvg-slot-foto" data-reserva="${HEROI_FALLBACK_SVG}">
-      <span class="gvg-slot-nome">${escaparFerramentas(mostrado) || (en ? 'Select' : 'Selecionar')}</span>
-      <span class="gvg-slot-hint">${en ? 'Change' : 'Trocar'}</span>
-    `;
-    slotEl.onclick = () => abrirModalEscolherHeroiGvG(i);
-    slotEl.onkeydown = e => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirModalEscolherHeroiGvG(i); }
-    };
+  const placar = $("gvg-placar");
+  if (placar) {
+    const chave = gvgChaveTrio(feEstado.gvgDefesa);
+    const { v, d } = gvgPlacar((ultimasDefesasGvG || []).find(x => gvgChaveTrio(x.heroes) === chave));
+    if (!gvgTorreCompleta()) {
+      placar.textContent = en ? "Choose the 3 heroes in the tower." : "Escolha os 3 heróis da torre.";
+    } else if (!(v + d)) {
+      placar.textContent = en ? "Nobody has reported this tower yet." : "Ninguém relatou esta torre ainda.";
+    } else {
+      placar.innerHTML = `<span>${en ? `${gvgPlural(v + d, "battle", "battles")} reported:` : `${gvgPlural(v + d, "batalha relatada", "batalhas relatadas")}:`}
+        <span class="gvg-ok">${en ? `${v} won` : gvgPlural(v, "venceu", "venceram")}</span>, <span class="gvg-nao">${en ? `${d} lost` : gvgPlural(d, "perdeu", "perderam")}</span></span>
+        <span class="gvg-barra" aria-hidden="true">${v ? `<i style="flex-grow:${v}"></i>` : ""}${d ? `<i class="nao" style="flex-grow:${d}"></i>` : ""}</span>`;
+    }
   }
+  gvgDesenharTimesUsados();
   marcarTorreRelatadaEscolhida();
+}
+
+/* Times que a pessoa já registrou, guardados só no aparelho dela: numa guerra
+   o mesmo time volta em várias torres, e escolher os três de novo a cada
+   batalha é o que faria a pessoa parar de registrar. */
+const GVG_TIMES_CHAVE = "gvg-times-usados";
+
+function gvgTimesUsados() {
+  try {
+    const lista = JSON.parse(localStorage.getItem(GVG_TIMES_CHAVE) || "[]");
+    return (Array.isArray(lista) ? lista : [])
+      .filter(t => Array.isArray(t) && t.length === 3 && t.every(n => window.heroisPorNome?.has(n)));
+  } catch { return []; }
+}
+
+function gvgGuardarTimeUsado(trio) {
+  const chave = gvgChaveTrio(trio);
+  const lista = [trio, ...gvgTimesUsados().filter(t => gvgChaveTrio(t) !== chave)].slice(0, 6);
+  try { localStorage.setItem(GVG_TIMES_CHAVE, JSON.stringify(lista)); } catch { /* sem armazenamento, só não lembra */ }
+}
+
+function gvgDesenharTimesUsados() {
+  const cx = $("gvg-times-usados");
+  if (!cx) return;
+  const times = gvgTimesUsados();
+  cx.classList.toggle("oculto", !times.length);
+  cx.innerHTML = times.length ? `<span>${ehIngles() ? "Your teams" : "Seus times"}</span>` : "";
+  times.forEach(trio => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "gvg-time-usado";
+    b.setAttribute("aria-label", `${ehIngles() ? "Use" : "Usar"} ${trio.map(ferNomeHeroi).join(", ")}`);
+    b.innerHTML = `<span class="gvg-rostos">${trio.map(gvgRosto).join("")}</span>`;
+    b.onclick = () => { feEstado.gvgAtaque = [...trio]; gvgAvisoRegistro(""); atualizarSlotsGvGVisual(); };
+    cx.appendChild(b);
+  });
+}
+
+function gvgAvisoRegistro(texto) {
+  const aviso = $("gvg-registro-aviso");
+  if (aviso) aviso.textContent = texto;
+  $("gvg-registrar-outra")?.classList.toggle("oculto", !texto);
+}
+
+/** Venci / Perdi do quadro de cima. */
+async function gvgRegistrarMinhaBatalha(vitoria) {
+  const en = ehIngles();
+  // falta herói: abre direto na escolha dele, com o título dizendo de qual lado
+  for (const [grupo, trio] of [["torre", feEstado.gvgDefesa], ["time", feEstado.gvgAtaque]]) {
+    const falta = trio.findIndex(n => !n);
+    if (falta < 0) continue;
+    abrirModalEscolherHeroiGvG(falta, grupo);
+    return;
+  }
+  const time = [...feEstado.gvgAtaque];
+  if (!await reportarFeedbackGvG(vitoria, time)) return;
+  gvgGuardarTimeUsado(time);
+  feEstado.gvgAtaque = ["", "", ""];
+  atualizarSlotsGvGVisual();
+  gvgAvisoRegistro(en ? "Battle recorded. Thank you for helping!" : "Batalha registrada. Valeu por ajudar!");
+}
+
+/** Esvazia a torre e já abre a escolha: é o caminho de quem vai registrar
+    várias batalhas seguidas. */
+function gvgTorreNova() {
+  gvgAvisoRegistro("");
+  feEstado.gvgDefesa = ["", "", ""];
+  atualizarSlotsGvGVisual();
+  buscarCountersDefesaAtual();
+  abrirModalEscolherHeroiGvG(0, "torre");
+}
+
+function gvgLigarQuadro() {
+  if ($("gvg-venci")) $("gvg-venci").onclick = () => gvgRegistrarMinhaBatalha(true);
+  if ($("gvg-perdi")) $("gvg-perdi").onclick = () => gvgRegistrarMinhaBatalha(false);
+  if ($("gvg-torre-nova")) $("gvg-torre-nova").onclick = gvgTorreNova;
+  if ($("gvg-registrar-outra")) $("gvg-registrar-outra").onclick = gvgTorreNova;
+  if ($("gvg-torres-busca")) $("gvg-torres-busca").oninput = e => { gvgTorresBusca = e.target.value; renderizarTorresGvG(); };
+  document.querySelectorAll("#gvg-filtro button").forEach(b => {
+    b.onclick = () => {
+      feEstado.gvgFiltro = b.dataset.origem;
+      document.querySelectorAll("#gvg-filtro button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      buscarCountersDefesaAtual();
+    };
+  });
 }
 
 let gvgModalOrigem = null;
@@ -663,7 +781,7 @@ function fecharModalEscolherHeroiGvG(devolverFoco = true) {
   if (!modal || modal.classList.contains("oculto")) return;
   modal.classList.add("oculto");
   if (!devolverFoco) return;
-  const slot = $(`gvg-slot-${feEstado.slotGvgEditando}`) || gvgModalOrigem;
+  const slot = $(`gvg-${feEstado.gvgGrupoEditando === "time" ? "ataque" : "slot"}-${feEstado.slotGvgEditando}`) || gvgModalOrigem;
   if (slot && slot.isConnected) slot.focus();
 }
 
@@ -732,21 +850,33 @@ function gvgModalLigar() {
   }
 }
 
-function abrirModalEscolherHeroiGvG(slotIndex) {
+function gvgTrioEditando() {
+  return feEstado.gvgGrupoEditando === "time" ? feEstado.gvgAtaque : feEstado.gvgDefesa;
+}
+
+function gvgTituloDoSeletor() {
+  const modal = $("gvg-modal-seletor");
+  const titulo = modal?.querySelector("h4");
+  if (!titulo) return;
+  const en = ehIngles();
+  const n = feEstado.slotGvgEditando + 1;
+  titulo.textContent = feEstado.gvgGrupoEditando === "time"
+    ? (en ? `Your team: hero ${n} of 3` : `Seu time: herói ${n} de 3`)
+    : (en ? `Enemy tower: hero ${n} of 3` : `Torre inimiga: herói ${n} de 3`);
+  modal.querySelector(".modal-caixa")?.setAttribute("aria-label", titulo.textContent);
+  $("gvg-seletor-fechar")?.setAttribute("aria-label", en ? "Close" : "Fechar");
+}
+
+function abrirModalEscolherHeroiGvG(slotIndex, grupo = "torre") {
   feEstado.slotGvgEditando = slotIndex;
+  feEstado.gvgGrupoEditando = grupo;
   const modal = $("gvg-modal-seletor");
   const buscaInput = $("gvg-seletor-busca");
 
   if (!modal) return;
   gvgModalLigar();
-  gvgModalOrigem = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  // O rótulo sai do título já traduzido, a cada abertura. Não dá id ao <h4>:
-  // o public.js usa o id como chave do texto original em português.
-  const titulo = modal.querySelector("h4");
-  const caixa = modal.querySelector(".modal-caixa");
-  if (titulo && caixa) caixa.setAttribute("aria-label", titulo.textContent.trim());
-  const fechar = $("gvg-seletor-fechar");
-  if (fechar) fechar.setAttribute("aria-label", ehIngles() ? "Close" : "Fechar");
+  if (!gvgModalAberto()) gvgModalOrigem = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  gvgTituloDoSeletor();
   modal.classList.remove("oculto");
   if (buscaInput) {
     buscaInput.value = "";
@@ -755,6 +885,22 @@ function abrirModalEscolherHeroiGvG(slotIndex) {
   }
 
   filtrarGradeSeletorGvG("");
+  const grade = $("gvg-seletor-grade");
+  if (grade) grade.scrollTop = 0;
+}
+
+/** Herói escolhido. Com espaço vazio no mesmo trio o seletor segue aberto e
+    passa para ele, para montar os três sem abrir a janela três vezes. */
+function gvgEscolherHeroi(nome) {
+  const grupo = feEstado.gvgGrupoEditando;
+  const trio = gvgTrioEditando();
+  trio[feEstado.slotGvgEditando] = nome;
+  if (grupo === "time") gvgAvisoRegistro("");
+  atualizarSlotsGvGVisual();
+  const falta = trio.findIndex(n => !n);
+  if (falta >= 0) { abrirModalEscolherHeroiGvG(falta, grupo); return; }
+  fecharModalEscolherHeroiGvG();
+  if (grupo === "torre") buscarCountersDefesaAtual();
 }
 
 function filtrarGradeSeletorGvG(termo) {
@@ -762,8 +908,9 @@ function filtrarGradeSeletorGvG(termo) {
   if (!grade) return;
   grade.innerHTML = "";
 
+  const trio = gvgTrioEditando();
   const filtrados = (window.herois || []).filter(h => {
-    if (feEstado.gvgDefesa.some((nome, i) => i !== feEstado.slotGvgEditando && nome === h.nome)) return false;
+    if (trio.some((nome, i) => i !== feEstado.slotGvgEditando && nome === h.nome)) return false;
     return ferHeroiCasaBusca(h, termo);
   }).sort(ferOrdemPorNome);
 
@@ -776,12 +923,7 @@ function filtrarGradeSeletorGvG(termo) {
       <img src="${escaparFerramentas(h.icone || HEROI_FALLBACK_SVG)}" alt="${escaparFerramentas(mostrado)}" data-reserva="${HEROI_FALLBACK_SVG}">
       <span>${escaparFerramentas(mostrado)}</span>
     `;
-    item.onclick = () => {
-      feEstado.gvgDefesa[feEstado.slotGvgEditando] = h.nome;
-      atualizarSlotsGvGVisual();
-      fecharModalEscolherHeroiGvG();
-      buscarCountersDefesaAtual();
-    };
+    item.onclick = () => gvgEscolherHeroi(h.nome);
     grade.appendChild(item);
   });
 }
@@ -794,41 +936,97 @@ let gvgPedido = 0;
 const gvgCountersGuardados = new Map();
 const GVG_COUNTERS_VALIDADE = 60000;
 
+/* Lista de times para atacar: um por linha, os detalhes abrem no toque.
+   Relato e palpite dividem a lista mas nunca a medida: relato mostra quantos
+   venceram, palpite mostra "vantagem" em pontos (quanto os heróis vão acima da
+   própria média contra aqueles alvos) — nunca uma taxa de vitória, para ninguém
+   ler 70% e achar que setenta por cento das batalhas de GvG acabaram assim. */
 function desenharCountersGvG(box, d, trio, en) {
-  const temRelato = d.ok && d.defesa && (d.defesa.counters || []).length;
-  const temPalpite = d.ok && d.rta && (d.rta.trios || []).length;
-
-  if (!temRelato && !temPalpite) {
-    const torre = trio.map(n => escaparFerramentas(ferNomeHeroi(n))).join(" + ");
-    box.innerHTML = `
-      <div class="aviso-vazio-card">
-        <div class="vazio-icon">🛡️</div>
-        <h4>${en ? "Nothing for this tower yet" : "Nada para essa torre ainda"}</h4>
-        <p>${en ? `Nobody has reported <b>${torre}</b> yet, and the RTA library doesn't have enough matches against these three to provide a suggestion.<br>Fight and report the match to start this tower's history.` : `Ninguém reportou <b>${torre}</b>, e o acervo de RTA não tem confrontos suficientes contra esses três para arriscar um palpite.<br>Jogue e reporte o resultado para começar o histórico desta torre.`}</p>
-      </div>
-    `;
+  const filtro = feEstado.gvgFiltro;
+  const nota = c => (c.wins + 1) / (c.wins + c.losses + 2);   // 3 de 4 vale mais que 1 de 1
+  const relatos = !d.ok || filtro === "palpite" ? [] : [...(d.defesa?.counters || [])].sort((a, b) => nota(b) - nota(a));
+  const palpites = !d.ok || filtro === "relato" ? [] : (d.rta?.trios || []);
+  if (!relatos.length && !palpites.length) {
+    const texto = filtro === "relato"
+      ? (en ? "Nobody has reported an attack on this tower yet. If you fought it, record your battle above." : "Ninguém relatou um ataque contra esta torre ainda. Se você já lutou contra ela, registre a batalha ali em cima.")
+      : filtro === "palpite"
+        ? (en ? "The World Arena library has too few matches against these three to suggest a team." : "O acervo da Arena Mundial tem poucas partidas contra esses três para sugerir um time.")
+        : (en ? "There is nothing for this tower yet. If you fought it, record your battle above and start its history." : "Ainda não há nada desta torre. Se você já lutou contra ela, registre a batalha ali em cima e comece o histórico.");
+    box.innerHTML = `<p class="gvg-vazio">${texto}</p>`;
     return;
   }
 
   box.innerHTML = "";
-  if (temRelato) renderizarCountersGvG(d.defesa);
-  if (temPalpite) renderizarPalpiteRTA(d.rta, temRelato);
+  relatos.forEach((c, i) => box.appendChild(gvgLinhaDeAtaque({
+    herois: c.heroes, origem: "relato", aberta: !palpites.length && i === 0,
+    placar: `<b>${en ? `${c.wins} of ${c.wins + c.losses}` : `${c.wins} de ${c.wins + c.losses}`}</b><small>${en ? "won" : (c.wins === 1 ? "venceu" : "venceram")}</small>`,
+    detalhe: (c.skill_order || []).length ? `<ol class="gvg-passos">${c.skill_order.map(p => `<li>${escaparFerramentas(p)}</li>`).join("")}</ol>` : "",
+  }, en)));
+  palpites.forEach((t, i) => {
+    const sinal = n => `${n >= 0 ? "+" : ""}${Number(n || 0).toLocaleString(en ? "en-US" : "pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`;
+    const encontros = (t.encontros || 0).toLocaleString(en ? "en-US" : "pt-BR");
+    const ordem = ordemDeAberturaHTML(t.abertura || []);
+    box.appendChild(gvgLinhaDeAtaque({
+      herois: t.herois, origem: "palpite", aberta: i === 0,
+      placar: `<b>${sinal(t.counter)}</b><small>${en ? "advantage points" : "pontos de vantagem"}</small>`,
+      detalhe: `${ordem ? `<p class="gvg-legenda">${en
+        ? `Who should act first: <span class="gvg-ok">your team</span> and <span class="gvg-nao">the defense</span>. The % is Combat Readiness at the start. Tap a skill for details.`
+        : `Quem deve agir primeiro: <span class="gvg-ok">seu time</span> e <span class="gvg-nao">a defesa</span>. A % é a Prontidão de Combate no começo da luta. Toque na habilidade para ver os detalhes.`}</p><ol class="gvg-ordem">${ordem}</ol>` : ""}
+        <p class="gvg-legenda">${en ? `Based on ${encontros} encounters in the library. Synergy between the three: ${sinal(t.sinergia)}.` : `Baseado em ${encontros} confrontos do acervo. Sinergia entre os três: ${sinal(t.sinergia)}.`}</p>`,
+    }, en));
+  });
+  if (palpites.length) {
+    const partidas = (d.rta.partidas || 0).toLocaleString(en ? "en-US" : "pt-BR");
+    const quando = d.rta.gerado_em ? new Date(d.rta.gerado_em * 1000).toLocaleDateString(en ? "en-US" : "pt-BR") : "—";
+    const aviso = document.createElement("p");
+    aviso.className = "gvg-legenda gvg-origem-palpite";
+    aviso.textContent = en
+      ? `The RTA guess comes from ${partidas} World Arena matches (updated ${quando}), which are 4v4 between players. In Guild War it is 3v3 and the AI plays the defense. Use it to pick a starting point: it is not a Guild War win rate.`
+      : `O palpite do RTA sai de ${partidas} partidas da Arena Mundial (atualizado em ${quando}), que é 4 contra 4 entre jogadores. Na Guerra de Guildas é 3 contra 3 e quem joga pela defesa é a IA. Serve para escolher por onde começar: não é taxa de vitória em GvG.`;
+    box.appendChild(aviso);
+  }
 }
 
-async function buscarCountersDefesaAtual(fresco = false) {
+function gvgLinhaDeAtaque({ herois, origem, aberta, placar, detalhe }, en) {
+  const linha = document.createElement("details");
+  linha.className = `gvg-ataque ${origem}`;
+  linha.open = aberta;
+  linha.innerHTML = `
+    <summary>
+      <span class="gvg-equipe">${herois.map(gvgRosto).join("")}</span>
+      <span class="gvg-equipe-nomes"><b>${escaparFerramentas(herois.map(ferNomeHeroi).join(", "))}</b>
+        <small>${origem === "relato" ? (en ? "Reported in GvG" : "Relatado em GvG") : (en ? "RTA guess" : "Palpite do RTA")}</small></span>
+      <span class="gvg-nota">${placar}</span>
+    </summary>
+    <div class="gvg-ataque-corpo">
+      ${detalhe}
+      <div class="gvg-usou"><span>${en ? "Did you use this team on this tower?" : "Usou este time nesta torre?"}</span>
+        <button type="button" class="btn-vitoria">${en ? "I won" : "Venci"}</button>
+        <button type="button" class="btn-derrota">${en ? "I lost" : "Perdi"}</button></div>
+    </div>`;
+  linha.querySelector(".btn-vitoria").onclick = () => reportarFeedbackGvG(true, herois);
+  linha.querySelector(".btn-derrota").onclick = () => reportarFeedbackGvG(false, herois);
+  return linha;
+}
+
+async function buscarCountersDefesaAtual() {
   const pedido = ++gvgPedido;
   const [h1, h2, h3] = feEstado.gvgDefesa;
   const box = $("gvg-lista-counters");
-  if (!box || !h1 || !h2 || !h3) return;
+  if (!box) return;
 
   const en = ehIngles();
+  if (!h1 || !h2 || !h3) {
+    box.innerHTML = `<p class="gvg-vazio">${en ? "Choose the 3 heroes in the enemy tower to see which teams to attack with." : "Escolha os 3 heróis da torre inimiga para ver com que times atacar."}</p>`;
+    return;
+  }
   const chave = [h1, h2, h3, en ? "en" : "pt"].join("|");
-  const guardado = fresco ? null : gvgCountersGuardados.get(chave);
+  const guardado = gvgCountersGuardados.get(chave);
   if (guardado) {
     desenharCountersGvG(box, guardado.d, [h1, h2, h3], en);
     if (Date.now() - guardado.em < GVG_COUNTERS_VALIDADE) return;
   } else {
-    box.innerHTML = `<div class="carregando-linha"><span class="spin"></span> ${en ? "Searching best counter-attacks..." : "Buscando os melhores contra-ataques..."}</div>`;
+    box.innerHTML = `<div class="carregando-linha"><span class="spin"></span> ${en ? "Looking for teams..." : "Buscando times..."}</div>`;
   }
 
   try {
@@ -845,232 +1043,87 @@ async function buscarCountersDefesaAtual(fresco = false) {
     desenharCountersGvG(box, d, [h1, h2, h3], en);
   } catch (err) {
     // com resultado guardado na tela, uma falha ao revalidar não o apaga
-    if (pedido === gvgPedido && !guardado) box.innerHTML = `<div class="aviso-erro">❌ ${en ? "Error fetching counters from server." : "Erro ao buscar contra-ataques no servidor."}</div>`;
+    if (pedido === gvgPedido && !guardado) box.innerHTML = `<div class="aviso-erro">${en ? "Could not load the teams. Try again in a moment." : "Não deu para carregar os times. Tente de novo daqui a pouco."}</div>`;
   }
 }
 
-function renderizarCountersGvG(defesa) {
-  const box = $("gvg-lista-counters");
-  if (!box) return;
-
-  const en = ehIngles();
-  const counters = defesa.counters || [];
-  if (counters.length) {
-    const faixa = document.createElement("div");
-    faixa.className = "gvg-faixa-origem relato";
-    faixa.innerHTML = `<b>${en ? "⚔️ Reported by players" : "⚔️ Relatado por quem jogou"}</b>
-      <span>${en ? "Real Guild War data, shared by players who fought this tower." : "Guerra de Guildas de verdade, contada por quem enfrentou essa torre."}</span>`;
-    box.appendChild(faixa);
-  }
-  counters.forEach(cnt => {
-    const card = document.createElement("div");
-    card.className = "gvg-counter-card";
-
-    // Heróis de Ataque
-    const atkFotos = cnt.heroes.map(nome => {
-      const h = (window.herois || []).find(x => x.nome.toLowerCase() === nome.toLowerCase());
-      const mostrado = ferNomeHeroi(h ? h.nome : nome);
-      return `
-        <div class="gvg-heroi-chip">
-          <img src="${escaparFerramentas(h ? h.icone : HEROI_FALLBACK_SVG)}" alt="${escaparFerramentas(mostrado)}" data-reserva="${HEROI_FALLBACK_SVG}">
-          <span>${escaparFerramentas(mostrado)}</span>
-        </div>
-      `;
-    }).join("");
-
-    const winrate = cnt.winrate || 0;
-    const wrClass = winrate >= 85 ? 'top' : (winrate >= 70 ? 'bom' : 'regular');
-
-    card.innerHTML = `
-      <div class="guia-titulo">${en ? "Team to use" : "Time a ser usado"}</div>
-      <div class="cnt-topo">
-        <div class="cnt-heroes">${atkFotos}</div>
-        <div class="cnt-wr-box ${wrClass}">
-          <span class="wr-pct">${winrate}%</span>
-          <span class="wr-label">${en ? "Win Rate" : "Taxa de Vitória"}</span>
-        </div>
-      </div>
-      <div class="cnt-metricas">
-        <span>🏆 <b>${cnt.wins}</b> ${en ? "Wins" : "Vitórias"}</span>
-        <span>❌ <b>${cnt.losses}</b> ${en ? "Losses" : "Derrotas"}</span>
-        <span>📊 <b>${cnt.wins + cnt.losses}</b> ${en ? "Matches recorded" : "Batalhas registradas"}</span>
-      </div>
-      ${(cnt.skill_order || []).length ? `
-      <div class="cnt-guia-skills">
-        <div class="guia-titulo">${en ? "📋 Skill Priority &amp; Tactical Guide:" : "📋 Ordem das Habilidades &amp; Guia Tático:"}</div>
-        <ol class="guia-passos">
-          ${cnt.skill_order.map(p => `<li>${escaparFerramentas(p)}</li>`).join("")}
-        </ol>
-        ${cnt.notes ? `<div class="cnt-notas">💡 <i>${escaparFerramentas(cnt.notes)}</i></div>` : ''}
-      </div>` : (cnt.notes ? `<div class="cnt-notas">💡 <i>${escaparFerramentas(cnt.notes)}</i></div>` : '')}
-      <div class="cnt-feedback-acoes">
-        <span>${en ? "Did you face this tower?" : "Você enfrentou essa torre?"}</span>
-        <button type="button" class="btn-vitoria">${en ? "✅ Won" : "✅ Venci"}</button>
-        <button type="button" class="btn-derrota">${en ? "❌ Defeated" : "❌ Fui Derrotado"}</button>
-      </div>
-    `;
-
-    card.querySelector(".btn-vitoria").onclick = () => reportarFeedbackGvG(true, cnt.heroes.join(","));
-    card.querySelector(".btn-derrota").onclick = () => reportarFeedbackGvG(false, cnt.heroes.join(","));
-    box.appendChild(card);
-  });
-}
-
-/* O palpite do RTA nunca se disfarça de dado de GvG: caixa própria, cor
-   própria, e o aviso do que ele é logo acima. O que ele mostra é "vantagem" em
-   pontos percentuais — quanto o herói vai acima da média dele contra aquele
-   alvo — e não winrate, justamente para ninguém ler 70% e achar que setenta
-   por cento das batalhas de GvG terminaram assim. */
 /* A linha do tempo do primeiro turno. A ordem é observada (Prontidão inicial
    no acervo); a habilidade sai dos efeitos que o compêndio marca na skill. */
 function ordemDeAberturaHTML(abertura) {
-  if (!abertura.length) return "";
   const en = ehIngles();
+  const txt = v => escaparFerramentas(traduzirEfeitoOuBuff(v));
   return abertura.map(l => {
-    const h = (window.herois || []).find(x => x.nome.toLowerCase() === l.heroi.toLowerCase());
-    const mostrado = ferNomeHeroi(h ? h.nome : l.heroi);
     const pc = l.pc == null
-      ? `<span class="pc-sem" title="${en ? "the library does not have enough matches for this hero" : "o acervo não tem partidas suficientes desse herói"}">${en ? "no sample" : "sem amostra"}</span>`
-      : `<span class="pc-val" title="${en ? `median of ${(l.amostra || 0).toLocaleString("en-US")} library matches` : `mediana de ${(l.amostra || 0).toLocaleString("pt-BR")} partidas do acervo`}">${l.pc}% ${en ? "CR" : "PC"}</span>`;
-
+      ? `<small title="${en ? "the library does not have enough matches for this hero" : "o acervo não tem partidas suficientes desse herói"}">${en ? "no sample" : "sem amostra"}</small>`
+      : `<small title="${en ? `median of ${(l.amostra || 0).toLocaleString("en-US")} library matches` : `mediana de ${(l.amostra || 0).toLocaleString("pt-BR")} partidas do acervo`}">${Number(l.pc).toLocaleString(en ? "en-US" : "pt-BR")}%</small>`;
     const s = l.skill;
-    const chips = s ? [
-      ...(s.buff || []).map(b => `<span class="chip buff">+ ${escaparFerramentas(traduzirEfeitoOuBuff(b))}</span>`),
-      ...(s.debuff || []).map(d => `<span class="chip debuff">− ${escaparFerramentas(traduzirEfeitoOuBuff(d))}</span>`),
-      ...(s.efeitos || []).map(e => `<span class="chip efeito">${escaparFerramentas(traduzirEfeitoOuBuff(e))}</span>`),
-    ].join("") : "";
-
-    const cdTexto = s && s.recarga ? (en ? `cooldown ${s.recarga}` : `recarga ${s.recarga}`) : (en ? "no cooldown" : "sem recarga");
-    const almaTexto = en ? "soulburn" : "queima de alma";
-    const motivoTexto = s ? traduzirMotivoAbertura(s.motivo) : "";
-
-    const vazioTexto = l.lado === "defesa"
-      ? (en ? "Enemy defense — AI controlled" : "Defesa inimiga — controlada pela IA")
-      : (en ? "Your team — skill suggestion unavailable" : "Seu time — sugestão de habilidade indisponível");
-
-    const skillHTML = s && s.nome ? `
-      <div class="ordem-skill">
-        ${s.icone ? `<img class="ordem-skill-icone" src="${escaparFerramentas(s.icone)}" alt="" data-ao-falhar="remover">` : ""}
-        <div class="ordem-skill-corpo">
-          <div class="ordem-skill-nome">
-            <b>S${s.indice}</b> ${escaparFerramentas(s.nome)}
-            <span class="cd">${cdTexto}</span>
-            ${s.alma_queima ? `<span class="cd alma">${almaTexto}</span>` : ""}
-          </div>
-          <div class="ordem-skill-motivo">${escaparFerramentas(motivoTexto)}</div>
-          ${chips ? `<div class="ordem-chips">${chips}</div>` : ""}
+    const habilidade = s && s.nome ? `
+      <details class="gvg-habilidade">
+        <summary>${s.indice ? `<em>S${escaparFerramentas(s.indice)}</em> ` : ""}<span class="ordem-skill-motivo">${escaparFerramentas(traduzirMotivoAbertura(s.motivo))}</span></summary>
+        <div class="gvg-habilidade-corpo">
+          <b>${s.icone ? `<img src="${escaparFerramentas(s.icone)}" alt="" loading="lazy" data-ao-falhar="remover">` : ""}${escaparFerramentas(s.nome)}</b>
+          <span>${s.recarga ? (en ? `cooldown ${s.recarga}` : `recarga ${s.recarga}`) : (en ? "no cooldown" : "sem recarga")}${s.alma_queima ? (en ? ", has soulburn" : ", tem queima de alma") : ""}</span>
+          ${(s.buff || []).map(b => `<span class="chip buff">+ ${txt(b)}</span>`).join("")}${(s.debuff || []).map(b => `<span class="chip debuff">− ${txt(b)}</span>`).join("")}${(s.efeitos || []).map(b => `<span class="chip efeito">${txt(b)}</span>`).join("")}
         </div>
-      </div>` : `<div class="ordem-skill vazio">${vazioTexto}</div>`;
-
-    const ladoRotulo = l.lado === "defesa"
-      ? (en ? "Enemy defense" : "Defesa inimiga")
-      : (en ? "Your team" : "Seu time");
-
-    return `
-      <div class="ordem-linha ${l.lado}">
-        <span class="ordem-num">${l.ordem}</span>
-        <div class="ordem-heroi">
-          <img src="${escaparFerramentas(h ? h.icone : HEROI_FALLBACK_SVG)}" alt="${escaparFerramentas(mostrado)}" data-reserva="${HEROI_FALLBACK_SVG}">
-          <span class="ordem-nome">${escaparFerramentas(mostrado)}<small style="display:block;font-weight:400">${ladoRotulo}</small></span>
-          ${pc}
-        </div>
-        ${skillHTML}
-      </div>`;
+      </details>` : "";
+    return `<li class="${l.lado === "defesa" ? "defesa" : "ataque"}">
+      <span class="gvg-ordem-topo">${gvgRosto(l.heroi)}${pc}</span>
+      <b>${escaparFerramentas(ferNomeHeroi(l.heroi))}</b>${habilidade}</li>`;
   }).join("");
 }
 
-
-function renderizarPalpiteRTA(rta, jaTemRelato) {
-  const box = $("gvg-lista-counters");
-  if (!box) return;
-
-  const en = ehIngles();
-  const quando = rta.gerado_em
-    ? new Date(rta.gerado_em * 1000).toLocaleDateString(en ? "en-US" : "pt-BR") : "—";
-
-  const faixa = document.createElement("div");
-  faixa.className = "gvg-faixa-origem palpite";
-  faixa.innerHTML = `
-    <b>🧭 ${en ? `RTA library suggestion${jaTemRelato ? " (in addition to reports above)" : ""}` : `Palpite do acervo de RTA${jaTemRelato ? " (além dos relatos acima)" : ""}`}</b>
-    <span>${en
-      ? `No one publishes Guild War data, so this is derived from <b>${(rta.partidas || 0).toLocaleString("en-US")}</b> World Arena matches from our library (${escaparFerramentas(rta.temporada || "—")}, assessed on ${quando}). In Arena it is 4v4 player-controlled; in GvG defense is <b>AI</b> in 3v3. Use this as a starting point — it is not GvG win rate.`
-      : `Ninguém publica estatística de Guerra de Guildas, então isto é deduzido de <b>${(rta.partidas || 0).toLocaleString("pt-BR")}</b> partidas da Arena Mundial do acervo próprio (${escaparFerramentas(rta.temporada || "—")}, apurado em ${quando}). Na Arena os dois lados são jogadores e a luta é 4v4; no GvG a defesa é <b>IA</b> e a luta é 3v3. Serve para escolher por onde começar — não é taxa de vitória de GvG.`}</span>`;
-  box.appendChild(faixa);
-
-  rta.trios.forEach((trio, i) => {
-    const card = document.createElement("div");
-    card.className = "gvg-counter-card palpite";
-
-    const fotos = trio.herois.map(nome => {
-      const h = (window.herois || []).find(x => x.nome.toLowerCase() === nome.toLowerCase());
-      const mostrado = ferNomeHeroi(h ? h.nome : nome);
-      return `<div class="gvg-heroi-chip">
-          <img src="${escaparFerramentas(h ? h.icone : HEROI_FALLBACK_SVG)}" alt="${escaparFerramentas(mostrado)}" data-reserva="${HEROI_FALLBACK_SVG}">
-          <span>${escaparFerramentas(mostrado)}</span>
-        </div>`;
-    }).join("");
-
-    const linhas = ordemDeAberturaHTML(trio.abertura || []);
-
-    card.innerHTML = `
-      <div class="guia-titulo">${en ? "Team to use" : "Time a ser usado"}</div>
-      <div class="cnt-topo">
-        <div class="cnt-heroes">${fotos}</div>
-        <div class="cnt-wr-box palpite">
-          <span class="wr-pct">${trio.counter >= 0 ? "+" : ""}${trio.counter.toFixed(1)}</span>
-          <span class="wr-label">${en ? "advantage (pp)" : "vantagem (pp)"}</span>
-        </div>
-      </div>
-      <div class="cnt-metricas">
-        <span>🎯 ${en ? "counter" : "confronto"} <b>${trio.counter >= 0 ? "+" : ""}${trio.counter.toFixed(1)}</b></span>
-        <span>🤝 ${en ? "synergy" : "sinergia"} <b>${trio.sinergia >= 0 ? "+" : ""}${trio.sinergia.toFixed(1)}</b></span>
-        <span>📚 <b>${(trio.encontros || 0).toLocaleString(en ? "en-US" : "pt-BR")}</b> ${en ? "matches in database" : "confrontos no acervo"}</span>
-      </div>
-      ${linhas ? `
-      <div class="palpite-detalhe">
-        <div class="guia-titulo">${en ? "Suggested skill usage order" : "Sugestão de habilidades a serem utilizadas"}</div>
-        ${linhas}
-      </div>` : ''}
-      <div class="cnt-feedback-acoes">
-        <span>${en ? "Did you face this tower?" : "Testou esse trio no GvG?"}</span>
-        <button type="button" class="btn-vitoria">${en ? "✅ Won" : "✅ Venci"}</button>
-        <button type="button" class="btn-derrota">${en ? "❌ Defeated" : "❌ Fui Derrotado"}</button>
-      </div>`;
-    card.querySelector(".btn-vitoria").onclick = () => reportarFeedbackGvG(true, trio.herois.join(","));
-    card.querySelector(".btn-derrota").onclick = () => reportarFeedbackGvG(false, trio.herois.join(","));
-    box.appendChild(card);
-  });
+/* Soma na tela o relato que o servidor acabou de aceitar. Buscar de novo não
+   serve: as duas rotas ficam 30 s guardadas na borda e devolveriam a conta
+   antiga, como se o relato da pessoa tivesse sumido. */
+function gvgSomarRelato(defesa, ataque, vitoria) {
+  const chave = gvgChaveTrio(defesa);
+  const guardados = [...gvgCountersGuardados].filter(([k]) => gvgChaveTrio(k.split("|").slice(0, 3)) === chave).map(([, g]) => g);
+  let torre = ultimasDefesasGvG.find(d => gvgChaveTrio(d.heroes) === chave);
+  if (!torre) {
+    torre = guardados.find(g => g.d.defesa)?.d.defesa || { heroes: [...defesa], counters: [], total_battles: 0 };
+    torre.heroes = torre.heroes || [...defesa];
+    ultimasDefesasGvG.push(torre);
+  }
+  torre.counters = torre.counters || [];
+  let time = torre.counters.find(c => gvgChaveTrio(c.heroes) === gvgChaveTrio(ataque));
+  if (!time) { time = { heroes: [...ataque], wins: 0, losses: 0, skill_order: [] }; torre.counters.push(time); }
+  time[vitoria ? "wins" : "losses"]++;
+  torre.total_battles = (torre.total_battles || 0) + 1;
+  guardados.forEach(g => { g.d.defesa = torre; g.em = Date.now(); });
 }
 
+let gvgEnviando = false;
 
-async function reportarFeedbackGvG(vitoria, ataqueStr) {
-  const ataque = ataqueStr.split(",");
+/** Envia uma batalha contra a torre da tela. Devolve true se foi aceita. */
+async function reportarFeedbackGvG(vitoria, ataque) {
+  if (gvgEnviando) return false;      // toque duplo não vira duas batalhas
+  gvgEnviando = true;
+  const defesa = [...feEstado.gvgDefesa];
+  const en = ehIngles();
   try {
     const r = await fetch("/api/gvg/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        defesa: feEstado.gvgDefesa,
-        ataque: ataque,
-        vitoria: vitoria,
-        reporter: "Web Feedback",
-      }),
+      body: JSON.stringify({ defesa, ataque, vitoria, reporter: "Web Feedback" }),
     });
     const d = await r.json().catch(() => ({}));
-    const en = ehIngles();
-    if (d.ok) {
-      if (typeof mostrarToast === "function") {
-        mostrarToast(en ? `✅ Battle recorded! New win rate: ${d.winrate}%` : `✅ Batalha computada! Nova taxa de vitória: ${d.winrate}%`);
-      }
-      buscarCountersDefesaAtual(true);   // o relato acabou de mudar a torre
-    } else if (typeof mostrarToast === "function") {
+    if (!d.ok) {
       mostrarToast(r.status === 429
-        ? (en ? "⏳ Too many reports in a short time. Wait a moment and try again." : "⏳ Relatos demais em pouco tempo. Aguarde um instante e tente de novo.")
-        : (en ? "❌ The report was not accepted." : `❌ O relato não foi aceito${!en && d.erro ? `: ${d.erro}` : "."}`), 5000);
+        ? (en ? "Too many reports in a short time. Wait a moment and try again." : "Relatos demais em pouco tempo. Aguarde um instante e tente de novo.")
+        : (en ? "The report was not accepted." : `O relato não foi aceito${d.erro ? `: ${d.erro}` : "."}`), 5000);
+      return false;
     }
+    gvgRelatadoEm = Date.now();
+    gvgSomarRelato(defesa, ataque, vitoria);
+    mostrarToast(en ? "Battle recorded. Thank you!" : "Batalha registrada. Valeu!");
+    renderizarTorresGvG();
+    atualizarSlotsGvGVisual();
+    buscarCountersDefesaAtual();
+    return true;
   } catch (err) {
-    if (typeof mostrarToast === "function") mostrarToast(ehIngles() ? "❌ Failed to send feedback." : "❌ Falha ao enviar feedback.");
-  }
+    mostrarToast(en ? "Could not send. Check your connection and try again." : "Não deu para enviar. Confira a internet e tente de novo.");
+    return false;
+  } finally { gvgEnviando = false; }
 }
 
 // ---------------------------------------------------------------------------
@@ -1252,6 +1305,7 @@ function inicializarModuloFerramentas() {
 
   // Modal Seletor GvG
   gvgModalLigar();
+  gvgLigarQuadro();
   if ($("gvg-seletor-fechar")) $("gvg-seletor-fechar").onclick = () => fecharModalEscolherHeroiGvG();
 
   tlLigarEventos();
@@ -1923,12 +1977,15 @@ window.tlRedesenharIdioma = tlRedesenharIdioma;
 // REDESENHAR ABAS AO TROCAR IDIOMA
 // ---------------------------------------------------------------------------
 function gvgRedesenharIdioma() {
-  renderizarPilulasDefesasPopulares(ultimasDefesasGvG);
+  renderizarTorresGvG();
   atualizarSlotsGvGVisual();
   buscarCountersDefesaAtual();
   // Seletor aberto também troca os nomes e a ordem, sem perder o que foi digitado.
   const seletor = $("gvg-modal-seletor");
-  if (seletor && !seletor.classList.contains("oculto")) filtrarGradeSeletorGvG($("gvg-seletor-busca")?.value || "");
+  if (seletor && !seletor.classList.contains("oculto")) {
+    gvgTituloDoSeletor();
+    filtrarGradeSeletorGvG($("gvg-seletor-busca")?.value || "");
+  }
 }
 window.gvgRedesenharIdioma = gvgRedesenharIdioma;
 
