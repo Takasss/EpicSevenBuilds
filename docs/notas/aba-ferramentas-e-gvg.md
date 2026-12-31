@@ -208,6 +208,10 @@ base. Os times para atacar viraram uma linha cada, e os detalhes abrem no toque.
   "0%" parecia medição.
 * O palpite do RTA continua separado: cor própria, rótulo na linha, pontos de
   vantagem em vez de taxa, e o aviso no fim da lista.
+* Os 44 relatos feitos até 31/12/2026 foram zerados a pedido do Taka: na tela
+  antiga só dava para clicar num time sugerido, sem dizer qual a pessoa usou.
+  Pelo mesmo motivo, os times da lista não têm mais Venci e Perdi (1.13.2), e
+  sim "Usei este time", que preenche o quadro para a pessoa conferir e marcar.
 * O seletor de heróis segue aberto enquanto falta herói no trio.
 * Os times já registrados ficam só no aparelho (`gvg-times-usados`).
 * Depois de um relato aceito a conta sobe na tela (`gvgSomarRelato`), sem buscar

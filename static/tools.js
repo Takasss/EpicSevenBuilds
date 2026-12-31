@@ -436,9 +436,21 @@ function gvgDesenharTimesUsados() {
     b.className = "gvg-time-usado";
     b.setAttribute("aria-label", `${ehIngles() ? "Use" : "Usar"} ${trio.map(ferNomeHeroi).join(", ")}`);
     b.innerHTML = `<span class="gvg-rostos">${trio.map(gvgRosto).join("")}</span>`;
-    b.onclick = () => { feEstado.gvgAtaque = [...trio]; gvgAvisoRegistro(""); atualizarSlotsGvGVisual(); };
+    b.onclick = () => gvgUsarTime(trio);
     cx.appendChild(b);
   });
+}
+
+/** Põe um time no quadro "Com que time você atacou?". Só preenche: o resultado
+    a pessoa marca lá, com os três heróis à vista. Da lista de times (`subir`), a
+    tela volta ao quadro. */
+function gvgUsarTime(trio, subir = false) {
+  feEstado.gvgAtaque = [...trio];
+  gvgAvisoRegistro("");
+  atualizarSlotsGvGVisual();
+  if (!subir) return;
+  $("gvg-registro")?.scrollIntoView({ block: "center" });
+  $("gvg-venci")?.focus({ preventScroll: true });
 }
 
 function gvgAvisoRegistro(texto) {
@@ -721,12 +733,9 @@ function gvgLinhaDeAtaque({ herois, origem, placar, detalhe }, en) {
     </summary>
     <div class="gvg-ataque-corpo">
       ${detalhe}
-      <div class="gvg-usou"><span>${en ? "Did you use this team on this tower?" : "Usou este time nesta torre?"}</span>
-        <button type="button" class="btn-vitoria">${en ? "I won" : "Venci"}</button>
-        <button type="button" class="btn-derrota">${en ? "I lost" : "Perdi"}</button></div>
+      <button type="button" class="gvg-usei">${en ? "I used this team" : "Usei este time"}</button>
     </div>`;
-  linha.querySelector(".btn-vitoria").onclick = () => reportarFeedbackGvG(true, herois);
-  linha.querySelector(".btn-derrota").onclick = () => reportarFeedbackGvG(false, herois);
+  linha.querySelector(".gvg-usei").onclick = () => gvgUsarTime(herois, true);
   return linha;
 }
 

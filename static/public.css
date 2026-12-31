@@ -4294,10 +4294,8 @@
 .gvg-ataque.palpite .gvg-nota b { color: var(--ouro); }
 .gvg-ataque-corpo { padding: 2px 6px 20px; }
 .gvg-passos { margin: 0 0 12px; padding-left: 20px; line-height: 1.6; }
-.gvg-usou { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; color: var(--ink-2); }
-#painel-gvg .gvg-usou button { background: none; border: 1px solid var(--borda-forte); border-radius: 8px; padding: 8px 16px; font-size: 14px; color: var(--verde); }
-#painel-gvg .gvg-usou .btn-derrota { color: #e08573; }
-#painel-gvg .gvg-usou button:hover { background: var(--painel-2); }
+#painel-gvg .gvg-usei { margin-top: 12px; background: none; border: 1px solid var(--borda-forte); border-radius: 8px; padding: 9px 16px; font-size: 14px; color: var(--ink); }
+#painel-gvg .gvg-usei:hover { background: var(--painel-2); border-color: var(--ouro); }
 .gvg-origem-palpite { margin-top: 16px; }
 
 @media (max-width: 860px) {
