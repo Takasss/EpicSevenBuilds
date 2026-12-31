@@ -4280,7 +4280,7 @@
 .gvg-ataque { border-top: 1px solid var(--borda); }
 .gvg-ataque:last-of-type { border-bottom: 1px solid var(--borda); }
 #painel-gvg .gvg-ataque > summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 12px; gap: 18px; align-items: center; padding: 13px 8px 13px 6px; cursor: pointer; list-style: none; }
-.gvg-ataque > summary::-webkit-details-marker, .gvg-habilidade > summary::-webkit-details-marker { display: none; }
+.gvg-ataque > summary::-webkit-details-marker { display: none; }
 .gvg-ataque > summary::after { content: ""; width: 8px; height: 8px; border: solid var(--ink-3); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .gvg-ataque[open] > summary::after { transform: rotate(225deg); }
 .gvg-ataque > summary:hover { background: var(--painel); }
@@ -4294,32 +4294,12 @@
 .gvg-ataque.palpite .gvg-nota b { color: var(--ouro); }
 .gvg-ataque-corpo { padding: 2px 6px 20px; }
 .gvg-passos { margin: 0 0 12px; padding-left: 20px; line-height: 1.6; }
-.gvg-ordem { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: start; margin: 10px 0 12px; padding: 0; list-style: none; }
-.gvg-ordem li { min-width: 0; padding: 11px; background: var(--painel); border-radius: 9px; border-top: 3px solid var(--verde); }
-.gvg-ordem li.defesa { border-color: #e08573; }
-.gvg-ordem-topo { display: flex; align-items: center; gap: 8px; }
-.gvg-ordem-topo img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
-.gvg-ordem-topo small { font-size: 13px; color: var(--ink-2); }
-.gvg-ordem li > b { display: block; margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 1.3; }
-#painel-gvg .gvg-habilidade > summary { padding: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); cursor: pointer; list-style: none; }
-.gvg-habilidade > summary:hover { color: var(--ink); }
-.gvg-habilidade em { font-style: normal; font-weight: 600; color: var(--ouro); }
-.gvg-habilidade-corpo { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
-.gvg-habilidade-corpo b { display: flex; align-items: center; gap: 6px; width: 100%; font-weight: 600; color: var(--ink); }
-.gvg-habilidade-corpo b img { width: 26px; height: 26px; border-radius: 6px; }
-.gvg-habilidade-corpo > span:not(.chip) { width: 100%; }
-.gvg-habilidade-corpo .chip { padding: 2px 7px; border-radius: 5px; background: var(--painel-3); overflow-wrap: anywhere; }
-.gvg-habilidade-corpo .chip.buff { color: var(--verde); }
-.gvg-habilidade-corpo .chip.debuff { color: #e08573; }
 .gvg-usou { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; color: var(--ink-2); }
 #painel-gvg .gvg-usou button { background: none; border: 1px solid var(--borda-forte); border-radius: 8px; padding: 8px 16px; font-size: 14px; color: var(--verde); }
 #painel-gvg .gvg-usou .btn-derrota { color: #e08573; }
 #painel-gvg .gvg-usou button:hover { background: var(--painel-2); }
 .gvg-origem-palpite { margin-top: 16px; }
 
-@media (max-width: 1000px) {
-  .gvg-ordem { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 @media (max-width: 860px) {
   .gvg-quadro, .gvg-corpo { grid-template-columns: minmax(0, 1fr); }
   .gvg-registro { border-left: 0; border-top: 1px solid var(--borda); }
@@ -4343,11 +4323,6 @@
   .gvg-equipe-nomes { grid-column: 1 / -1; grid-row: 2; }
   .gvg-equipe img { width: 50px; height: 50px; }
   .gvg-ataque-corpo { padding: 0 0 18px; }
-  .gvg-ordem { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .gvg-ordem li { display: grid; grid-template-columns: 90px minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 8px 10px; border-top: 0; border-left: 3px solid var(--verde); }
-  .gvg-ordem-topo { grid-row: 1 / 3; }
-  .gvg-ordem li.defesa > b { grid-row: 1 / 3; }
-  .gvg-ordem li > b { margin: 0; }
 }
 
 /* Modal Seletor GvG */

@@ -29,18 +29,17 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  }
  try{
   // 1 ---------------------------------------------------------------------
-  await test('GvG: efeito, buff e motivo da ordem de abertura saem como texto',async p=>{
-    await p.route('**/api/gvg/counters**',r=>json(r,{ok:true,rta:{partidas:10,temporada:'<i id="xss-temporada">S</i>',gerado_em:1,
-      trios:[{herois:['Ran','Achates','Rhan'],counter:1,sinergia:1,encontros:5,
-        abertura:[{heroi:'Ran',lado:'ataque',ordem:1,pc:50,amostra:3,
-          skill:{nome:'Golpe',indice:1,recarga:2,buff:['<img id="xss-buff" src="x">'],debuff:['<img id="xss-debuff" src="x">'],
-            efeitos:['<img id="xss-efeito" src="x">'],motivo:'<img id="xss-motivo" src="x">'}}]}]}}));
-    await abrir(p,'#gvg');await p.locator('#gvg-slot-0').waitFor();
-    await p.evaluate(()=>{feEstado.gvgDefesa=['Ran','Achates','Rhan'];return buscarCountersDefesaAtual();});
-    await p.locator('.ordem-skill-motivo').waitFor();await p.locator('.gvg-habilidade > summary').click();
+  await test('GvG: nome que vem do servidor sai como texto',async p=>{
+    const mau='<img id="xss-heroi" src="x">';
+    await p.route('**/api/gvg/defesas**',r=>json(r,{ok:true,defesas:[{heroes:[mau,'Ran','Rhan'],total_battles:1,counters:[]}]}));
+    await p.route('**/api/gvg/counters**',r=>json(r,{ok:true,defesa:{counters:[{heroes:[mau,'Ran','Rhan'],wins:1,losses:0,skill_order:[mau]}]},
+      rta:{partidas:10,gerado_em:1,trios:[{herois:[mau,'Achates','Rhan'],counter:1,sinergia:1,encontros:5}]}}));
+    await abrir(p,'#gvg');
+    await p.evaluate(()=>gvgEscolherTorre(['Ran','Achates','Rhan']));
+    await p.locator('.gvg-ataque.palpite').waitFor();
+    assert.equal(await p.locator('#gvg-parecidas button').count(),1);
     assert.equal(await p.locator('[id^="xss-"]').count(),0,'HTML do servidor virou elemento');
-    assert.equal(await p.locator('.ordem-skill-motivo').textContent(),'<img id="xss-motivo" src="x">');
-    assert.equal(await p.locator('.chip.buff').textContent(),'+ <img id="xss-buff" src="x">');
+    assert((await p.locator('.gvg-ataque.palpite .gvg-equipe-nomes').textContent()).includes(mau));
   });
   // 3 ---------------------------------------------------------------------
   await test('Ferramentas: gelo e terra têm os mesmos nomes do resto do site',async p=>{

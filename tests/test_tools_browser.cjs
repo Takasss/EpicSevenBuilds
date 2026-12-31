@@ -82,6 +82,7 @@ const json=(r,d,status=200)=>r.fulfill({status,contentType:'application/json',bo
     await p.route('**/api/gvg/counters**',r=>json(r,{ok:true,defesa:{counters:[{heroes:['Ran','Achates','Rhan'],winrate:60,wins:3,losses:2,skill_order:[]}]}}));
     await abrir(p,'#gvg');await p.locator('#gvg-slot-0').waitFor();
     await usarTorre(p,['Ran','Senya','Choux']);
+    await p.locator('.gvg-ataque > summary').first().click();
     await p.locator('.btn-vitoria').first().waitFor();
   }
   await test('relato de GvG recusado (429/400) mostra mensagem em vez de ficar mudo',async p=>{
@@ -113,7 +114,13 @@ const json=(r,d,status=200)=>r.fulfill({status,contentType:'application/json',bo
     await p.route('**/api/gvg/counters**',r=>json(r,{ok:true,encontrado:true,defesa:relatada}));
     await p.route('**/api/gvg/submit',r=>{enviados.push(r.request().postDataJSON());return json(r,{ok:true,winrate:100,total:1});});
     await abrir(p,'#gvg');
-    // abre na torre mais relatada
+    // começa vazia; a relatada aparece como parecida e entra num toque
+    assert.deepEqual(await p.evaluate(()=>feEstado.gvgDefesa),['','','']);
+    assert.equal(await p.locator('#gvg-torre-nova').isVisible(),false);
+    assert.equal(await p.locator('#gvg-parecidas button').count(),0);
+    await p.evaluate(()=>{feEstado.gvgDefesa=['Senya','',''];atualizarSlotsGvGVisual();});
+    await p.locator('#gvg-parecidas button').click();
+    assert.equal(await p.locator('#gvg-parecidas button').count(),0);
     await p.waitForFunction(()=>document.querySelector('#gvg-placar').textContent.includes('3 batalhas relatadas'));
     // sem time escolhido, o Venci leva para a escolha em vez de enviar
     await p.locator('#gvg-venci').click();
@@ -149,7 +156,7 @@ const json=(r,d,status=200)=>r.fulfill({status,contentType:'application/json',bo
     await p.route('**/api/gvg/defesas**',r=>json(r,{ok:true,defesas:[relatada]}));
     await p.route('**/api/gvg/counters**',r=>json(r,{ok:true,defesa:relatada}));
     await p.route('**/api/gvg/submit',r=>json(r,{ok:false},429));
-    await abrir(p,'#gvg');
+    await abrir(p,'#gvg');await usarTorre(p,relatada.heroes);
     await p.evaluate(()=>{feEstado.gvgAtaque=['Luna','Ken','Vivian'];atualizarSlotsGvGVisual();});
     await p.locator('#gvg-perdi').click();
     await p.waitForFunction(()=>document.querySelector('#app-toast').textContent.includes('Relatos demais'));
@@ -167,6 +174,9 @@ const json=(r,d,status=200)=>r.fulfill({status,contentType:'application/json',bo
     defesas=[relatada,{heroes:['Luna','Ken','Vivian'],total_battles:1,counters:[{heroes:['Ran','Achates','Rhan'],wins:0,losses:1}]}];
     await p.evaluate(()=>carregarDefesasGvG());
     assert.equal(await p.locator('.gvg-torre-relatada').count(),2);
+    // com os três escolhidos, parecida é a que tem dois iguais
+    await usarTorre(p,['Ran','Senya','Ken']);
+    assert.equal(await p.locator('#gvg-parecidas button').count(),1);
     await p.locator('#gvg-torres-busca').fill('luna ken');
     assert.equal(await p.locator('.gvg-torre-relatada').count(),1);
     await p.locator('.gvg-ataque.palpite').waitFor();
@@ -180,7 +190,7 @@ const json=(r,d,status=200)=>r.fulfill({status,contentType:'application/json',bo
     await p.setViewportSize({width:360,height:760});
     await p.route('**/api/gvg/defesas**',r=>json(r,{ok:true,defesas:Array(12).fill(relatada)}));
     await p.route('**/api/gvg/counters**',r=>json(r,{ok:true,defesa:relatada}));
-    await abrir(p,'#gvg');await p.locator('.gvg-ataque').first().waitFor();
+    await abrir(p,'#gvg');await usarTorre(p,['Ran','Senya','Ken']);await p.locator('.gvg-ataque').first().waitFor();
     for(const l of ['pt','en']){
       await p.evaluate(l=>trocarIdioma(l),l);await p.waitForTimeout(300);
       assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#painel-gvg *')].filter(e=>!e.closest('.gvg-defesas-populares')&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.className)),[]);

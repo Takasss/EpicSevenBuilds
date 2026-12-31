@@ -119,307 +119,6 @@ function traduzirSet(chave, nomePadrao) {
   return !ehIngles() && window.nomeConjuntoPT ? window.nomeConjuntoPT(chave, nomePadrao) : nomePadrao || chave;
 }
 
-const MOTIVOS_ABERTURA_EN = {
-  "prepara o time sem gastar o turno atacando": "prepares the team without using turn to attack",
-  "empurra a Prontidão de Combate e adianta o time": "pushes Combat Readiness to advance team",
-  "tira os buffs da defesa antes de bater": "strips enemy buffs before striking",
-  "atrasa a defesa antes que ela aja": "pushes back enemy team before they act",
-  "espalha debuff nos três de uma vez": "spreads debuffs to all three enemies at once",
-  "aplica debuff no alvo": "applies debuff to target",
-  "acerta os três de uma vez": "hits all three enemies at once",
-  "maior dano do kit": "highest damage skill in kit",
-};
-
-function traduzirMotivoAbertura(m) {
-  if (!m) return "";
-  if (!ehIngles()) return m;
-  return MOTIVOS_ABERTURA_EN[m] || m;
-}
-
-const EFEITOS_BUFFS_EN = {
-  "Abundância (efeito único)": "Abundance (Unique Effect)",
-  "Dano adicional": "Additional Damage",
-  "Redução de dano adicional": "Additional Damage Reduction",
-  "Vantagem elemental": "Advantageous Element",
-  "Sempre acerta criticamente": "Always Results in a Critical Hit",
-  "Em área": "AoE",
-  "de Ataque": "Attack",
-  "Escala com a diferença de Ataque": "Attack Difference Scaling",
-  "Escala com o Ataque": "Attack Scaling",
-  "de aumento de Ataque": "Attack increase",
-  "Barreira": "Barrier",
-  "Inversão de barreira": "Barrier Inversion",
-  "Começa a batalha com a recarga cheia": "Begins Battle With Full Skill Cooldown",
-  "Sedução": "Beguile",
-  "Amarra": "Bind",
-  "Sangramento": "Bleed",
-  "Bloqueio": "Block",
-  "Aura de Sangue (não dissipável)": "Blood Aura (Undispellable)",
-  "Bomba": "Bomb",
-  "Dissipa buffs": "Buff Dispel (Strip)",
-  "Rouba buffs": "Buff Steal",
-  "Queimadura": "Burn",
-  "Bzzt! (não dissipável)": "Bzzt! (Undispellable)",
-  "Não pode receber buff": "Cannot Buff",
-  "Não pode reviver": "Cannot Revive",
-  "Não pode acertar criticamente": "Cannot Trigger A Critical Hit",
-  "Não pode contra-atacar": "Cannot Trigger a Counterattack",
-  "Cascata (não dissipável)": "Cascade (Undispellable)",
-  "Escala com a proporção de Vida do próprio herói": "Caster's Health ratio scaling",
-  "Escala com o nível do próprio herói": "Caster's Level Scaling",
-  "Escala com a Vida perdida do próprio herói": "Caster's Lost Health Scaling",
-  "Escala com a Vida máxima do próprio herói": "Caster's Max Health Scaling",
-  "Corrente de Chiron (não dissipável)": "Chain of Chiron (Undispellable)",
-  "Desafio (não dissipável)": "Challenge (Undispellable)",
-  "Penalidade de classe": "Class Debuff",
-  "Colapso": "Collapse",
-  "de Prontidão de Combate": "Combat Readiness",
-  "de perda de Prontidão de Combate": "Combat Readiness decrease",
-  "de ganho de Prontidão de Combate": "Combat Readiness increase",
-  "Ocultação (não dissipável)": "Concealment (Undispellable)",
-  "Cura contínua": "Continuous Heal",
-  "Copia buffs": "Copy Buffs",
-  "Contra-ataque": "Counterattack",
-  "de Chance de Acerto Crítico": "Critical Hit Chance",
-  "Redução de Dano Crítico": "Critical Hit Damage Reduction",
-  "de Resistência a Crítico": "Critical Hit Resistance",
-  "de Resistência a Crítico e a Penetração": "Critical Hit Resistance, Penetration Resistance",
-  "Maldição": "Curse",
-  "Escala com o dano causado": "Damage Dealt Scaling",
-  "Limite de dano": "Damage Limit",
-  "Redução de dano": "Damage Reduction",
-  "Divisão de dano": "Damage Share",
-  "Teto de dano recebido": "Damage Taken Cap",
-  "Alvorada (não dissipável)": "Dawn (Undispellable)",
-  "Devaneio (não dissipável)": "Daydream (Undispellable)",
-  "Sentença de Morte (não dissipável)": "Death Sentence (Undispellable)",
-  "Remove debuffs": "Debuff Dispel (Cleanse)",
-  "Reduz a cura recebida": "Decrease Amount Recovered",
-  "Reduz Ataque": "Decrease Attack",
-  "Reduz a duração de buffs": "Decrease Buff Duration",
-  "Reduz a Prontidão de Combate": "Decrease Combat Readiness",
-  "Reduz a duração de debuffs": "Decrease Debuff Duration",
-  "Reduz Defesa": "Decrease Defense",
-  "Reduz a Chance de Acerto": "Decrease Hit Chance",
-  "Reduz a recarga (aliado)": "Decrease Skill Cooldown (Ally)",
-  "Reduz a recarga (próprio)": "Decrease Skill Cooldown (Self)",
-  "Reduz Velocidade": "Decrease Speed",
-  "de Defesa": "Defense",
-  "Escala com a Defesa": "Defense Scaling",
-  "de Defesa ao ser atacado": "Defense increase when attacked",
-  "de penetração de Defesa": "Defense penetration",
-  "Magia Defensiva (não dissipável)": "Defensive Magic (Undispellable)",
-  "Divinização (não dissipável)": "Deify (Undispellable)",
-  "Modo Demônio (não dissipável)": "Demon Mode (Undispellable)",
-  "Detenção": "Detain",
-  "Dissuasão (efeito único)": "Deterrence (Unique Effect)",
-  "Detona": "Detonate",
-  "Remove Furtividade": "Dispel Stealth",
-  "Olho do Dragão (não dissipável)": "Dragon Eye (Milim Eye) (Undispellable)",
-  "Ataque Duplo": "Dual Attack",
-  "de chance de Ataque Duplo": "Dual Attack chance",
-  "O efeito ignora erro": "Effect Ignores Miss",
-  "de Resistência a Efeitos": "Effect Resistance",
-  "de Eficácia": "Effectiveness",
-  "Inimigo com buff": "Enemy is Buffed",
-  "Inimigo com debuff": "Enemy is Debuffed",
-  "Esgotamento de Energia (efeito único)": "Energy Depletion (Unique Effect)",
-  "Engolfar (não dissipável)": "Engulf (Undispellable)",
-  "Ataque Duplo Aprimorado (não dissipável)": "Enhanced Dual Attack (Undispellable)",
-  "Escolta": "Escort",
-  "de Evasão": "Evasion",
-  "de chance de Evasão": "Evasion Chance",
-  "Ruptura de Fraqueza": "Exploiting Weak Points",
-  "Explosivos (não dissipável)": "Explosives (Undispellable)",
-  "Prolonga buffs": "Extend Buff Duration",
-  "Prolonga debuffs": "Extend Debuff Duration",
-  "Extinção": "Extinction",
-  "Ataque extra": "Extra Attack",
-  "Turno extra": "Extra Turn",
-  "Medo": "Fear",
-  "Postura Feroz (não dissipável)": "Ferocious Stand (Undispellable)",
-  "Escala com menos inimigos": "Fewer Enemies Scaling",
-  "Espírito de Luta": "Fighting Spirit",
-  "de Espírito de Luta consumido": "Fighting Spirit Consumed",
-  "Reduz o ganho de Espírito de Luta": "Fighting Spirit Gain Reduction",
-  "de Espírito de Luta ganho": "Fighting Spirit acquired",
-  "de Espírito de Luta no início da batalha": "Fighting Spirit at the start of the first battle",
-  "Dano fixo": "Fixed Damage",
-  "Alquimista das Chamas (não dissipável)": "Flame Alchemist (Undispellable)",
-  "Foco": "Focus",
-  "Reduz o ganho de Foco": "Focus Gain Reduction",
-  "de Foco no início da batalha": "Focus at the start of the first battle",
-  "Fratura (efeito único)": "Fracture (Unique Effect)",
-  "Queima de alma grátis": "Free Soulburn",
-  "Congelamento": "Frostbite",
-  "Ganha alma": "Gain Soul",
-  "de chance do efeito de Gambito": "Gambit effect chance",
-  "Deus da Batalha (efeito único)": "God of Battle (Unique Effect)",
-  "Olho de Falcão (não dissipável)": "Hawk's Eye (Undispellable)",
-  "Cura": "Heal",
-  "de cura sobre o dano causado": "Healing relative to damage dealt",
-  "de Vida ao reviver": "Health recovered when revived",
-  "de Chance de Acerto": "Hit Chance",
-  "Sorvete (não dissipável)": "Ice Cream (Undispellable)",
-  "Ídolo (efeito único)": "Idol (Unique Effect)",
-  "Ignora divisão de dano": "Ignore Damage Sharing",
-  "Ignora Resistência a Efeitos": "Ignore Effect Resistance",
-  "Ilusão (efeito único)": "Illusion (Unique Effect)",
-  "Poder Imenso (efeito único)": "Immense Power (Unique Effect)",
-  "Imobilização": "Immobilize",
-  "Imortalidade": "Immortal",
-  "Imune a debuffs que impedem ação": "Immune to Debuffs Which Prevent Movement",
-  "Imunidade": "Immunity",
-  "Aumenta Ataque": "Increase Attack",
-  "Aumenta Ataque (maior)": "Increase Attack (Greater)",
-  "Aumenta a Prontidão de Combate": "Increase Combat Readiness",
-  "Aumenta a Chance de Acerto Crítico": "Increase Critical Hit Chance",
-  "Aumenta o Dano Crítico": "Increase Critical Hit Damage",
-  "Aumenta a Resistência a Crítico": "Increase Critical Hit Resistance",
-  "Aumenta o dano causado": "Increase Damage Dealt",
-  "Aumenta Defesa": "Increase Defense",
-  "Aumenta a Resistência a Efeitos": "Increase Effect Resistance",
-  "Aumenta a Eficácia": "Increase Effectiveness",
-  "Aumenta a Evasão": "Increase Evasion",
-  "Aumenta a Chance de Acerto": "Increase Hit Chance",
-  "Aumenta a recarga": "Increase Skill Cooldown",
-  "Aumenta Velocidade": "Increase Speed",
-  "Indomável (não dissipável)": "Indomitable (Undispellable)",
-  "Ferimento": "Injury",
-  "Invencibilidade": "Invincible",
-  "Laceração": "Laceration",
-  "Roubo de Vida": "Lifesteal",
-  "Encanto (não dissipável)": "Loveliness (Undispellable)",
-  "Prego Mágico": "Magic Nail",
-  "Escala com a diferença de Vida máxima": "Max Health Difference Scaling",
-  "Olho da Mente (não dissipável)": "Mind's Eye (Undispellable)",
-  "Barreira em Camadas (não dissipável)": "Multilayer Barrier (Undispellable)",
-  "Vários alvos": "Multiple Targets",
-  "Nova Espada Fantasma (efeito único)": "Neo Phantom Sword (Unique Effect)",
-  "Habilidade sem ataque": "Non Attack Skill",
-  "Escala com a quantidade de buffs": "Number of Buffs Scaling",
-  "Escala com a quantidade de debuffs": "Number of Debuffs Scaling",
-  "Passe do Oásis (não dissipável)": "Oasis All-Ride Pass (Undispellable)",
-  "Juramento de Punição (não dissipável)": "Oath of Punishment (Undispellable)",
-  "Oferenda (efeito único)": "Offering (Unique Effect)",
-  "Presságio (efeito único)": "Omen (Unique Effect)",
-  "Sobrecarga (efeito único)": "Overload (Unique Effect)",
-  "Penetração": "Penetration",
-  "de Resistência a Penetração": "Penetration Resistance",
-  "Percepção (não dissipável)": "Perception (Undispellable)",
-  "Pestilência (não dissipável)": "Pestilence (Undispellable)",
-  "Espada Fantasma (efeito único)": "Phantom Sword (Unique Effect)",
-  "Furto (efeito único)": "Pilfer (Unique Effect)",
-  "Veneno": "Poison",
-  "Possessão (não dissipável)": "Possession (Undispellable)",
-  "Provocação": "Provoke",
-  "Radiância (não dissipável)": "Radiance (Undispellable)",
-  "Fúria (não dissipável)": "Rage (Undispellable)",
-  "Descontrole (não dissipável)": "Rampage (Undispellable)",
-  "Buff aleatório": "Random Buff",
-  "Debuff aleatório": "Random Debuff",
-  "Provocação redirecionada": "Redirected Provoke",
-  "Reduz perdas de Prontidão de Combate": "Reduce Combat Readiness decrease effects",
-  "Reduz ganhos de Prontidão de Combate": "Reduce Combat Readiness increase effects",
-  "Reflexão": "Reflect",
-  "Reflete dano": "Reflect Damage",
-  "Aumenta recurso": "Resource Increase",
-  "Reduz recurso": "Resource Reduction",
-  "Restrição": "Restrict",
-  "Ressurreição": "Revive",
-  "Ruptura": "Rupture",
-  "Pacto Sagrado (não dissipável)": "Sacred Covenant (Undispellable)",
-  "Selo": "Seal",
-  "Timidez (não dissipável)": "Shyness (Undispellable)",
-  "Silêncio": "Silence",
-  "Alvo único": "Single Target",
-  "Anula o efeito da habilidade": "Skill Effect Nullifier",
-  "Anula a habilidade": "Skill Nullifier",
-  "Sono": "Sleep",
-  "Solução (efeito único)": "Solution (Unique Effect)",
-  "Reduz o ganho de alma": "Soul Gain Reduction",
-  "Remove alma": "Soul Removal",
-  "de alma ganha": "Soul acquired",
-  "Amizade Especial (não dissipável)": "Special Friendship (Undispellable)",
-  "de Velocidade": "Speed",
-  "Escala com a diferença de Velocidade": "Speed Difference Scaling",
-  "Escala com a Velocidade": "Speed Scaling",
-  "de Velocidade e Ataque": "Speed and Attack",
-  "Proteção do Senhor dos Espíritos (não dissipável)": "Spirit Lord's Protection (Undispellable)",
-  "Bênção do Espírito (não dissipável)": "Spirit's Blessing (Unidspellable)",
-  "Dano em respingo": "Splash Damage",
-  "Espólios (efeito único)": "Spoils (Unique Effect)",
-  "Propagação": "Spread",
-  "Bênção da Estrela (não dissipável)": "Star's Blessing (Undispellable)",
-  "Furtividade": "Stealth",
-  "Estigma": "Stigma",
-  "Atordoamento": "Stun",
-  "Sobre-humanização (não dissipável)": "Superhumanization (Undispellable)",
-  "Ataque Veloz": "Swift Attack",
-  "Alvo": "Target",
-  "de Prontidão de Combate do alvo": "Target's Combat Readiness",
-  "Escala com a Vida perdida do alvo": "Target's Lost Health Scaling",
-  "Escala com a Vida máxima do alvo": "Target's Max Health Scaling",
-  "Escala com a Velocidade do alvo": "Targets Speed Scaling",
-  "Reversão Temporal": "Time Reversal",
-  "Torrente (não dissipável)": "Torrent (Undispellable)",
-  "Transferência": "Transfer",
-  "Trauma (efeito único)": "Trauma (Unique Effect)",
-  "Não sofre desvantagem elemental": "Unaffected by Elemental Disadvantage",
-  "Incurável": "Unhealable",
-  "Toque Vampírico": "Vampiric Touch",
-  "Vampirismo": "Vampirism",
-  "Peçonha": "Venom",
-  "Vigor (não dissipável)": "Vigor (Undispellable)",
-  "Volatilidade (efeito único)": "Volatility (Unique Effect)",
-  "Deus da Guerra": "War God",
-  "Fraqueza Compartilhada (não dissipável)": "Weakness Shared (Undispellable)",
-  "Chama Obstinada (não dissipável)": "Willful Flame (Undispellable)",
-  "de chance de ativação": "trigger chance",
-  "de redução de dano adicional": "additional damage reduction",
-  "de todos os atributos": "all stats",
-  "de força da barreira": "barrier strength",
-  "de barreira no início da batalha": "barrier strength at the start of battle",
-  "de chance de dissipar buff": "buff dispel chance",
-  "de chance de Queimadura": "burn effect chance",
-  "de chance de Sangramento": "chance of inflicting bleeding",
-  "de chance de contra-ataque": "counterattack chance",
-  "de dano causado": "damage dealt",
-  "de dano de Fogo Automático": "damage dealt by Automatic Fire",
-  "de dano de Briga e Quebra-Rocha": "damage dealt by Brawl and Rock Smash",
-  "de dano de Chama do Dragão": "damage dealt by Dragon Flame",
-  "de dano de Golpe Descendente e Suma!": "damage dealt by Falling Strike and Get Lost!",
-  "de dano de Investida": "damage dealt by Rush",
-  "de dano da habilidade adicional": "damage dealt by additional skill",
-  "de dano recebido": "damage received",
-  "de dano recebido no lugar do aliado": "damage received in ally's place",
-  "de limite de dano recebido": "damage received limit",
-  "de redução de dano para os aliados": "damage reduction for all allies except for the caster",
-  "de divisão de dano": "damage sharing",
-  "de chance de reduzir Defesa": "decrease Defense chance",
-  "de chance de dissipar": "dispel chance",
-  "de chance de remover debuff": "dispel debuff effect chance",
-  "de chance do efeito": "effect chance",
-  "de chance do efeito de Atrito das Chamas": "effect chance of Flame Friction",
-  "de cura": "healing",
-  "de cura / Prontidão de Combate": "healing / Combat Readiness",
-  "de redução de cura": "healing reduction",
-  "de Vida máxima": "max Health",
-  "de dano refletido": "reflected damage",
-  "de aumento de atributo": "stat increase",
-  "de chance de Atordoamento": "stun chance",
-  "de recarga": "turn cooldown",
-  "Defesa inimiga": "Enemy defense",
-  "Seu time": "Your team"
-};
-
-function traduzirEfeitoOuBuff(texto) {
-  if (!texto || !ehIngles()) return texto;
-  const limpo = String(texto).trim();
-  if (EFEITOS_BUFFS_EN[limpo]) return EFEITOS_BUFFS_EN[limpo];
-  return texto;
-}
-
 // SVG Placeholder elegante caso a imagem demore ou falhe
 // sem aspas duplas: o valor entra em `data-reserva="…"` (veja o ouvinte de erro
 // de imagem logo abaixo)
@@ -439,7 +138,7 @@ document.addEventListener("error", (ev) => {
 
 // Estado interno do módulo
 const feEstado = {
-  gvgDefesa: ["", "", ""],      // torre inimiga na tela; vazia até a lista chegar
+  gvgDefesa: ["", "", ""],      // torre inimiga; começa vazia, quem escolhe é a pessoa
   gvgAtaque: ["", "", ""],      // time que a pessoa está registrando
   gvgGrupoEditando: "torre",    // trio que o seletor de heróis está mudando
   gvgFiltro: "",                // "", "relato" ou "palpite"
@@ -527,11 +226,6 @@ async function carregarDefesasGvG() {
   } catch (err) {
     if (pedido !== gvgDefesasPedido) return;
     console.error("Erro ao carregar defesas de GvG:", err);
-  }
-  // Abre na torre mais relatada, que é a que mais gente procura. Quem já mexeu
-  // nos espaços fica com o que escolheu.
-  if (!feEstado.gvgDefesa.some(Boolean) && !gvgModalAberto() && ultimasDefesasGvG.length) {
-    feEstado.gvgDefesa = [...ultimasDefesasGvG[0].heroes];
   }
   renderizarTorresGvG();
   atualizarSlotsGvGVisual();
@@ -675,8 +369,40 @@ function atualizarSlotsGvGVisual() {
         <span class="gvg-barra" aria-hidden="true">${v ? `<i style="flex-grow:${v}"></i>` : ""}${d ? `<i class="nao" style="flex-grow:${d}"></i>` : ""}</span>`;
     }
   }
+  $("gvg-torre-nova")?.classList.toggle("oculto", !feEstado.gvgDefesa.some(Boolean));
+  gvgDesenharParecidas();
   gvgDesenharTimesUsados();
   marcarTorreRelatadaEscolhida();
+}
+
+/** Torres relatadas parecidas com a que está sendo montada. Com um ou dois
+    heróis, as que têm todos eles; com os três, as que têm dois iguais. */
+function gvgTorresParecidas() {
+  const escolhidos = feEstado.gvgDefesa.filter(Boolean).map(n => n.toLowerCase());
+  if (!escolhidos.length) return [];
+  const minimo = Math.min(escolhidos.length, 2);
+  return (ultimasDefesasGvG || []).filter(d => {
+    const iguais = d.heroes.filter(n => escolhidos.includes(n.toLowerCase())).length;
+    return iguais >= minimo && iguais < 3;
+  }).slice(0, 4);
+}
+
+function gvgDesenharParecidas() {
+  const cx = $("gvg-parecidas");
+  if (!cx) return;
+  const en = ehIngles();
+  const torres = gvgTorresParecidas();
+  cx.classList.toggle("oculto", !torres.length);
+  cx.innerHTML = torres.length ? `<span>${en ? "Similar towers" : "Torres parecidas"}</span>` : "";
+  torres.forEach(d => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "gvg-time-usado";
+    b.setAttribute("aria-label", `${en ? "See tower" : "Ver torre"} ${d.heroes.map(ferNomeHeroi).join(", ")}`);
+    b.innerHTML = `<span class="gvg-rostos">${d.heroes.map(gvgRosto).join("")}</span>`;
+    b.onclick = () => gvgEscolherTorre(d.heroes);
+    cx.appendChild(b);
+  });
 }
 
 /* Times que a pessoa já registrou, guardados só no aparelho dela: numa guerra
@@ -957,22 +683,18 @@ function desenharCountersGvG(box, d, trio, en) {
   }
 
   box.innerHTML = "";
-  relatos.forEach((c, i) => box.appendChild(gvgLinhaDeAtaque({
-    herois: c.heroes, origem: "relato", aberta: !palpites.length && i === 0,
+  relatos.forEach(c => box.appendChild(gvgLinhaDeAtaque({
+    herois: c.heroes, origem: "relato",
     placar: `<b>${en ? `${c.wins} of ${c.wins + c.losses}` : `${c.wins} de ${c.wins + c.losses}`}</b><small>${en ? "won" : (c.wins === 1 ? "venceu" : "venceram")}</small>`,
     detalhe: (c.skill_order || []).length ? `<ol class="gvg-passos">${c.skill_order.map(p => `<li>${escaparFerramentas(p)}</li>`).join("")}</ol>` : "",
   }, en)));
-  palpites.forEach((t, i) => {
+  palpites.forEach(t => {
     const sinal = n => `${n >= 0 ? "+" : ""}${Number(n || 0).toLocaleString(en ? "en-US" : "pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`;
     const encontros = (t.encontros || 0).toLocaleString(en ? "en-US" : "pt-BR");
-    const ordem = ordemDeAberturaHTML(t.abertura || []);
     box.appendChild(gvgLinhaDeAtaque({
-      herois: t.herois, origem: "palpite", aberta: i === 0,
+      herois: t.herois, origem: "palpite",
       placar: `<b>${sinal(t.counter)}</b><small>${en ? "advantage points" : "pontos de vantagem"}</small>`,
-      detalhe: `${ordem ? `<p class="gvg-legenda">${en
-        ? `Who should act first: <span class="gvg-ok">your team</span> and <span class="gvg-nao">the defense</span>. The % is Combat Readiness at the start. Tap a skill for details.`
-        : `Quem deve agir primeiro: <span class="gvg-ok">seu time</span> e <span class="gvg-nao">a defesa</span>. A % é a Prontidão de Combate no começo da luta. Toque na habilidade para ver os detalhes.`}</p><ol class="gvg-ordem">${ordem}</ol>` : ""}
-        <p class="gvg-legenda">${en ? `Based on ${encontros} encounters in the library. Synergy between the three: ${sinal(t.sinergia)}.` : `Baseado em ${encontros} confrontos do acervo. Sinergia entre os três: ${sinal(t.sinergia)}.`}</p>`,
+      detalhe: `<p class="gvg-legenda">${en ? `Based on ${encontros} encounters in the library. Synergy between the three: ${sinal(t.sinergia)}.` : `Baseado em ${encontros} confrontos do acervo. Sinergia entre os três: ${sinal(t.sinergia)}.`}</p>`,
     }, en));
   });
   if (palpites.length) {
@@ -987,10 +709,9 @@ function desenharCountersGvG(box, d, trio, en) {
   }
 }
 
-function gvgLinhaDeAtaque({ herois, origem, aberta, placar, detalhe }, en) {
+function gvgLinhaDeAtaque({ herois, origem, placar, detalhe }, en) {
   const linha = document.createElement("details");
   linha.className = `gvg-ataque ${origem}`;
-  linha.open = aberta;
   linha.innerHTML = `
     <summary>
       <span class="gvg-equipe">${herois.map(gvgRosto).join("")}</span>
@@ -1017,7 +738,7 @@ async function buscarCountersDefesaAtual() {
 
   const en = ehIngles();
   if (!h1 || !h2 || !h3) {
-    box.innerHTML = `<p class="gvg-vazio">${en ? "Choose the 3 heroes in the enemy tower to see which teams to attack with." : "Escolha os 3 heróis da torre inimiga para ver com que times atacar."}</p>`;
+    box.innerHTML = `<p class="gvg-vazio">${en ? "Choose the 3 heroes in the enemy tower, or tap a reported one, to see which teams to attack with." : "Escolha os 3 heróis da torre inimiga, ou toque numa torre relatada, para ver com que times atacar."}</p>`;
     return;
   }
   const chave = [h1, h2, h3, en ? "en" : "pt"].join("|");
@@ -1045,31 +766,6 @@ async function buscarCountersDefesaAtual() {
     // com resultado guardado na tela, uma falha ao revalidar não o apaga
     if (pedido === gvgPedido && !guardado) box.innerHTML = `<div class="aviso-erro">${en ? "Could not load the teams. Try again in a moment." : "Não deu para carregar os times. Tente de novo daqui a pouco."}</div>`;
   }
-}
-
-/* A linha do tempo do primeiro turno. A ordem é observada (Prontidão inicial
-   no acervo); a habilidade sai dos efeitos que o compêndio marca na skill. */
-function ordemDeAberturaHTML(abertura) {
-  const en = ehIngles();
-  const txt = v => escaparFerramentas(traduzirEfeitoOuBuff(v));
-  return abertura.map(l => {
-    const pc = l.pc == null
-      ? `<small title="${en ? "the library does not have enough matches for this hero" : "o acervo não tem partidas suficientes desse herói"}">${en ? "no sample" : "sem amostra"}</small>`
-      : `<small title="${en ? `median of ${(l.amostra || 0).toLocaleString("en-US")} library matches` : `mediana de ${(l.amostra || 0).toLocaleString("pt-BR")} partidas do acervo`}">${Number(l.pc).toLocaleString(en ? "en-US" : "pt-BR")}%</small>`;
-    const s = l.skill;
-    const habilidade = s && s.nome ? `
-      <details class="gvg-habilidade">
-        <summary>${s.indice ? `<em>S${escaparFerramentas(s.indice)}</em> ` : ""}<span class="ordem-skill-motivo">${escaparFerramentas(traduzirMotivoAbertura(s.motivo))}</span></summary>
-        <div class="gvg-habilidade-corpo">
-          <b>${s.icone ? `<img src="${escaparFerramentas(s.icone)}" alt="" loading="lazy" data-ao-falhar="remover">` : ""}${escaparFerramentas(s.nome)}</b>
-          <span>${s.recarga ? (en ? `cooldown ${s.recarga}` : `recarga ${s.recarga}`) : (en ? "no cooldown" : "sem recarga")}${s.alma_queima ? (en ? ", has soulburn" : ", tem queima de alma") : ""}</span>
-          ${(s.buff || []).map(b => `<span class="chip buff">+ ${txt(b)}</span>`).join("")}${(s.debuff || []).map(b => `<span class="chip debuff">− ${txt(b)}</span>`).join("")}${(s.efeitos || []).map(b => `<span class="chip efeito">${txt(b)}</span>`).join("")}
-        </div>
-      </details>` : "";
-    return `<li class="${l.lado === "defesa" ? "defesa" : "ataque"}">
-      <span class="gvg-ordem-topo">${gvgRosto(l.heroi)}${pc}</span>
-      <b>${escaparFerramentas(ferNomeHeroi(l.heroi))}</b>${habilidade}</li>`;
-  }).join("");
 }
 
 /* Soma na tela o relato que o servidor acabou de aceitar. Buscar de novo não

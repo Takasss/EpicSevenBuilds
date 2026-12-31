@@ -3606,116 +3606,6 @@ def api_gvg_defesas():
     return _na_borda(jsonify({"ok": True, "defesas": e7_gvg.get_all_defenses()}), BORDA_GVG)
 
 
-# Regra de abertura, lida do que a habilidade **de fato faz** — os `efeitos`
-# que o compêndio marca em cada skill, não uma rotação escrita à mão. A ordem
-# aqui é a prioridade: a primeira regra que casar é a sugestão.
-#
-# O raciocínio de cada uma: preparo do time vale mais que dano no primeiro
-# turno (buff dado depois que o time já agiu não serve para nada); empurrar
-# Prontidão adianta todo mundo; tirar buff da defesa antes do dano evita bater
-# em escudo e imunidade; e debuff em área pega os três de uma vez. Sem nada
-# disso, abre com o maior dano.
-REGRAS_DE_ABERTURA = (
-    ("cmn_non_attack_skill", True,
-     "prepara o time sem gastar o turno atacando",
-     "prepares the team without using turn to attack"),
-    ("cmn_ab_up",            None,
-     "empurra a Prontidão de Combate e adianta o time",
-     "pushes Combat Readiness to advance team"),
-    ("cmn_dispel",           None,
-     "tira os buffs da defesa antes de bater",
-     "strips enemy buffs before striking"),
-    ("cmn_ab_down",          None,
-     "atrasa a defesa antes que ela aja",
-     "pushes back enemy team before they act"),
-)
-
-
-def _abertura_da_skill(skill: dict) -> tuple:
-    """(prioridade, motivo) de usar esta habilidade primeiro. Menor = antes."""
-    en = _idioma() == "en"
-    ids = {e.get("id") for e in skill.get("efeitos") or []}
-    tem_buff = bool(skill.get("buff"))
-    tem_debuff = bool(skill.get("debuff"))
-
-    for i, (efeito, exige_buff, motivo_pt, motivo_en) in enumerate(REGRAS_DE_ABERTURA):
-        if efeito in ids and (exige_buff is None or tem_buff == exige_buff):
-            return i, (motivo_en if en else motivo_pt)
-    n = len(REGRAS_DE_ABERTURA)
-    if tem_debuff and "cmn_aoe" in ids:
-        return n, ("spreads debuffs to all three enemies at once" if en else "espalha debuff nos três de uma vez")
-    if tem_debuff:
-        return n + 1, ("applies debuff to target" if en else "aplica debuff no alvo")
-    if "cmn_aoe" in ids:
-        return n + 2, ("hits all three enemies at once" if en else "acerta os três de uma vez")
-    return n + 3, ("highest damage skill in kit" if en else "maior dano do kit")
-
-
-def _skill_de_abertura(nome_heroi: str) -> dict:
-    """A habilidade com que este herói abre, e o porquê.
-
-    Recarga não entra na escolha: no começo da luta tudo está pronto. Passiva
-    fica de fora porque não é uma habilidade que se usa."""
-    try:
-        ficha = _ficha_do_heroi(nome_heroi)
-    except Exception:
-        return {}
-    usaveis = [s for s in (ficha.get("habilidades") or []) if not s.get("passiva")]
-    if not usaveis:
-        return {}
-
-    def chave(s):
-        prioridade, _ = _abertura_da_skill(s)
-        # empate vai para a habilidade mais alta: entre duas que fazem a mesma
-        # coisa, a S3 faz mais
-        return (prioridade, -(s.get("indice") or 0))
-
-    escolhida = min(usaveis, key=chave)
-    _, motivo = _abertura_da_skill(escolhida)
-    return {
-        "indice": escolhida.get("indice"),
-        "nome": escolhida.get("nome") or "",
-        "icone": escolhida.get("icone") or "",
-        "recarga": escolhida.get("recarga") or 0,
-        "alma_queima": bool(escolhida.get("alma_queima")),
-        "motivo": motivo,
-        "efeitos": [e.get("nome") for e in (escolhida.get("efeitos") or []) if e.get("nome")][:4],
-        "buff": [b.get("nome") for b in (escolhida.get("buff") or []) if b.get("nome")][:3],
-        "debuff": [d.get("nome") for d in (escolhida.get("debuff") or []) if d.get("nome")][:3],
-    }
-
-
-def _plano_de_abertura(ataque: list, defesa: list) -> list:
-    """Quem age primeiro e com o quê, para os seis heróis da luta.
-
-    A ordem sai da Prontidão de Combate observada no acervo (`e7_gvg_rta`); a
-    habilidade sai do texto do compêndio. Só o lado do ataque ganha sugestão de
-    skill — a defesa de GvG é IA, quem decide o que ela faz não é ninguém."""
-    por_nome = {}
-    for nome in list(ataque) + list(defesa):
-        info = indice.herois.get(nome) or {}
-        if info.get("code"):
-            por_nome[info["code"]] = nome
-    if not por_nome:
-        return []
-
-    linhas = []
-    for item in e7_gvg_rta.ordem_de_turno(list(por_nome)):
-        nome = por_nome.get(item["heroi"], item["heroi"])
-        do_ataque = nome in ataque
-        linha = {
-            "heroi": nome,
-            "lado": "ataque" if do_ataque else "defesa",
-            "ordem": item["ordem"],
-            "pc": item["pc"],
-            "amostra": item["amostra"],
-        }
-        if do_ataque:
-            linha["skill"] = _skill_de_abertura(nome)
-        linhas.append(linha)
-    return linhas
-
-
 def _sugestao_do_rta(nomes: list) -> dict:
     """Palpite de counter tirado do acervo de RTA, com nome de herói de volta.
 
@@ -3743,7 +3633,6 @@ def _sugestao_do_rta(nomes: list) -> dict:
             det["heroi"] = batizar(det["heroi"])
             for alvo in det.get("contra", []):
                 alvo["alvo"] = batizar(alvo["alvo"])
-        trio["abertura"] = _plano_de_abertura(trio["herois"], nomes)
     return resultado
 
 
@@ -3770,7 +3659,6 @@ def api_gvg_counters():
     }
     if encontrado:
         resposta["defesa"] = encontrado
-    # a abertura sugerida sai no idioma de `?idioma=` (query, parte da chave)
     return _na_borda(jsonify(resposta), BORDA_GVG)
 
 
