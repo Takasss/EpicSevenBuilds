@@ -83,26 +83,32 @@ const json=(r,d,status=200)=>r.fulfill({status,contentType:'application/json',bo
     await abrir(p,'#gvg');await p.locator('#gvg-slot-0').waitFor();
     await usarTorre(p,['Ran','Senya','Choux']);
     await p.locator('.gvg-ataque > summary').first().click();
-    await p.locator('.btn-vitoria').first().waitFor();
+    // "Usei este time" só preenche o quadro: quem marca o resultado é a pessoa
+    let enviou=false;p.on('request',r=>{if(r.url().includes('/api/gvg/submit'))enviou=true;});
+    await p.locator('.gvg-usei').first().click();
+    assert.deepEqual(await p.evaluate(()=>feEstado.gvgAtaque),['Ran','Achates','Rhan']);
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'gvg-venci');
+    assert.equal(enviou,false);
+    await p.locator('#gvg-venci').first().waitFor();
   }
   await test('relato de GvG recusado (429/400) mostra mensagem em vez de ficar mudo',async p=>{
     await montarTorre(p);
     await p.route('**/api/gvg/submit',r=>json(r,{ok:false,erro:'limite'},429));
-    await p.locator('.btn-vitoria').first().click();
+    await p.locator('#gvg-venci').first().click();
     await p.waitForFunction(()=>document.querySelector('#app-toast').textContent.includes('Relatos demais'));
     await p.unroute('**/api/gvg/submit');
     await p.route('**/api/gvg/submit',r=>json(r,{ok:false,erro:'defesa invalida'},400));
-    await p.locator('.btn-derrota').first().click();
+    await p.locator('#gvg-perdi').first().click();
     await p.waitForFunction(()=>document.querySelector('#app-toast').textContent.includes('não foi aceito'));
   });
   await test('relato de GvG em inglês: recusa e sucesso saem em inglês',async p=>{
     await montarTorre(p);
     await p.route('**/api/gvg/submit',r=>json(r,{ok:false},429));
-    await p.locator('.btn-vitoria').first().click();
+    await p.locator('#gvg-venci').first().click();
     await p.waitForFunction(()=>document.querySelector('#app-toast').textContent.includes('Too many reports'));
     await p.unroute('**/api/gvg/submit');
     await p.route('**/api/gvg/submit',r=>json(r,{ok:true,winrate:61}));
-    await p.locator('.btn-vitoria').first().click();
+    await p.locator('#gvg-venci').first().click();
     await p.waitForFunction(()=>document.querySelector('#app-toast').textContent.includes('Battle recorded'));
   },{idioma:'en'});
   // 3 ---------------------------------------------------------------------
