@@ -190,6 +190,24 @@ Stove, e a aba inteira de imagem do painel é servida do `cache/assets`. Seriam
 559 artes de banner antigo hotlinkadas de servidor alheio para substituir o
 retrato do herói, que já temos e identifica melhor.
 
+## A tela nova e o registro de batalhas (31/12/2026)
+
+Redesenho pedido pelo Taka. O quadro de cima tem a torre inimiga de um lado e
+"Com que time você atacou?" do outro, com Venci e Perdi embaixo. Antes só dava
+para relatar um time que o site já sugeria, então time diferente não entrava na
+base. Os times para atacar viraram uma linha cada, e os detalhes abrem no toque.
+
+* A aba abre na torre mais relatada, não mais em Ran, Senya e Choux.
+* Relato aparece como "3 de 4 venceram", não em porcentagem: com 2 batalhas,
+  "0%" parecia medição.
+* O palpite do RTA continua separado: cor própria, rótulo na linha, pontos de
+  vantagem em vez de taxa, e o aviso no fim da lista.
+* O seletor de heróis segue aberto enquanto falta herói no trio.
+* Os times já registrados ficam só no aparelho (`gvg-times-usados`).
+* Depois de um relato aceito a conta sobe na tela (`gvgSomarRelato`), sem buscar
+  de novo: as duas rotas ficam 30 s guardadas na borda e devolveriam a conta
+  antiga, como se o relato tivesse sumido.
+
 ## Duas armadilhas de teste que custaram tempo
 
 `navigate` para uma URL que só muda o **fragmento** (`#gvg`) não recarrega o

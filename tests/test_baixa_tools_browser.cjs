@@ -37,11 +37,10 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
             efeitos:['<img id="xss-efeito" src="x">'],motivo:'<img id="xss-motivo" src="x">'}}]}]}}));
     await abrir(p,'#gvg');await p.locator('#gvg-slot-0').waitFor();
     await p.evaluate(()=>{feEstado.gvgDefesa=['Ran','Achates','Rhan'];return buscarCountersDefesaAtual();});
-    await p.locator('.ordem-skill-motivo').waitFor();
+    await p.locator('.ordem-skill-motivo').waitFor();await p.locator('.gvg-habilidade > summary').click();
     assert.equal(await p.locator('[id^="xss-"]').count(),0,'HTML do servidor virou elemento');
     assert.equal(await p.locator('.ordem-skill-motivo').textContent(),'<img id="xss-motivo" src="x">');
     assert.equal(await p.locator('.chip.buff').textContent(),'+ <img id="xss-buff" src="x">');
-    assert.match(await p.locator('.gvg-faixa-origem').textContent(),/<i id="xss-temporada">S<\/i>/);
   });
   // 3 ---------------------------------------------------------------------
   await test('Ferramentas: gelo e terra têm os mesmos nomes do resto do site',async p=>{
@@ -56,16 +55,16 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   await test('GvG: resposta antiga das defesas populares não sobrescreve a nova',async p=>{
     let corrida=false,n=0,liberar;const portao=new Promise(r=>{liberar=r;});
     await p.route('**/api/gvg/defesas**',async r=>{
-      if(!corrida) return json(r,{ok:true,defesas:[{heroes:['Ran','Achates','Rhan'],total_battles:5}]});
+      if(!corrida) return json(r,{ok:true,defesas:[{heroes:['Ran','Achates','Rhan'],total_battles:5,counters:[]}]});
       if(++n===1){await portao;return json(r,{ok:true,defesas:[{heroes:['Ran','Achates','Rhan'],total_battles:111}]});}
       await json(r,{ok:true,defesas:[{heroes:['Ran','Achates','Rhan'],total_battles:222}]});
       setTimeout(liberar,150);
     });
     await abrir(p,'#gvg');
-    await p.waitForFunction(()=>document.querySelector('#gvg-defesas-populares')?.textContent.includes('5 relatos'));
+    await p.waitForFunction(()=>document.querySelector('#gvg-populares-resumo')?.textContent.includes('5 batalhas'));
     corrida=true;
     await p.evaluate(()=>Promise.all([carregarDefesasGvG(),carregarDefesasGvG()]));
-    const texto=await p.locator('#gvg-defesas-populares').textContent();
+    const texto=await p.locator('#gvg-populares-resumo').textContent();
     assert(texto.includes('222')&&!texto.includes('111'),texto);
   });
   // 5 ---------------------------------------------------------------------

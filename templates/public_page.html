@@ -55,7 +55,7 @@ window.urlDaRota = function (rota) {
 <meta property="og:description" content="Estatísticas, builds recomendadas, dados de RTA e explorador de meta para Epic Seven.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="/static/public.css?v=20261227-excluidas1">
+<link rel="stylesheet" href="/static/public.css?v=20261231-gvg1">
 <!-- Estes quatro vestem aba que nasce escondida: medi quantas das regras de
      cada um pegam em algo da tela inicial e deu 3,5% (builds), 2,6% (samuh),
      0,7% (arena) e 0% (optimizer) — mas os 107 KB somados seguravam a primeira
@@ -1530,45 +1530,64 @@ window.urlDaRota = function (rota) {
   <!-- 2. PAINEL DEDICADO: GVG META & COUNTERS                          -->
   <!-- ================================================================ -->
   <div id="painel-gvg" class="oculto painel-ferramenta-pagina">
-    <div class="ferramenta-pagina-topo">
-      <div class="ferramenta-pagina-cabecalho">
-        <h2 class="ferramenta-pagina-titulo">
-          <span class="ferramenta-icone-destaque">🛡️</span>
-          <span data-en="Guild War — GvG Meta &amp; Counters" data-en-alvo="html">Guerra de Guildas — Estratégias e Confrontos</span>
-          <span class="nav-tag-beta">[BETA]</span>
-        </h2>
-        <p class="ferramenta-pagina-desc" data-en="Select the 3 heroes in the enemy tower to see community reports and offense suggestions. Suggestions derived from RTA are identified separately and do not represent confirmed GvG results.">
-          Selecione os 3 personagens da torre inimiga para consultar relatos da comunidade e sugestões de ataque. Sugestões derivadas de RTA são identificadas separadamente e não representam resultados confirmados de GvG.
-        </p>
+    <div class="gvg-cabecalho">
+      <h2 class="ferramenta-pagina-titulo"><span data-en="Guild War">Guerra de Guildas</span> <span class="nav-tag-beta">[BETA]</span></h2>
+      <p class="ferramenta-pagina-desc" data-en="Choose the enemy tower to see which teams to attack with. If you already fought it, tell us what you used: that is how this database grows.">Escolha a torre inimiga e veja com que times atacar. Se você já lutou contra ela, conte o que usou: é assim que esta base cresce.</p>
+    </div>
+
+    <div class="gvg-quadro">
+      <div class="gvg-lado">
+        <div class="gvg-lado-topo">
+          <h3 data-en="Enemy tower">Torre inimiga</h3>
+          <button type="button" id="gvg-torre-nova" class="gvg-link" data-en="Choose another">Escolher outra</button>
+        </div>
+        <div class="gvg-trio">
+          <button type="button" class="gvg-slot" id="gvg-slot-0"></button>
+          <button type="button" class="gvg-slot" id="gvg-slot-1"></button>
+          <button type="button" class="gvg-slot" id="gvg-slot-2"></button>
+        </div>
+        <div id="gvg-placar" class="gvg-placar"></div>
+      </div>
+
+      <div class="gvg-lado gvg-registro" id="gvg-registro">
+        <div class="gvg-lado-topo">
+          <h3 data-en="Which team did you attack with?">Com que time você atacou?</h3>
+          <span class="gvg-sem-cadastro" data-en="No sign-up">Sem cadastro</span>
+        </div>
+        <div class="gvg-trio">
+          <button type="button" class="gvg-slot" id="gvg-ataque-0"></button>
+          <button type="button" class="gvg-slot" id="gvg-ataque-1"></button>
+          <button type="button" class="gvg-slot" id="gvg-ataque-2"></button>
+        </div>
+        <div class="gvg-resultado">
+          <button type="button" id="gvg-venci" class="gvg-venci" data-en="I won">Venci</button>
+          <button type="button" id="gvg-perdi" class="gvg-perdi" data-en="I lost">Perdi</button>
+        </div>
+        <div class="gvg-retorno">
+          <span id="gvg-registro-aviso" role="status"></span>
+          <button type="button" id="gvg-registrar-outra" class="gvg-link oculto" data-en="Record another tower">Registrar outra torre</button>
+        </div>
+        <div id="gvg-times-usados" class="gvg-times-usados oculto"></div>
       </div>
     </div>
 
-    <div class="gvg-seletor-container">
-      <h3 class="gvg-titulo-secao" data-en="Enemy Defense You Will Face:">Defesa Inimiga que Você Vai Enfrentar:</h3>
-      <div class="gvg-slots-torre">
-        <div class="gvg-slot-card" id="gvg-slot-0" role="button" tabindex="0" title="Clique para escolher o Herói 1" data-en="Click to choose Hero 1" data-en-alvo="titulo"></div>
-        <div class="gvg-slot-card" id="gvg-slot-1" role="button" tabindex="0" title="Clique para escolher o Herói 2" data-en="Click to choose Hero 2" data-en-alvo="titulo"></div>
-        <div class="gvg-slot-card" id="gvg-slot-2" role="button" tabindex="0" title="Clique para escolher o Herói 3" data-en="Click to choose Hero 3" data-en-alvo="titulo"></div>
-      </div>
-
-      <div class="gvg-populares-bloco">
-        <div class="gvg-populares-topo">
-          <span class="rot-populares" data-en="Towers already reported">Torres já relatadas</span>
-          <span id="gvg-populares-resumo" class="gvg-populares-resumo"></span>
-        </div>
-        <p class="gvg-populares-dica" data-en="Tap a tower to see how players attacked it. The most reported come first.">Toque numa torre para ver como os jogadores atacaram. As mais relatadas vêm primeiro.</p>
+    <div class="gvg-corpo">
+      <div class="gvg-coluna-torres">
+        <h3 data-en="Reported towers">Torres relatadas</h3>
+        <p id="gvg-populares-resumo" class="gvg-legenda"></p>
+        <input type="search" id="gvg-torres-busca" placeholder="Buscar por herói" aria-label="Buscar torre por herói" data-en="Search by hero" data-en-alvo="placeholder" autocomplete="off">
         <div id="gvg-defesas-populares" class="gvg-defesas-populares"></div>
       </div>
-    </div>
-
-    <div class="gvg-counters-secao">
-      <h3 class="gvg-titulo-secao" data-en="⚔️ Best Offense Trios &amp; Skill Order:" data-en-alvo="html">⚔️ Melhores Trios de Ataque e Ordem das Habilidades:</h3>
-      <div id="gvg-lista-counters" class="gvg-lista-counters">
-        <div class="aviso-vazio-card">
-          <div class="vazio-icon">🛡️</div>
-          <h4 data-en="Select a Defense">Selecione uma Defesa</h4>
-          <p data-en="Choose the 3 heroes in the tower above to load statistics and counter-attack strategies.">Escolha os 3 heróis da torre acima para carregar as estatísticas e as estratégias de contra-ataque.</p>
+      <div class="gvg-coluna-times">
+        <div class="gvg-times-topo">
+          <h3 data-en="Teams to attack with">Times para atacar</h3>
+          <div id="gvg-filtro" class="gvg-filtro">
+            <button type="button" data-origem="" aria-pressed="true" data-en="All">Todos</button>
+            <button type="button" data-origem="relato" aria-pressed="false" data-en="Reported">Relatados</button>
+            <button type="button" data-origem="palpite" aria-pressed="false" data-en="RTA guess">Palpite do RTA</button>
+          </div>
         </div>
+        <div id="gvg-lista-counters" class="gvg-lista-counters"></div>
       </div>
     </div>
   </div>
@@ -1757,9 +1776,9 @@ window.urlDaRota = function (rota) {
 
   <!-- Modal Seletor de Herói para GvG -->
   <div id="gvg-modal-seletor" class="modal-backdrop oculto">
-    <div class="modal-caixa" role="dialog" aria-modal="true" aria-label="Escolha o Herói da Torre">
+    <div class="modal-caixa" role="dialog" aria-modal="true" aria-label="Torre inimiga">
       <div class="modal-cab">
-        <h4 data-en="Choose Tower Hero">Escolha o Herói da Torre</h4>
+        <h4>Torre inimiga</h4>
         <button type="button" id="gvg-seletor-fechar" class="modal-fechar" aria-label="Fechar" title="Fechar">&#10005;</button>
       </div>
       <div class="modal-busca-wrap">
@@ -1907,7 +1926,7 @@ window.urlDaRota = function (rota) {
 <template id="ferramentas-scripts">
   <script src="/static/otimizador-motor.js?v=20261227-excluidas1"></script>
   <script src="/static/otimizador.js?v=20261227-excluidas1"></script>
-  <script src="/static/tools.js?v=20261230-ravi1"></script>
+  <script src="/static/tools.js?v=20261231-gvg1"></script>
 </template>
 </body>
 </html>
