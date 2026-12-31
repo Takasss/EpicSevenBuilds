@@ -93,8 +93,6 @@ def carregar_dicionarios():
         "PLACEHOLDER_EN": extrair_dicionario_js(pub, "PLACEHOLDER_EN"),
         "STAT_TRANSLATIONS_EN": extrair_dicionario_js(fer, "STAT_TRANSLATIONS_EN"),
         "SET_NOMES_EN": extrair_dicionario_js(fer, "SET_NOMES_EN"),
-        "MOTIVOS_ABERTURA_EN": extrair_dicionario_js(fer, "MOTIVOS_ABERTURA_EN"),
-        "EFEITOS_BUFFS_EN": extrair_dicionario_js(fer, "EFEITOS_BUFFS_EN"),
     }
 
 

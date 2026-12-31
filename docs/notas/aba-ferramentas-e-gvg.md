@@ -119,6 +119,8 @@ quando nenhuma partida foi lida.
 
 ## Ordem de ação e habilidade de abertura (09/09/2026)
 
+> Saiu da tela em 31/12/2026 (1.13.1). Fica aqui como histórico.
+
 Substituiu o bloco "quanto cada um vai acima da própria média", a pedido do
 Taka. São **dois dados diferentes**, nenhum inventado:
 
@@ -197,7 +199,11 @@ Redesenho pedido pelo Taka. O quadro de cima tem a torre inimiga de um lado e
 para relatar um time que o site já sugeria, então time diferente não entrava na
 base. Os times para atacar viraram uma linha cada, e os detalhes abrem no toque.
 
-* A aba abre na torre mais relatada, não mais em Ran, Senya e Choux.
+* A torre começa vazia (1.13.1, pedido do Taka). Conforme a pessoa escolhe, a
+  tela mostra até quatro torres relatadas parecidas (`gvgTorresParecidas`).
+* "Quem deve agir primeiro" e a habilidade de abertura saíram na 1.13.1, a
+  pedido do Taka, da tela e do servidor. `e7_gvg_rta.ordem_de_turno` e o
+  histograma de Prontidão continuam no módulo, sem uso na aba.
 * Relato aparece como "3 de 4 venceram", não em porcentagem: com 2 batalhas,
   "0%" parecia medição.
 * O palpite do RTA continua separado: cor própria, rótulo na linha, pontos de
